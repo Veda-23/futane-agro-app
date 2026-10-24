@@ -74,17 +74,29 @@ const server = http.createServer((req, res) => {
   let cleanUrl = req.url.split('?')[0];
   let filePath = path.join(distPath, cleanUrl);
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(distPath, 'index.html');
+    // Only fall back to index.html for extension-less SPA routes
+    if (!path.extname(cleanUrl) || cleanUrl === '/' || cleanUrl === '') {
+      filePath = path.join(distPath, 'index.html');
+    } else {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('Asset Not Found: ' + cleanUrl);
+      return;
+    }
   }
   const ext = path.extname(filePath);
   const contentType = mimeTypes[ext] || 'application/octet-stream';
   
-  // Smart caching: Hashed chunks (.js, .css, fonts) are immutable (365 days cache)
-  // index.html is no-cache to guarantee instant pickup of updates
-  const isHashedAsset = ext !== '.html' && /[.-][a-zA-Z0-9_-]{8,}\.(js|css|woff2|png|svg)$/.test(filePath);
-  const cacheControl = isHashedAsset 
-    ? 'public, max-age=31536000, immutable' 
-    : 'no-cache, no-store, must-revalidate';
+  // Guarantee instant pickup of updates: no-cache on all assets in local dev
+  const isHtml = ext === '.html';
+  const headers = {
+    'Content-Type': contentType,
+    'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
+    'Pragma': 'no-cache',
+    'Expires': '0'
+  };
+  if (isHtml) {
+    headers['Clear-Site-Data'] = '"cache"';
+  }
 
   fs.readFile(filePath, (err, content) => {
     if (err) {
@@ -99,22 +111,16 @@ const server = http.createServer((req, res) => {
     if (compressible && acceptEncoding.includes('gzip')) {
       zlib.gzip(content, (gzErr, zipped) => {
         if (gzErr) {
-          res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': cacheControl });
+          res.writeHead(200, headers);
           res.end(content);
         } else {
-          res.writeHead(200, {
-            'Content-Type': contentType,
-            'Content-Encoding': 'gzip',
-            'Cache-Control': cacheControl
-          });
+          headers['Content-Encoding'] = 'gzip';
+          res.writeHead(200, headers);
           res.end(zipped);
         }
       });
     } else {
-      res.writeHead(200, {
-        'Content-Type': contentType,
-        'Cache-Control': cacheControl
-      });
+      res.writeHead(200, headers);
       res.end(content);
     }
   });
