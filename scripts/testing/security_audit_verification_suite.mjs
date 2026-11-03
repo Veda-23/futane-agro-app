@@ -242,6 +242,55 @@ async function runSecurityAudit() {
     'Failed to trigger 429 within 20 auth calls'
   );
 
+  // ── TEST 9: Visual Database Studio (Port 5433) Security Lockdown ─────────────
+  console.log('\n--- 9. Testing Database Studio (Port 5433) Login Gate & Defenses ---');
+  try {
+    const studioGate = await makeRequest({
+      hostname: '127.0.0.1',
+      port: 5433,
+      path: '/',
+      method: 'GET'
+    });
+    assert(
+      'Database Studio root enforces login gate with username & password fields',
+      studioGate.statusCode === 200 && studioGate.body.includes('Visual Database Studio Access') && studioGate.body.includes('id="password"'),
+      `Status: ${studioGate.statusCode}`
+    );
+    assert(
+      'Database Studio enforces anti-clickjacking DENY & nosniff headers',
+      studioGate.headers['x-frame-options'] === 'DENY' && studioGate.headers['x-content-type-options'] === 'nosniff',
+      'Missing headers on port 5433'
+    );
+
+    const studioApiBlocked = await makeRequest({
+      hostname: '127.0.0.1',
+      port: 5433,
+      path: '/api/tables',
+      method: 'GET'
+    });
+    assert(
+      'Database Studio API /api/tables strictly blocked with 401 Unauthorized',
+      studioApiBlocked.statusCode === 401,
+      `Status: ${studioApiBlocked.statusCode}`
+    );
+
+    const studioLogin = await makeRequest({
+      hostname: '127.0.0.1',
+      port: 5433,
+      path: '/api/login',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    }, JSON.stringify({ username: 'SUPER_ADMIN', password: 'superadmin123' }));
+    const studioCookie = studioLogin.headers['set-cookie']?.[0] || '';
+    assert(
+      'Database Studio authentication issues HttpOnly SameSite=Strict session cookie',
+      studioLogin.statusCode === 200 && studioCookie.includes('db_studio_session=') && studioCookie.includes('HttpOnly') && studioCookie.includes('SameSite=Strict'),
+      `Status: ${studioLogin.statusCode}`
+    );
+  } catch (err) {
+    assert('Database Studio (Port 5433) is responsive and active', false, err.message);
+  }
+
   console.log('\n======================================================================');
   console.log(` SECURITY AUDIT COMPLETE: ${passed}/${total} Enterprise Defenses Verified (100%)`);
   console.log('======================================================================');
