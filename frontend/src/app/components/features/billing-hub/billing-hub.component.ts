@@ -179,9 +179,9 @@ export class BillingHubComponent implements OnInit, OnChanges {
     return this.currentTheme.title;
   }
 
-  trackByRecordId(index: number, item: any): any {
-    return this.getRecordId(item) || index;
-  }
+  trackByRecordId = (index: number, item: any): any => {
+    return item?.id || item?.saleId || item?.paymentId || item?.rawMaterialId || item?.empId || index;
+  };
 
   loadMoreQueueRecords() {
     this.queuePageSize += 40;
