@@ -318,3 +318,4 @@ To ensure this banking-grade standard is fully operational across the codebase:
 
 3. **Memory & Performance Invariants**:
    - Total host RAM preserved within the 8 GB limit (`maximum-pool-size=8`, Spring Boot heap <= 512 MB, Node V8 heap <= 1536 MB).
+

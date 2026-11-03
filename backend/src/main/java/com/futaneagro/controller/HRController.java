@@ -13,7 +13,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import com.futaneagro.security.BankingDataMasker;
 import java.util.List;
 
 /**
@@ -55,6 +57,9 @@ public class HRController {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    private com.futaneagro.security.SecurityAuditService securityAuditService;
 
     /**
      * Resolves the authenticated username from Spring Security context.
@@ -109,9 +114,47 @@ public class HRController {
      */
     @GetMapping("/employees")
     @Transactional(readOnly = true)
-    @Cacheable(value = "employees")
-    public List<Employee> getAllEmployees() {
-        return employeeRepository.findAll();
+
+    public List<Employee> getAllEmployees(
+            @RequestParam(value = "unmask", defaultValue = "false") boolean unmask,
+            HttpServletRequest request) {
+        List<Employee> rawList = employeeRepository.findAll();
+
+        org.springframework.security.core.Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean canUnmask = auth != null && auth.getAuthorities().stream().anyMatch(a ->
+            "ROLE_SUPER_ADMIN".equalsIgnoreCase(a.getAuthority()) || "SUPER_ADMIN".equalsIgnoreCase(a.getAuthority()) ||
+            "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()) || "ADMIN".equalsIgnoreCase(a.getAuthority()));
+
+        if (unmask && canUnmask) {
+            if (securityAuditService != null && auth != null) {
+                securityAuditService.logSensitiveDataAccessed(auth.getName(), "t_hr_employee (Unmasked KYC Read)", request);
+            }
+            return rawList;
+        }
+
+        List<Employee> maskedList = new java.util.ArrayList<>(rawList.size());
+        for (Employee e : rawList) {
+            Employee copy = new Employee();
+            copy.setId(e.getId());
+            copy.setEmpId(e.getEmpId());
+            copy.setEmpName(e.getEmpName());
+            copy.setEmpContact(BankingDataMasker.maskPhone(e.getEmpContact()));
+            copy.setSalary(e.getSalary());
+            copy.setAddress(e.getAddress());
+            copy.setDesignation(e.getDesignation());
+            copy.setDepartment(e.getDepartment());
+            copy.setTeamId(e.getTeamId());
+            copy.setJoiningDate(e.getJoiningDate());
+            copy.setAadhaarNo(BankingDataMasker.maskAadhaar(e.getAadhaarNo()));
+            copy.setBankAccount(BankingDataMasker.maskBankAccount(e.getBankAccount()));
+            copy.setPhotoPath(e.getPhotoPath());
+            copy.setAadhaarCardPath(e.getAadhaarCardPath());
+            copy.setBankPassbookPath(e.getBankPassbookPath());
+            copy.setIsActive(e.getIsActive());
+            copy.setCreatedAt(e.getCreatedAt());
+            maskedList.add(copy);
+        }
+        return maskedList;
     }
 
     /**

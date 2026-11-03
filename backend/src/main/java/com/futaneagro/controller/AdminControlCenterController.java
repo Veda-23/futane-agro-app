@@ -1371,6 +1371,7 @@ public class AdminControlCenterController {
      * @return List of {@link BankProfile} entities with primary bank listed first.
      */
     @GetMapping("/billing/banks")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public List<BankProfile> getBankProfiles() {
         List<BankProfile> list = bankProfileRepo.findByIsActiveTrueOrderByIsPrimaryDescBankNameAsc();
         if (list.isEmpty()) {
