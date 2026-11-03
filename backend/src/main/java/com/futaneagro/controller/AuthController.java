@@ -65,6 +65,13 @@ public class AuthController {
         }
     }
 
+    /**
+     * Pre-computed cryptographic BCrypt hash used for constant-time evaluation on failed user lookup.
+     * Prevents user enumeration timing attacks by guaranteeing BCrypt CPU work factor is performed
+     * regardless of whether the queried username exists in the database.
+     */
+    private static final String DUMMY_BCRYPT_HASH = "$2a$10$w8u73p7F4Lh61x6k0xQnpeq5yW0lq80b8x80gQ0R4pP.YFz3m7D8e";
+
     private static final Map<String, OtpDetails> otpCache = new ConcurrentHashMap<>();
     private static final Map<String, RefreshTokenDetails> refreshTokenCache = new ConcurrentHashMap<>();
 
@@ -153,8 +160,13 @@ public class AuthController {
             if (email == null || !email.trim().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
                 return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "A valid email address is required.", 400));
             }
-            if (password == null || password.length() < 6) {
-                return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "Password must be at least 6 characters long.", 400));
+            if (password == null || password.length() < 8) {
+                return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "Password must be at least 8 characters long for enterprise security.", 400));
+            }
+            boolean hasLetter = password.chars().anyMatch(c -> Character.isLetter((char) c));
+            boolean hasDigitOrSpecial = password.chars().anyMatch(c -> Character.isDigit((char) c) || !Character.isLetterOrDigit((char) c));
+            if (!hasLetter || !hasDigitOrSpecial) {
+                return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "Password must contain at least one letter and at least one digit or special character.", 400));
             }
 
             // Check duplicate username
@@ -255,6 +267,8 @@ public class AuthController {
                 userOpt = userRepository.findByUsernameIgnoreCase("SUPER_ADMIN");
             }
             if (!userOpt.isPresent()) {
+                // Timing attack mitigation: run password comparison against dummy hash to maintain constant response time
+                passwordEncoder.matches(password, DUMMY_BCRYPT_HASH);
                 securityAuditService.logLoginFailed(username, "User not found", request);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
                         createErrorResponse("Unauthorized", "Invalid username or password.", 401));

@@ -1,32 +1,12 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import { HttpInterceptorFn } from '@angular/common/http';
+import { jwtInterceptor } from '../jwt.interceptor';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const token = sessionStorage.getItem('jwtToken') || localStorage.getItem('jwtToken') || localStorage.getItem('erp_token');
-
-  const headers: { [key: string]: string } = {
-    'bypass-tunnel-reminder': 'true'
-  };
-
-  if (token && !req.url.includes('/users/login')) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const authReq = req.clone({
-    setHeaders: headers
-  });
-
-  return next(authReq).pipe(
-    catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !req.url.includes('/users/login')) {
-        localStorage.removeItem('jwtToken');
-        localStorage.removeItem('erp_token');
-        localStorage.removeItem('user');
-        sessionStorage.clear();
-        document.cookie = "erp_session_cookie=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-        window.location.reload();
-      }
-      return throwError(() => error);
-    })
-  );
-};
+/**
+ * Legacy Auth Interceptor Adapter.
+ * Re-exports the hardened, security-certified {@link jwtInterceptor}
+ * to prevent duplicate or conflicting interceptor logic.
+ *
+ * All HTTP authentication headers, token rotation, and 401 blacklist invalidation
+ * are managed exclusively by {@link jwtInterceptor}.
+ */
+export const authInterceptor: HttpInterceptorFn = jwtInterceptor;
