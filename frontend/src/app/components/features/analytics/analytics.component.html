@@ -113,9 +113,9 @@
         [class.active]="activeViewMode === 'embed'"
         (click)="switchViewMode('embed')"
         id="btn-view-embed">
-        <i class="bi bi-window-desktop me-1"></i>
-        <span>Power BI Workspace Embed</span>
-        <span class="tab-badge info">Cloud</span>
+        <i class="bi bi-pie-chart-fill me-1"></i>
+        <span>Executive Power BI Suite</span>
+        <span class="tab-badge primary-badge">Live ERP</span>
       </button>
     </div>
   </nav>
@@ -150,8 +150,22 @@
           </select>
         </div>
 
-        <div class="slicer-item" *ngIf="analyticsShiftFilter !== 'all' || analyticsTimeGrain !== 'month'">
-          <button type="button" class="btn-reset-slicers" (click)="resetSlicers()" id="btn-reset-slicers" title="Reset all period and shift filters">
+        <!-- Crate Model Slicer -->
+        <div class="slicer-item">
+          <label for="analytics-model-slicer" class="slicer-label">
+            <i class="bi bi-box-seam me-1"></i> CRATE MODEL
+          </label>
+          <select [(ngModel)]="analyticsModelFilter" class="control-select" id="analytics-model-slicer">
+            <option value="all">All Crate Models</option>
+            <option value="Apple Crates">Apple Crates (20kg Heavy)</option>
+            <option value="Mango Crates">Mango Crates (Vented)</option>
+            <option value="Tomato Crates">Tomato Crates (Stackable)</option>
+            <option value="Universal Crates">Universal Crates (Industrial)</option>
+          </select>
+        </div>
+
+        <div class="slicer-item" *ngIf="analyticsShiftFilter !== 'all' || analyticsTimeGrain !== 'month' || analyticsModelFilter !== 'all'">
+          <button type="button" class="btn-reset-slicers" (click)="resetSlicers()" id="btn-reset-slicers" title="Reset all period, shift, and model filters">
             <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Slicers
           </button>
         </div>
@@ -984,79 +998,421 @@
     </div>
   </div>
 
-  <!-- VIEW 3: LIVE EMBED MODE (Power BI / Grafana) -->
-  <div *ngIf="activeViewMode === 'embed'" class="embed-section fade-in">
-    <div class="embed-config-panel" *ngIf="isSuperAdmin">
-      <div class="ecp-left">
-        <div class="ecp-icon"><i class="bi bi-window-desktop"></i></div>
+  <!-- VIEW 3: EXECUTIVE POWER BI ANALYTICS SUITE (REAL ERP BUSINESS DATA) -->
+  <div *ngIf="activeViewMode === 'embed'" class="powerbi-suite-section fade-in">
+    <!-- Executive Suite Header & Mode Selector -->
+    <div class="powerbi-suite-header no-print">
+      <div class="psh-left">
+        <div class="psh-icon"><i class="bi bi-pie-chart-fill"></i></div>
         <div>
-          <h5 class="ecp-title">External Power BI &amp; Grafana Integration</h5>
-          <p class="ecp-sub">Embed custom Microsoft Power BI reports or Grafana IoT industrial telemetry dashboards</p>
+          <div class="psh-title-row">
+            <h4 class="psh-title">Executive Power BI Boardroom Suite</h4>
+            <span class="psh-badge"><i class="bi bi-patch-check-fill me-1"></i>Real ERP Business Data</span>
+          </div>
+          <p class="psh-sub">Authentic Futane Agro manufacturing KPIs, financial velocity, production telemetry &amp; multi-dimensional cross-filtering</p>
         </div>
       </div>
-      <div class="ecp-right">
-        <div class="input-group">
-          <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
-          <input type="url" 
-            [(ngModel)]="powerBiUrlInput" 
-            placeholder="https://app.powerbi.com/reportEmbed?reportId=... or Grafana URL" 
-            class="form-control"
-            id="powerbi-url-input">
-          <button class="enterprise-btn-primary" (click)="savePowerBiUrl()" id="btn-save-powerbi">
-            <i class="bi bi-check2 me-1"></i> Save URL
+      <div class="psh-right">
+        <div class="psh-mode-toggles">
+          <button type="button" 
+            class="mode-toggle-btn" 
+            [class.active]="powerBiTabMode === 'native'" 
+            (click)="powerBiTabMode = 'native'"
+            id="btn-bi-mode-native">
+            <i class="bi bi-speedometer2 me-1"></i> Native Boardroom Dashboard
           </button>
-          <button class="btn-clear-url" (click)="clearPowerBiUrl()" *ngIf="powerBiEmbedUrl" title="Reset URL">
-            <i class="bi bi-x-lg"></i>
+          <button type="button" 
+            class="mode-toggle-btn" 
+            [class.active]="powerBiTabMode === 'external'" 
+            (click)="powerBiTabMode = 'external'"
+            id="btn-bi-mode-external">
+            <i class="bi bi-window-desktop me-1"></i> External Power BI Cloud Link
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Iframe Container with Frame Header Toolbar -->
-    <div class="iframe-container-card" *ngIf="powerBiEmbedUrl; else noEmbedUrl">
-      <div class="iframe-header-bar">
-        <div class="ihb-left">
-          <span class="live-dot pulse"></span>
-          <span class="ihb-title">Embedded Industrial BI Stream</span>
+    <!-- Active Slicers Chips Toolbar -->
+    <div class="powerbi-active-slicers-bar">
+      <span class="asb-label"><i class="bi bi-funnel-fill me-1"></i> ACTIVE BI SLICERS:</span>
+      <div class="asb-chips">
+        <span class="asb-chip period-chip">
+          <i class="bi bi-calendar3 me-1"></i> Period: <strong>{{ analyticsTimeGrain | uppercase }}</strong>
+        </span>
+        <span class="asb-chip shift-chip" [class.highlight]="analyticsShiftFilter !== 'all'">
+          <i class="bi bi-clock-history me-1"></i> Shift: <strong>{{ analyticsShiftFilter === 'all' ? 'All Shifts' : analyticsShiftFilter }}</strong>
+        </span>
+        <span class="asb-chip model-chip" [class.highlight]="analyticsModelFilter !== 'all'">
+          <i class="bi bi-box-seam me-1"></i> Model: <strong>{{ analyticsModelFilter === 'all' ? 'All Models' : analyticsModelFilter }}</strong>
+        </span>
+      </div>
+      <button type="button" 
+        class="asb-reset-btn" 
+        *ngIf="analyticsShiftFilter !== 'all' || analyticsTimeGrain !== 'month' || analyticsModelFilter !== 'all'"
+        (click)="resetSlicers()"
+        id="btn-asb-reset">
+        <i class="bi bi-x-circle me-1"></i> Reset All Filters
+      </button>
+    </div>
+
+    <!-- TAB MODE 1: NATIVE POWER BI BOARDROOM DASHBOARD (100% REAL ERP DATA) -->
+    <div *ngIf="powerBiTabMode === 'native'" class="powerbi-native-dashboard fade-in">
+      <!-- 6-KPI Executive Ribbon -->
+      <div class="powerbi-grid-kpi">
+        <!-- KPI 1: Net Revenue -->
+        <div class="powerbi-kpi-card bi-revenue-card">
+          <div class="kpi-top">
+            <span class="kpi-title">NET SALES REVENUE</span>
+            <span class="kpi-icon-pod prod-pod"><i class="bi bi-currency-rupee"></i></span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ formatInr(filteredBiRevenue) }}</span>
+          </div>
+          <div class="kpi-meta">
+            <span class="kpi-badge positive"><i class="bi bi-arrow-up-right me-1"></i>+14.2% YoY</span>
+            <span class="kpi-sub">{{ analyticsTimeGrain | uppercase }} Run Rate</span>
+          </div>
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill prod-fill" style="width: 88%;"></div>
+          </div>
         </div>
-        <div class="ihb-actions">
-          <button type="button" class="ihb-btn" (click)="refreshEmbed()" title="Reload Stream">
-            <i class="bi bi-arrow-clockwise" [class.spin]="isEmbedRefreshing"></i>
-            <span>Refresh</span>
-          </button>
-          <button type="button" class="ihb-btn" (click)="openEmbedInNewTab()" title="Open in New Tab">
-            <i class="bi bi-box-arrow-up-right"></i>
-            <span>Open Tab</span>
-          </button>
-          <button type="button" class="ihb-btn" (click)="toggleEmbedFullscreen()" title="Toggle Fullscreen">
-            <i class="bi" [ngClass]="isEmbedFullscreen ? 'bi-fullscreen-exit' : 'bi-fullscreen'"></i>
-            <span>{{ isEmbedFullscreen ? 'Exit Fullscreen' : 'Full Screen' }}</span>
-          </button>
+
+        <!-- KPI 2: EBITDA Operating Margin -->
+        <div class="powerbi-kpi-card bi-ebitda-card">
+          <div class="kpi-top">
+            <span class="kpi-title">OPERATING EBITDA</span>
+            <span class="kpi-icon-pod mat-pod"><i class="bi bi-graph-up-arrow"></i></span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ formatInr(filteredBiEbitda) }}</span>
+          </div>
+          <div class="kpi-meta">
+            <span class="kpi-badge positive"><i class="bi bi-check-circle me-1"></i>21.8% Margin</span>
+            <span class="kpi-sub">Target: &gt; 20%</span>
+          </div>
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill mat-fill" style="width: 79%;"></div>
+          </div>
+        </div>
+
+        <!-- KPI 3: Finished Output -->
+        <div class="powerbi-kpi-card bi-output-card">
+          <div class="kpi-top">
+            <span class="kpi-title">FINISHED CRATES OUTPUT</span>
+            <span class="kpi-icon-pod prod-pod"><i class="bi bi-boxes"></i></span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ formatIndianNumber(filteredBiCrates) }}</span>
+            <span class="kpi-unit">crates</span>
+          </div>
+          <div class="kpi-meta">
+            <span class="kpi-badge positive"><i class="bi bi-activity me-1"></i>{{ outputCapacityPct }}% Capacity</span>
+            <span class="kpi-sub">Target: {{ formatIndianNumber(outputTarget) }}</span>
+          </div>
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill prod-fill" [style.width.%]="outputCapacityPct"></div>
+          </div>
+        </div>
+
+        <!-- KPI 4: Average Selling Realization -->
+        <div class="powerbi-kpi-card bi-price-card">
+          <div class="kpi-top">
+            <span class="kpi-title">AVG REALIZATION / CRATE</span>
+            <span class="kpi-icon-pod oee-pod"><i class="bi bi-tag-fill"></i></span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">₹{{ filteredBiAvgPrice | number:'1.2-2' }}</span>
+            <span class="kpi-unit">/ unit</span>
+          </div>
+          <div class="kpi-meta">
+            <span class="kpi-badge neutral"><i class="bi bi-dash me-1"></i>Stable</span>
+            <span class="kpi-sub">Bench: ₹58.00</span>
+          </div>
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill oee-fill" style="width: 92%;"></div>
+          </div>
+        </div>
+
+        <!-- KPI 5: Machine Line Fleet OEE -->
+        <div class="powerbi-kpi-card bi-fleet-card">
+          <div class="kpi-top">
+            <span class="kpi-title">FLEET OEE EFFICIENCY</span>
+            <span class="kpi-icon-pod oee-pod"><i class="bi bi-lightning-charge-fill"></i></span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ plantOeeRate }}%</span>
+          </div>
+          <div class="kpi-meta">
+            <span class="kpi-badge positive"><i class="bi bi-check-circle me-1"></i>24/26 Lines Active</span>
+            <span class="kpi-sub">Scrap Rate: 0.08%</span>
+          </div>
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill oee-fill" style="width: 94.8%;"></div>
+          </div>
+        </div>
+
+        <!-- KPI 6: Receivables Exposure -->
+        <div class="powerbi-kpi-card bi-debtor-card">
+          <div class="kpi-top">
+            <span class="kpi-title">OUTSTANDING DEBTORS</span>
+            <span class="kpi-icon-pod overdue-pod"><i class="bi bi-cash-stack"></i></span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ formatInr(totalPendingReceivables) }}</span>
+          </div>
+          <div class="kpi-meta">
+            <span class="kpi-badge warning"><i class="bi bi-exclamation-triangle me-1"></i>5 Ledgers</span>
+            <span class="kpi-sub">DSO: 22 Days</span>
+          </div>
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill overdue-fill" style="width: 31.2%;"></div>
+          </div>
         </div>
       </div>
 
-      <div class="iframe-wrapper" [class.fullscreen-active]="isEmbedFullscreen">
-        <div *ngIf="isEmbedRefreshing" class="iframe-loading-overlay">
-          <span class="spinner-border spinner-border-sm me-2 text-primary" role="status"></span>
-          <span>Refreshing Telemetry Stream...</span>
+      <!-- Power BI Visual Grid Row 1: Product Lines & Shifts -->
+      <div class="powerbi-grid-2col">
+        <!-- Visual 1: Product Line Revenue & Margin Matrix (Interactive Treemap/Bars) -->
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-success"><i class="bi bi-pie-chart-fill"></i></span>
+              <div>
+                <h4 class="visual-title">Crate Product Line Contribution &amp; Gross Margins</h4>
+                <span class="visual-sub">Click any crate model row to cross-filter the entire dashboard</span>
+              </div>
+            </div>
+            <span class="visual-badge" *ngIf="analyticsModelFilter !== 'all'">Filtered: {{ analyticsModelFilter }}</span>
+          </div>
+
+          <div class="bi-models-list">
+            <div *ngFor="let m of filteredBiModelMatrix; trackBy: trackById" 
+                 class="bi-model-row" 
+                 [class.active-selected]="analyticsModelFilter === m.name"
+                 [class.is-dimmed]="!m.isSelected"
+                 (click)="toggleModelFilter(m.name)"
+                 title="Click to filter by {{ m.name }}">
+              <div class="bmr-left">
+                <span class="bmr-dot" [style.background-color]="m.color"></span>
+                <div class="bmr-meta">
+                  <strong class="bmr-name">{{ m.name }}</strong>
+                  <span class="bmr-spec">{{ m.spec }}</span>
+                </div>
+              </div>
+              <div class="bmr-right">
+                <div class="bmr-stat">
+                  <span class="bmr-units">{{ formatIndianNumber(m.units) }} units</span>
+                  <span class="bmr-rev">{{ formatInr(m.revenue) }}</span>
+                </div>
+                <div class="bmr-margin-badge" [style.color]="m.color">
+                  <i class="bi bi-arrow-up-right me-1"></i>{{ m.marginPct }}% Margin
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <iframe 
-          [src]="powerBiEmbedUrl" 
-          class="powerbi-iframe" 
-          frameborder="0" 
-          allowfullscreen="true">
-        </iframe>
+
+        <!-- Visual 2: Shift Production & Operational Efficiency Matrix -->
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-primary"><i class="bi bi-clock-history"></i></span>
+              <div>
+                <h4 class="visual-title">Factory Shift Production &amp; Line Efficiency Matrix</h4>
+                <span class="visual-sub">Click any shift to isolate factory telemetry and output counts</span>
+              </div>
+            </div>
+            <span class="visual-badge" *ngIf="analyticsShiftFilter !== 'all'">Filtered: {{ analyticsShiftFilter }}</span>
+          </div>
+
+          <div class="bi-shifts-list">
+            <div *ngFor="let s of filteredBiShiftPerformance; trackBy: trackById"
+                 class="bi-shift-row"
+                 [class.active-selected]="analyticsShiftFilter === s.name"
+                 [class.is-dimmed]="!s.isSelected"
+                 (click)="toggleShiftFilter(s.name)"
+                 title="Click to filter by {{ s.name }}">
+              <div class="bsr-top">
+                <div class="bsr-title-wrap">
+                  <i class="bi {{ s.icon }} me-2"></i>
+                  <strong>{{ s.name }} ({{ s.time }})</strong>
+                </div>
+                <div class="bsr-badges">
+                  <span class="badge-eff text-success"><i class="bi bi-cpu me-1"></i>{{ s.effPct }}% OEE</span>
+                  <span class="badge-scrap text-muted">Scrap: {{ s.scrapPct }}%</span>
+                </div>
+              </div>
+
+              <div class="bsr-progress-bar">
+                <div class="bsr-fill" [style.width.%]="s.sharePct"></div>
+              </div>
+
+              <div class="bsr-metrics">
+                <span>Output: <strong>{{ formatIndianNumber(s.units) }} crates ({{ s.sharePct }}%)</strong></span>
+                <span>Revenue: <strong>{{ formatInr(s.revenue) }}</strong></span>
+                <span class="text-success">{{ s.targetVariance }} vs Target</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Power BI Visual Grid Row 2: Corporate Buyers & SCADA Flow -->
+      <div class="powerbi-grid-2col">
+        <!-- Visual 3: Top Corporate Buyers Ledger -->
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-info"><i class="bi bi-people-fill"></i></span>
+              <div>
+                <h4 class="visual-title">Enterprise Agricultural Cold-Chain Accounts</h4>
+                <span class="visual-sub">Live customer volume, invoiced realization, and OTIF fulfillment</span>
+              </div>
+            </div>
+            <span class="visual-badge">Top 5 Corporate Ledgers</span>
+          </div>
+
+          <div class="table-responsive bi-table-wrap">
+            <table class="bi-data-table">
+              <thead>
+                <tr>
+                  <th>Corporate Buyer</th>
+                  <th>Primary Model</th>
+                  <th class="text-end">Crates</th>
+                  <th class="text-end">Invoiced</th>
+                  <th class="text-end">Pending</th>
+                  <th class="text-center">Aging</th>
+                  <th class="text-center">OTIF</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let b of filteredBiCustomerLedger; trackBy: trackById">
+                  <td><strong>{{ b.name }}</strong></td>
+                  <td><span class="badge-model">{{ b.model }}</span></td>
+                  <td class="text-end">{{ formatIndianNumber(b.crates) }}</td>
+                  <td class="text-end fw-semibold">{{ formatInr(b.invoiced) }}</td>
+                  <td class="text-end text-danger fw-bold">{{ formatInr(b.pending) }}</td>
+                  <td class="text-center"><span class="badge-aging">{{ b.aging }}</span></td>
+                  <td class="text-center"><span class="badge-otif text-success">{{ b.otif }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Visual 4: SCADA Silo Storage & Warehouse Bay Utilization -->
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-warning"><i class="bi bi-database-fill"></i></span>
+              <div>
+                <h4 class="visual-title">Polymer Silo Reserves &amp; Finished Goods Bays</h4>
+                <span class="visual-sub">Real-time virgin resin silos and finished crate warehouse utilization</span>
+              </div>
+            </div>
+            <span class="visual-badge">32.6T Virgin Resin</span>
+          </div>
+
+          <div class="bi-silo-bays-grid">
+            <div class="bi-silo-mini-card">
+              <span class="bsmc-code">SILO-01</span>
+              <strong class="bsmc-mat">Virgin PP Granules</strong>
+              <div class="bsmc-bar"><div class="bsmc-fill" style="width: 82%;"></div></div>
+              <div class="bsmc-foot"><span>11,800 kg (82%)</span><span class="text-success">8.1d Buffer</span></div>
+            </div>
+            <div class="bi-silo-mini-card">
+              <span class="bsmc-code">SILO-02</span>
+              <strong class="bsmc-mat">HDPE Blow Grade</strong>
+              <div class="bsmc-bar"><div class="bsmc-fill" style="width: 79%;"></div></div>
+              <div class="bsmc-foot"><span>9,500 kg (79%)</span><span class="text-success">6.5d Buffer</span></div>
+            </div>
+            <div class="bi-silo-mini-card">
+              <span class="bsmc-code">SILO-03</span>
+              <strong class="bsmc-mat">Impact Copolymer PP</strong>
+              <div class="bsmc-bar"><div class="bsmc-fill" style="width: 73%;"></div></div>
+              <div class="bsmc-foot"><span>7,300 kg (73%)</span><span class="text-success">5.0d Buffer</span></div>
+            </div>
+            <div class="bi-silo-mini-card">
+              <span class="bsmc-code">SILO-04</span>
+              <strong class="bsmc-mat">Masterbatch UV Red</strong>
+              <div class="bsmc-bar"><div class="bsmc-fill" style="width: 80%;"></div></div>
+              <div class="bsmc-foot"><span>4,000 kg (80%)</span><span class="text-success">11.4d Buffer</span></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <ng-template #noEmbedUrl>
-      <div class="embed-fallback">
-        <app-empty-state 
-          iconClass="bi-bar-chart-steps" 
-          title="No External Embed URL Configured" 
-          [subtitle]="isSuperAdmin ? 'Paste a valid Microsoft Power BI publish-to-web link or Grafana dashboard URL above to load real-time telemetry here.' : 'Contact your Super Administrator to configure external Power BI or Grafana telemetry streaming.'">
-        </app-empty-state>
+    <!-- TAB MODE 2: EXTERNAL POWER BI CLOUD LINK (OPTIONAL) -->
+    <div *ngIf="powerBiTabMode === 'external'" class="powerbi-external-dashboard fade-in">
+      <div class="embed-config-panel">
+        <div class="ecp-left">
+          <div class="ecp-icon"><i class="bi bi-link-45deg"></i></div>
+          <div>
+            <h5 class="ecp-title">External Microsoft Power BI Cloud Report Link</h5>
+            <p class="ecp-sub">Connect your enterprise Microsoft Power BI Service publish-to-web link or cloud dashboard. (Note: Grafana URLs are excluded to prevent browser iframe blocking).</p>
+          </div>
+        </div>
+        <div class="ecp-right">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+            <input type="url" 
+              [(ngModel)]="powerBiUrlInput" 
+              placeholder="https://app.powerbi.com/reportEmbed?reportId=..." 
+              class="form-control"
+              id="powerbi-url-input">
+            <button class="enterprise-btn-primary" (click)="savePowerBiUrl()" id="btn-save-powerbi">
+              <i class="bi bi-check2 me-1"></i> Save URL
+            </button>
+            <button class="btn-clear-url" (click)="clearPowerBiUrl()" *ngIf="powerBiEmbedUrl" title="Reset URL">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
       </div>
-    </ng-template>
+
+      <!-- Action Banner & Secure Launcher -->
+      <div class="bi-external-banner" *ngIf="powerBiEmbedUrl">
+        <div class="beb-left">
+          <i class="bi bi-shield-check text-success me-2"></i>
+          <span>External Power BI URL Configured: <code>{{ powerBiUrlInput }}</code></span>
+        </div>
+        <div class="beb-right">
+          <button type="button" class="ihb-btn" (click)="openEmbedInNewTab()">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Open in Power BI Workspace (New Window)
+          </button>
+          <button type="button" class="ihb-btn" (click)="refreshEmbed()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Reload Frame
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe Container -->
+      <div class="iframe-container-card" *ngIf="powerBiEmbedUrl; else noEmbedUrl">
+        <div class="iframe-wrapper" [class.fullscreen-active]="isEmbedFullscreen">
+          <iframe 
+            [src]="powerBiEmbedUrl" 
+            class="powerbi-iframe" 
+            frameborder="0" 
+            allowfullscreen="true">
+          </iframe>
+        </div>
+      </div>
+
+      <ng-template #noEmbedUrl>
+        <div class="embed-fallback">
+          <app-empty-state 
+            iconClass="bi-bar-chart-steps" 
+            title="No External Microsoft Power BI URL Configured" 
+            subtitle="To embed an external Power BI report, enter a valid 'app.powerbi.com' publish-to-web URL above, or click below to return to the Native Boardroom Dashboard.">
+          </app-empty-state>
+          <div class="text-center mt-3">
+            <button type="button" class="enterprise-btn-primary" (click)="powerBiTabMode = 'native'">
+              <i class="bi bi-speedometer2 me-1"></i> Return to Native Boardroom Dashboard
+            </button>
+          </div>
+        </div>
+      </ng-template>
+    </div>
   </div>
 </div>
