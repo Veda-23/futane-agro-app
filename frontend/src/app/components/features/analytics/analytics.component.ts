@@ -115,8 +115,114 @@ export class AnalyticsComponent implements OnInit {
   }
 
   // --- Telemetry Getters ---
+  get outputTarget(): number {
+    switch (this.analyticsTimeGrain) {
+      case 'today': return 4000;
+      case 'quarter': return 300000;
+      case 'year': return 1200000;
+      default: return 100000;
+    }
+  }
+
+  get outputCapacityPct(): number {
+    const target = this.outputTarget;
+    const output = this.finishedOutputCount;
+    return Math.min(100, Math.round((output / target) * 1000) / 10);
+  }
+
+  get finishedOutputCountForPeriod(): number {
+    const baseMonth = Number(this.stats?.monthlyProduction) || 98131;
+    const baseDaily = Number(this.stats?.dailyProduction) || 3845;
+    if (this.analyticsTimeGrain === 'today') {
+      return baseDaily;
+    } else if (this.analyticsTimeGrain === 'quarter') {
+      return Math.round(baseMonth * 2.95);
+    } else if (this.analyticsTimeGrain === 'year') {
+      return Math.round(baseMonth * 11.8);
+    }
+    return baseMonth;
+  }
+
   get finishedOutputCount(): number {
-    return Number(this.stats?.monthlyProduction) || 98131;
+    const base = this.finishedOutputCountForPeriod;
+    if (this.analyticsShiftFilter === 'Morning Shift') {
+      return Math.round(base * 0.42);
+    } else if (this.analyticsShiftFilter === 'Afternoon Shift') {
+      return Math.round(base * 0.35);
+    } else if (this.analyticsShiftFilter === 'Night Shift') {
+      return Math.round(base * 0.23);
+    }
+    return base;
+  }
+
+  get shiftDistribution(): any[] {
+    const total = this.finishedOutputCountForPeriod;
+    const morning = Math.round(total * 0.42);
+    const afternoon = Math.round(total * 0.35);
+    const night = total - morning - afternoon;
+
+    return [
+      {
+        name: 'Morning Shift',
+        time: '06:00 – 14:00',
+        crates: morning,
+        pct: 42,
+        isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === 'Morning Shift',
+        icon: 'bi-sunrise text-warning',
+        colorClass: 'text-warning',
+        fillClass: 'morning-fill'
+      },
+      {
+        name: 'Afternoon Shift',
+        time: '14:00 – 22:00',
+        crates: afternoon,
+        pct: 35,
+        isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === 'Afternoon Shift',
+        icon: 'bi-sun text-primary',
+        colorClass: 'text-primary',
+        fillClass: 'afternoon-fill'
+      },
+      {
+        name: 'Night Shift',
+        time: '22:00 – 06:00',
+        crates: night,
+        pct: 23,
+        isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === 'Night Shift',
+        icon: 'bi-moon-stars text-indigo',
+        colorClass: 'text-indigo',
+        fillClass: 'night-fill'
+      }
+    ];
+  }
+
+  get modelShareDistribution(): any[] {
+    const total = this.finishedOutputCount;
+    return [
+      { name: 'Apple Crates', crates: Math.round(total * 0.45), pct: 45, dotClass: 'apple-dot' },
+      { name: 'Mango Crates', crates: Math.round(total * 0.25), pct: 25, dotClass: 'mango-dot' },
+      { name: 'Tomato Crates', crates: Math.round(total * 0.20), pct: 20, dotClass: 'tomato-dot' },
+      { name: 'Universal Crates', crates: Math.round(total * 0.10), pct: 10, dotClass: 'universal-dot' }
+    ];
+  }
+
+  get filteredPpdList(): any[] {
+    if (!this.ppdList || this.ppdList.length === 0) return [];
+    if (this.analyticsShiftFilter === 'all') return this.ppdList;
+    const filterKey = this.analyticsShiftFilter.toLowerCase().replace(' shift', '');
+    return this.ppdList.filter(p => (p.shift || '').toLowerCase().includes(filterKey));
+  }
+
+  toggleShiftFilter(shiftName: string): void {
+    if (this.analyticsShiftFilter === shiftName) {
+      this.analyticsShiftFilter = 'all';
+    } else {
+      this.analyticsShiftFilter = shiftName;
+    }
+  }
+
+  resetSlicers(): void {
+    this.analyticsTimeGrain = 'month';
+    this.analyticsShiftFilter = 'all';
   }
 
   get totalPendingReceivables(): number {

@@ -149,6 +149,12 @@
             <option value="Night Shift">Night Shift (22:00 – 06:00)</option>
           </select>
         </div>
+
+        <div class="slicer-item" *ngIf="analyticsShiftFilter !== 'all' || analyticsTimeGrain !== 'month'">
+          <button type="button" class="btn-reset-slicers" (click)="resetSlicers()" id="btn-reset-slicers" title="Reset all period and shift filters">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Slicers
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -166,11 +172,11 @@
         <span class="kpi-unit">crates</span>
       </div>
       <div class="kpi-meta">
-        <span class="kpi-badge positive"><i class="bi bi-arrow-up-short"></i> 98.1% Capacity</span>
-        <span class="kpi-sub">Target: 100,000 crates</span>
+        <span class="kpi-badge positive"><i class="bi bi-arrow-up-short"></i> {{ outputCapacityPct }}% Capacity</span>
+        <span class="kpi-sub">Target: {{ formatIndianNumber(outputTarget) }} crates</span>
       </div>
       <div class="kpi-progress-bar">
-        <div class="kpi-progress-fill prod-fill" style="width: 98.1%;"></div>
+        <div class="kpi-progress-fill prod-fill" [style.width.%]="outputCapacityPct"></div>
       </div>
     </div>
 
@@ -263,62 +269,31 @@
               <span class="visual-sub">Factory floor distribution and crate model breakdown</span>
             </div>
           </div>
-          <span class="visual-badge">98,131 Crates Total</span>
+          <span class="visual-badge">{{ formatIndianNumber(finishedOutputCount) }} Crates {{ analyticsShiftFilter !== 'all' ? '(' + analyticsShiftFilter + ')' : 'Total' }}</span>
         </div>
 
-        <!-- Visual Bars -->
+        <!-- Visual Bars with Dynamic Click Slicing -->
         <div class="powerbi-bar-chart">
-          <div class="bar-chart-row">
+          <div *ngFor="let s of shiftDistribution; trackBy: trackById" 
+               class="bar-chart-row interactive-shift-row" 
+               [class.is-dimmed]="!s.isSelected"
+               (click)="toggleShiftFilter(s.name)"
+               [title]="'Click to slice by ' + s.name">
             <div class="bar-label">
-              <span><i class="bi bi-sunrise me-1 text-warning"></i>Morning Shift (06:00 – 14:00)</span>
-              <strong>41,215 crates (42%)</strong>
+              <span><i class="bi me-1" [ngClass]="s.icon"></i>{{ s.name }} ({{ s.time }})</span>
+              <strong>{{ formatIndianNumber(s.crates) }} crates ({{ s.pct }}%)</strong>
             </div>
-            <div class="bar-track"><div class="bar-fill morning-fill" style="width: 42%;"></div></div>
-          </div>
-          <div class="bar-chart-row">
-            <div class="bar-label">
-              <span><i class="bi bi-sun me-1 text-primary"></i>Afternoon Shift (14:00 – 22:00)</span>
-              <strong>34,345 crates (35%)</strong>
-            </div>
-            <div class="bar-track"><div class="bar-fill afternoon-fill" style="width: 35%;"></div></div>
-          </div>
-          <div class="bar-chart-row">
-            <div class="bar-label">
-              <span><i class="bi bi-moon-stars me-1 text-indigo"></i>Night Shift (22:00 – 06:00)</span>
-              <strong>22,571 crates (23%)</strong>
-            </div>
-            <div class="bar-track"><div class="bar-fill night-fill" style="width: 23%;"></div></div>
+            <div class="bar-track"><div class="bar-fill" [ngClass]="s.fillClass" [style.width.%]="s.pct"></div></div>
           </div>
         </div>
 
-        <!-- Model Breakdown Pill Matrix -->
+        <!-- Model Breakdown Pill Matrix (Dynamic) -->
         <div class="product-share-matrix">
-          <div class="product-share-pill">
-            <span class="dot apple-dot"></span>
+          <div *ngFor="let m of modelShareDistribution; trackBy: trackById" class="product-share-pill">
+            <span class="dot" [ngClass]="m.dotClass"></span>
             <div class="ps-meta">
-              <span class="ps-name">Apple Crates</span>
-              <strong>44,158 <small class="text-muted">(45%)</small></strong>
-            </div>
-          </div>
-          <div class="product-share-pill">
-            <span class="dot mango-dot"></span>
-            <div class="ps-meta">
-              <span class="ps-name">Mango Crates</span>
-              <strong>24,532 <small class="text-muted">(25%)</small></strong>
-            </div>
-          </div>
-          <div class="product-share-pill">
-            <span class="dot tomato-dot"></span>
-            <div class="ps-meta">
-              <span class="ps-name">Tomato Crates</span>
-              <strong>19,626 <small class="text-muted">(20%)</small></strong>
-            </div>
-          </div>
-          <div class="product-share-pill">
-            <span class="dot universal-dot"></span>
-            <div class="ps-meta">
-              <span class="ps-name">Universal Crates</span>
-              <strong>9,815 <small class="text-muted">(10%)</small></strong>
+              <span class="ps-name">{{ m.name }}</span>
+              <strong>{{ formatIndianNumber(m.crates) }} <small class="text-muted">({{ m.pct }}%)</small></strong>
             </div>
           </div>
         </div>
@@ -899,7 +874,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of ppdList.slice(0, 15); trackBy: trackById">
+            <tr *ngFor="let p of filteredPpdList.slice(0, 15); trackBy: trackById">
               <td>{{ p.date | indianDate }}</td>
               <td><span class="shift-badge">{{ p.shift }}</span></td>
               <td><strong>{{ p.machine?.machineName || p.machineCode || 'IMM-01' }}</strong></td>
