@@ -434,7 +434,7 @@
         <thead>
           <tr>
             <th class="th-checkbox">
-              <input type="checkbox" [checked]="selectAllChecked" (change)="toggleSelectAll()" title="Select All Visible Rows">
+              <input type="checkbox" [checked]="isAllSelected()" (change)="toggleSelectAll()" title="Select All Visible Rows">
             </th>
             <th *ngIf="isColumnVisible('partyName')" class="th-party-name">COMPANY / PARTY NAME</th>
             <th *ngIf="isColumnVisible('partyType')" class="th-party-type">BUSINESS TYPE</th>
@@ -468,10 +468,10 @@
           </tr>
 
           <!-- Data Rows -->
-          <tr *ngFor="let party of pagedParties; trackBy: trackByPartyId" [class.row-selected]="selectedPartyIds[party.id]" class="enterprise-data-row">
+          <tr *ngFor="let party of pagedParties; trackBy: trackByPartyId" [class.row-selected]="isRowSelected(party.id)" class="enterprise-data-row">
             <!-- Checkbox -->
             <td class="td-checkbox">
-              <input type="checkbox" [checked]="selectedPartyIds[party.id]" (change)="toggleRowSelection(party.id)">
+              <input type="checkbox" [checked]="isRowSelected(party.id)" (change)="toggleRowSelection(party.id)">
             </td>
 
             <!-- Company Name -->

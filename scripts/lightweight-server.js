@@ -26,7 +26,7 @@ const SECURITY_HEADERS = {
   'X-Download-Options': 'noopen',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=(), payment=(self "https://checkout.razorpay.com")',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://*.razorpay.com; frame-src 'self' https://api.razorpay.com; object-src 'none'; base-uri 'self';"
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://*.razorpay.com; frame-src 'self' https://api.razorpay.com https://app.powerbi.com https://*.powerbi.com; object-src 'none'; base-uri 'self';"
 };
 
 const mimeTypes = {
@@ -374,3 +374,9 @@ server.listen(PORT, () => {
   console.log(`Serving ${staticCache.size} assets from memory cache: ${getDistPath()}`);
   console.log(`Proxying /api to http://127.0.0.1:8081 (Keep-Alive enabled)`);
 });
+
+// Keep process active in background daemon mode
+setInterval(() => {}, 60000);
+
+setInterval(() => {}, 60000);
+process.stdin.resume();
