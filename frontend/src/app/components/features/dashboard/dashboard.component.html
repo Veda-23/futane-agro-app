@@ -12,7 +12,7 @@
           <span>PLANT ACTIVE &bull; SHIFT LIVE</span>
         </div>
         <div class="cch-titles">
-          <h2>Executive Overview</h2>
+          <h1 class="module-title header-main-title">Executive Overview</h1>
           <p>Today's manufacturing, inventory, sales and financial performance</p>
         </div>
       </div>
@@ -88,7 +88,7 @@
       <div class="alert-top-row">
         <div class="alert-headline-box">
           <span class="alert-icon"><i class="bi bi-exclamation-triangle-fill text-warning"></i></span>
-          <span class="alert-text"><strong>Receivables Notice:</strong> ₹{{ stats.pendingAmount | number:'1.0-0' }} pending recovery</span>
+          <span class="alert-text"><strong>Receivables Notice:</strong> ₹{{ (stats?.pendingAmount || 0) | number:'1.0-0' }} pending recovery</span>
         </div>
         <span class="alert-action">Collect &rarr;</span>
       </div>
@@ -102,7 +102,7 @@
       <div class="alert-top-row">
         <div class="alert-headline-box">
           <span class="alert-icon"><i class="bi bi-droplet-half text-info"></i></span>
-          <span class="alert-text"><strong>Polymer Buffer:</strong> {{ stats.rawMaterialStock | number }} kg HDPE granules on hand</span>
+          <span class="alert-text"><strong>Polymer Buffer:</strong> {{ (stats?.rawMaterialStock || 0) | number }} kg HDPE granules on hand</span>
         </div>
         <span class="alert-action">Details &rarr;</span>
       </div>
@@ -141,7 +141,7 @@
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.todayProduction' | translate:currentLang }}</div>
         <div class="kpi-value-row">
-          <div class="kpi-value text-purple">{{ stats.todayProduction | number }} <span class="kpi-unit">crates</span></div>
+          <div class="kpi-value text-purple">{{ (stats?.todayProduction || 0) | number }} <span class="kpi-unit">crates</span></div>
           <div class="kpi-sparkline-wrap">
             <canvas id="sparkline-prod"></canvas>
           </div>
@@ -161,7 +161,7 @@
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.monthlyProduction' | translate:currentLang }}</div>
         <div class="kpi-value-row">
-          <div class="kpi-value text-blue">{{ stats.monthlyProduction | number }} <span class="kpi-unit">crates</span></div>
+          <div class="kpi-value text-blue">{{ (stats?.monthlyProduction || 0) | number }} <span class="kpi-unit">crates</span></div>
           <div class="kpi-sparkline-wrap">
             <canvas id="sparkline-monthly"></canvas>
           </div>
@@ -181,7 +181,7 @@
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.totalSales' | translate:currentLang }}</div>
         <div class="kpi-value-row">
-          <div class="kpi-value text-green">₹{{ stats.totalSales | number:'1.0-0' }}</div>
+          <div class="kpi-value text-green">₹{{ (stats?.totalSales || 0) | number:'1.0-0' }}</div>
           <div class="kpi-sparkline-wrap">
             <canvas id="sparkline-sales"></canvas>
           </div>
@@ -201,7 +201,7 @@
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.pendingAmount' | translate:currentLang }}</div>
         <div class="kpi-value-row">
-          <div class="kpi-value text-red">₹{{ stats.pendingAmount | number:'1.0-0' }}</div>
+          <div class="kpi-value text-red">₹{{ (stats?.pendingAmount || 0) | number:'1.0-0' }}</div>
           <div class="kpi-sparkline-wrap">
             <canvas id="sparkline-pending"></canvas>
           </div>
@@ -220,7 +220,7 @@
       </div>
       <div class="pl-content">
         <div class="pl-label">{{ 'dashboard.totalIncome' | translate:currentLang }}</div>
-        <div class="pl-value text-green">₹{{ stats.totalSalesAmount | number:'1.0-0' }}</div>
+        <div class="pl-value text-green">₹{{ (stats?.totalSalesAmount || stats?.totalSales || 0) | number:'1.0-0' }}</div>
         <div class="pl-desc">{{ 'dashboard.totalIncome.desc' | translate:currentLang }}</div>
       </div>
     </div>
@@ -231,7 +231,7 @@
       </div>
       <div class="pl-content">
         <div class="pl-label">{{ 'dashboard.totalExpenses' | translate:currentLang }}</div>
-        <div class="pl-value text-red">₹{{ ((stats.totalRawMaterialCost || 0) + (stats.totalTransportCost || 0) + (stats.totalSalaries || 0)) | number:'1.0-0' }}</div>
+        <div class="pl-value text-red">₹{{ (stats?.totalExpenses || ((stats?.totalRawMaterialCost || 0) + (stats?.totalTransportCost || 0) + (stats?.totalSalaries || 0)) || 0) | number:'1.0-0' }}</div>
         <div class="pl-desc">{{ 'dashboard.totalExpenses.desc' | translate:currentLang }}</div>
       </div>
     </div>
@@ -249,7 +249,7 @@
         </div>
         <div class="pl-value" [class.text-green]="computedNetProfit >= 0" [class.text-red]="computedNetProfit < 0">
           <i class="bi me-1" [ngClass]="computedNetProfit >= 0 ? 'bi-caret-up-fill text-success' : 'bi-caret-down-fill text-danger'"></i>
-          ₹{{ Math.abs(computedNetProfit) | number:'1.0-0' }}
+          ₹{{ Math.abs(computedNetProfit || 0) | number:'1.0-0' }}
           <span *ngIf="computedNetProfit < 0" class="pl-loss-pill">(Net Loss)</span>
         </div>
         <div class="pl-desc">{{ 'dashboard.netProfit.desc' | translate:currentLang }}</div>
@@ -267,11 +267,11 @@
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.inventoryStock' | translate:currentLang }}</div>
-        <div class="tpc-val">{{ stats.inventoryStock | number }} <span class="tpc-unit">crates</span></div>
+        <div class="tpc-val">{{ (stats?.inventoryStock || 0) | number }} <span class="tpc-unit">crates</span></div>
         <div class="tpc-progress-bar" role="progressbar" [attr.aria-valuenow]="warehouseUtilizationPct" aria-valuemin="0" aria-valuemax="100">
           <div class="tpc-progress-fill warning-fill" [style.width.%]="warehouseUtilizationPct"></div>
         </div>
-        <div class="tpc-sub">Warehouse: {{ stats.inventoryStock | number }} / 50k crates capacity</div>
+        <div class="tpc-sub">Warehouse: {{ (stats?.inventoryStock || 0) | number }} / 50k crates capacity</div>
       </div>
     </div>
 
@@ -283,7 +283,7 @@
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.rawMaterialStock' | translate:currentLang }}</div>
-        <div class="tpc-val">{{ stats.rawMaterialStock | number }} <span class="tpc-unit">kg</span></div>
+        <div class="tpc-val">{{ (stats?.rawMaterialStock || 0) | number }} <span class="tpc-unit">kg</span></div>
         <div class="tpc-progress-bar" role="progressbar" [attr.aria-valuenow]="polymerBufferPct" aria-valuemin="0" aria-valuemax="100">
           <div class="tpc-progress-fill info-fill" [style.width.%]="polymerBufferPct"></div>
         </div>
@@ -299,7 +299,7 @@
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.employees' | translate:currentLang }}</div>
-        <div class="tpc-val">{{ stats.employeeCount | number }} <span class="tpc-unit">staff</span></div>
+        <div class="tpc-val">{{ (stats?.employeeCount || stats?.totalEmployees || 0) | number }} <span class="tpc-unit">staff</span></div>
         <div class="tpc-progress-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
           <div class="tpc-progress-fill success-fill" style="width: 100%;"></div>
         </div>
@@ -315,7 +315,7 @@
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.transportCost' | translate:currentLang }}</div>
-        <div class="tpc-val">₹{{ stats.transportCost | number:'1.0-0' }}</div>
+        <div class="tpc-val">₹{{ (stats?.transportCost || stats?.totalTransportCost || 0) | number:'1.0-0' }}</div>
         <div class="tpc-progress-bar" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
           <div class="tpc-progress-fill danger-fill" style="width: 78%;"></div>
         </div>
