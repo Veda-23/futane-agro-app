@@ -19,7 +19,7 @@
           <i class="bi bi-bar-chart-line-fill"></i>
         </div>
         <div class="header-title-meta">
-          <h1 class="header-main-title">PowerBI Executive Analytics Suite</h1>
+          <h1 class="header-main-title">{{ 'analytics.title' | translate }}</h1>
           <div class="header-sub-row">
             <span class="header-desc-text">Real-time manufacturing KPIs, sales velocity, customer debtor aging &amp; plant OEE telemetry</span>
             <span class="header-badge-live">
@@ -56,6 +56,46 @@
         <i class="bi bi-speedometer2 me-1"></i>
         <span>Telemetry Cockpit</span>
         <span class="tab-badge primary-badge">Live</span>
+      </button>
+
+      <button type="button" 
+        class="subnav-tab-btn" 
+        [class.active]="activeViewMode === 'financial'"
+        (click)="switchViewMode('financial')"
+        id="btn-view-financial">
+        <i class="bi bi-graph-up-arrow me-1"></i>
+        <span>Financial &amp; Margin Velocity</span>
+        <span class="tab-badge success">₹58.4L</span>
+      </button>
+
+      <button type="button" 
+        class="subnav-tab-btn" 
+        [class.active]="activeViewMode === 'fleet'"
+        (click)="switchViewMode('fleet')"
+        id="btn-view-fleet">
+        <i class="bi bi-cpu me-1"></i>
+        <span>SCADA Machine Fleet</span>
+        <span class="tab-badge info">26 Units</span>
+      </button>
+
+      <button type="button" 
+        class="subnav-tab-btn" 
+        [class.active]="activeViewMode === 'inventory-flow'"
+        (click)="switchViewMode('inventory-flow')"
+        id="btn-view-inventory-flow">
+        <i class="bi bi-boxes me-1"></i>
+        <span>Supply Chain &amp; Silo Flow</span>
+        <span class="tab-badge warning">32.6T</span>
+      </button>
+
+      <button type="button" 
+        class="subnav-tab-btn" 
+        [class.active]="activeViewMode === 'customer-analytics'"
+        (click)="switchViewMode('customer-analytics')"
+        id="btn-view-customer-analytics">
+        <i class="bi bi-people me-1"></i>
+        <span>Customer &amp; Debtor Matrix</span>
+        <span class="tab-badge default">{{ topDebtors.length }}</span>
       </button>
 
       <button type="button" 
@@ -298,7 +338,7 @@
         </div>
 
         <div class="machine-fleet-grid">
-          <div *ngFor="let m of displayMachines; let i = index" class="machine-unit-card">
+          <div *ngFor="let m of displayMachines; let i = index; trackBy: trackById" class="machine-unit-card">
             <div class="muc-top">
               <span class="muc-code">{{ m.machineCode || ('IMM-' + (i < 9 ? '00' + (i+1) : '0' + (i+1))) }}</span>
               <span class="muc-status-dot online" title="Status: Running"></span>
@@ -330,7 +370,7 @@
         </div>
 
         <div class="debtor-ranking-list">
-          <div *ngFor="let debtor of topDebtors" class="debtor-rank-row">
+          <div *ngFor="let debtor of topDebtors; trackBy: trackById" class="debtor-rank-row">
             <div class="dr-info">
               <span class="dr-rank">{{ debtor.rank }}</span>
               <div class="dr-meta">
@@ -389,7 +429,357 @@
     </div>
   </div>
 
-  <!-- VIEW 2: REPORTS GRID MODE -->
+  
+  <!-- VIEW 2: FINANCIAL & MARGIN VELOCITY MODE -->
+  <div *ngIf="activeViewMode === 'financial'" class="fade-in financial-view-container">
+    <div class="powerbi-grid-2col">
+      <!-- Left: Crate Model Margins -->
+      <div class="powerbi-col">
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-success"><i class="bi bi-currency-rupee"></i></span>
+              <div>
+                <h4 class="visual-title">Crate Model Profitability &amp; Gross Margins</h4>
+                <span class="visual-sub">Unit economics, cost of goods sold (COGS) &amp; net contribution per model</span>
+              </div>
+            </div>
+            <span class="visual-badge success">Avg 30.1% Margin</span>
+          </div>
+
+          <div class="model-margins-grid">
+            <div *ngFor="let m of modelMargins; trackBy: trackById" class="margin-model-row">
+              <div class="mm-left">
+                <span class="mm-dot" [style.background-color]="m.color"></span>
+                <div>
+                  <strong class="mm-name">{{ m.model }}</strong>
+                  <span class="mm-sub">Units: {{ m.units | number }} • Selling: ₹{{ m.avgPrice }} • COGS: ₹{{ m.cogs }}</span>
+                </div>
+              </div>
+              <div class="mm-right text-end">
+                <span class="mm-pct text-success"><strong>{{ m.marginPct }}%</strong></span>
+                <span class="mm-profit text-muted">Contrib: ₹{{ (m.profit / 100000).toFixed(2) }}L</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Working Capital & Cash Conversion Cycle -->
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-primary"><i class="bi bi-cash-coin"></i></span>
+              <div>
+                <h4 class="visual-title">Working Capital &amp; Cash Flow Cycle</h4>
+                <span class="visual-sub">Plant operating cycle, vendor payable days &amp; debtor turnover</span>
+              </div>
+            </div>
+            <span class="visual-badge">28.4 Days Net Cycle</span>
+          </div>
+          <div class="capital-cycle-grid">
+            <div class="cycle-metric-box">
+              <span class="cmb-title">DSO (Debtor Days)</span>
+              <span class="cmb-val text-primary">34.2 Days</span>
+              <span class="cmb-sub text-success">-2.1d Improvement</span>
+            </div>
+            <div class="cycle-metric-box">
+              <span class="cmb-title">DIO (Inventory Days)</span>
+              <span class="cmb-val text-warning">22.8 Days</span>
+              <span class="cmb-sub text-muted">Optimal Raw Polymer</span>
+            </div>
+            <div class="cycle-metric-box">
+              <span class="cmb-title">DPO (Payable Days)</span>
+              <span class="cmb-val text-info">28.6 Days</span>
+              <span class="cmb-sub text-success">+3.4d Supplier Terms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Debtor Aging Waterfall -->
+      <div class="powerbi-col">
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-warning"><i class="bi bi-hourglass-split"></i></span>
+              <div>
+                <h4 class="visual-title">Accounts Receivable Debtor Aging Buckets</h4>
+                <span class="visual-sub">Dissection of ₹3,96,900 outstanding balances by credit duration</span>
+              </div>
+            </div>
+            <span class="visual-badge warning">₹3.97L Total</span>
+          </div>
+
+          <div class="aging-buckets-list">
+            <div *ngFor="let b of agingBuckets; trackBy: trackById" class="aging-bucket-item">
+              <div class="abi-top">
+                <span class="abi-label"><strong>{{ b.label }}</strong> <small class="text-muted">({{ b.range }})</small></span>
+                <span class="abi-amount font-tabular"><strong>₹{{ b.amount | number }}</strong> <span class="text-muted">({{ b.percent }}%)</span></span>
+              </div>
+              <div class="abi-track">
+                <div class="abi-fill" [ngClass]="b.badgeClass" [style.width.%]="b.percent"></div>
+              </div>
+              <div class="abi-bottom">
+                <span class="abi-chip" [ngClass]="b.badgeClass">{{ b.status }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Factory Cost Breakdown Pie -->
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-danger"><i class="bi bi-pie-chart-fill"></i></span>
+              <div>
+                <h4 class="visual-title">Factory Cost Elements (COGS Breakdown)</h4>
+                <span class="visual-sub">Polymer granules, electric power grid, operator payroll &amp; maintenance</span>
+              </div>
+            </div>
+            <span class="visual-badge">₹38.2L MTD</span>
+          </div>
+
+          <div class="cogs-elements-list">
+            <div class="cogs-item">
+              <div class="cogs-info">
+                <span><i class="bi bi-droplet-fill text-primary me-1"></i> Virgin Polymer Granules (HDPE/PP)</span>
+                <strong>61.5% (₹23.5L)</strong>
+              </div>
+              <div class="cogs-track"><div class="cogs-fill bg-primary" style="width: 61.5%;"></div></div>
+            </div>
+            <div class="cogs-item">
+              <div class="cogs-info">
+                <span><i class="bi bi-lightning-fill text-warning me-1"></i> High-Tension Electric Power (MSEDCL)</span>
+                <strong>18.2% (₹6.95L)</strong>
+              </div>
+              <div class="cogs-track"><div class="cogs-fill bg-warning" style="width: 18.2%;"></div></div>
+            </div>
+            <div class="cogs-item">
+              <div class="cogs-info">
+                <span><i class="bi bi-people-fill text-info me-1"></i> Technical Plant Operators &amp; Labor</span>
+                <strong>12.3% (₹4.70L)</strong>
+              </div>
+              <div class="cogs-track"><div class="cogs-fill bg-info" style="width: 12.3%;"></div></div>
+            </div>
+            <div class="cogs-item">
+              <div class="cogs-info">
+                <span><i class="bi bi-wrench-adjustable text-secondary me-1"></i> Mold Servicing, Lubrication &amp; Overheads</span>
+                <strong>8.0% (₹3.05L)</strong>
+              </div>
+              <div class="cogs-track"><div class="cogs-fill bg-secondary" style="width: 8.0%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: SCADA MACHINE FLEET TELEMETRY (26 UNITS) -->
+  <div *ngIf="activeViewMode === 'fleet'" class="fade-in fleet-view-container">
+    <div class="powerbi-visual-card">
+      <div class="visual-header">
+        <div class="visual-title-wrap">
+          <span class="visual-icon text-primary"><i class="bi bi-cpu-fill"></i></span>
+          <div>
+            <h4 class="visual-title">Factory Floor SCADA Fleet Telemetry (All 26 Injection Molding Lines)</h4>
+            <span class="visual-sub">Real-time industrial IoT telemetry, cycle time, mold temperature &amp; unit OEE</span>
+          </div>
+        </div>
+        <div class="fleet-summary-badges">
+          <span class="visual-badge success"><i class="bi bi-check-circle me-1"></i>24 Running</span>
+          <span class="visual-badge warning"><i class="bi bi-tools me-1"></i>2 Scheduled Maint</span>
+          <span class="visual-badge info"><i class="bi bi-activity me-1"></i>89.8% Fleet OEE</span>
+        </div>
+      </div>
+
+      <div class="scada-units-grid">
+        <div *ngFor="let m of allMachines26; trackBy: trackById" class="scada-unit-card" [class.is-maint]="m.status === 'Maintenance'">
+          <div class="suc-header">
+            <span class="suc-code">{{ m.code }}</span>
+            <span class="suc-status" [ngClass]="m.statusClass">{{ m.status }}</span>
+          </div>
+          <div class="suc-name">{{ m.name }}</div>
+          <div class="suc-specs">
+            <span class="spec-pill" title="Cycle Time"><i class="bi bi-stopwatch me-1"></i>{{ m.cycleTime }}s</span>
+            <span class="spec-pill" title="Barrel Temperature"><i class="bi bi-thermometer-half me-1"></i>{{ m.barrelTemp }}°C</span>
+            <span class="spec-pill" title="Hydraulic Pressure"><i class="bi bi-speedometer me-1"></i>{{ m.hydraulicPressure }} bar</span>
+          </div>
+          <div class="suc-oee-row">
+            <span class="suc-oee-label">OEE: <strong>{{ m.oee }}%</strong></span>
+            <div class="suc-oee-track"><div class="suc-oee-fill" [style.width.%]="m.oee"></div></div>
+          </div>
+          <div class="suc-operator text-muted">
+            <i class="bi bi-person me-1"></i>{{ m.operator }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: SUPPLY CHAIN & SILO INVENTORY -->
+  <div *ngIf="activeViewMode === 'inventory-flow'" class="fade-in inventory-view-container">
+    <div class="powerbi-grid-2col">
+      <!-- Left: Polymer Silos -->
+      <div class="powerbi-col">
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-primary"><i class="bi bi-database-fill"></i></span>
+              <div>
+                <h4 class="visual-title">Raw Polymer Silos &amp; Masterbatch Reserves</h4>
+                <span class="visual-sub">Live storage silo telemetry, bulk virgin granules &amp; daily factory burn-rate</span>
+              </div>
+            </div>
+            <span class="visual-badge">32,600 kg Total</span>
+          </div>
+
+          <div class="silo-cards-stack">
+            <div *ngFor="let s of siloInventory; trackBy: trackById" class="silo-monitor-card">
+              <div class="smc-top">
+                <span class="smc-code">{{ s.code }}</span>
+                <span class="smc-buffer text-success"><i class="bi bi-shield-check me-1"></i>{{ s.daysBuffer }} Days Buffer</span>
+              </div>
+              <strong class="smc-mat">{{ s.material }}</strong>
+              <div class="smc-qty-row">
+                <span>Stock: <strong>{{ s.currentKg | number }} kg</strong></span>
+                <span class="text-muted">Capacity: {{ s.capacityKg | number }} kg ({{ s.fillPct }}%)</span>
+              </div>
+              <div class="smc-track">
+                <div class="smc-fill" [style.background-color]="s.color" [style.width.%]="s.fillPct"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Warehouse & Finished Goods Utilization -->
+      <div class="powerbi-col">
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-success"><i class="bi bi-box-seam-fill"></i></span>
+              <div>
+                <h4 class="visual-title">Finished Goods Warehouse Capacity</h4>
+                <span class="visual-sub">Storage utilization across 4 automated pallet bays &amp; dispatch velocity</span>
+              </div>
+            </div>
+            <span class="visual-badge success">47,810 Crates Stored</span>
+          </div>
+
+          <div class="warehouse-utilization-card">
+            <div class="wh-stat-summary">
+              <div class="wh-box">
+                <span class="wh-label">Total Floor Capacity</span>
+                <span class="wh-num">85,000 Crates</span>
+              </div>
+              <div class="wh-box">
+                <span class="wh-label">Current Stored</span>
+                <span class="wh-num text-primary">47,810 Crates</span>
+              </div>
+              <div class="wh-box">
+                <span class="wh-label">Utilization Rate</span>
+                <span class="wh-num text-success">56.2%</span>
+              </div>
+            </div>
+
+            <div class="wh-aisles-grid">
+              <div class="wh-aisle-pill">
+                <strong>Aisle A (Apple Models)</strong>
+                <span>18,400 / 25,000 (73.6%)</span>
+                <div class="wh-bar"><div class="wh-bar-fill bg-danger" style="width: 73.6%;"></div></div>
+              </div>
+              <div class="wh-aisle-pill">
+                <strong>Aisle B (Mango Models)</strong>
+                <span>14,200 / 25,000 (56.8%)</span>
+                <div class="wh-bar"><div class="wh-bar-fill bg-warning" style="width: 56.8%;"></div></div>
+              </div>
+              <div class="wh-aisle-pill">
+                <strong>Aisle C (Tomato Models)</strong>
+                <span>9,800 / 20,000 (49.0%)</span>
+                <div class="wh-bar"><div class="wh-bar-fill bg-success" style="width: 49.0%;"></div></div>
+              </div>
+              <div class="wh-aisle-pill">
+                <strong>Aisle D (Universal Models)</strong>
+                <span>5,410 / 15,000 (36.1%)</span>
+                <div class="wh-bar"><div class="wh-bar-fill bg-indigo" style="width: 36.1%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 5: CUSTOMER & REGIONAL VELOCITY -->
+  <div *ngIf="activeViewMode === 'customer-analytics'" class="fade-in customer-view-container">
+    <div class="powerbi-grid-2col">
+      <!-- Left: Top Corporate Buyers -->
+      <div class="powerbi-col">
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-primary"><i class="bi bi-trophy-fill"></i></span>
+              <div>
+                <h4 class="visual-title">Corporate Buyer Volume &amp; Fulfillment Ranking</h4>
+                <span class="visual-sub">Top enterprise agricultural aggregators and retail cold chain accounts</span>
+              </div>
+            </div>
+            <span class="visual-badge">Top 5 Accounts</span>
+          </div>
+
+          <div class="debtor-ranking-list">
+            <div *ngFor="let d of topDebtors; trackBy: trackById" class="debtor-row">
+              <div class="debtor-rank">{{ d.rank }}</div>
+              <div class="debtor-info">
+                <div class="debtor-name">{{ d.name }}</div>
+                <div class="debtor-contact">{{ d.contact }}</div>
+              </div>
+              <div class="debtor-amount-col">
+                <div class="debtor-amount">{{ formatInr(d.amount) }}</div>
+                <div class="debtor-bar-track">
+                  <div class="debtor-bar-fill" [style.width.%]="d.percent"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Regional Distribution -->
+      <div class="powerbi-col">
+        <div class="powerbi-visual-card">
+          <div class="visual-header">
+            <div class="visual-title-wrap">
+              <span class="visual-icon text-info"><i class="bi bi-geo-alt-fill"></i></span>
+              <div>
+                <h4 class="visual-title">Regional Distribution &amp; OTIF Delivery Velocity</h4>
+                <span class="visual-sub">Dispatch geography, transit lead times and On-Time-In-Full (OTIF) rate</span>
+              </div>
+            </div>
+            <span class="visual-badge success">98.6% OTIF Avg</span>
+          </div>
+
+          <div class="regional-deliveries-list">
+            <div *ngFor="let r of regionalDeliveries; trackBy: trackById" class="regional-row">
+              <div class="rr-top">
+                <strong>{{ r.region }}</strong>
+                <span class="text-success"><strong>{{ r.otifPct }}% OTIF</strong></span>
+              </div>
+              <div class="rr-meta">
+                <span>Dispatched: <strong>{{ r.cratesDispatched | number }} crates</strong> ({{ r.share }}%)</span>
+                <span>Avg Lead Time: <strong>{{ r.leadTimeHours }}h</strong></span>
+              </div>
+              <div class="rr-track">
+                <div class="rr-fill bg-info" [style.width.%]="r.share"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 6: REPORTS GRID MODE -->
   <div *ngIf="activeViewMode === 'reports'" class="reports-section fade-in">
     <div class="reports-subnav">
       <div class="report-tabs">
@@ -456,7 +846,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let s of salesList.slice(0, 15)">
+            <tr *ngFor="let s of salesList.slice(0, 15); trackBy: trackById">
               <td>{{ s.billDate | indianDate }}</td>
               <td><span class="code-badge">{{ s.billNumber || ('INV-' + s.id) }}</span></td>
               <td><strong class="party-name">{{ s.party?.partyName || s.partyName || 'Customer' }}</strong></td>
@@ -509,7 +899,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of ppdList.slice(0, 15)">
+            <tr *ngFor="let p of ppdList.slice(0, 15); trackBy: trackById">
               <td>{{ p.date | indianDate }}</td>
               <td><span class="shift-badge">{{ p.shift }}</span></td>
               <td><strong>{{ p.machine?.machineName || p.machineCode || 'IMM-01' }}</strong></td>
@@ -554,7 +944,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let e of expensesList.slice(0, 15)">
+            <tr *ngFor="let e of expensesList.slice(0, 15); trackBy: trackById">
               <td>{{ e.date | indianDate }}</td>
               <td><span class="category-badge">{{ e.category }}</span></td>
               <td>{{ e.description || '-' }}</td>

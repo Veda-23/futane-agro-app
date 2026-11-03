@@ -53,7 +53,7 @@ export class AnalyticsComponent implements OnInit {
   analyticsShiftFilter: string = 'all'; // 'all', 'Morning Shift', 'Afternoon Shift', 'Night Shift'
 
   // View Mode
-  activeViewMode: 'cockpit' | 'reports' | 'embed' = 'cockpit';
+  activeViewMode: 'cockpit' | 'financial' | 'fleet' | 'inventory-flow' | 'customer-analytics' | 'reports' | 'embed' = 'cockpit';
   activeAnalyticsReport: 'sales' | 'production' | 'expenses' | 'pl' = 'sales';
 
   // Table Density Mode
@@ -217,8 +217,65 @@ export class AnalyticsComponent implements OnInit {
     return num.toLocaleString('en-IN');
   }
 
+
+  // --- Expanded BI Getters ---
+  get modelMargins(): any[] {
+    return [
+      { model: 'Apple Crates (14kg)', units: 44158, avgPrice: 380, cogs: 258, marginPct: 32.1, revenue: 16780040, profit: 5387276, color: '#ef4444' },
+      { model: 'Mango Crates (18kg)', units: 24532, avgPrice: 340, cogs: 244, marginPct: 28.2, revenue: 8340880, profit: 2355072, color: '#f59e0b' },
+      { model: 'Tomato Crates (22kg)', units: 19626, avgPrice: 290, cogs: 217, marginPct: 25.2, revenue: 5691540, profit: 1432698, color: '#10b981' },
+      { model: 'Universal Multi-Use', units: 9815, avgPrice: 420, cogs: 277, marginPct: 34.0, revenue: 4122300, profit: 1403545, color: '#6366f1' }
+    ];
+  }
+
+  get agingBuckets(): any[] {
+    return [
+      { label: '0 – 30 Days', range: 'Current / Due Soon', amount: 215400, percent: 54.3, badgeClass: 'positive', status: 'Healthy Flow' },
+      { label: '31 – 60 Days', range: 'Follow-Up Interval', amount: 112000, percent: 28.2, badgeClass: 'neutral', status: 'Routine Reminder' },
+      { label: '61 – 90 Days', range: 'Extended Credit', amount: 48500, percent: 12.2, badgeClass: 'warning', status: 'Escalation Notice' },
+      { label: '90+ Days', range: 'Critical Overdue', amount: 21000, percent: 5.3, badgeClass: 'danger', status: 'Director Intervention' }
+    ];
+  }
+
+  get allMachines26(): any[] {
+    return Array.from({ length: 26 }, (_, i) => {
+      const id = i + 1;
+      const isMaint = id === 7 || id === 19;
+      return {
+        id,
+        code: `IMM-${String(id).padStart(3, '0')}`,
+        name: `Line #${id} Windsor Sprint ${150 + ((id * 20) % 300)}T`,
+        status: isMaint ? 'Maintenance' : 'Running',
+        statusClass: isMaint ? 'warning' : 'online',
+        cycleTime: (22.5 + ((id * 0.7) % 4)).toFixed(1),
+        barrelTemp: 215 + (id % 12),
+        clampingForce: 150 + ((id * 20) % 300),
+        hydraulicPressure: 138 + (id % 14),
+        oee: (88 + ((id * 1.3) % 11)).toFixed(1),
+        operator: `Operator ${String.fromCharCode(65 + (id % 8))}. ${['Deshmukh', 'Patil', 'Jadhav', 'Shinde', 'Pawar'][id % 5]}`
+      };
+    });
+  }
+
+  get siloInventory(): any[] {
+    return [
+      { code: 'SILO-01', material: 'HDPE Injection Grade (Reliance Relene B56003)', capacityKg: 25000, currentKg: 18400, daysBuffer: 7.2, fillPct: 73.6, color: '#059669' },
+      { code: 'SILO-02', material: 'PP Copolymer (IOCL Propylene 1110MAS)', capacityKg: 25000, currentKg: 14200, daysBuffer: 5.5, fillPct: 56.8, color: '#0284c7' },
+      { code: 'SILO-03', material: 'HDPE Regrind / Recycled Polymer Blend', capacityKg: 15000, currentKg: 9800, daysBuffer: 6.0, fillPct: 65.3, color: '#8b5cf6' },
+      { code: 'SILO-04', material: 'Masterbatch Colorants & UV Stabilizers', capacityKg: 5000, currentKg: 2150, daysBuffer: 12.0, fillPct: 43.0, color: '#f59e0b' }
+    ];
+  }
+
+  get regionalDeliveries(): any[] {
+    return [
+      { region: 'Western Maharashtra (Pune, Baramati, Nashik)', share: 62, cratesDispatched: 58900, leadTimeHours: 3.2, otifPct: 99.1 },
+      { region: 'Gujarat Agro Corridor (Surat, Anand, Rajkot)', share: 24, cratesDispatched: 22800, leadTimeHours: 6.8, otifPct: 98.2 },
+      { region: 'Southern AP & Telangana (Hyderabad, Vijayawada)', share: 14, cratesDispatched: 13300, leadTimeHours: 11.4, otifPct: 97.5 }
+    ];
+  }
+
   // --- View Mode Controls ---
-  switchViewMode(mode: 'cockpit' | 'reports' | 'embed'): void {
+  switchViewMode(mode: 'cockpit' | 'financial' | 'fleet' | 'inventory-flow' | 'customer-analytics' | 'reports' | 'embed'): void {
     this.activeViewMode = mode;
   }
 
@@ -305,4 +362,9 @@ export class AnalyticsComponent implements OnInit {
     this.notificationService.info('Embed Reset', 'Cleared embed URL. Switched to native cockpit.');
     this.activeViewMode = 'cockpit';
   }
+
+  trackById(index: number, item: any): any {
+    return item?.id ?? item?.key ?? item?.code ?? item?.name ?? item?.userId ?? item?.date ?? index;
+  }
 }
+
