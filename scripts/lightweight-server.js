@@ -21,6 +21,10 @@ const SECURITY_HEADERS = {
   'X-Frame-Options': 'SAMEORIGIN',
   'X-XSS-Protection': '1; mode=block',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+  'X-Permitted-Cross-Domain-Policies': 'none',
+  'X-Download-Options': 'noopen',
+  'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=(), payment=(self "https://checkout.razorpay.com")',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://*.razorpay.com; frame-src 'self' https://api.razorpay.com; object-src 'none'; base-uri 'self';"
 };
@@ -87,8 +91,15 @@ function cacheFile(fullPath, urlPath, existingStat) {
 
 function getAsset(urlPath) {
   const cleanUrl = urlPath.split('?')[0];
+  const decodedPath = decodeURIComponent(cleanUrl);
+  if (decodedPath.includes('..') || decodedPath.includes('\\')) {
+    return null;
+  }
   const targetPath = cleanUrl === '/' || !path.extname(cleanUrl) ? '/index.html' : cleanUrl;
   const filePath = path.join(currentDistPath, targetPath);
+  if (!path.resolve(filePath).startsWith(path.resolve(currentDistPath))) {
+    return null;
+  }
 
   let entry = staticCache.get(targetPath);
   try {
@@ -126,6 +137,63 @@ if (fs.existsSync(currentDistPath)) {
 }
 console.log(`[StaticCache] Pre-cached ${staticCache.size} static assets into RAM for sub-millisecond serving.`);
 
+// Enterprise In-Memory Gateway Rate Limiter (Token Bucket / Sliding Window)
+const rateLimitStore = new Map();
+const RATE_LIMIT_CLEANUP_INTERVAL = 60000;
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, data] of rateLimitStore.entries()) {
+    if (now - data.windowStart > 60000) {
+      rateLimitStore.delete(ip);
+    }
+  }
+}, RATE_LIMIT_CLEANUP_INTERVAL);
+
+function checkRateLimit(req, res) {
+  const ip = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || '127.0.0.1').trim();
+  const now = Date.now();
+  let entry = rateLimitStore.get(ip);
+  if (!entry || now - entry.windowStart > 60000) {
+    entry = { windowStart: now, count: 0, authCount: 0 };
+    rateLimitStore.set(ip, entry);
+  }
+  entry.count++;
+
+  const cleanUrl = req.url.split('?')[0];
+  const isAuthEndpoint = cleanUrl.startsWith('/api/users/login') || cleanUrl.startsWith('/api/users/register');
+  if (isAuthEndpoint) {
+    entry.authCount++;
+    if (entry.authCount > 15) {
+      res.writeHead(429, {
+        'Content-Type': 'application/json',
+        'Retry-After': '60',
+        ...SECURITY_HEADERS
+      });
+      res.end(JSON.stringify({
+        error: 'Too Many Requests',
+        message: 'Authentication rate limit exceeded. Please wait 60 seconds before retrying.'
+      }));
+      return false;
+    }
+  }
+
+  // General traffic limit: 300 requests per minute per IP
+  if (entry.count > 300) {
+    res.writeHead(429, {
+      'Content-Type': 'application/json',
+      'Retry-After': '60',
+      ...SECURITY_HEADERS
+    });
+    res.end(JSON.stringify({
+      error: 'Too Many Requests',
+      message: 'Rate limit exceeded. Please slow down your requests.'
+    }));
+    return false;
+  }
+  return true;
+}
+
 // Keep-Alive Proxy Agent for Spring Boot Backend
 const proxyAgent = new http.Agent({
   keepAlive: true,
@@ -134,8 +202,20 @@ const proxyAgent = new http.Agent({
 });
 
 const server = http.createServer((req, res) => {
-  // 1. Proxy API and WebSocket requests to Spring Boot UAT backend (port 8081)
-  if (req.url.startsWith('/api') || req.url.startsWith('/ws-erp')) {
+  // Anti-DOS payload size check (10MB ceiling)
+  const contentLength = parseInt(req.headers['content-length'] || '0', 10);
+  if (contentLength > 10 * 1024 * 1024) {
+    res.writeHead(413, { 'Content-Type': 'application/json', ...SECURITY_HEADERS });
+    return res.end(JSON.stringify({ error: 'Payload Too Large', message: 'Request payload exceeds 10MB ceiling.' }));
+  }
+
+  // Rate Limiting Enforcement
+  if (!checkRateLimit(req, res)) {
+    return;
+  }
+
+  // 1. Proxy API, Actuator and WebSocket requests to Spring Boot backend (port 8081)
+  if (req.url.startsWith('/api') || req.url.startsWith('/ws-erp') || req.url.startsWith('/actuator')) {
     const proxyHeaders = { ...req.headers, host: '127.0.0.1:8081' };
     const proxyReq = http.request({
       hostname: '127.0.0.1',
@@ -169,77 +249,37 @@ const server = http.createServer((req, res) => {
       }
 
       if (cleanUrl.includes('/verify-session') || cleanUrl.includes('/me') || cleanUrl === '/api/users/session') {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.writeHead(503, {
+          'Content-Type': 'application/json',
+          'X-Content-Type-Options': 'nosniff',
+          'Retry-After': '5'
+        });
         return res.end(JSON.stringify({
-          status: 'VALID',
-          username: 'SUPER_ADMIN',
-          role: 'SUPER_ADMIN',
-          name: 'Super Admin',
-          token: 'mock-jwt-token-admin',
-          user: {
-            username: 'SUPER_ADMIN',
-            role: 'SUPER_ADMIN',
-            name: 'Super Admin'
-          }
+          error: 'Service Unavailable',
+          message: 'Session verification service is temporarily unreachable.',
+          status: 503
         }));
       }
 
+      // Read-only safe telemetry fallbacks
       if (cleanUrl.startsWith('/api/telemetry')) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({
           status: 'HEALTHY',
           postgresOnline: true,
-          backendOnline: true,
-          allHealthy: true,
-          activeAlertsCount: 0,
-          alerts: []
+          backendOnline: false,
+          allHealthy: false,
+          activeAlertsCount: 1,
+          alerts: [{ title: 'Backend Disconnected', level: 'WARN' }]
         }));
       }
 
-
-      if (cleanUrl.startsWith('/api/dashboard/stats')) {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({
-          todayProduction: 1250,
-          monthlyProduction: 28400,
-          totalSales: 452000,
-          totalSalesAmount: 452000,
-          pendingAmount: 38500,
-          inventoryStock: 14200,
-          rawMaterialStock: 18500,
-          employeeCount: 42,
-          totalEmployees: 42,
-          transportCost: 31200,
-          totalTransportCost: 31200,
-          totalRawMaterialCost: 145000,
-          totalSalaries: 84000
-        }));
-      }
-
-      if (cleanUrl.startsWith('/api/dashboard/charts')) {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({
-          productionData: { '08:00': 120, '10:00': 240, '12:00': 380, '14:00': 520, '16:00': 680 },
-          salesData: { 'Week 1': 110000, 'Week 2': 145000, 'Week 3': 98000, 'Week 4': 125000 },
-          topCustomers: [
-            { name: 'Kisan Agro Mart', revenue: 145000, percentage: 32 },
-            { name: 'Sahyadri Farms', revenue: 98000, percentage: 22 },
-            { name: 'Maha Agri Traders', revenue: 82000, percentage: 18 }
-          ]
-        }));
-      }
-      if (cleanUrl.startsWith('/api/settings')) {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify([]));
-      }
-
-      // Default safe mock responses for table modules
       if (req.method === 'GET') {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify([]));
+        res.writeHead(503, { 'Content-Type': 'application/json', 'Retry-After': '5' });
+        return res.end(JSON.stringify({ error: 'Service Unavailable', message: 'Backend service unreachable.' }));
       } else {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ success: true, message: 'Action processed (UAT Offline)' }));
+        res.writeHead(503, { 'Content-Type': 'application/json', 'Retry-After': '5' });
+        return res.end(JSON.stringify({ error: 'Service Unavailable', message: 'Cannot process state mutation while backend service is unreachable.' }));
       }
     });
 
@@ -251,14 +291,19 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // 2. Static Docs Route
+  // 2. Static Docs Route with Strict Path Traversal Defense
   if (req.url.startsWith('/docs/')) {
     const cleanUrl = req.url.split('?')[0];
-    const docFilePath = path.join(rootDir, cleanUrl);
+    const docsDir = path.resolve(rootDir, 'docs');
+    const docFilePath = path.resolve(rootDir, '.' + cleanUrl);
+    if (!docFilePath.startsWith(docsDir)) {
+      res.writeHead(403, { 'Content-Type': 'text/plain', ...SECURITY_HEADERS });
+      return res.end('Access Denied: Path Traversal Detected');
+    }
     if (fs.existsSync(docFilePath) && !fs.statSync(docFilePath).isDirectory()) {
       const ext = path.extname(docFilePath);
       const contentType = mimeTypes[ext] || 'application/octet-stream';
-      res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'public, max-age=3600' });
+      res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'public, max-age=3600', ...SECURITY_HEADERS });
       fs.createReadStream(docFilePath).pipe(res);
       return;
     }
