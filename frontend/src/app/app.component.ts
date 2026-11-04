@@ -686,7 +686,8 @@ export class AppComponent implements OnInit, OnDestroy {
             }
             this.resetIdleTimer();
             this.loadAllData();
-            this.cdr.detectChanges();
+            this.prewarmBackgroundTabs();
+                        this.cdr.detectChanges();
           } else {
             this.handleLogout();
             this.cdr.detectChanges();
@@ -1050,7 +1051,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.updateAccessibleTabs();
     this.resetIdleTimer();
     this.loadAllData();
-    this.logAudit("Logged in successfully");
+    this.prewarmBackgroundTabs();
+        this.logAudit("Logged in successfully");
 
     if (res.forcePasswordChange) {
       this.forcePasswordChangeMode = true;
@@ -1367,20 +1369,20 @@ export class AppComponent implements OnInit, OnDestroy {
   private prewarmBackgroundTabs() {
     if (!this.isAuthenticated) return;
     const warmTasks: (() => void)[] = [
-      () => this.apiService.getParties().subscribe({ next: list => { if (list) this.parties = list; } }),
-      () => this.apiService.getSales().subscribe({ next: list => { if (list) this.salesList = list; } }),
-      () => this.apiService.getPpd().subscribe({ next: list => { if (list) this.ppdList = list; } }),
-      () => this.apiService.getPpm().subscribe({ next: list => { if (list) this.ppmList = list; } }),
-      () => this.apiService.getPayments().subscribe({ next: list => { if (list) this.paymentsList = list; } }),
-      () => this.apiService.getVendors().subscribe({ next: list => { if (list) this.vendors = list; } }),
-      () => this.apiService.getRawMaterials().subscribe({ next: list => { if (list) this.rawMaterialsList = list; } }),
-      () => this.apiService.getEmployees().subscribe({ next: list => { if (list) this.employees = list; } }),
-      () => this.apiService.getInvoices().subscribe({ next: list => { if (list) this.invoicesList = list; } }),
-      () => this.apiService.getDispatches().subscribe({ next: list => { if (list) this.dispatchesList = list; } }),
-      () => this.apiService.getExpenses().subscribe({ next: list => { if (list) this.expensesList = list; } }),
-      () => this.apiService.getDrivers().subscribe({ next: list => { if (list) this.drivers = list; } }),
-      () => this.apiService.getSalaries().subscribe({ next: list => { if (list) this.salariesList = list; } }),
-      () => this.apiService.getBankTransactions().subscribe({ next: list => { if (list) this.bankTransactionsList = list; } })
+      () => this.apiService.getParties().subscribe({ next: list => { if (list) { this.parties = list; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getSales().subscribe({ next: list => { if (list) { this.salesList = list; this.loadedTabsSet.add('sales'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getPpd().subscribe({ next: list => { if (list) { this.ppdList = list; this.loadedTabsSet.add('production'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getPpm().subscribe({ next: list => { if (list) { this.ppmList = list; this.cdr.markForCheck(); } } }),
+      () => this.apiService.getPayments().subscribe({ next: list => { if (list) { this.paymentsList = list; this.loadedTabsSet.add('payments'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getVendors().subscribe({ next: list => { if (list) { this.vendors = list; this.loadedTabsSet.add('vendors'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getRawMaterials().subscribe({ next: list => { if (list) { this.rawMaterialsList = list; this.loadedTabsSet.add('raw-materials'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getEmployees().subscribe({ next: list => { if (list) { this.employees = list; this.loadedTabsSet.add('employees'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getInvoices().subscribe({ next: list => { if (list) { this.invoicesList = list; this.loadedTabsSet.add('invoices'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getDispatches().subscribe({ next: list => { if (list) { this.dispatchesList = list; this.loadedTabsSet.add('dispatch'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getExpenses().subscribe({ next: list => { if (list) { this.expensesList = list; this.loadedTabsSet.add('expenses'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getDrivers().subscribe({ next: list => { if (list) { this.drivers = list; this.loadedTabsSet.add('drivers'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getSalaries().subscribe({ next: list => { if (list) { this.salariesList = list; this.loadedTabsSet.add('salaries'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getBankTransactions().subscribe({ next: list => { if (list) { this.bankTransactionsList = list; this.loadedTabsSet.add('bank'); this.cdr.markForCheck(); } } })
     ];
 
     let taskIndex = 0;
@@ -1421,7 +1423,6 @@ export class AppComponent implements OnInit, OnDestroy {
       if (idx < tabsToPreload.length) {
         const tab = tabsToPreload[idx];
         this.renderedTabs[tab] = true;
-        this.loadedTabsSet.add(tab);
         idx++;
         this.cdr.detectChanges();
         if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
@@ -1450,16 +1451,16 @@ export class AppComponent implements OnInit, OnDestroy {
     
     switch (tab) {
       case 'parties':
-        this.apiService.getParties().subscribe({ next: list => this.parties = list });
+        this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'vendors':
-        this.apiService.getVendors().subscribe({ next: list => this.vendors = list });
+        this.apiService.getVendors().subscribe({ next: list => { this.vendors = list || []; this.loadedTabsSet.add('vendors'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'drivers':
-        this.apiService.getDrivers().subscribe({ next: list => this.drivers = list });
+        this.apiService.getDrivers().subscribe({ next: list => { this.drivers = list || []; this.loadedTabsSet.add('drivers'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'employees':
-        this.apiService.getEmployees().subscribe({ next: list => this.employees = list });
+        this.apiService.getEmployees().subscribe({ next: list => { this.employees = list || []; this.loadedTabsSet.add('employees'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'production':
       case 'monthly-production':
@@ -1471,7 +1472,7 @@ export class AppComponent implements OnInit, OnDestroy {
         break;
       case 'sales':
         this.apiService.getSales().subscribe({ next: list => this.salesList = list });
-        this.apiService.getParties().subscribe({ next: list => this.parties = list });
+        this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'payments':
         this.apiService.getPayments().subscribe({ next: list => this.paymentsList = list });
@@ -1479,15 +1480,15 @@ export class AppComponent implements OnInit, OnDestroy {
         break;
       case 'raw-materials':
         this.apiService.getRawMaterials().subscribe({ next: list => this.rawMaterialsList = list });
-        this.apiService.getVendors().subscribe({ next: list => this.vendors = list });
+        this.apiService.getVendors().subscribe({ next: list => { this.vendors = list || []; this.loadedTabsSet.add('vendors'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'transports':
         this.apiService.getTransports().subscribe({ next: list => this.transportsList = list });
-        this.apiService.getDrivers().subscribe({ next: list => this.drivers = list });
+        this.apiService.getDrivers().subscribe({ next: list => { this.drivers = list || []; this.loadedTabsSet.add('drivers'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'salaries':
         this.apiService.getSalaries().subscribe({ next: list => this.salariesList = list });
-        this.apiService.getEmployees().subscribe({ next: list => this.employees = list });
+        this.apiService.getEmployees().subscribe({ next: list => { this.employees = list || []; this.loadedTabsSet.add('employees'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'inventory':
         forkJoin({
@@ -1542,40 +1543,33 @@ export class AppComponent implements OnInit, OnDestroy {
         });
         break;
       case 'expenses':
-        this.apiService.getExpenses().subscribe({ next: list => this.expensesList = list });
+        this.apiService.getExpenses().subscribe({ next: list => { this.expensesList = list || []; this.loadedTabsSet.add('expenses'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'bank':
-        this.apiService.getBankTransactions().subscribe({ next: list => this.bankTransactionsList = list });
+        this.apiService.getBankTransactions().subscribe({ next: list => { this.bankTransactionsList = list || []; this.loadedTabsSet.add('bank'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'invoices':
       case 'billinghub':
         this.apiService.getInvoices().subscribe({ next: list => this.invoicesList = list });
         this.apiService.getSales().subscribe({ next: list => this.salesList = list });
-        this.apiService.getParties().subscribe({ next: list => this.parties = list });
+        this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'reports':
         this.apiService.getInvoices().subscribe({ next: list => this.invoicesList = list });
         this.apiService.getSales().subscribe({ next: list => this.salesList = list });
         this.apiService.getPpd().subscribe({ next: list => this.ppdList = list });
         this.apiService.getPayments().subscribe({ next: list => this.paymentsList = list });
-        this.apiService.getExpenses().subscribe({ next: list => this.expensesList = list });
+        this.apiService.getExpenses().subscribe({ next: list => { this.expensesList = list || []; this.loadedTabsSet.add('expenses'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         this.apiService.getSalaries().subscribe({ next: list => this.salariesList = list });
         break;
       case 'analytics':
-        this.apiService.getSettings().subscribe({
-          next: (list: any[]) => {
-            const biSetting = list ? list.find((s: any) => s.settingKey === 'powerbi_embed_url') : null;
-            const defaultUrl = (environment as any).grafanaUrl || 'http://localhost:3000/d/ffr4fw1rmgr9cb/system-and-infra?orgId=1&kiosk=tv&refresh=10s';
-            const targetUrl = (biSetting && biSetting.settingValue && this.isSafeIframeUrl(biSetting.settingValue))
-              ? biSetting.settingValue
-              : defaultUrl;
-            this.grafanaEmbedUrl = this.isSafeIframeUrl(targetUrl) ? this.sanitizer.bypassSecurityTrustResourceUrl(targetUrl) : null;
-          },
-          error: () => {
-            const defaultUrl = (environment as any).grafanaUrl || 'http://localhost:3000/d/ffr4fw1rmgr9cb/system-and-infra?orgId=1&kiosk=tv&refresh=10s';
-            this.grafanaEmbedUrl = this.isSafeIframeUrl(defaultUrl) ? this.sanitizer.bypassSecurityTrustResourceUrl(defaultUrl) : null;
-          }
-        });
+        this.apiService.getSales().subscribe({ next: list => { if (list) this.salesList = list; this.cdr.markForCheck(); } });
+        this.apiService.getPpd().subscribe({ next: list => { if (list) this.ppdList = list; this.cdr.markForCheck(); } });
+        this.apiService.getMachines().subscribe({ next: list => { if (list) this.machinesList = list; this.cdr.markForCheck(); } });
+        this.apiService.getExpenses().subscribe({ next: list => { if (list) this.expensesList = list; this.cdr.markForCheck(); } });
+        this.apiService.getStats().subscribe({ next: res => { if (res) this.stats = { ...this.stats, ...res }; this.cdr.markForCheck(); } });
+        this.loadedTabsSet.add('analytics');
+        this.cdr.detectChanges();
         break;
       case 'settings':
         if (this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
@@ -1717,11 +1711,8 @@ export class AppComponent implements OnInit, OnDestroy {
       if (tab === 'reports') {
         this.runReport();
       }
-      // Instant Switching (Flipkart/Amazon style): Only fetch if never loaded before in this session
-      if (!this.loadedTabsSet.has(tab)) {
-        this.loadedTabsSet.add(tab);
-        this.loadDataForTab(tab);
-      }
+      // Instant Switching (Flipkart/Amazon style): Always load via ApiService SWR cache (0ms)
+      this.loadDataForTab(tab);
       
       // Auto-collapse navigation sidebar on mobile/tablet screens after tab selection
       if (window.innerWidth <= 1024) {
@@ -2340,9 +2331,9 @@ export class AppComponent implements OnInit, OnDestroy {
       html: `
         <div style="text-align: left; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #ffffff; border-radius: 12px; padding: 4px 6px; color: #0f172a;">
           <!-- Voucher Header -->
-          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0B47D4; padding-bottom: 12px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #065F46; padding-bottom: 12px; margin-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0B47D4 0%, #0066FF 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
+              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
                 <i class="bi bi-receipt-cutoff"></i>
               </div>
               <div>
@@ -2350,14 +2341,14 @@ export class AppComponent implements OnInit, OnDestroy {
                 <div style="font-size: 11px; color: #64748b; font-weight: 500;">Fruit Crate Moulding & Commercial Division</div>
               </div>
             </div>
-            <span style="background: rgba(11, 71, 212, 0.08); color: #0B47D4; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
+            <span style="background: rgba(6, 95, 70, 0.25); color: #065F46; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
           </div>
 
           <!-- Metadata Grid -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 12px; margin-bottom: 14px;">
             <div><span style="color: #64748b; font-size: 11px;">Receipt Number:</span><br><strong style="color: #0f172a; font-family: monospace; font-size: 12.5px;">RZP-${paymentId}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Date & Time:</span><br><strong style="color: #0f172a;">${dateFormatted}</strong></div>
-            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #0B47D4; font-family: monospace;">#${invoiceNum}</strong></div>
+            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #065F46; font-family: monospace;">#${invoiceNum}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Customer / Party:</span><br><strong style="color: #0f172a;">${sale.party?.partyName || 'Valued Customer'}</strong></div>
             <div style="grid-column: span 2;"><span style="color: #64748b; font-size: 11px;">Ordered Items:</span><br><strong style="color: #334155;">${sale.quantity || 0} units • ${sale.crateType || 'Agricultural Crates'}</strong></div>
           </div>
@@ -2392,7 +2383,7 @@ export class AppComponent implements OnInit, OnDestroy {
       cancelButtonText: 'Close',
       cancelButtonColor: '#94a3b8',
       confirmButtonText: '<i class="bi bi-printer-fill me-1"></i> Print Voucher',
-      confirmButtonColor: '#0B47D4',
+      confirmButtonColor: '#065F46',
       width: '540px',
       customClass: {
         popup: 'futane-dialog-popup futane-receipt-popup'

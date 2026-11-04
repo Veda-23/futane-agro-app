@@ -53,9 +53,10 @@
 
     <div class="content-body animated-fade">
       <!-- 1. Dashboard Tab -->
-      @if (activeTab === 'dashboard') {
+      @if (renderedTabs['dashboard']) {
         <app-dashboard
-          class="tab-active-view"
+          [hidden]="activeTab !== 'dashboard'"
+          [class.tab-active-view]="activeTab === 'dashboard'"
           [currentLang]="currentLang"
           [loggedInUser]="loggedInUser"
           (onNavigateTab)="switchTab($event)">
@@ -63,10 +64,11 @@
       }
 
       <!-- 2 & 3. Production Tabs (Daily & Monthly) -->
-      @defer (when activeTab === 'production' || activeTab === 'monthly-production') {
-        @if (activeTab === 'production' || activeTab === 'monthly-production') {
+      @defer (on idle; when renderedTabs['production'] || renderedTabs['monthly-production']) {
+        @if (renderedTabs['production'] || renderedTabs['monthly-production']) {
           <app-production
-            class="tab-active-view"
+            [hidden]="activeTab !== 'production' && activeTab !== 'monthly-production'"
+            [class.tab-active-view]="activeTab === 'production' || activeTab === 'monthly-production'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -87,10 +89,11 @@
       }
 
       <!-- 4. Party Tab -->
-      @defer (when activeTab === 'parties') {
-        @if (activeTab === 'parties') {
+      @defer (on idle; when renderedTabs['parties']) {
+        @if (renderedTabs['parties']) {
           <app-party
-            class="tab-active-view"
+            [hidden]="activeTab !== 'parties'"
+            [class.tab-active-view]="activeTab === 'parties'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -100,10 +103,11 @@
       }
 
       <!-- 5. Sales Entry Component -->
-      @defer (when activeTab === 'sales') {
-        @if (activeTab === 'sales') {
+      @defer (on idle; when renderedTabs['sales']) {
+        @if (renderedTabs['sales']) {
           <app-sales
-            class="tab-active-view"
+            [hidden]="activeTab !== 'sales'"
+            [class.tab-active-view]="activeTab === 'sales'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -113,10 +117,11 @@
       }
 
       <!-- 6. Customer Receipts & Payment Collections -->
-      @defer (when activeTab === 'payments') {
-        @if (activeTab === 'payments') {
+      @defer (on idle; when renderedTabs['payments']) {
+        @if (renderedTabs['payments']) {
           <app-payments
-            class="tab-active-view"
+            [hidden]="activeTab !== 'payments'"
+            [class.tab-active-view]="activeTab === 'payments'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -126,10 +131,11 @@
       }
 
       <!-- 7. Polymer Raw Materials & PP Granules Inventory -->
-      @defer (when activeTab === 'raw-materials') {
-        @if (activeTab === 'raw-materials') {
+      @defer (on idle; when renderedTabs['raw-materials']) {
+        @if (renderedTabs['raw-materials']) {
           <app-raw-materials
-            class="tab-active-view"
+            [hidden]="activeTab !== 'raw-materials'"
+            [class.tab-active-view]="activeTab === 'raw-materials'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -139,10 +145,11 @@
       }
 
       <!-- 8. Polymer Suppliers & Vendor Directory Tab -->
-      @defer (when activeTab === 'vendors') {
-        @if (activeTab === 'vendors') {
+      @defer (on idle; when renderedTabs['vendors']) {
+        @if (renderedTabs['vendors']) {
           <app-vendors
-            class="tab-active-view"
+            [hidden]="activeTab !== 'vendors'"
+            [class.tab-active-view]="activeTab === 'vendors'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -152,10 +159,11 @@
       }
 
       <!-- 9. Finished Goods & Crate Warehouse Inventory -->
-      @defer (when activeTab === 'inventory') {
-        @if (activeTab === 'inventory') {
+      @defer (on idle; when renderedTabs['inventory']) {
+        @if (renderedTabs['inventory']) {
           <app-inventory
-            class="tab-active-view"
+            [hidden]="activeTab !== 'inventory'"
+            [class.tab-active-view]="activeTab === 'inventory'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -165,10 +173,11 @@
       }
 
       <!-- 10. Employees Directory & Workforce Management -->
-      @defer (when activeTab === 'employees') {
-        @if (activeTab === 'employees') {
+      @defer (on idle; when renderedTabs['employees']) {
+        @if (renderedTabs['employees']) {
           <app-employees
-            class="tab-active-view"
+            [hidden]="activeTab !== 'employees'"
+            [class.tab-active-view]="activeTab === 'employees'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -178,10 +187,11 @@
       }
 
       <!-- 11. Salaries & Payroll Registry -->
-      @defer (when activeTab === 'salaries') {
-        @if (activeTab === 'salaries') {
+      @defer (on idle; when renderedTabs['salaries']) {
+        @if (renderedTabs['salaries']) {
           <app-salaries
-            class="tab-active-view"
+            [hidden]="activeTab !== 'salaries'"
+            [class.tab-active-view]="activeTab === 'salaries'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -191,10 +201,11 @@
       }
 
       <!-- 12. Transport & Logistics Management -->
-      @defer (when activeTab === 'transports') {
-        @if (activeTab === 'transports') {
+      @defer (on idle; when renderedTabs['transports']) {
+        @if (renderedTabs['transports']) {
           <app-transports
-            class="tab-active-view"
+            [hidden]="activeTab !== 'transports'"
+            [class.tab-active-view]="activeTab === 'transports'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -204,10 +215,11 @@
       }
 
       <!-- 13. Driver Directory & Fleet Personnel -->
-      @defer (when activeTab === 'drivers') {
-        @if (activeTab === 'drivers') {
+      @defer (on idle; when renderedTabs['drivers']) {
+        @if (renderedTabs['drivers']) {
           <app-drivers
-            class="tab-active-view"
+            [hidden]="activeTab !== 'drivers'"
+            [class.tab-active-view]="activeTab === 'drivers'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -218,10 +230,11 @@
       }
 
       <!-- 14. Invoice Generation Tab -->
-      @defer (when activeTab === 'invoices') {
-        @if (activeTab === 'invoices') {
+      @defer (on idle; when renderedTabs['invoices']) {
+        @if (renderedTabs['invoices']) {
           <app-invoices
-            class="tab-active-view"
+            [hidden]="activeTab !== 'invoices'"
+            [class.tab-active-view]="activeTab === 'invoices'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -231,10 +244,11 @@
       }
 
       <!-- 14b. Billing Hub & Document Center -->
-      @defer (when activeTab === 'billinghub') {
-        @if (activeTab === 'billinghub') {
+      @defer (on idle; when renderedTabs['billinghub']) {
+        @if (renderedTabs['billinghub']) {
           <app-billing-hub
-            class="tab-active-view"
+            [hidden]="activeTab !== 'billinghub'"
+            [class.tab-active-view]="activeTab === 'billinghub'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -250,10 +264,11 @@
       }
 
       <!-- 15. Reports Tab -->
-      @defer (when activeTab === 'reports') {
-        @if (activeTab === 'reports') {
+      @defer (on idle; when renderedTabs['reports']) {
+        @if (renderedTabs['reports']) {
           <app-reports
-            class="tab-active-view"
+            [hidden]="activeTab !== 'reports'"
+            [class.tab-active-view]="activeTab === 'reports'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [parties]="parties"
@@ -269,10 +284,11 @@
       }
 
       <!-- 17. Machines & Factory Assets Registry -->
-      @defer (when activeTab === 'machines') {
-        @if (activeTab === 'machines') {
+      @defer (on idle; when renderedTabs['machines']) {
+        @if (renderedTabs['machines']) {
           <app-machines
-            class="tab-active-view"
+            [hidden]="activeTab !== 'machines'"
+            [class.tab-active-view]="activeTab === 'machines'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -282,10 +298,11 @@
       }
 
       <!-- 18. Logistics & Dispatch Registry Tab -->
-      @defer (when activeTab === 'dispatch') {
-        @if (activeTab === 'dispatch') {
+      @defer (on idle; when renderedTabs['dispatch']) {
+        @if (renderedTabs['dispatch']) {
           <app-dispatch
-            class="tab-active-view"
+            [hidden]="activeTab !== 'dispatch'"
+            [class.tab-active-view]="activeTab === 'dispatch'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -297,10 +314,11 @@
       }
 
       <!-- 19. Expenses Registry & Cost Center Tab -->
-      @defer (when activeTab === 'expenses') {
-        @if (activeTab === 'expenses') {
+      @defer (on idle; when renderedTabs['expenses']) {
+        @if (renderedTabs['expenses']) {
           <app-expenses
-            class="tab-active-view"
+            [hidden]="activeTab !== 'expenses'"
+            [class.tab-active-view]="activeTab === 'expenses'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser">
@@ -309,10 +327,11 @@
       }
 
       <!-- 20. Bank & Cash Reconciliation Ledger Tab -->
-      @defer (when activeTab === 'bank') {
-        @if (activeTab === 'bank') {
+      @defer (on idle; when renderedTabs['bank']) {
+        @if (renderedTabs['bank']) {
           <app-bank
-            class="tab-active-view"
+            [hidden]="activeTab !== 'bank'"
+            [class.tab-active-view]="activeTab === 'bank'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser">
@@ -321,10 +340,11 @@
       }
 
       <!-- 21. Real Power BI–Style Executive Business Intelligence Suite -->
-      @defer (when activeTab === 'analytics') {
-        @if (activeTab === 'analytics') {
+      @defer (on idle; when renderedTabs['analytics']) {
+        @if (renderedTabs['analytics']) {
           <app-analytics
-            class="tab-active-view"
+            [hidden]="activeTab !== 'analytics'"
+            [class.tab-active-view]="activeTab === 'analytics'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -340,10 +360,11 @@
       }
 
       <!-- 16. Security Audit Logs & Activity Trail (SUPER_ADMIN ONLY) -->
-      @defer (when activeTab === 'audit-logs' && isSuperAdmin) {
-        @if (activeTab === 'audit-logs' && isSuperAdmin) {
+      @defer (on idle; when renderedTabs['audit-logs'] && isSuperAdmin) {
+        @if (renderedTabs['audit-logs'] && isSuperAdmin) {
           <app-audit-logs
-            class="tab-active-view"
+            [hidden]="activeTab !== 'audit-logs'"
+            [class.tab-active-view]="activeTab === 'audit-logs'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser">
@@ -352,10 +373,11 @@
       }
 
       <!-- 23. Super Admin & Settings Control Center (SUPER_ADMIN ONLY) -->
-      @defer (when activeTab === 'settings' && isSuperAdmin) {
-        @if (activeTab === 'settings' && isSuperAdmin) {
+      @defer (on idle; when renderedTabs['settings'] && isSuperAdmin) {
+        @if (renderedTabs['settings'] && isSuperAdmin) {
           <app-settings
-            class="tab-active-view"
+            [hidden]="activeTab !== 'settings'"
+            [class.tab-active-view]="activeTab === 'settings'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"

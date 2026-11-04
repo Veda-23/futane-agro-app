@@ -117,12 +117,7 @@
 }
 
 /* Fluid, high-performance tab-change entrance animation without trapping fixed modals */
-.tab-active-view {
-  display: block !important;
-  transform: translateZ(0);
-  will-change: opacity;
-  animation: tabSmoothTransition 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
+
 
 @keyframes tabSmoothTransition {
   0% {
@@ -134,8 +129,17 @@
 }
 
 /* Non-active tab views remain hidden with zero layout recalculation */
+[hidden],
+.content-body > [hidden],
 .content-body > *:not(.tab-active-view):not(.tab-loading-state) {
   display: none !important;
+}
+
+.tab-active-view:not([hidden]) {
+  display: block !important;
+  transform: translateZ(0);
+  will-change: opacity;
+  animation: tabSmoothTransition 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (max-width: 1024px) {
