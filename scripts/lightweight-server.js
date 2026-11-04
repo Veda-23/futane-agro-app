@@ -26,7 +26,7 @@ const SECURITY_HEADERS = {
   'X-Download-Options': 'noopen',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=(), payment=(self "https://checkout.razorpay.com")',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://*.razorpay.com; frame-src 'self' https://api.razorpay.com https://app.powerbi.com https://*.powerbi.com; object-src 'none'; base-uri 'self';"
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://cdn.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://*.razorpay.com; frame-src 'self' https://api.razorpay.com https://app.powerbi.com https://*.powerbi.com; object-src 'none'; base-uri 'self';"
 };
 
 const mimeTypes = {
@@ -225,8 +225,18 @@ const server = http.createServer((req, res) => {
       headers: proxyHeaders,
       agent: proxyAgent
     }, (proxyRes) => {
+      proxyRes.on('error', () => {
+        if (!res.writableEnded) res.end();
+      });
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       proxyRes.pipe(res);
+    });
+
+    req.on('error', () => {
+      proxyReq.destroy();
+    });
+    res.on('error', () => {
+      proxyReq.destroy();
     });
 
     proxyReq.on('error', (err) => {
@@ -361,22 +371,49 @@ server.on('error', (err) => {
   console.error('Server error:', err);
 });
 
+server.on('clientError', (err, socket) => {
+  if (err.code === 'ECONNRESET' || !socket.writable) return;
+  socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');
+});
+
 process.on('uncaughtException', (err) => {
+  if (err && (err.code === 'EPIPE' || err.code === 'ECONNRESET' || err.code === 'ERR_STREAM_PREMATURE_CLOSE')) return;
   console.error('Uncaught Exception:', err);
 });
 
 process.on('unhandledRejection', (reason, promise) => {
+  if (reason && (reason.code === 'EPIPE' || reason.code === 'ECONNRESET' || reason.code === 'ERR_STREAM_PREMATURE_CLOSE')) return;
   console.error('Unhandled Rejection:', reason);
 });
 
-server.listen(PORT, () => {
+if (process.stdout && process.stdout.on) {
+  process.stdout.on('error', (err) => {
+    if (err && (err.code === 'EPIPE' || err.code === 'ECONNRESET')) return;
+  });
+}
+if (process.stderr && process.stderr.on) {
+  process.stderr.on('error', (err) => {
+    if (err && (err.code === 'EPIPE' || err.code === 'ECONNRESET')) return;
+  });
+}
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.log(`Port ${PORT} in TIME_WAIT / in use, retrying in 2 seconds...`);
+    setTimeout(() => {
+      server.close();
+      server.listen(PORT, '127.0.0.1');
+    }, 2000);
+  } else {
+    console.error('Server error:', err);
+  }
+});
+
+server.listen(PORT, '127.0.0.1', () => {
   console.log(`Futane Agro ERP Ultra-Fast Frontend serving at http://127.0.0.1:${PORT} (and http://localhost:${PORT})`);
   console.log(`Serving ${staticCache.size} assets from memory cache: ${getDistPath()}`);
   console.log(`Proxying /api to http://127.0.0.1:8081 (Keep-Alive enabled)`);
 });
 
-// Keep process active in background daemon mode
-setInterval(() => {}, 60000);
-
-setInterval(() => {}, 60000);
-process.stdin.resume();
+// Keep process active indefinitely in background daemon mode
+setInterval(() => {}, 1000 * 60 * 60);

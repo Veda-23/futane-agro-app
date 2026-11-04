@@ -93,11 +93,57 @@ export class ApiService {
    * @param ttl          Time-to-live in milliseconds (defaults to 5 minutes).
    * @returns RxJS Observable delivering the typed payload.
    */
+
+  private getStorageCache(url: string, ttl: number): any {
+    try {
+      const raw = sessionStorage.getItem('swr_' + url);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.timestamp < ttl) {
+          return parsed.data;
+        }
+      }
+    } catch {}
+    return null;
+  }
+
+  private setStorageCache(url: string, data: any): void {
+    try {
+      sessionStorage.setItem('swr_' + url, JSON.stringify({ data, timestamp: Date.now() }));
+    } catch {}
+  }
+
+  private backgroundRevalidate(url: string): void {
+    if (this.inFlightRequests.has(url)) return;
+    const req$ = this.http.get(url).pipe(
+      this.retryPolicy(1),
+      tap({
+        next: (data) => {
+          this.dataCache.set(url, { data, timestamp: Date.now() });
+          this.setStorageCache(url, data);
+        },
+        complete: () => this.inFlightRequests.delete(url),
+        error: () => this.inFlightRequests.delete(url)
+      })
+    );
+    this.inFlightRequests.set(url, req$);
+    req$.subscribe({ error: () => {} });
+  }
+
   public getCachedOrFetch<T = any>(url: string, forceRefresh: boolean = false, ttl: number = this.DEFAULT_CACHE_TTL): Observable<T> {
     const cached = this.dataCache.get(url);
     const now = Date.now();
     if (!forceRefresh && cached && (now - cached.timestamp < ttl)) {
       return of(cached.data as T);
+    }
+
+    if (!forceRefresh && !cached) {
+      const stored = this.getStorageCache(url, ttl);
+      if (stored) {
+        this.dataCache.set(url, { data: stored, timestamp: now });
+        this.backgroundRevalidate(url);
+        return of(stored as T);
+      }
     }
 
     if (this.inFlightRequests.has(url)) {
@@ -109,6 +155,7 @@ export class ApiService {
       tap({
         next: (data) => {
           this.dataCache.set(url, { data, timestamp: Date.now() });
+          this.setStorageCache(url, data);
         },
         complete: () => {
           this.inFlightRequests.delete(url);
@@ -150,6 +197,14 @@ export class ApiService {
         this.inFlightRequests.delete(key);
       }
     }
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith('swr_') && k.includes(urlKeyOrPrefix)) {
+          sessionStorage.removeItem(k);
+        }
+      }
+    } catch {}
   }
 
   /** Manually caches pre-fetched data for a URL. */
