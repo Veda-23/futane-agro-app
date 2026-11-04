@@ -32,6 +32,11 @@ export class SidebarComponent implements OnInit {
   @Output() onToggleSidebar = new EventEmitter<void>();
   @Output() onToggleCollapse = new EventEmitter<void>();
   @Output() onSwitchTab = new EventEmitter<string>();
+  @Output() onPrefetchTab = new EventEmitter<string>();
+
+  prefetchTab(tab: string) {
+    this.onPrefetchTab.emit(tab);
+  }
 
   get isSuperAdmin(): boolean {
     const role = (this.loggedInUser?.role || '').toUpperCase();
