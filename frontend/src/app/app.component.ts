@@ -687,7 +687,8 @@ export class AppComponent implements OnInit, OnDestroy {
             this.resetIdleTimer();
             this.loadAllData();
             this.prewarmBackgroundTabs();
-                        this.cdr.detectChanges();
+            this.preloadTabsProgressively();
+            this.cdr.detectChanges();
           } else {
             this.handleLogout();
             this.cdr.detectChanges();
@@ -1052,7 +1053,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.resetIdleTimer();
     this.loadAllData();
     this.prewarmBackgroundTabs();
-        this.logAudit("Logged in successfully");
+    this.preloadTabsProgressively();
+    this.logAudit("Logged in successfully");
 
     if (res.forcePasswordChange) {
       this.forcePasswordChangeMode = true;
