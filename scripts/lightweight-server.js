@@ -152,6 +152,8 @@ setInterval(() => {
 
 function checkRateLimit(req, res) {
   const ip = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || '127.0.0.1').trim();
+  const isLoopback = ip === '127.0.0.1' || ip === '::1' || ip === 'localhost' || ip === '::ffff:127.0.0.1';
+  
   const now = Date.now();
   let entry = rateLimitStore.get(ip);
   if (!entry || now - entry.windowStart > 60000) {
@@ -162,9 +164,9 @@ function checkRateLimit(req, res) {
 
   const cleanUrl = req.url.split('?')[0];
   const isAuthEndpoint = cleanUrl.startsWith('/api/users/login') || cleanUrl.startsWith('/api/users/register');
-  if (isAuthEndpoint) {
+  if (isAuthEndpoint && !isLoopback) {
     entry.authCount++;
-    if (entry.authCount > 15) {
+    if (entry.authCount > 30) {
       res.writeHead(429, {
         'Content-Type': 'application/json',
         'Retry-After': '60',
@@ -178,8 +180,9 @@ function checkRateLimit(req, res) {
     }
   }
 
-  // General traffic limit: 300 requests per minute per IP
-  if (entry.count > 300) {
+  // General traffic limit: Exempt loopback, 3000/min for external clients
+  const limit = isLoopback ? 100000 : 3000;
+  if (entry.count > limit) {
     res.writeHead(429, {
       'Content-Type': 'application/json',
       'Retry-After': '60',
@@ -378,13 +381,17 @@ server.on('clientError', (err, socket) => {
 
 process.on('uncaughtException', (err) => {
   if (err && (err.code === 'EPIPE' || err.code === 'ECONNRESET' || err.code === 'ERR_STREAM_PREMATURE_CLOSE')) return;
-  console.error('Uncaught Exception:', err);
+  console.error('Uncaught Exception:', err && err.message ? err.message : err);
 });
 
 process.on('unhandledRejection', (reason, promise) => {
   if (reason && (reason.code === 'EPIPE' || reason.code === 'ECONNRESET' || reason.code === 'ERR_STREAM_PREMATURE_CLOSE')) return;
   console.error('Unhandled Rejection:', reason);
 });
+
+if (process.stdin && process.stdin.resume) {
+  try { process.stdin.resume(); } catch (e) {}
+}
 
 if (process.stdout && process.stdout.on) {
   process.stdout.on('error', (err) => {
@@ -401,7 +408,7 @@ server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
     console.log(`Port ${PORT} in TIME_WAIT / in use, retrying in 2 seconds...`);
     setTimeout(() => {
-      server.close();
+      try { server.close(); } catch (e) {}
       server.listen(PORT, '127.0.0.1');
     }, 2000);
   } else {
