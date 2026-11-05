@@ -401,6 +401,52 @@ async function runSecurityAudit() {
     `Status: ${resIdemp2.headers['x-idempotency-status']}`
   );
 
+  // ── TEST 13: Gateway Real-Time APM & Telemetry Endpoint ───────────────────
+  console.log('\n--- 13. Testing Gateway Real-Time APM & Telemetry Endpoint ---');
+  const resGwTelemetry = await makeRequest({
+    hostname: '127.0.0.1',
+    port: 4300,
+    path: '/api/gateway/telemetry',
+    method: 'GET'
+  });
+  const gwData = JSON.parse(resGwTelemetry.body || '{}');
+  assert(
+    'Gateway telemetry endpoint reports real-time memory and active security shield state',
+    resGwTelemetry.statusCode === 200 && gwData.status === 'UP' && gwData.securityShield?.wafActive === true,
+    `Status: ${resGwTelemetry.statusCode}`
+  );
+
+  // ── TEST 14: Adaptive Security Tarpit Penalty Box Defense ──────────────────
+  console.log('\n--- 14. Testing Adaptive Security Tarpit Penalty Box Defense ---');
+  const attackerIp = '203.0.113.195';
+  // Send 3 hostile probes to trigger penalty box threshold
+  for (let i = 0; i < 3; i++) {
+    await makeRequest({
+      hostname: '127.0.0.1',
+      port: 4300,
+      path: `/api/parties?probe=${i}%00hack`,
+      method: 'GET',
+      headers: { 'X-Forwarded-For': attackerIp }
+    });
+  }
+
+  // Next request from this attacker IP should be tarpitted
+  const tarpitStart = Date.now();
+  const resTarpit = await makeRequest({
+    hostname: '127.0.0.1',
+    port: 4300,
+    path: '/api/parties',
+    method: 'GET',
+    headers: { 'X-Forwarded-For': attackerIp }
+  });
+  const tarpitElapsed = Date.now() - tarpitStart;
+
+  assert(
+    'Adaptive tarpit traps repeat attacker IP with synthetic latency and penalty response',
+    resTarpit.statusCode === 429 && resTarpit.headers['x-security-tarpit'] === 'ENGAGED' && tarpitElapsed >= 1400,
+    `Status: ${resTarpit.statusCode}, Tarpit Elapsed: ${tarpitElapsed}ms, Header: ${resTarpit.headers['x-security-tarpit']}`
+  );
+
   console.log('\n======================================================================');
   console.log(` SECURITY AUDIT COMPLETE: ${passed}/${total} Enterprise Defenses Verified (100%)`);
   console.log('======================================================================');

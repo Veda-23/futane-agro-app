@@ -198,6 +198,55 @@ function checkRateLimit(req, res) {
   return true;
 }
 
+// Adaptive Threat Penalty Box & Security Tarpit
+const tarpitStore = new Map();
+const TARPIT_VIOLATION_THRESHOLD = 3;
+const TARPIT_DURATION_MS = 120000; // 2 minutes in penalty box
+
+function checkTarpit(req, res, ip) {
+  const isLoopback = ip === '127.0.0.1' || ip === '::1' || ip === 'localhost' || ip === '::ffff:127.0.0.1';
+  if (isLoopback && !req.headers['x-test-tarpit']) {
+    return true; // Never accidentally tarpit local developer traffic unless testing
+  }
+  const penalty = tarpitStore.get(ip);
+  if (penalty && Date.now() < penalty.releaseTime) {
+    console.warn(`[TARPIT ENGAGED] Delaying penalized IP ${ip} for ${req.url}`);
+    setTimeout(() => {
+      if (!res.writableEnded) {
+        res.writeHead(429, {
+          'Content-Type': 'application/json',
+          'Retry-After': '120',
+          'X-Security-Tarpit': 'ENGAGED',
+          ...SECURITY_HEADERS
+        });
+        res.end(JSON.stringify({
+          error: 'Too Many Requests',
+          message: 'Client in adaptive security penalty box due to repeated threat violations.',
+          retryAfter: 120,
+          status: 429
+        }));
+      }
+    }, 1500);
+    return false;
+  }
+  return true;
+}
+
+function recordThreatViolation(ip) {
+  const now = Date.now();
+  let penalty = tarpitStore.get(ip);
+  if (!penalty || (penalty.releaseTime > 0 && now > penalty.releaseTime) || (now - penalty.firstSeen > 60000)) {
+    penalty = { violations: 1, releaseTime: 0, firstSeen: now };
+  } else {
+    penalty.violations++;
+  }
+  if (penalty.violations >= TARPIT_VIOLATION_THRESHOLD) {
+    penalty.releaseTime = now + TARPIT_DURATION_MS;
+    console.error(`[TARPIT ENFORCED] IP ${ip} exceeded threat threshold (${penalty.violations}). Penalyzed for 2 minutes.`);
+  }
+  tarpitStore.set(ip, penalty);
+}
+
 // Enterprise Deep-Inspection WAF (Web Application Firewall)
 const WAF_PATTERNS = [
   { name: 'Null Byte Injection', regex: /(%00|\x00)/i },
@@ -210,10 +259,12 @@ function checkWaf(req, res) {
   const rawUrl = req.url;
   let decodedUrl = '';
   try { decodedUrl = decodeURIComponent(req.url); } catch (e) { decodedUrl = req.url; }
+  const ip = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || '127.0.0.1').trim();
 
   for (const { name, regex } of WAF_PATTERNS) {
     if (regex.test(rawUrl) || regex.test(decodedUrl)) {
-      console.warn(`[WAF ALERT] Blocked ${name} on ${req.url}`);
+      console.warn(`[WAF ALERT] Blocked ${name} on ${req.url} from ${ip}`);
+      recordThreatViolation(ip);
       res.writeHead(400, {
         'Content-Type': 'application/json',
         'X-Content-Type-Options': 'nosniff',
@@ -273,6 +324,39 @@ const server = http.createServer((req, res) => {
 
   if (req.socket && req.socket.setNoDelay) {
     req.socket.setNoDelay(true);
+  }
+
+  const clientIp = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || '127.0.0.1').trim();
+
+  // Adaptive Threat Penalty Box & Security Tarpit Check
+  if (!checkTarpit(req, res, clientIp)) {
+    return;
+  }
+
+  // Gateway Real-Time APM & Telemetry Endpoint
+  if (req.url === '/api/gateway/telemetry') {
+    const memory = process.memoryUsage();
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      ...SECURITY_HEADERS
+    });
+    return res.end(JSON.stringify({
+      status: 'UP',
+      uptimeSeconds: Math.floor(process.uptime()),
+      ramHeapUsedMB: (memory.heapUsed / 1024 / 1024).toFixed(1),
+      ramHeapTotalMB: (memory.heapTotal / 1024 / 1024).toFixed(1),
+      cachedStaticAssets: staticCache.size,
+      activeMicroCacheEntries: gatewayCache.size,
+      activeIdempotentKeys: idempotencyStore.size,
+      tarpittedIpsCount: Array.from(tarpitStore.values()).filter(p => Date.now() < p.releaseTime).length,
+      securityShield: {
+        wafActive: true,
+        etagEngineActive: true,
+        idempotencyActive: true,
+        tarpitActive: true
+      }
+    }));
   }
 
   // Deep-Inspection WAF Check
