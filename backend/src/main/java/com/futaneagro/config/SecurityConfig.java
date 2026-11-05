@@ -138,14 +138,14 @@ public class SecurityConfig {
             .and()
             // Referrer policy
             .referrerPolicy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN).and()
-            // Content Security Policy — hardened (no unsafe-eval, frame-ancestors none, supports Razorpay & WebSockets)
+            // Content Security Policy — hardened (no unsafe-eval, frame-ancestors none, supports Razorpay, PowerBI & WebSockets)
             .addHeaderWriter(new StaticHeadersWriter(
                 "Content-Security-Policy",
                 "default-src 'self'; " +
-                "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com; " +
+                "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.razorpay.com; " +
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
                 "font-src 'self' https://fonts.gstatic.com; " +
-                "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com http://localhost:3000; " +
+                "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://app.powerbi.com https://*.powerbi.com; " +
                 "frame-ancestors 'none'; " +
                 "img-src 'self' data: blob:; " +
                 "connect-src 'self' https://api.razorpay.com ws: wss:; " +

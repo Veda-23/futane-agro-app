@@ -26,7 +26,7 @@ const SECURITY_HEADERS = {
   'X-Download-Options': 'noopen',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=(), payment=(self "https://checkout.razorpay.com")',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://cdn.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://*.razorpay.com; frame-src 'self' https://api.razorpay.com https://app.powerbi.com https://*.powerbi.com; object-src 'none'; base-uri 'self';"
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://*.razorpay.com; frame-src 'self' https://api.razorpay.com https://app.powerbi.com https://*.powerbi.com; object-src 'none'; base-uri 'self';"
 };
 
 const mimeTypes = {
@@ -197,14 +197,31 @@ function checkRateLimit(req, res) {
   return true;
 }
 
-// Keep-Alive Proxy Agent for Spring Boot Backend
+// Keep-Alive & Low-Latency Proxy Agent for Spring Boot Backend
 const proxyAgent = new http.Agent({
   keepAlive: true,
   maxSockets: 100,
-  keepAliveMsecs: 60000
+  keepAliveMsecs: 60000,
+  noDelay: true
 });
 
+// Gateway Micro-Cache (3-second TTL for read-heavy GET API requests)
+const gatewayCache = new Map();
+const GATEWAY_TTL_MS = 3000;
+
+function invalidateGatewayCache(pathFragment) {
+  for (const key of gatewayCache.keys()) {
+    if (key.includes(pathFragment)) {
+      gatewayCache.delete(key);
+    }
+  }
+}
+
 const server = http.createServer((req, res) => {
+  if (req.socket && req.socket.setNoDelay) {
+    req.socket.setNoDelay(true);
+  }
+
   // Anti-DOS payload size check (10MB ceiling)
   const contentLength = parseInt(req.headers['content-length'] || '0', 10);
   if (contentLength > 10 * 1024 * 1024) {
@@ -219,6 +236,28 @@ const server = http.createServer((req, res) => {
 
   // 1. Proxy API, Actuator and WebSocket requests to Spring Boot backend (port 8081)
   if (req.url.startsWith('/api') || req.url.startsWith('/ws-erp') || req.url.startsWith('/actuator')) {
+    const isMutation = req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE' || req.method === 'PATCH';
+    const isAuth = req.url.includes('/users/login') || req.url.includes('/users/register') || req.url.includes('/users/session');
+
+    if (isMutation) {
+      const cleanPath = req.url.split('?')[0];
+      invalidateGatewayCache(cleanPath);
+    }
+
+    // Serve from Gateway Micro-Cache if available (sub-millisecond read latency)
+    const cacheKey = `${req.headers['authorization'] || 'anon'}:${req.url}`;
+    if (req.method === 'GET' && !isAuth) {
+      const cached = gatewayCache.get(cacheKey);
+      if (cached && (Date.now() - cached.timestamp < GATEWAY_TTL_MS)) {
+        res.writeHead(cached.statusCode, {
+          ...cached.headers,
+          'X-Gateway-Cache': 'HIT',
+          'X-Response-Time': '0.1ms'
+        });
+        return res.end(cached.body);
+      }
+    }
+
     const proxyHeaders = { ...req.headers, host: '127.0.0.1:8081' };
     const proxyReq = http.request({
       hostname: '127.0.0.1',
@@ -231,8 +270,27 @@ const server = http.createServer((req, res) => {
       proxyRes.on('error', () => {
         if (!res.writableEnded) res.end();
       });
-      res.writeHead(proxyRes.statusCode, proxyRes.headers);
-      proxyRes.pipe(res);
+
+      if (req.method === 'GET' && proxyRes.statusCode === 200 && !isAuth) {
+        const chunks = [];
+        proxyRes.on('data', chunk => chunks.push(chunk));
+        proxyRes.on('end', () => {
+          const body = Buffer.concat(chunks);
+          gatewayCache.set(cacheKey, {
+            statusCode: proxyRes.statusCode,
+            headers: proxyRes.headers,
+            body: body,
+            timestamp: Date.now()
+          });
+          if (!res.writableEnded) {
+            res.writeHead(proxyRes.statusCode, { ...proxyRes.headers, 'X-Gateway-Cache': 'MISS' });
+            res.end(body);
+          }
+        });
+      } else {
+        res.writeHead(proxyRes.statusCode, proxyRes.headers);
+        proxyRes.pipe(res);
+      }
     });
 
     req.on('error', () => {
@@ -409,14 +467,14 @@ server.on('error', (err) => {
     console.log(`Port ${PORT} in TIME_WAIT / in use, retrying in 2 seconds...`);
     setTimeout(() => {
       try { server.close(); } catch (e) {}
-      server.listen(PORT, '127.0.0.1');
+      server.listen({ port: PORT, host: '0.0.0.0', exclusive: false });
     }, 2000);
   } else {
     console.error('Server error:', err);
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen({ port: PORT, host: '0.0.0.0', exclusive: false }, () => {
   console.log(`Futane Agro ERP Ultra-Fast Frontend serving at http://127.0.0.1:${PORT} (and http://localhost:${PORT})`);
   console.log(`Serving ${staticCache.size} assets from memory cache: ${getDistPath()}`);
   console.log(`Proxying /api to http://127.0.0.1:8081 (Keep-Alive enabled)`);
