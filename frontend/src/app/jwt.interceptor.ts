@@ -18,11 +18,22 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
   // Read from sessionStorage only (closed-tab auto-expiry) with localStorage fallback for refresh
   const token = sessionStorage.getItem('jwtToken') ?? localStorage.getItem('jwtToken');
 
+  const isMutation = req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE';
+
   const headersMap: { [key: string]: string } = {
     'bypass-tunnel-reminder': 'true',
     'Cache-Control': 'no-store, no-cache',
     'Pragma': 'no-cache',
+    'X-Request-Timestamp': Date.now().toString(),
   };
+
+  // Automated Enterprise Financial Mutation Idempotency Protection
+  if (isMutation && isApiCall && !req.headers.has('Idempotency-Key') && !req.headers.has('X-Idempotency-Key')) {
+    const idempKey = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `idemp-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    headersMap['Idempotency-Key'] = idempKey;
+  }
 
   // Attach Bearer token only to API calls (not login endpoint — no circular dependency)
   if (token && isApiCall && !req.url.includes('/users/login')) {

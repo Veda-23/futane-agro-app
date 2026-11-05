@@ -25,6 +25,7 @@ const SECURITY_HEADERS = {
   'X-Permitted-Cross-Domain-Policies': 'none',
   'X-Download-Options': 'noopen',
   'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=(), payment=(self "https://checkout.razorpay.com")',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://*.razorpay.com; frame-src 'self' https://api.razorpay.com https://app.powerbi.com https://*.powerbi.com; object-src 'none'; base-uri 'self';"
 };
@@ -153,7 +154,7 @@ setInterval(() => {
 function checkRateLimit(req, res) {
   const ip = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || '127.0.0.1').trim();
   const isLoopback = ip === '127.0.0.1' || ip === '::1' || ip === 'localhost' || ip === '::ffff:127.0.0.1';
-  
+
   const now = Date.now();
   let entry = rateLimitStore.get(ip);
   if (!entry || now - entry.windowStart > 60000) {
@@ -197,6 +198,56 @@ function checkRateLimit(req, res) {
   return true;
 }
 
+// Enterprise Deep-Inspection WAF (Web Application Firewall)
+const WAF_PATTERNS = [
+  { name: 'Null Byte Injection', regex: /(%00|\x00)/i },
+  { name: 'JNDI / Log4j RCE Probe', regex: /\$\{(jndi|lower|upper|sys|env):/i },
+  { name: 'Shell / Command Injection Probe', regex: /(`.*`|;\s*(rm|cat|ls|powershell|cmd\.exe|bash|sh)\b)/i },
+  { name: 'Double-Encoded Path Traversal', regex: /(%252e%252e|%c0%af|\.\.%2f|\.\.%5c)/i }
+];
+
+function checkWaf(req, res) {
+  const rawUrl = req.url;
+  let decodedUrl = '';
+  try { decodedUrl = decodeURIComponent(req.url); } catch (e) { decodedUrl = req.url; }
+
+  for (const { name, regex } of WAF_PATTERNS) {
+    if (regex.test(rawUrl) || regex.test(decodedUrl)) {
+      console.warn(`[WAF ALERT] Blocked ${name} on ${req.url}`);
+      res.writeHead(400, {
+        'Content-Type': 'application/json',
+        'X-Content-Type-Options': 'nosniff',
+        ...SECURITY_HEADERS
+      });
+      res.end(JSON.stringify({
+        error: 'Bad Request',
+        message: `Request blocked by Enterprise WAF: Suspicious pattern detected (${name}).`,
+        violation: name,
+        status: 400
+      }));
+      return false;
+    }
+  }
+  return true;
+}
+
+// Enterprise Idempotency Store (Retains mutation results for 10 minutes)
+const idempotencyStore = new Map();
+const IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, item] of idempotencyStore.entries()) {
+    if (now - item.timestamp > IDEMPOTENCY_TTL_MS) {
+      idempotencyStore.delete(key);
+    }
+  }
+}, 60000);
+
+function computeEtag(buffer) {
+  return `W/"${crypto.createHash('sha256').update(buffer).digest('hex').substring(0, 16)}"`;
+}
+
 // Keep-Alive & Low-Latency Proxy Agent for Spring Boot Backend
 const proxyAgent = new http.Agent({
   keepAlive: true,
@@ -218,8 +269,15 @@ function invalidateGatewayCache(pathFragment) {
 }
 
 const server = http.createServer((req, res) => {
+  const requestStart = process.hrtime();
+
   if (req.socket && req.socket.setNoDelay) {
     req.socket.setNoDelay(true);
+  }
+
+  // Deep-Inspection WAF Check
+  if (!checkWaf(req, res)) {
+    return;
   }
 
   // Anti-DOS payload size check (10MB ceiling)
@@ -238,10 +296,28 @@ const server = http.createServer((req, res) => {
   if (req.url.startsWith('/api') || req.url.startsWith('/ws-erp') || req.url.startsWith('/actuator')) {
     const isMutation = req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE' || req.method === 'PATCH';
     const isAuth = req.url.includes('/users/login') || req.url.includes('/users/register') || req.url.includes('/users/session');
+    const idempKey = (req.headers['idempotency-key'] || req.headers['x-idempotency-key'] || '').trim();
 
     if (isMutation) {
       const cleanPath = req.url.split('?')[0];
       invalidateGatewayCache(cleanPath);
+
+      // Check Idempotency Replay
+      if (idempKey) {
+        const idempCacheKey = `${req.headers['authorization'] || 'anon'}:${idempKey}:${req.url}`;
+        const saved = idempotencyStore.get(idempCacheKey);
+        if (saved && (Date.now() - saved.timestamp < IDEMPOTENCY_TTL_MS)) {
+          const diff = process.hrtime(requestStart);
+          const durMs = (diff[0] * 1e3 + diff[1] * 1e-6).toFixed(2);
+          res.writeHead(saved.statusCode, {
+            ...saved.headers,
+            'X-Idempotency-Status': 'REPLAY_CACHED',
+            'Server-Timing': `gw;dur=${durMs}, idemp;desc="REPLAY"`,
+            'X-Gateway-Latency': `${durMs}ms`
+          });
+          return res.end(saved.body);
+        }
+      }
     }
 
     // Serve from Gateway Micro-Cache if available (sub-millisecond read latency)
@@ -249,10 +325,27 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && !isAuth) {
       const cached = gatewayCache.get(cacheKey);
       if (cached && (Date.now() - cached.timestamp < GATEWAY_TTL_MS)) {
+        const diff = process.hrtime(requestStart);
+        const durMs = (diff[0] * 1e3 + diff[1] * 1e-6).toFixed(2);
+
+        // ETag conditional validation
+        const ifNoneMatch = req.headers['if-none-match'];
+        if (ifNoneMatch && ifNoneMatch === cached.etag) {
+          res.writeHead(304, {
+            ...cached.headers,
+            'ETag': cached.etag,
+            'Server-Timing': `gw;dur=${durMs}, cache;desc="HIT"`,
+            'X-Gateway-Latency': `${durMs}ms`
+          });
+          return res.end();
+        }
+
         res.writeHead(cached.statusCode, {
           ...cached.headers,
+          'ETag': cached.etag,
           'X-Gateway-Cache': 'HIT',
-          'X-Response-Time': '0.1ms'
+          'Server-Timing': `gw;dur=${durMs}, cache;desc="HIT"`,
+          'X-Gateway-Latency': `${durMs}ms`
         });
         return res.end(cached.body);
       }
@@ -276,19 +369,76 @@ const server = http.createServer((req, res) => {
         proxyRes.on('data', chunk => chunks.push(chunk));
         proxyRes.on('end', () => {
           const body = Buffer.concat(chunks);
+          const etag = computeEtag(body);
+          const diff = process.hrtime(requestStart);
+          const durMs = (diff[0] * 1e3 + diff[1] * 1e-6).toFixed(2);
+
           gatewayCache.set(cacheKey, {
+            statusCode: proxyRes.statusCode,
+            headers: proxyRes.headers,
+            body: body,
+            etag: etag,
+            timestamp: Date.now()
+          });
+
+          // Conditional GET Check
+          const ifNoneMatch = req.headers['if-none-match'];
+          if (ifNoneMatch && ifNoneMatch === etag) {
+            if (!res.writableEnded) {
+              res.writeHead(304, {
+                ...proxyRes.headers,
+                'ETag': etag,
+                'Server-Timing': `gw;dur=${durMs}, cache;desc="MISS"`,
+                'X-Gateway-Latency': `${durMs}ms`
+              });
+              return res.end();
+            }
+          }
+
+          if (!res.writableEnded) {
+            res.writeHead(proxyRes.statusCode, {
+              ...proxyRes.headers,
+              'ETag': etag,
+              'X-Gateway-Cache': 'MISS',
+              'Server-Timing': `gw;dur=${durMs}, cache;desc="MISS"`,
+              'X-Gateway-Latency': `${durMs}ms`
+            });
+            res.end(body);
+          }
+        });
+      } else if (isMutation && idempKey) {
+        // Collect mutation body for idempotency caching
+        const chunks = [];
+        proxyRes.on('data', chunk => chunks.push(chunk));
+        proxyRes.on('end', () => {
+          const body = Buffer.concat(chunks);
+          const idempCacheKey = `${req.headers['authorization'] || 'anon'}:${idempKey}:${req.url}`;
+          idempotencyStore.set(idempCacheKey, {
             statusCode: proxyRes.statusCode,
             headers: proxyRes.headers,
             body: body,
             timestamp: Date.now()
           });
+          const diff = process.hrtime(requestStart);
+          const durMs = (diff[0] * 1e3 + diff[1] * 1e-6).toFixed(2);
           if (!res.writableEnded) {
-            res.writeHead(proxyRes.statusCode, { ...proxyRes.headers, 'X-Gateway-Cache': 'MISS' });
+            res.writeHead(proxyRes.statusCode, {
+              ...proxyRes.headers,
+              'X-Idempotency-Status': 'RECORDED',
+              'Server-Timing': `gw;dur=${durMs}`,
+              'X-Gateway-Latency': `${durMs}ms`
+            });
             res.end(body);
           }
         });
       } else {
-        res.writeHead(proxyRes.statusCode, proxyRes.headers);
+        const diff = process.hrtime(requestStart);
+        const durMs = (diff[0] * 1e3 + diff[1] * 1e-6).toFixed(2);
+        res.writeHead(proxyRes.statusCode, {
+          ...proxyRes.headers,
+          'Server-Timing': `gw;dur=${durMs}`,
+          'X-Gateway-Latency': `${durMs}ms`
+        });
         proxyRes.pipe(res);
       }
     });
@@ -448,7 +598,7 @@ process.on('unhandledRejection', (reason, promise) => {
 });
 
 if (process.stdin && process.stdin.resume) {
-  try { process.stdin.resume(); } catch (e) {}
+  try { process.stdin.resume(); } catch (e) { }
 }
 
 if (process.stdout && process.stdout.on) {
@@ -466,7 +616,7 @@ server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
     console.log(`Port ${PORT} in TIME_WAIT / in use, retrying in 2 seconds...`);
     setTimeout(() => {
-      try { server.close(); } catch (e) {}
+      try { server.close(); } catch (e) { }
       server.listen({ port: PORT, host: '0.0.0.0', exclusive: false });
     }, 2000);
   } else {
@@ -481,4 +631,4 @@ server.listen({ port: PORT, host: '0.0.0.0', exclusive: false }, () => {
 });
 
 // Keep process active indefinitely in background daemon mode
-setInterval(() => {}, 1000 * 60 * 60);
+setInterval(() => { }, 1000 * 60 * 60);

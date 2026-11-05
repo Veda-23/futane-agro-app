@@ -197,9 +197,13 @@ public class SecurityConfig {
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList(
             "Authorization", "Cache-Control", "Content-Type", "X-Razorpay-Signature",
-            "Accept", "Origin", "X-Requested-With"
+            "Accept", "Origin", "X-Requested-With", "Idempotency-Key", "X-Idempotency-Key",
+            "If-None-Match", "X-Request-Timestamp", "X-Correlation-ID"
         ));
-        configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Disposition"));
+        configuration.setExposedHeaders(Arrays.asList(
+            "Authorization", "Content-Disposition", "ETag", "Server-Timing",
+            "X-Gateway-Latency", "X-Gateway-Cache", "X-Idempotency-Status"
+        ));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L); // Cache preflight OPTIONS for 1 hour
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
