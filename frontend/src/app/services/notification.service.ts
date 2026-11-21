@@ -55,9 +55,11 @@ export class NotificationService {
 
     const closeBtnSvg = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
 
+    const headingColor = icon === 'success' ? '#064e3b' : (icon === 'error' ? '#881337' : (icon === 'warning' ? '#78350f' : '#075985'));
+
     const htmlContent = `
       <div class="futane-toast-body-wrapper">
-        <div class="futane-toast-heading">${title}</div>
+        <div class="futane-toast-heading" style="color: ${headingColor} !important; font-weight: 700 !important; font-size: 13.5px !important; display: block !important; visibility: visible !important; opacity: 1 !important;">${title}</div>
         ${text ? `<div class="futane-toast-message">${text}</div>` : ''}
       </div>
     `;
@@ -76,6 +78,21 @@ export class NotificationService {
       didOpen: (toast) => {
         toast.onmouseenter = Swal.stopTimer;
         toast.onmouseleave = Swal.resumeTimer;
+        // Bulletproof layout enforcement: prevents single-character vertical text wrapping
+        toast.style.display = 'flex';
+        toast.style.flexDirection = 'row';
+        toast.style.alignItems = 'center';
+        toast.style.width = '360px';
+        toast.style.maxWidth = '420px';
+        toast.style.minHeight = '52px';
+        toast.style.maxHeight = '100px';
+        const htmlContainer = toast.querySelector('.futane-toast-html-container') as HTMLElement;
+        if (htmlContainer) {
+          htmlContainer.style.display = 'flex';
+          htmlContainer.style.flexDirection = 'column';
+          htmlContainer.style.minWidth = '220px';
+          htmlContainer.style.flex = '1 1 auto';
+        }
       },
       customClass: {
         container: 'futane-toast-container-top',

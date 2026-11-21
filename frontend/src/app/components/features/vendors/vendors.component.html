@@ -20,7 +20,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Polymer Suppliers &amp; Vendor Directory</h1>
+            <h1 class="header-main-title">{{ 'vendors.title' | translate }}</h1>
             <span class="header-count-pill">{{ totalVendorsCount }} Vendors</span>
           </div>
         </div>
@@ -49,7 +49,7 @@
                 (click)="toggleAddForm()" 
                 [title]="isAddFormOpen ? 'Close registration form' : 'Register new vendor / supplier'">
           <i class="bi" [ngClass]="isAddFormOpen ? 'bi-x-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isAddFormOpen ? 'Close Form' : '+ Register Supplier' }}</span>
+          <span>{{ isAddFormOpen ? 'Close Form' : 'Register Supplier' }}</span>
         </button>
       </div>
     </div>
@@ -312,8 +312,8 @@
   </div>
 
   <!-- ── 5. SEARCH & FILTER TOOLBAR ─────────────────────────────────── -->
-  <div class="toolbar-section card shadow-sm mb-3 no-print">
-    <div class="toolbar-flex-container">
+  <div class="table-unified-toolbar toolbar-section no-print">
+    <div class="toolbar-left-controls d-flex align-items-center gap-2">
       <!-- Search Box -->
       <div class="toolbar-search-wrapper">
         <i class="bi bi-search search-icon"></i>
@@ -327,124 +327,121 @@
         </button>
       </div>
 
-      <!-- Toolbar Actions Right -->
-      <div class="toolbar-right-controls">
-        <!-- Advanced Filter Button + Popover -->
-        <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
-          <button type="button" 
-                  class="btn btn-secondary btn-toolbar-compact filter-trigger-btn" 
-                  [class.btn-active-filter]="activeFilterCount > 0"
-                  (click)="showFilterPopover = !showFilterPopover">
-            <i class="bi bi-funnel me-1"></i>
-            <span>Filters</span>
-            <span class="active-filter-badge filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
-          </button>
-
-          <!-- Popover Modal Content -->
-          <div class="filter-popover-card filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
-            <div class="popover-header">
-              <span class="popover-title"><i class="bi bi-sliders me-1"></i>Filter Suppliers</span>
-              <button type="button" class="popover-close-btn" (click)="showFilterPopover = false"><i class="bi bi-x"></i></button>
-            </div>
-            <div class="popover-body">
-              <div class="popover-field">
-                <label class="popover-label">GST Compliance</label>
-                <select class="form-select form-select-sm" [(ngModel)]="filterGstStatus">
-                  <option value="">All Suppliers</option>
-                  <option value="registered">Verified GSTIN Only</option>
-                  <option value="unregistered">Unregistered Only</option>
-                </select>
-              </div>
-              <div class="popover-field">
-                <label class="popover-label">Category</label>
-                <select class="form-select form-select-sm" [(ngModel)]="filterCategory">
-                  <option value="">All Categories</option>
-                  <option value="polymer">Polymer & Resin</option>
-                  <option value="packaging">Packaging & Crates</option>
-                  <option value="additives">Color & Additives</option>
-                  <option value="general">General Industrial</option>
-                </select>
-              </div>
-              <div class="popover-field">
-                <label class="popover-label">Procurement Linkage</label>
-                <select class="form-select form-select-sm" [(ngModel)]="filterHasProcurements">
-                  <option value="">All</option>
-                  <option value="yes">With Active RM Batches</option>
-                  <option value="no">No Procurements Yet</option>
-                </select>
-              </div>
-              <div class="popover-field">
-                <label class="popover-label">Location / MIDC</label>
-                <input type="text" class="form-control form-control-sm" placeholder="e.g. Pune, Chakan, Mumbai" [(ngModel)]="filterLocation">
-              </div>
-            </div>
-            <div class="popover-footer">
-              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">Reset All</button>
-              <button type="button" class="btn btn-primary btn-sm" (click)="applyFilters()">Apply Filters</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Density Selector -->
-        <div class="density-group" role="group" aria-label="Table row density">
-          <button type="button" 
-                  class="density-btn" 
-                  [class.active]="tableDensity === 'compact'" 
-                  (click)="setDensity('compact')" 
-                  title="Compact Density">
-            <i class="bi bi-view-list"></i>
-          </button>
-          <button type="button" 
-                  class="density-btn" 
-                  [class.active]="tableDensity === 'comfortable'" 
-                  (click)="setDensity('comfortable')" 
-                  title="Normal Density">
-            <i class="bi bi-distribute-vertical"></i>
-          </button>
-          <button type="button" 
-                  class="density-btn" 
-                  [class.active]="tableDensity === 'spacious'" 
-                  (click)="setDensity('spacious')" 
-                  title="Spacious Density">
-            <i class="bi bi-arrows-expand"></i>
-          </button>
-        </div>
-
-        <!-- Column Visibility Dropdown -->
-        <div class="col-manager-dropdown-wrapper" (click)="$event.stopPropagation()">
-          <button type="button" class="btn btn-secondary btn-toolbar-compact" (click)="toggleColDropdown()" title="Manage Visible Columns">
-            <i class="bi bi-layout-three-columns me-1"></i>
-            <span class="btn-label-desktop">Columns</span>
-          </button>
-          <div class="col-manager-menu shadow-lg animate-fade-in" *ngIf="showColDropdown">
-            <div class="col-manager-header">
-              <span>Show / Hide Columns</span>
-              <button type="button" class="btn-link-reset" (click)="resetColumns()">Reset</button>
-            </div>
-            <div class="col-manager-list">
-              <label class="col-toggle-item" *ngFor="let col of defaultColumns">
-                <input type="checkbox" [checked]="isColumnVisible(col)" (change)="toggleColumn(col)">
-                <span>{{ col }}</span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bulk Selection Action -->
+      <!-- Advanced Filter Button + Popover -->
+      <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
         <button type="button" 
-                class="btn btn-outline-primary btn-toolbar-compact" 
-                *ngIf="selectedRows.size > 0"
-                (click)="bulkExportSelected()"
-                title="Export selected suppliers">
-          <i class="bi bi-check-all me-1"></i>
-          <span>Export ({{ selectedRows.size }})</span>
+                class="btn btn-secondary btn-toolbar-compact filter-trigger-btn" 
+                [class.btn-active-filter]="activeFilterCount > 0"
+                (click)="showFilterPopover = !showFilterPopover">
+          <i class="bi bi-funnel me-1"></i>
+          <span>Filters</span>
+          <span class="active-filter-badge filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+        </button>
+
+        <!-- Popover Modal Content -->
+        <div class="filter-popover-card filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
+          <div class="popover-header">
+            <span class="popover-title"><i class="bi bi-sliders me-1"></i>Filter Suppliers</span>
+            <button type="button" class="popover-close-btn" (click)="showFilterPopover = false"><i class="bi bi-x"></i></button>
+          </div>
+          <div class="popover-body">
+            <div class="popover-field">
+              <label>Procured Material Category</label>
+              <select [(ngModel)]="filterCategory" (ngModelChange)="currentPage = 1" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                <option value="raw_materials">Raw Materials (Polymer Granules)</option>
+                <option value="packaging">Packaging &amp; Corrugated Boxes</option>
+                <option value="masterbatch">Color Masterbatch &amp; Pigments</option>
+                <option value="maintenance">Mould &amp; Machine Maintenance</option>
+              </select>
+            </div>
+            <div class="popover-field">
+              <label>GSTIN Compliance</label>
+              <select [(ngModel)]="filterGstStatus" (ngModelChange)="currentPage = 1" class="form-select form-select-sm">
+                <option value="">All Compliance Levels</option>
+                <option value="verified">Verified GSTIN (Active Status)</option>
+                <option value="unregistered">Direct / Unregistered</option>
+              </select>
+            </div>
+            <div class="popover-field">
+              <label>Procurement Volume</label>
+              <select [(ngModel)]="filterVolume" (ngModelChange)="currentPage = 1" class="form-select form-select-sm">
+                <option value="">Any Volume Tier</option>
+                <option value="high">High Volume (&gt; 5 Batches)</option>
+                <option value="active">Active (1 - 5 Batches)</option>
+                <option value="dormant">New / 0 Batches Logged</option>
+              </select>
+            </div>
+          </div>
+          <div class="popover-footer">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters(); showFilterPopover = false">Reset All</button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false">Apply Filters</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar Actions Right -->
+    <div class="toolbar-right-controls d-flex align-items-center gap-2 ms-auto">
+      <!-- Density Toggle Controls -->
+      <div class="density-group" role="group" aria-label="Table row density">
+        <button type="button" 
+                class="density-btn" 
+                [class.active]="tableDensity === 'compact'" 
+                (click)="setDensity('compact')" 
+                title="Compact Density">
+          <i class="bi bi-view-list"></i>
+        </button>
+        <button type="button" 
+                class="density-btn" 
+                [class.active]="tableDensity === 'comfortable'" 
+                (click)="setDensity('comfortable')" 
+                title="Normal Density">
+          <i class="bi bi-distribute-vertical"></i>
+        </button>
+        <button type="button" 
+                class="density-btn" 
+                [class.active]="tableDensity === 'spacious'" 
+                (click)="setDensity('spacious')" 
+                title="Spacious Density">
+          <i class="bi bi-arrows-expand"></i>
         </button>
       </div>
+
+      <!-- Column Visibility Dropdown -->
+      <div class="col-manager-dropdown-wrapper" (click)="$event.stopPropagation()">
+        <button type="button" class="btn btn-secondary btn-toolbar-compact" (click)="toggleColDropdown()" title="Manage Visible Columns">
+          <i class="bi bi-layout-three-columns me-1"></i>
+          <span>Columns ({{ visibleColumnsCount }})</span>
+        </button>
+        <div class="col-manager-menu shadow-lg animate-fade-in" *ngIf="showColDropdown">
+          <div class="col-manager-header">
+            <span>Show / Hide Columns</span>
+            <button type="button" class="btn-link-reset" (click)="resetColumns()">Reset</button>
+          </div>
+          <div class="col-manager-list">
+            <label class="col-toggle-item" *ngFor="let col of defaultColumns">
+              <input type="checkbox" [checked]="isColumnVisible(col)" (change)="toggleColumn(col)">
+              <span>{{ col }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Selection Action -->
+      <button type="button" 
+              class="btn btn-outline-primary btn-toolbar-compact" 
+              *ngIf="selectedRows.size > 0" 
+              (click)="bulkExportSelected()"
+              title="Export selected suppliers">
+        <i class="bi bi-check-all me-1"></i>
+        <span>Export ({{ selectedRows.size }})</span>
+      </button>
     </div>
   </div>
 
   <!-- ── 6. ENTERPRISE DATA TABLE ───────────────────────────────────── -->
-  <div class="table-container card shadow-sm mb-3">
+  <div class="table-container erp-table-scroll" [class.print-hidden-on-modal]="showDossierModal">
     <!-- Loading State Skeleton -->
     <div class="table-loading-overlay" *ngIf="isLoading">
       <div class="spinner-border text-primary" role="status">
@@ -515,16 +512,16 @@
             </th>
 
             <!-- Col: Commercial Spend -->
-            <th *ngIf="isColumnVisible('Spend')" class="th-spend text-end sortable" (click)="setSort('procurementAmount')">
-              <div class="th-content text-end">
+            <th *ngIf="isColumnVisible('Spend')" class="th-spend text-center sortable" (click)="setSort('procurementAmount')">
+              <div class="th-content justify-content-center text-center">
                 <span>Total Spend (₹)</span>
                 <i class="bi" [ngClass]="sortField === 'procurementAmount' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i>
               </div>
             </th>
 
             <!-- Col: Actions -->
-            <th *ngIf="isColumnVisible('Actions')" class="th-actions text-end no-print">
-              <div class="th-content text-end">
+            <th *ngIf="isColumnVisible('Actions')" class="th-actions text-center no-print">
+              <div class="th-content justify-content-center text-center">
                 <span>Actions</span>
               </div>
             </th>
@@ -561,13 +558,11 @@
               [class.row-selected]="isRowSelected(v.id || String(v.vendorId))">
             
             <!-- Checkbox Selection -->
-            <td *ngIf="isColumnVisible('Select')" class="td-checkbox text-center">
-              <input type="checkbox" [checked]="isRowSelected(v.id || String(v.vendorId))" (change)="toggleSelectRow(v.id || String(v.vendorId))">
-            </td>
+            <td *ngIf="isColumnVisible('Select')" class="td-checkbox text-center"><input type="checkbox" [checked]="isRowSelected(v.id || String(v.vendorId))" (change)="toggleSelectRow(v.id || String(v.vendorId))"></td>
 
             <!-- Vendor Code -->
             <td *ngIf="isColumnVisible('Code')" class="td-code">
-              <span class="code-badge">#VND-{{ v.vendorId || v.id }}</span>
+              <span class="code-badge font-mono" [title]="'#VND-' + (v.vendorId || v.id)">#VND-{{ (v.vendorId || v.id) | slice:0:8 }}</span>
             </td>
 
             <!-- Supplier Name & Info -->
@@ -630,15 +625,15 @@
             </td>
 
             <!-- Spend (₹) -->
-            <td *ngIf="isColumnVisible('Spend')" class="td-spend text-end font-monospace">
+            <td *ngIf="isColumnVisible('Spend')" class="td-spend text-center font-monospace">
               <span class="spend-amount-text" [class.text-muted]="getVendorProcurementSummary(v.id || v.vendorId).totalSpendAmount === 0">
                 ₹{{ getVendorProcurementSummary(v.id || v.vendorId).totalSpendAmount | number:'1.2-2' }}
               </span>
             </td>
 
             <!-- Row Actions -->
-            <td *ngIf="isColumnVisible('Actions')" class="td-actions text-end no-print">
-              <div class="action-btn-group">
+            <td *ngIf="isColumnVisible('Actions')" class="td-actions text-center no-print">
+              <div class="action-btn-group justify-content-center">
                 <!-- Dossier / Details Button -->
                 <button type="button" 
                         class="btn-row-action btn-dossier" 
@@ -686,7 +681,7 @@
             <td *ngIf="isColumnVisible('Procurements')" class="text-center text-muted small" style="white-space: nowrap !important;">
               <strong>{{ filteredTotalBatches }} Batches</strong>
             </td>
-            <td *ngIf="isColumnVisible('Spend')" class="text-end font-monospace text-emerald" style="white-space: nowrap !important;">
+            <td *ngIf="isColumnVisible('Spend')" class="text-center font-monospace text-emerald" style="white-space: nowrap !important;">
               <strong>₹{{ filteredTotalSpend | number:'1.2-2' }}</strong>
             </td>
             <td *ngIf="isColumnVisible('Actions')" class="no-print"></td>
@@ -740,9 +735,7 @@
           </div>
         </div>
         <div class="dossier-header-actions no-print d-flex align-items-center gap-2">
-          <button type="button" class="btn btn-outline btn-sm d-inline-flex align-items-center gap-1" (click)="printDossier()">
-            <i class="bi bi-printer"></i> Print Dossier
-          </button>
+          
           <button type="button" class="drawer-close-btn" (click)="closeDossierModal()" title="Close Dossier (Esc)" aria-label="Close">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -842,10 +835,7 @@
 
       <!-- Dossier Footer -->
       <div class="dossier-footer-bar no-print">
-        <button type="button" class="btn btn-outline" (click)="closeDossierModal()">
-          Close
-        </button>
-        <button type="button" class="btn btn-primary" (click)="printDossier()">
+        <button type="button" class="btn btn-primary ms-auto" (click)="printDossier()">
           <i class="bi bi-printer-fill me-2"></i> Print Official Dossier
         </button>
       </div>

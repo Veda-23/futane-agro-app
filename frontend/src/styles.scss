@@ -1164,22 +1164,20 @@ textarea.ng-invalid.ng-touched:focus {
 /* Header: 44–48px canonical */
 .table thead th,
 .enterprise-table thead th {
-  height: 44px;
-  min-height: 44px;
-  background-color: var(--bg-hover) !important;
-  color: var(--text-secondary, #475569) !important;
-  font-weight: var(--font-weight-semibold, 600) !important;
-  font-size: var(--font-size-xs, 11px) !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  line-height: 40px !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.4px !important;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--border-color) !important;
-  border-top: none;
-  border-left: none;
-  border-right: none;
-  white-space: nowrap;
-  user-select: none;
-  vertical-align: middle;
+  letter-spacing: 0.055em !important;
+  padding: 0 12px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
 }
 
 /* Row: 44–56px canonical */
@@ -2010,30 +2008,694 @@ body.dark-theme .density-btn.active {
 /* ──────────────────────────────────────────────────────────────────────────
    14. PRINT STYLESHEET
    ────────────────────────────────────────────────────────────────────────── */
+@page {
+  size: A4 portrait;
+  margin: 8mm 10mm 8mm 10mm;
+}
+
 @media print {
-  .no-print,
-  app-sidebar,
-  app-header,
-  .table-toolbar-top,
-  .table-pagination,
-  .btn,
-  .density-switch-group,
-  .export-dropdown-wrapper,
-  .col-manager-dropdown-wrapper {
-    display: none !important;
+  /* 1. Global Reset & Canvas Purification (Universal Dark Mode Neutralization) */
+  html, body, body.dark-theme, [data-theme="dark"] {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 11pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  body, html, .app-container, .main-content, .content-body {
-    background: #FFFFFF !important;
+  body.dark-theme *, [data-theme="dark"] * {
+    background-color: transparent !important;
     color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* 2. Absolute Removal of ALL Interactive UI Chrome, Buttons, Headers & Modal Footers */
+  app-sidebar,
+  app-header,
+  .sidebar,
+  .navbar,
+  .no-print,
+  .btn,
+  button,
+  .modal-close-btn,
+  .btn-close-modal,
+  .btn-action-icon,
+  .btn-dossier-close,
+  .btn-close-form,
+  .btn-drawer-close,
+  .modal-close,
+  .close,
+  .drawer-close-btn,
+  .invoice-modal-header,
+  .invoice-modal-footer,
+  .grn-voucher-header,
+  .grn-voucher-footer,
+  .dossier-header-bar,
+  .dossier-header-actions,
+  .dossier-footer-bar,
+  .waybill-modal-header,
+  .waybill-modal-footer,
+  .waybill-header-bar,
+  .voucher-modal-header,
+  .voucher-modal-footer,
+  .voucher-header,
+  .voucher-footer,
+  .voucher-top-bar,
+  .modal-header-toolbar,
+  .modal-footer-toolbar,
+  .salary-slip-modal-header,
+  .salary-slip-modal-footer,
+  .production-modal-header,
+  .production-modal-footer,
+  .sales-dossier-footer,
+  .table-unified-toolbar,
+  .table-toolbar-container,
+  .inv-toolbar,
+  .table-toolbar-top,
+  .row-actions-group,
+  .row-actions,
+  .th-actions,
+  .td-actions,
+  .cell-actions,
+  .col-actions,
+  .erp-table-footer,
+  .table-pagination,
+  .swal2-container,
+  .toast,
+  .density-group,
+  .density-switch-group,
+  .export-dropdown-wrapper,
+  .col-manager-dropdown-wrapper,
+  .column-visibility-dropdown,
+  [class*="-kpi-grid"],
+  [class*="-subnav-strip"],
+  [class*="-subnav-bar"],
+  [class*="-page-header"],
+  .breadcrumb-trail,
+  .dispatch-breadcrumb-trail,
+  .payments-breadcrumb-trail,
+  .sales-breadcrumb-trail,
+  .filter-popover-wrapper,
+  .pdf-offscreen-sheet,
+  .drawer-backdrop,
+  .slide-in-drawer,
+  .print-hidden-on-modal {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* 2b. Complete Suppression of Background Tables, KPI Cards & Chrome when ANY Modal is Open */
+  body:has([class*="-dialog"]) .table-container,
+  body:has([class*="-dialog"]) .table-responsive,
+  body:has([class*="-dialog"]) .enterprise-table-container,
+  body:has([class*="-dialog"]) .enterprise-card,
+  body:has([class*="-dialog"]) .data-card,
+  body:has([class*="-dialog"]) [class*="-table-card"],
+  body:has([class*="-dialog"]) [class*="-kpi-grid"],
+  body:has([class*="-dialog"]) [class*="-page-header"],
+  body:has([class*="-dialog"]) [class*="-subnav-bar"],
+  body:has([class*="-dialog"]) .breadcrumb-trail,
+
+  body:has(.invoice-modal-overlay) .table-container,
+  body:has(.invoice-modal-overlay) .table-responsive,
+  body:has(.invoice-modal-overlay) [class*="-table-card"],
+  body:has(.waybill-modal-backdrop) .table-container,
+  body:has(.waybill-modal-backdrop) .table-responsive,
+  body:has(.waybill-modal-backdrop) [class*="-table-card"],
+  body:has(.grn-voucher-backdrop) .table-container,
+  body:has(.grn-voucher-backdrop) .table-responsive,
+  body:has(.grn-voucher-backdrop) [class*="-table-card"],
+  body:has(.dossier-modal-backdrop) .table-container,
+  body:has(.dossier-modal-backdrop) .table-responsive,
+  body:has(.dossier-modal-backdrop) [class*="-table-card"],
+  body:has(.voucher-modal-backdrop) .table-container,
+  body:has(.voucher-modal-backdrop) .table-responsive,
+  body:has(.voucher-modal-backdrop) [class*="-table-card"],
+  body:has(.receipt-voucher-backdrop) .table-container,
+  body:has(.receipt-voucher-backdrop) .table-responsive,
+  body:has(.receipt-voucher-backdrop) [class*="-table-card"],
+  body:has(.salary-slip-modal-backdrop) .table-container,
+  body:has(.salary-slip-modal-backdrop) .table-responsive,
+  body:has(.salary-slip-modal-backdrop) [class*="-table-card"],
+  body:has(.dispatch-dossier-overlay) .table-container,
+  body:has(.dispatch-dossier-overlay) .table-responsive,
+  body:has(.dispatch-dossier-overlay) [class*="-table-card"],
+  body:has(.sales-dossier-overlay) .table-container,
+  body:has(.sales-dossier-overlay) .table-responsive,
+  body:has(.sales-dossier-overlay) [class*="-table-card"],
+
+  body:has([class*="-modal-card"]) .table-container,
+  body:has([class*="-modal-card"]) .table-responsive,
+  body:has([class*="-modal-card"]) .enterprise-table-container,
+  body:has([class*="-modal-card"]) .enterprise-card,
+  body:has([class*="-modal-card"]) .data-card,
+  body:has([class*="-modal-card"]) [class*="-table-card"],
+  body:has([class*="-modal-card"]) [class*="-kpi-grid"],
+  body:has([class*="-modal-card"]) [class*="-page-header"],
+  body:has([class*="-modal-card"]) [class*="-subnav-bar"],
+  body:has([class*="-modal-card"]) .breadcrumb-trail,
+
+  body:has([class*="-modal-container"]) .table-container,
+  body:has([class*="-modal-container"]) .table-responsive,
+  body:has([class*="-modal-container"]) .enterprise-table-container,
+  body:has([class*="-modal-container"]) .enterprise-card,
+  body:has([class*="-modal-container"]) .data-card,
+  body:has([class*="-modal-container"]) [class*="-table-card"],
+  body:has([class*="-modal-container"]) [class*="-kpi-grid"],
+  body:has([class*="-modal-container"]) [class*="-page-header"],
+  body:has([class*="-modal-container"]) [class*="-subnav-bar"],
+  body:has([class*="-modal-container"]) .breadcrumb-trail,
+
+  body:has([class*="-modal-dialog"]) .table-container,
+  body:has([class*="-modal-dialog"]) .table-responsive,
+  body:has([class*="-modal-dialog"]) .enterprise-table-container,
+  body:has([class*="-modal-dialog"]) .enterprise-card,
+  body:has([class*="-modal-dialog"]) .data-card,
+  body:has([class*="-modal-dialog"]) [class*="-table-card"],
+  body:has([class*="-modal-dialog"]) [class*="-kpi-grid"],
+  body:has([class*="-modal-dialog"]) [class*="-page-header"],
+  body:has([class*="-modal-dialog"]) [class*="-subnav-bar"],
+  body:has([class*="-modal-dialog"]) .breadcrumb-trail,
+
+  body:has(.invoice-modal-card) .table-container,
+  body:has(.invoice-modal-card) .enterprise-card,
+  body:has(.invoice-modal-card) [class*="-kpi-grid"],
+  body:has(.invoice-modal-card) [class*="-page-header"],
+  body:has(.invoice-modal-card) [class*="-subnav-bar"],
+  body:has(.invoice-modal-card) .breadcrumb-trail,
+  body:has(.grn-voucher-dialog) .table-container,
+  body:has(.grn-voucher-dialog) .enterprise-card,
+  body:has(.grn-voucher-dialog) [class*="-kpi-grid"],
+  body:has(.grn-voucher-dialog) [class*="-page-header"],
+  body:has(.grn-voucher-dialog) [class*="-subnav-bar"],
+  body:has(.grn-voucher-dialog) .breadcrumb-trail,
+  body:has(.dossier-voucher-dialog) .table-container,
+  body:has(.dossier-voucher-dialog) .enterprise-card,
+  body:has(.dossier-voucher-dialog) [class*="-kpi-grid"],
+  body:has(.dossier-voucher-dialog) [class*="-page-header"],
+  body:has(.dossier-voucher-dialog) [class*="-subnav-bar"],
+  body:has(.dossier-voucher-dialog) .breadcrumb-trail,
+  body:has(.party-modal-dialog) .table-container,
+  body:has(.party-modal-dialog) .enterprise-card,
+  body:has(.party-modal-dialog) [class*="-kpi-grid"],
+  body:has(.party-modal-dialog) [class*="-page-header"],
+  body:has(.party-modal-dialog) [class*="-subnav-bar"],
+  body:has(.party-modal-dialog) .breadcrumb-trail,
+  body:has(.dossier-modal-container) .table-container,
+  body:has(.dossier-modal-container) .enterprise-card,
+  body:has(.dossier-modal-container) [class*="-kpi-grid"],
+  body:has(.dossier-modal-container) [class*="-page-header"],
+  body:has(.dossier-modal-container) [class*="-subnav-bar"],
+  body:has(.dossier-modal-container) .breadcrumb-trail,
+  body:has(.waybill-modal-dialog) .table-container,
+  body:has(.waybill-modal-dialog) .enterprise-card,
+  body:has(.waybill-modal-dialog) [class*="-kpi-grid"],
+  body:has(.waybill-modal-dialog) [class*="-page-header"],
+  body:has(.waybill-modal-dialog) [class*="-subnav-bar"],
+  body:has(.waybill-modal-dialog) .breadcrumb-trail,
+  body:has(.voucher-modal-dialog) .table-container,
+  body:has(.voucher-modal-dialog) .enterprise-card,
+  body:has(.voucher-modal-dialog) [class*="-kpi-grid"],
+  body:has(.voucher-modal-dialog) [class*="-page-header"],
+  body:has(.voucher-modal-dialog) [class*="-subnav-bar"],
+  body:has(.voucher-modal-dialog) .breadcrumb-trail,
+  body:has(.voucher-modal-container) .table-container,
+  body:has(.voucher-modal-container) .enterprise-card,
+  body:has(.voucher-modal-container) [class*="-kpi-grid"],
+  body:has(.voucher-modal-container) [class*="-page-header"],
+  body:has(.voucher-modal-container) [class*="-subnav-bar"],
+  body:has(.voucher-modal-container) .breadcrumb-trail,
+  body:has(.receipt-voucher-dialog) .table-container,
+  body:has(.receipt-voucher-dialog) .enterprise-card,
+  body:has(.receipt-voucher-dialog) [class*="-kpi-grid"],
+  body:has(.receipt-voucher-dialog) [class*="-page-header"],
+  body:has(.receipt-voucher-dialog) [class*="-subnav-bar"],
+  body:has(.receipt-voucher-dialog) .breadcrumb-trail,
+  body:has(.modal-dialog-voucher) .table-container,
+  body:has(.modal-dialog-voucher) .enterprise-card,
+  body:has(.modal-dialog-voucher) [class*="-kpi-grid"],
+  body:has(.modal-dialog-voucher) [class*="-page-header"],
+  body:has(.modal-dialog-voucher) [class*="-subnav-bar"],
+  body:has(.modal-dialog-voucher) .breadcrumb-trail,
+  body:has(.salary-slip-modal-dialog) .table-container,
+  body:has(.salary-slip-modal-dialog) .enterprise-card,
+  body:has(.salary-slip-modal-dialog) [class*="-kpi-grid"],
+  body:has(.salary-slip-modal-dialog) [class*="-page-header"],
+  body:has(.salary-slip-modal-dialog) [class*="-subnav-bar"],
+  body:has(.salary-slip-modal-dialog) .breadcrumb-trail,
+  body:has(.production-modal-dialog) .table-container,
+  body:has(.production-modal-dialog) .enterprise-card,
+  body:has(.production-modal-dialog) [class*="-kpi-grid"],
+  body:has(.production-modal-dialog) [class*="-page-header"],
+  body:has(.production-modal-dialog) [class*="-subnav-bar"],
+  body:has(.production-modal-dialog) .breadcrumb-trail,
+  body:has(.dispatch-dossier-dialog) .table-container,
+  body:has(.dispatch-dossier-dialog) .enterprise-card,
+  body:has(.dispatch-dossier-dialog) [class*="-kpi-grid"],
+  body:has(.dispatch-dossier-dialog) [class*="-page-header"],
+  body:has(.dispatch-dossier-dialog) [class*="-subnav-bar"],
+  body:has(.dispatch-dossier-dialog) .breadcrumb-trail {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* 3. Strip ALL Modal Overlays, Floating Popups, & Backdrop Shadows */
+  .invoice-modal-overlay,
+  .modal-backdrop,
+  .modal,
+  .voucher-modal-overlay,
+  .voucher-modal-backdrop,
+  .dispatch-dossier-overlay,
+  .receipt-voucher-backdrop,
+  .modal-backdrop-custom,
+  .sales-dossier-overlay,
+  .sales-modal-backdrop,
+  .dossier-modal-backdrop,
+  .waybill-modal-backdrop,
+  .salary-slip-modal-backdrop,
+  .grn-voucher-backdrop {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .app-container,
+  .main-content,
+  .content-body,
+  .invoices-container,
+  .enterprise-card,
+  .glass-panel {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: transparent !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    transform: none !important;
+    overflow: visible !important;
+  }
+
+  /* Table container is only visible during ledger print (when NO modal is open) */
+  body:not(:has([class*="-dialog"])):not(:has([class*="-modal-card"])):not(:has([class*="-modal-container"])) .table-container:not(.print-hidden-on-modal) {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: transparent !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* 4. Transform Modal Cards / Dialogs into Clean Flat A4 Sheets */
+  body:not(.sidebar-closed) .invoice-modal-card,
+  body .invoice-modal-card,
+  body .party-modal-dialog,
+  body .dossier-modal-container,
+  body .waybill-modal-dialog,
+  body .dossier-voucher-dialog,
+  body .grn-voucher-dialog,
+  body .production-modal-dialog,
+  body .salary-slip-modal-dialog,
+  body .dispatch-dossier-dialog,
+  body .voucher-modal-dialog,
+  body:not(.sidebar-closed) .modal-content,
+  body:not(.sidebar-closed) .modal-dialog,
+  body:not(.sidebar-closed) [class*="-modal-card"],
+  body:not(.sidebar-closed) [class*="-dossier-dialog"],
+  body:not(.sidebar-closed) [class*="-modal-dialog"],
+  body:not(.sidebar-closed) [class*="-modal-container"],
+  body:not(.sidebar-closed) [class*="-voucher-dialog"],
+  .invoice-modal-card,
+  .dispatch-dossier-dialog,
+  .party-modal-dialog,
+  .dossier-modal-container,
+  .waybill-modal-dialog,
+  .dossier-voucher-dialog,
+  .grn-voucher-dialog,
+  .production-modal-dialog,
+  .salary-slip-modal-dialog,
+  .voucher-modal-dialog,
+  .voucher-modal-container,
+  .receipt-voucher-dialog,
+  .modal-dialog-voucher,
+  .sales-dossier-dialog,
+  .sales-dossier-modal,
+  .modal-content,
+  .modal-dialog {
+    position: static !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+    left: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    inset: auto !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  /* 5. Document Content Formatting (Single-Page A4 Precision) */
+  .invoice-bill-content,
+  .direct-print-invoice-sheet,
+  .dispatch-printable-sheet,
+  .voucher-printable-sheet,
+  .voucher-sheet-body,
+  .voucher-slip-container,
+  .sales-printable-sheet,
+  .printable-document-sheet,
+  .dossier-body-content,
+  .dossier-scroll-viewport,
+  .printable-dossier-sheet,
+  .waybill-slip-content,
+  .grn-voucher-body,
+  .salary-slip-printable-sheet,
+  #printableInvoiceSheet,
+  #printableDispatchSheet,
+  #printableWaybillSheet,
+  #printableVendorDossier,
+  #printableDossierSheet,
+  #printableGrnSheet,
+  #printableProductionSheet,
+  #printablePaymentVoucher,
+  #printableExpenseVoucher,
+  #printableSalarySlip {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Company Brand Header in Print */
+  .invoice-company-header,
+  .letterhead-header,
+  .voucher-letterhead,
+  .slip-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    margin-bottom: 6px !important;
+    padding-bottom: 6px !important;
+    border-bottom: 2px solid #064E3B !important;
+    page-break-inside: avoid !important;
+  }
+
+  .company-brand-group,
+  .letterhead-brand,
+  .brand-brand-group,
+  .company-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .company-logo,
+  .letterhead-logo,
+  .voucher-company-logo {
+    height: 40px !important;
+    width: auto !important;
+    max-height: 40px !important;
+    display: block !important;
+  }
+
+  .company-name,
+  .brand-logo-text h2 {
+    font-size: 14pt !important;
+    font-weight: 800 !important;
+    color: #064E3B !important;
+    margin: 0 0 2px 0 !important;
+    line-height: 1.2 !important;
+  }
+
+  .company-tagline,
+  .brand-tagline,
+  .company-sub {
+    font-size: 8pt !important;
+    color: #475569 !important;
+    margin: 0 0 2px 0 !important;
+  }
+
+  .company-address,
+  .brand-address,
+  .company-tax,
+  .company-contact {
+    font-size: 7.5pt !important;
+    color: #64748b !important;
     margin: 0 !important;
   }
 
-  .enterprise-card, .glass-panel, .table-container {
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
+  .company-tax-credentials,
+  .letterhead-badge,
+  .voucher-badge-box,
+  .slip-doc-badge {
+    text-align: right !important;
+    font-size: 8pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .tax-invoice-tag-container {
+    text-align: center !important;
+    margin: 4px 0 6px 0 !important;
+    page-break-inside: avoid !important;
+  }
+
+  .tax-invoice-tag,
+  .challan-badge-title,
+  .v-title,
+  .slip-type {
+    display: inline-block !important;
+    background: #064E3B !important;
+    color: #ffffff !important;
+    font-size: 9.5pt !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.1em !important;
+    padding: 2px 12px !important;
+    border-radius: 3px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Metadata Grids */
+  .invoice-meta-grid,
+  .dossier-meta-grid,
+  .voucher-grid-info,
+  .slip-info-grid,
+  .consignee-info-card {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+    page-break-inside: avoid !important;
+  }
+
+  .meta-card,
+  .v-info-card,
+  .slip-info-col,
+  .info-block {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    padding: 5px 8px !important;
+    background: #f8fafc !important;
+    font-size: 8pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .meta-card-title,
+  .meta-label,
+  .v-card-title,
+  .info-lbl,
+  .block-title {
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    color: #064E3B !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    margin-bottom: 3px !important;
+  }
+
+  /* Line Items & Breakdown Tables */
+  .invoice-items-table,
+  .dossier-items-table,
+  .slip-breakdown-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-bottom: 8px !important;
+    page-break-inside: avoid !important;
+    font-size: 8pt !important;
+  }
+
+  .invoice-items-table th,
+  .dossier-items-table th,
+  .slip-breakdown-table th {
+    background: #064E3B !important;
+    color: #ffffff !important;
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    padding: 4px 6px !important;
+    border: 1px solid #064E3B !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .invoice-items-table td,
+  .dossier-items-table td,
+  .slip-breakdown-table td {
+    padding: 4px 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    font-size: 8pt !important;
+    color: #0f172a !important;
+  }
+
+  /* Financial Summary Box & Totals */
+  .invoice-summary-container,
+  .voucher-amount-box {
+    display: flex !important;
+    justify-content: flex-end !important;
+    margin-bottom: 6px !important;
+    page-break-inside: avoid !important;
+  }
+
+  .invoice-summary-box {
+    width: 52% !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    border-radius: 4px !important;
+    padding: 5px 8px !important;
+    font-size: 8pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .summary-line {
+    display: flex !important;
+    justify-content: space-between !important;
+    padding: 1px 0 !important;
+  }
+
+  .grand-total-line,
+  .summary-tfoot-row,
+  .total-row {
+    border-top: 1.5px solid #0f172a !important;
+    margin-top: 2px !important;
+    padding-top: 2px !important;
+    font-weight: 800 !important;
+    font-size: 9pt !important;
+    color: #0f172a !important;
+  }
+
+  /* Signatures & Official Declarations */
+  .invoice-legal-note,
+  .dossier-signoff-row,
+  .voucher-signatures-row,
+  .slip-signoff-grid {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-end !important;
+    margin-top: 8px !important;
+    padding-top: 6px !important;
+    border-top: 1px solid #cbd5e1 !important;
+    font-size: 7.5pt !important;
+    page-break-inside: avoid !important;
+  }
+
+  .signatory-box,
+  .signoff-box,
+  .sig-box {
+    width: 28% !important;
+    text-align: center !important;
+  }
+
+  .signatory-line,
+  .sign-line,
+  .sig-line,
+  .signoff-line {
+    border-bottom: 1px solid #0f172a !important;
+    margin-bottom: 3px !important;
+    height: 22px !important;
+  }
+
+  .signatory-box span,
+  .sign-title,
+  .sig-title,
+  .signoff-label {
+    font-size: 7.5pt !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+  }
+
+  .corporate-seal,
+  .official-stamp-seal {
+    border: 1.5px solid #059669 !important;
+    color: #059669 !important;
+    padding: 3px 6px !important;
+    border-radius: 4px !important;
+    display: inline-block !important;
+    font-size: 7pt !important;
+    font-weight: 700 !important;
   }
 }
 
@@ -2303,6 +2965,7 @@ body.dark-theme .futane-toast-message {
 
 /* Title Typography: Plus Jakarta Sans / Semi-Bold */
 .futane-toast-heading {
+  color: var(--text-primary, #0f172a);
   font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 12.5px !important;
   font-weight: 600 !important;
@@ -3249,17 +3912,20 @@ textarea:focus,
 /* ── D. Table Rows, Action Clusters & Rhythm (Checklist #13, #43, #46) ───── */
 .table thead th,
 .enterprise-table thead th {
-  height: 40px !important;
-  padding: 6px 12px !important;
-  font-size: 11.5px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  line-height: 40px !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
   font-weight: 700 !important;
+  font-size: 11.5px !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.04em !important;
-  color: var(--text-secondary) !important;
-  background-color: var(--bg-hover) !important;
-  border-bottom: 1px solid var(--border-color) !important;
-  vertical-align: middle !important;
-  white-space: nowrap !important;
+  letter-spacing: 0.055em !important;
+  padding: 0 12px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
 }
 
 .table tbody td,
@@ -3989,6 +4655,7 @@ body:has([role="dialog"]) app-header,
 }
 
 /* 3. Sibling popups/drawers & vouchers: centered via fixed coordinates, clamped within workspace */
+@media screen {
 .enterprise-drawer,
 .enterprise-drawer.drawer-open,
 .voucher-modal-container,
@@ -4151,6 +4818,7 @@ body:has([role="dialog"]) app-header,
   .app-container.sidebar-closed [role="dialog"].dossier-modal-container {
     left: 50% !important;
   }
+}
 }
 
 .drawer-panel.drawer-panel-wide,
@@ -6562,43 +7230,20 @@ table {
   thead th,
   th.sortable-th,
   .table-header-row th {
-    background: var(--bg-hover, #f8fafc) !important;
-    background-color: var(--bg-hover, #f8fafc) !important;
-    color: var(--text-secondary, #475569) !important;
-    font-family: var(--font-heading, 'Plus Jakarta Sans', system-ui, sans-serif) !important;
+    background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+    background-color: #064E3B !important;
+    color: #ffffff !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-    padding: 10px 14px !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
-    border-top: none !important;
-    border-bottom: 2px solid var(--border-color, #cbd5e1) !important;
-    border-left: none !important;
-    border-right: none !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-    user-select: none !important;
-    box-sizing: border-box !important;
-    transition: background 0.15s ease, color 0.15s ease !important;
-
-    .th-content {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 5px !important;
-      font-weight: 700 !important;
-      color: inherit !important;
-      font-size: inherit !important;
-      text-transform: inherit !important;
-      letter-spacing: inherit !important;
-
-      &.th-right-content,
-      &.justify-end {
-        justify-content: flex-end !important;
-      }
-    }
+    letter-spacing: 0.055em !important;
+    padding: 0 12px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    line-height: 40px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-bottom: 2px solid #022c22 !important;
 
     i, .bi {
       font-size: 12px !important;
@@ -6609,8 +7254,9 @@ table {
     }
 
     &:hover {
-      background: #e2e8f0 !important;
-      color: var(--text-primary, #0f172a) !important;
+      background: linear-gradient(180deg, #047857 0%, #064E3B 100%) !important;
+      background-color: #047857 !important;
+      color: #ffffff !important;
 
       i, .bi {
         opacity: 1 !important;
@@ -8323,20 +8969,23 @@ table.module-table {
   color: var(--text-primary, #0f172a) !important;
 
   thead th,
-  th {
-    height: 44px !important;
-    min-height: 44px !important;
-    padding: 0 12px !important;
-    background: var(--bg-hover, #f8fafc) !important;
-    color: var(--text-secondary, #475569) !important;
-    font-weight: 700 !important;
-    font-size: 11.5px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.03em !important;
-    border-bottom: 2px solid var(--border-color, #e2e8f0) !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-  }
+th {
+  height: 42px !important;
+  min-height: 42px !important;
+  line-height: 40px !important;
+  padding: 0 12px !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.055em !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
 
   tbody td,
   td {
@@ -12242,8 +12891,11 @@ body[data-theme="dark"],
       font-weight: 700 !important;
       text-transform: uppercase !important;
       letter-spacing: 0.03em !important;
-      background: var(--bg-canvas, #f8fafc) !important;
-      color: var(--text-secondary, #475569) !important;
+      background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+background-color: #064E3B !important;
+color: #ffffff !important;
+border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+border-bottom: 2px solid #022c22 !important;
       border-bottom: 2px solid var(--border-color, #e2e8f0) !important;
       border-right: none !important;
       white-space: nowrap !important;
@@ -12437,14 +13089,19 @@ table thead th,
 .erp-table thead th {
   height: 42px !important;
   min-height: 42px !important;
-  background: #f8fafc !important;
-  color: #475569 !important;
-  font-size: 11px !important;
+  max-height: 42px !important;
+  line-height: 40px !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif !important;
+  font-size: 11.5px !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.03em !important;
-  border-bottom: 2px solid #e2e8f0 !important;
-  border-top: none !important;
+  letter-spacing: 0.055em !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
   border-left: none !important;
   border-right: none !important;
   padding: 0 12px !important;
@@ -12470,6 +13127,16 @@ table thead th,
   box-shadow: none !important;
   padding: 0 !important;
   margin: 0 !important;
+}
+
+/* Universal Table Container Card Standard */
+.table-container,
+.table-wrapper-custom,
+.inv-table-wrapper {
+  background: var(--bg-card, #ffffff) !important;
+  border: 1px solid var(--border-color, #e2e8f0) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
 }
 
 /* Ensure vendor Batches and Total Spend headers have clear separation */
@@ -12526,8 +13193,9 @@ table thead th,
   max-height: 42px !important;
   line-height: 40px !important;
   box-sizing: border-box !important;
-  background: #f8fafc !important;
-  color: #475569 !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+background-color: #064E3B !important;
+color: #ffffff !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
@@ -12762,6 +13430,16 @@ table tbody tr,
   margin: 0 !important;
 }
 
+/* Universal Table Container Card Standard */
+.table-container,
+.table-wrapper-custom,
+.inv-table-wrapper {
+  background: var(--bg-card, #ffffff) !important;
+  border: 1px solid var(--border-color, #e2e8f0) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
 /* 5. STRICT 42px UNIFORM TABLE HEADER WITH ZERO CLIPPING */
 table thead,
 .table thead,
@@ -12780,8 +13458,9 @@ table thead th,
   max-height: 42px !important;
   line-height: 40px !important;
   box-sizing: border-box !important;
-  background: #f8fafc !important;
-  color: #475569 !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+background-color: #064E3B !important;
+color: #ffffff !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
@@ -13027,14 +13706,16 @@ table thead th,
   max-height: 42px !important;
   line-height: 40px !important;
   box-sizing: border-box !important;
-  background: #f8fafc !important;
-  color: #475569 !important;
-  font-size: 11px !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif !important;
+  font-size: 11.5px !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.03em !important;
-  border-bottom: 2px solid #e2e8f0 !important;
-  border-top: none !important;
+  letter-spacing: 0.055em !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
   border-left: none !important;
   border-right: none !important;
   padding: 0 12px !important;
@@ -13099,3 +13780,1593 @@ td.actions-cell button:hover,
 td:last-child button.btn-action-icon:hover {
   transform: translateY(-1px) !important;
 }
+
+/* Universal Toolbar & Card Standard across all ERP modules */
+.table-unified-toolbar,
+.table-toolbar-container {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  background: var(--bg-card, #ffffff) !important;
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08)) !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+  margin-bottom: 12px !important;
+  flex-wrap: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+.table-unified-toolbar .toolbar-search-box,
+.table-toolbar-container .search-input-box,
+.toolbar-search-box,
+.search-input-box {
+  width: 320px !important;
+  max-width: 320px !important;
+  min-width: 320px !important;
+  flex: 0 0 320px !important;
+}
+
+.toolbar-right-group,
+.toolbar-right-controls,
+.toolbar-right-cluster {
+  margin-left: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Eliminate outer card borders that wrap toolbar and table */
+.erp-table-panel,
+.erp-table-wrapper,
+.glass-panel.table-panel-card,
+.glass-panel.table-surface,
+.inv-main-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Universal Table Container Card Standard */
+.table-container,
+.table-wrapper-custom,
+.inv-table-wrapper {
+  background: var(--bg-card, #ffffff) !important;
+  border: 1px solid var(--border-color, #e2e8f0) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* =========================================================================
+   UNIVERSAL ENTERPRISE TABLE HEADER DESIGN SYSTEM (ALL ERP MODULES)
+   Unified Color, Typography, Geometry, Borders, and Dark Theme Parity
+   ========================================================================= */
+table thead th,
+.table thead th,
+.enterprise-table thead th,
+.modern-table thead th,
+.inv-table thead th,
+.enterprise-machines-table thead th,
+.enterprise-breakdowns-table thead th,
+.enterprise-raw-table thead th,
+.enterprise-raw-table th,
+.enterprise-expenses-table thead th,
+.staff-table thead th,
+.employees-table thead th,
+.expenses-table thead th,
+.vendors-table thead th,
+.parties-table thead th,
+.party-enterprise-table thead th,
+.vendor-data-table thead th,
+.enterprise-data-table thead th,
+.bank-table thead th,
+.bank-enterprise-table thead th,
+.invoices-table thead th,
+.sales-table thead th,
+.dispatch-table thead th,
+.billing-table thead th,
+.salaries-table thead th,
+.reports-table thead th,
+.audit-table thead th,
+.pbi-table thead th,
+.data-table thead th,
+.sticky-thead tr th,
+.sticky-header th,
+.table-header-row th {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  line-height: 40px !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.055em !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
+  border-left: none !important;
+  border-right: none !important;
+  padding: 0 12px !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+/* Master Hover & Active Interactive States */
+table thead th:hover,
+.table thead th:hover,
+.enterprise-table thead th:hover,
+.inv-table thead th:hover,
+.enterprise-raw-table th:hover,
+.enterprise-machines-table thead th:hover,
+.modern-table thead th:hover,
+.enterprise-expenses-table thead th:hover,
+.staff-table thead th:hover,
+.employees-table thead th:hover,
+.expenses-table thead th:hover,
+.vendors-table thead th:hover,
+.parties-table thead th:hover,
+.bank-table thead th:hover,
+.invoices-table thead th:hover,
+.dispatch-table thead th:hover,
+.billing-table thead th:hover,
+.salaries-table thead th:hover,
+.reports-table thead th:hover,
+.audit-table thead th:hover {
+  background: linear-gradient(180deg, #047857 0%, #064E3B 100%) !important;
+  background-color: #047857 !important;
+  color: #ffffff !important;
+  border-bottom: 2px solid #047857 !important;
+}
+
+/* Master Sort Indicators & Arrows across All Tabs */
+table thead th .sort-indicator,
+.table thead th .sort-indicator,
+.enterprise-table thead th .sort-indicator,
+table thead th i.bi,
+.table thead th i.bi,
+.enterprise-table thead th i.bi {
+  color: #a7f3d0 !important;
+  font-size: 11px !important;
+  margin-left: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  vertical-align: middle !important;
+  transition: color 0.15s ease !important;
+}
+
+table thead th:hover .sort-indicator,
+table thead th:hover i.bi {
+  color: #ffffff !important;
+}
+
+/* Ensure all header spans and labels are bright crisp white */
+table thead th,
+table thead th *,
+table thead th span,
+table thead th .th-content,
+table thead th .th-content span,
+.enterprise-table thead th,
+.enterprise-table thead th * {
+  color: #ffffff !important;
+}
+
+table thead th .sort-indicator,
+table thead th i.bi,
+table thead th i,
+table thead th .bi,
+table thead th .sort-icon {
+  color: #a7f3d0 !important;
+  opacity: 0.92 !important;
+}
+
+table thead th:hover .sort-indicator,
+table thead th:hover i.bi,
+table thead th:hover i,
+table thead th:hover .bi,
+table thead th:hover .sort-icon {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Master Header Checkbox Column (Aligned 44px) */
+table thead th.th-checkbox,
+table thead th.col-th-checkbox,
+.enterprise-table thead th.th-checkbox,
+.enterprise-table thead th.col-th-checkbox,
+th.th-select,
+th.col-select {
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  text-align: center !important;
+  padding: 0 !important;
+}
+
+table thead th input[type="checkbox"],
+.enterprise-table thead th input[type="checkbox"],
+.enterprise-row-checkbox {
+  accent-color: #34d399 !important;
+  cursor: pointer !important;
+  width: 16px !important;
+  height: 16px !important;
+  vertical-align: middle !important;
+  margin: 0 auto !important;
+}
+
+/* Master Th Inner Content Flex Alignment */
+table thead th .th-content,
+.table thead th .th-content,
+.enterprise-table thead th .th-content,
+.modern-table thead th .th-content,
+.inv-table thead th .th-content {
+  height: 40px !important;
+  max-height: 40px !important;
+  line-height: normal !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  color: inherit !important;
+  font-weight: inherit !important;
+  font-size: inherit !important;
+  letter-spacing: inherit !important;
+  text-transform: inherit !important;
+}
+
+/* Master Dark Theme Unified Enterprise Header */
+body.dark-theme table thead th,
+body.dark-theme .table thead th,
+body.dark-theme .enterprise-table thead th,
+body.dark-theme .erp-table thead th,
+body.dark-theme .modern-table thead th,
+body.dark-theme .inv-table thead th,
+body.dark-theme .data-table thead th,
+body.dark-theme .pbi-table thead th,
+[data-theme="dark"] table thead th,
+[data-theme="dark"] .table thead th,
+[data-theme="dark"] .enterprise-table thead th,
+[data-theme="dark"] .erp-table thead th,
+[data-theme="dark"] .modern-table thead th,
+[data-theme="dark"] .inv-table thead th,
+[data-theme="dark"] .data-table thead th,
+[data-theme="dark"] .pbi-table thead th,
+:host-context([data-theme="dark"]) table thead th,
+:host-context(.dark-theme) table thead th {
+  background: linear-gradient(180deg, #064e3b 0%, #033a2c 100%) !important;
+  background-color: #064E3B !important;
+  color: #a7f3d0 !important;
+  border-top: 1px solid #047857 !important;
+  border-bottom: 2px solid #10b981 !important;
+}
+
+body.dark-theme table thead th:hover,
+[data-theme="dark"] table thead th:hover {
+  background: linear-gradient(180deg, #043f2e 0%, #022a1f 100%) !important;
+  background-color: #043f2e !important;
+  color: #ffffff !important;
+  border-bottom: 2px solid #34d399 !important;
+}
+
+body.dark-theme table thead th .sort-indicator,
+body.dark-theme table thead th i.bi,
+[data-theme="dark"] table thead th .sort-indicator,
+[data-theme="dark"] table thead th i.bi {
+  color: #34d399 !important;
+}
+
+/* =========================================================================
+   UNIVERSAL NUMERIC DATA & METRICS CENTER-ALIGNMENT STANDARD
+   Enforces strict center alignment for all numerical, monetary, quantity,
+   rate, valuation, and metric values across all ERP table headers, cells & footers
+   ========================================================================= */
+
+/* 1. Master Table Header Numeric Columns Centering */
+table thead th.th-right,
+table thead th.th-numeric,
+table thead th.th-qty,
+table thead th.th-rate,
+table thead th.th-total,
+table thead th.th-paid,
+table thead th.th-remaining,
+table thead th.th-amount,
+table thead th.th-balance,
+table thead th.th-salary,
+table thead th.th-taxable,
+table thead th.th-gst,
+table thead th.th-weight,
+table thead th.th-spend,
+table thead th.col-opening,
+table thead th.col-produced,
+table thead th.col-sold,
+table thead th.col-available,
+table thead th.col-valuation,
+table thead th.col-capacity,
+table thead th.col-rent,
+table thead th.col-advance,
+table thead th.col-balance,
+table thead th.col-earnings,
+table thead th.text-end,
+.enterprise-table thead th.text-end,
+.table thead th.text-end {
+  text-align: center !important;
+}
+
+table thead th.th-right .th-content,
+table thead th.th-numeric .th-content,
+table thead th.th-amount .th-content,
+table thead th.th-balance .th-content,
+table thead th.th-salary .th-content,
+table thead th.th-taxable .th-content,
+table thead th.th-gst .th-content,
+table thead th.th-total .th-content,
+table thead th.th-weight .th-content,
+table thead th.th-rate .th-content,
+table thead th.th-spend .th-content,
+table thead th.col-opening .th-content,
+table thead th.col-produced .th-content,
+table thead th.col-sold .th-content,
+table thead th.col-available .th-content,
+table thead th.col-valuation .th-content,
+table thead th.text-end .th-content,
+table thead th .th-right-content,
+table thead th .justify-end {
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+/* 2. Master Table Body Numeric Cells Centering */
+table tbody td.cell-numeric,
+table tbody td.td-numeric,
+table tbody td.td-amount,
+table tbody td.td-balance,
+table tbody td.td-salary,
+table tbody td.td-spend,
+table tbody td.td-rate,
+table tbody td.td-weight,
+table tbody td.td-taxable,
+table tbody td.td-gst,
+table tbody td.td-total,
+table tbody td.td-qty,
+table tbody td.col-opening,
+table tbody td.col-produced,
+table tbody td.col-sold,
+table tbody td.col-available,
+table tbody td.col-valuation,
+table tbody td.col-num,
+table tbody td.col-capacity,
+table tbody td.col-rent,
+table tbody td.col-advance,
+table tbody td.col-balance,
+table tbody td.col-earnings,
+table tbody td.valuation-cell,
+table tbody td.formula-cell,
+table tbody td.summary-metric-cell,
+table tbody td.font-mono.text-end,
+table tbody td.font-monospace.text-end {
+  text-align: center !important;
+}
+
+/* Inner Numeric Wrappers Centering */
+table tbody td .amount-val,
+table tbody td .amount-mono,
+table tbody td .total-amount,
+table tbody td .spend-amount-text,
+table tbody td .closing-stock-wrapper,
+table tbody td .valuation-value,
+table tbody td .qty-num,
+table tbody td .delta-badge,
+table tbody td .weight-cell-block {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+/* 3. Master Table Summary Footers Centering */
+table tfoot td.td-amount,
+table tfoot td.td-balance,
+table tfoot td.td-salary,
+table tfoot td.td-spend,
+table tfoot td.col-opening,
+table tfoot td.col-produced,
+table tfoot td.col-sold,
+table tfoot td.col-available,
+table tfoot td.col-valuation,
+table tfoot td.col-num,
+table tfoot td.summary-metric-cell,
+table tfoot td.font-mono.text-end,
+table tfoot td.font-monospace.text-end {
+  text-align: center !important;
+}
+
+table tfoot td .closing-stock-wrapper,
+table tfoot td .valuation-cell {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+/* 4. Strict Actions Column Alignment (Centered) */
+table thead th.th-actions,
+table thead th.col-actions,
+table thead th.table-action-col,
+table thead th.actions-col,
+table tbody td.th-actions,
+table tbody td.td-actions,
+table tbody td.col-actions,
+table tbody td.table-action-col,
+table tbody td.actions-col,
+table tfoot td.th-actions,
+table tfoot td.td-actions,
+table tfoot td.col-actions,
+table tfoot td.table-action-col {
+  text-align: center !important;
+}
+
+table thead th.th-actions .th-content,
+table thead th.col-actions .th-content,
+table thead th.table-action-col .th-content {
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+/* =========================================================================
+   MASTER ENTERPRISE TABLE HEADER & ACTION BUTTONS SPECIFICATION (GOLD STANDARD)
+   Enforces across all tabs:
+   1. Premium Executive Emerald Table Header (#064E3B -> #047857) with pure white uppercase text
+   2. Uniform 42px Table Header Height across all tabs
+   3. Centered Action Column and standardized 30px x 30px (8px radius, 6px gap) pastel action buttons
+   4. Centered Numerical & Metric data values across all tables
+   ========================================================================= */
+
+/* 1. Universal Table Headers: Executive Emerald Forest Gradient */
+table thead,
+.table thead,
+.enterprise-table thead,
+.modern-table thead,
+.inv-table thead,
+.erp-table thead,
+.enterprise-sales-table thead,
+.enterprise-machines-table thead,
+.enterprise-breakdowns-table thead,
+.enterprise-dispatch-table thead,
+.enterprise-drivers-table thead,
+.enterprise-raw-table thead,
+.enterprise-expenses-table thead,
+.enterprise-transports-table thead,
+.enterprise-vendors-table thead,
+.vendor-data-table thead,
+.enterprise-data-table thead,
+.bi-data-table thead,
+.doc-table thead,
+.summary-table thead,
+.dossier-items-table thead,
+.invoice-items-table thead {
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  border-bottom: 2px solid #022c22 !important;
+}
+
+table thead tr,
+.table thead tr,
+.enterprise-table thead tr,
+.modern-table thead tr,
+.inv-table thead tr,
+.erp-table thead tr,
+.enterprise-sales-table thead tr,
+.enterprise-machines-table thead tr,
+.enterprise-breakdowns-table thead tr,
+.enterprise-dispatch-table thead tr,
+.enterprise-drivers-table thead tr,
+.enterprise-raw-table thead tr,
+.enterprise-expenses-table thead tr,
+.enterprise-transports-table thead tr,
+.enterprise-vendors-table thead tr,
+.vendor-data-table thead tr,
+.enterprise-data-table thead tr,
+.bi-data-table thead tr,
+.doc-table thead tr,
+.summary-table thead tr,
+.dossier-items-table thead tr,
+.invoice-items-table thead tr {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+}
+
+table thead th,
+.table thead th,
+.enterprise-table thead th,
+.modern-table thead th,
+.inv-table thead th,
+.erp-table thead th,
+.enterprise-sales-table thead th,
+.enterprise-machines-table thead th,
+.enterprise-breakdowns-table thead th,
+.enterprise-dispatch-table thead th,
+.enterprise-drivers-table thead th,
+.enterprise-raw-table thead th,
+.enterprise-expenses-table thead th,
+.enterprise-transports-table thead th,
+.enterprise-vendors-table thead th,
+.vendor-data-table thead th,
+.enterprise-data-table thead th,
+.bi-data-table thead th,
+.doc-table thead th,
+.summary-table thead th,
+.dossier-items-table thead th,
+.invoice-items-table thead th,
+.sticky-thead tr th,
+.sticky-header th {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  line-height: 40px !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #FFFFFF !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
+  border-left: none !important;
+  border-right: none !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+}
+
+/* Ensure all nested text in headers is crisp white */
+table thead th *,
+table thead th span,
+table thead th div,
+.enterprise-table thead th *,
+.enterprise-table thead th span {
+  color: #FFFFFF !important;
+}
+
+/* Header sort indicator icons */
+table thead th i.bi,
+table thead th .sort-indicator,
+table thead th .sortable-th i,
+table thead th span.sort-icon {
+  color: #A7F3D0 !important;
+  font-size: 12px !important;
+  vertical-align: middle !important;
+}
+
+/* 2. Actions Column Header: Centered */
+table thead th.col-actions,
+table thead th.th-actions,
+table thead th.cell-actions,
+table thead th.actions-col,
+table thead th.cyber-actions-col,
+table thead th.td-actions,
+table thead th:last-child {
+  text-align: center !important;
+}
+
+table thead th.col-actions .th-content,
+table thead th.th-actions .th-content,
+table thead th.cell-actions .th-content {
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+/* 3. Actions Column Data Cells: Centered Flexbox */
+table tbody td.col-actions,
+table tbody td.th-actions,
+table tbody td.cell-actions,
+table tbody td.actions-col,
+table tbody td.cyber-actions-col,
+table tbody td.td-actions,
+table tbody td:last-child:has(button) {
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: 4px 6px !important;
+}
+
+table tbody td .row-actions-group,
+table tbody td .action-buttons-group,
+table tbody td .action-buttons-wrap,
+table tbody td .action-btn-group,
+table tbody td .row-actions,
+table tbody td .table-actions-cell,
+table tbody td .actions-cell,
+table tbody td .actions-flex-row {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+}
+
+table tbody td.col-actions > button + button,
+table tbody td.cell-actions > button + button,
+table tbody td.td-actions > button + button,
+table tbody td.th-actions > button + button,
+table tbody td.cyber-actions-col > button + button,
+table tbody td:last-child > button + button,
+table tbody td .row-actions-group > button + button,
+table tbody td .action-buttons-group > button + button,
+table tbody td .action-buttons-wrap > button + button,
+table tbody td .action-btn-group > button + button,
+table tbody td .row-actions > button + button,
+table tbody td .table-actions-cell > button + button,
+table tbody td .actions-cell > button + button,
+table tbody td .actions-flex-row > button + button {
+  margin-left: 6px !important;
+}
+
+/* 4. Action Buttons: Exactly 30px x 30px, 8px radius, centered icons across ALL tables */
+table tbody td .btn-row-action,
+table tbody td .btn-action-icon,
+table tbody td .btn-icon-action,
+table tbody td .btn-edit,
+table tbody td .btn-action-edit,
+table tbody td .btn-delete,
+table tbody td .btn-action-delete,
+table tbody td .btn-view,
+table tbody td .btn-action-view,
+table tbody td .btn-dossier,
+table tbody td .btn-dispatch,
+table tbody td .btn-action-dispatch,
+table tbody td .btn-trip,
+table tbody td .btn-invoice,
+table tbody td .btn-receipt,
+table tbody td .btn-action-receipt,
+table tbody td .btn-pay,
+table tbody td .btn-action-pay,
+table tbody td .btn-salary,
+table tbody td .btn-payment,
+table tbody td .btn-adjust,
+table tbody td .btn-inspect,
+table tbody td .btn-action-audit,
+table tbody td.col-actions button,
+table tbody td.cell-actions button,
+table tbody td.td-actions button,
+table tbody td.cyber-actions-col button,
+table tbody td:last-child button:not(.btn-link):not(.btn-text) {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  border-radius: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 13.5px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  border: 1px solid transparent !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+table tbody td button i,
+table tbody td button .bi {
+  font-size: 13.5px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Semantic Pastel Colors (Matching Exact Gold Standard Reference) */
+/* Edit Button: Amber */
+table tbody td .btn-edit,
+table tbody td .btn-action-edit,
+table tbody td .edit-icon {
+  background: #fef3c7 !important;
+  color: #d97706 !important;
+  border: 1px solid rgba(217, 119, 6, 0.25) !important;
+}
+table tbody td .btn-edit:hover,
+table tbody td .btn-action-edit:hover,
+table tbody td .edit-icon:hover {
+  background: #fde68a !important;
+  color: #b45309 !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(217, 119, 6, 0.15) !important;
+}
+
+/* Delete Button: Rose / Crimson */
+table tbody td .btn-delete,
+table tbody td .btn-action-delete,
+table tbody td .delete-icon {
+  background: #ffe4e6 !important;
+  color: #e11d48 !important;
+  border: 1px solid rgba(225, 29, 72, 0.25) !important;
+}
+table tbody td .btn-delete:hover,
+table tbody td .btn-action-delete:hover,
+table tbody td .delete-icon:hover {
+  background: #fecdd3 !important;
+  color: #be123c !important;
+  border-color: rgba(225, 29, 72, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(225, 29, 72, 0.15) !important;
+}
+
+/* View / Dossier / Eye Button: Cyan / Sky Blue */
+table tbody td .btn-view,
+table tbody td .btn-action-view,
+table tbody td .btn-dossier,
+table tbody td .view-icon {
+  background: #e0f2fe !important;
+  color: #0284c7 !important;
+  border: 1px solid rgba(2, 132, 199, 0.25) !important;
+}
+table tbody td .btn-view:hover,
+table tbody td .btn-action-view:hover,
+table tbody td .btn-dossier:hover,
+table tbody td .view-icon:hover {
+  background: #bae6fd !important;
+  color: #0369a1 !important;
+  border-color: rgba(2, 132, 199, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(2, 132, 199, 0.15) !important;
+}
+
+/* Dispatch / Trip / Truck Button: Indigo / Violet */
+table tbody td .btn-dispatch,
+table tbody td .btn-action-dispatch,
+table tbody td .btn-trip {
+  background: #ede9fe !important;
+  color: #7c3aed !important;
+  border: 1px solid rgba(124, 58, 237, 0.25) !important;
+}
+table tbody td .btn-dispatch:hover,
+table tbody td .btn-action-dispatch:hover,
+table tbody td .btn-trip:hover {
+  background: #ddd6fe !important;
+  color: #6d28d9 !important;
+  border-color: rgba(124, 58, 237, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(124, 58, 237, 0.15) !important;
+}
+
+/* Invoice / Receipt / Print Button: Violet */
+table tbody td .btn-invoice,
+table tbody td .btn-receipt,
+table tbody td .btn-action-receipt,
+table tbody td .btn-print {
+  background: #f3e8ff !important;
+  color: #9333ea !important;
+  border: 1px solid rgba(147, 51, 234, 0.25) !important;
+}
+table tbody td .btn-invoice:hover,
+table tbody td .btn-receipt:hover,
+table tbody td .btn-action-receipt:hover,
+table tbody td .btn-print:hover {
+  background: #e9d5ff !important;
+  color: #7e22ce !important;
+  border-color: rgba(147, 51, 234, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(147, 51, 234, 0.15) !important;
+}
+
+/* Pay / Salary / Settlement Button: Emerald Green */
+table tbody td .btn-pay,
+table tbody td .btn-salary,
+table tbody td .btn-payment,
+table tbody td .btn-action-pay {
+  background: #dcfce7 !important;
+  color: #059669 !important;
+  border: 1px solid rgba(5, 150, 105, 0.25) !important;
+}
+table tbody td .btn-pay:hover,
+table tbody td .btn-salary:hover,
+table tbody td .btn-payment:hover,
+table tbody td .btn-action-pay:hover {
+  background: #bbf7d0 !important;
+  color: #047857 !important;
+  border-color: rgba(5, 150, 105, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(5, 150, 105, 0.15) !important;
+}
+
+/* 5. Center-Alignment for Numerical & Metric Data across ALL tables */
+table thead th.text-end,
+table thead th.th-num,
+table thead th.th-qty,
+table thead th.th-rate,
+table thead th.th-total,
+table thead th.th-paid,
+table thead th.th-remaining,
+table thead th.th-balance,
+table thead th.th-spend,
+table thead th.th-downtime,
+table thead th.th-right,
+table thead th.cell-numeric,
+table thead th.col-capacity,
+table thead th.col-amount,
+table thead th.col-price,
+table tbody td.text-end,
+table tbody td.th-right,
+table tbody td.cell-numeric,
+table tbody td.font-mono.text-end,
+table tbody td.font-monospace.text-end,
+table tbody td.cell-qty,
+table tbody td.cell-rate,
+table tbody td.cell-total,
+table tbody td.cell-paid,
+table tbody td.cell-remaining,
+table tbody td.td-amount,
+table tbody td.td-spend,
+table tbody td.td-balance,
+table tbody td.td-salary,
+table tbody td.col-capacity,
+table tbody td.col-downtime,
+table tbody td.col-valuation,
+table tbody td.col-opening,
+table tbody td.col-produced,
+table tbody td.col-sold,
+table tbody td.col-available,
+table tbody td.col-num,
+table tbody td.col-amount,
+table tbody td.col-price,
+table tbody td.col-qty,
+table tbody td.text-success-num,
+table tbody td.text-danger-num,
+table tbody td.text-center,
+table tfoot td.text-end,
+table tfoot td.th-right,
+table tfoot td.td-amount,
+table tfoot td.td-balance,
+table tfoot td.td-salary,
+table tfoot td.td-spend,
+table tfoot td.summary-metric-cell {
+  text-align: center !important;
+}
+
+table thead th.text-end .th-content,
+table thead th.th-total .th-content,
+table thead th.th-qty .th-content,
+table thead th.th-rate .th-content,
+table thead th.th-paid .th-content,
+table thead th.th-remaining .th-content,
+table thead th.th-balance .th-content,
+table thead th.th-spend .th-content,
+table thead th.th-right .th-content,
+table thead th.cell-numeric .th-content,
+table thead th.col-capacity .th-content {
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+table tbody td.cell-numeric *,
+table tbody td.th-right *,
+table tbody td.text-end * {
+  text-align: center !important;
+}
+
+/* 6. Columns Manager Dropdown Button: Always Full Visible */
+.col-manager-dropdown-wrapper {
+  position: relative !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 20 !important;
+}
+
+.table-unified-toolbar,
+.table-toolbar,
+.erp-table-toolbar {
+  overflow: visible !important;
+}
+
+/* ========================================================================== */
+/* 7. MASTER ENTERPRISE TABLE TYPOGRAPHY & HIGH-LEGIBILITY DATA SYSTEM       */
+/* Applied uniformly across Invoices, Sales, Production, Dispatch, Inventory, */
+/* Bank, Expenses, Salaries, Vendors, Parties, and Settings tables.          */
+/* ========================================================================== */
+
+/* Financial Monetary Data Cells (Taxable, Rates, Ledger Amounts) */
+.enterprise-table td .amount-mono,
+.enterprise-table td .num-cell,
+.enterprise-table td .currency-cell,
+.enterprise-table td .td-amount,
+.table td .amount-mono,
+.table td .num-cell,
+.table td .currency-cell,
+.table td .td-amount,
+.inv-table td .amount-mono,
+.modern-table td .amount-mono {
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
+}
+
+/* Statutory Taxes & GST Breakdown Values */
+.enterprise-table td .text-tax,
+.enterprise-table td .gst-val,
+.enterprise-table td .th-gst,
+.table td .text-tax,
+.table td .gst-val,
+.inv-table td .text-tax {
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #b45309 !important; /* Refined Gold-Amber Tax Accent */
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+/* Total Bill & Gross Payable (Most Prominent Metric in Row) */
+.enterprise-table td .total-amount,
+.enterprise-table td .grand-total,
+.enterprise-table td .total-val,
+.table td .total-amount,
+.table td .grand-total,
+.inv-table td .total-amount {
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important; /* Deep Executive Slate */
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.015em !important;
+  white-space: nowrap !important;
+}
+
+/* Date Cells */
+.enterprise-table td .date-cell,
+.table td .date-cell,
+.inv-table td .date-cell {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #334155 !important;
+  white-space: nowrap !important;
+}
+
+/* Customer / Party Name Entity Cell */
+.enterprise-table td .party-name,
+.enterprise-table td .customer-name,
+.table td .party-name,
+.table td .customer-name {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* GSTIN / Subtitle Micro Identifiers */
+.enterprise-table td .party-gst-sub,
+.enterprise-table td .gst-sub,
+.table td .party-gst-sub,
+.table td .gst-sub {
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: #64748b !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Description & Product Tagging */
+.enterprise-table td .desc-tag,
+.table td .desc-tag {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
+.enterprise-table td .desc-qty,
+.table td .desc-qty {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: #64748b !important;
+}
+
+/* Status Micro Badges */
+.enterprise-table td .status-badge,
+.table td .status-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+
+/* Summary Footer Ledger Totals (tfoot) */
+table.enterprise-table tfoot td,
+table.table tfoot td,
+table.inv-table tfoot td {
+  padding: 10px 12px !important;
+  font-size: 13px !important;
+  border-top: 2px solid #cbd5e1 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+}
+
+table.enterprise-table tfoot .tfoot-val,
+table.table tfoot .tfoot-val {
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #1e293b !important;
+}
+
+table.enterprise-table tfoot .tfoot-val .total-amount,
+table.table tfoot .tfoot-val .total-amount {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+}
+
+/* Prevent Any Cell Bleeding Across Columns */
+.enterprise-table td,
+.table td,
+.inv-table td {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  vertical-align: middle !important;
+}
+
+
+/* =========================================================================
+   UNIVERSAL FUTANE AGRO DESIGN SYSTEM PARITY — ALL 23 TABS
+   Unified Brand Emerald Identity, Zero Split Table Headers, Auto Layout
+   ========================================================================= */
+
+/* 1. Universal Page Header Icon Badge */
+.header-icon-box,
+.header-icon-wrap,
+.header-left-col .header-icon-box,
+.header-left-group .header-icon-box,
+.stable-page-header .header-icon-box {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 22px !important;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.28) !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.header-icon-box::after,
+.header-icon-wrap::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: 60% !important;
+  height: 50% !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  border-radius: 0 14px 0 80px !important;
+  pointer-events: none !important;
+}
+
+.header-icon-box:hover,
+.header-icon-wrap:hover {
+  transform: scale(1.05) rotate(1deg) !important;
+}
+
+/* 2. Universal Primary Header Action Button */
+.btn-header-primary,
+button.btn-primary.btn-header-primary,
+button.btn-header-action.btn-primary,
+button.btn-header-action.btn-success,
+.btn-action-primary,
+.btn-add-new {
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.32) !important;
+}
+
+.btn-header-primary:hover:not(:disabled),
+button.btn-primary.btn-header-primary:hover:not(:disabled),
+button.btn-header-action.btn-primary:hover:not(:disabled),
+button.btn-header-action.btn-success:hover:not(:disabled),
+.btn-action-primary:hover:not(:disabled),
+.btn-add-new:hover:not(:disabled) {
+  background: linear-gradient(135deg, #047857 0%, #064E3B 100%) !important;
+  box-shadow: 0 6px 18px rgba(6, 95, 70, 0.42) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* 3. Universal 100% Emerald Table Headers — ZERO White/Split Column Glitches */
+table thead,
+.table thead,
+.enterprise-table thead,
+.enterprise-transports-table thead,
+.enterprise-drivers-table thead,
+.enterprise-sales-table thead,
+.enterprise-machines-table thead,
+.users-directory-table thead,
+table thead tr,
+.enterprise-table thead tr {
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+}
+
+table thead th,
+.table thead th,
+.enterprise-table thead th,
+.enterprise-transports-table thead th,
+.enterprise-drivers-table thead th,
+.enterprise-sales-table thead th,
+.enterprise-machines-table thead th,
+.users-directory-table thead th,
+table th,
+th.col-status,
+th.col-actions,
+th.col-settlement,
+th.sortable-th,
+th.th-actions,
+th.th-status,
+th.cell-actions,
+th:last-child {
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.055em !important;
+  height: 42px !important;
+  line-height: 40px !important;
+  padding: 0 12px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+}
+
+table thead th:hover,
+th.sortable-th:hover {
+  background: linear-gradient(180deg, #047857 0%, #064E3B 100%) !important;
+  background-color: #047857 !important;
+  color: #ffffff !important;
+}
+
+/* 4. Table Containers & Auto Layout — No Squished / Ellipsed Header Text */
+.table-container,
+.table-responsive,
+.enterprise-table-container {
+  width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.enterprise-transports-table,
+.enterprise-drivers-table,
+.enterprise-sales-table,
+.enterprise-machines-table {
+  table-layout: auto !important;
+  min-width: 1320px !important;
+  width: 100% !important;
+}
+
+/* 5. Luxury Micro-Action Buttons in Table Cells */
+table tbody td .row-actions,
+table tbody td.col-actions,
+table tbody td.th-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+table tbody td .btn-row-action,
+table tbody td .btn-action-audit,
+table tbody td.col-actions button,
+table tbody td.cell-actions button {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  border-radius: 7px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer !important;
+  border: 1px solid transparent !important;
+}
+
+table tbody td .btn-row-action.btn-view,
+table tbody td button.btn-view {
+  color: #0284c7 !important;
+  background: rgba(14, 165, 233, 0.08) !important;
+  border-color: rgba(14, 165, 233, 0.22) !important;
+}
+table tbody td .btn-row-action.btn-view:hover,
+table tbody td button.btn-view:hover {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+table tbody td .btn-row-action.btn-edit,
+table tbody td button.btn-edit {
+  color: #059669 !important;
+  background: rgba(16, 185, 129, 0.08) !important;
+  border-color: rgba(16, 185, 129, 0.22) !important;
+}
+table tbody td .btn-row-action.btn-edit:hover,
+table tbody td button.btn-edit:hover {
+  background: #059669 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+table tbody td .btn-row-action.btn-delete,
+table tbody td button.btn-delete {
+  color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+  border-color: rgba(239, 68, 68, 0.22) !important;
+}
+table tbody td .btn-row-action.btn-delete:hover,
+table tbody td button.btn-delete:hover {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+
+/* === FUTANE-MASTER-PARITY-OVERRIDE === */
+
+/* =========================================================================
+   FUTANE AGRO ERP — UNIVERSAL MASTER GOLD-STANDARD PARITY OVERRIDE
+   Matches Gold Standard Reference (Polymer Raw Materials & PP Granules)
+   Across 100% of All 23 Tabs
+   ========================================================================= */
+
+/* 1. Master Squircle Icon Box with Sheen */
+.header-icon-box,
+.header-left-col .header-icon-box,
+.page-header-icon,
+.module-header-icon,
+.erp-header-icon,
+.raw-materials-page-header .header-icon-box,
+.production-page-header .header-icon-box,
+.inventory-page-header .header-icon-box,
+.machines-page-header .header-icon-box,
+.transports-page-header .header-icon-box,
+.drivers-page-header .header-icon-box,
+.sales-page-header .header-icon-box,
+.dispatch-page-header .header-icon-box,
+.payments-page-header .header-icon-box,
+.invoices-page-header .header-icon-box,
+.parties-page-header .header-icon-box,
+.vendors-page-header .header-icon-box,
+.bank-page-header .header-icon-box,
+.expenses-page-header .header-icon-box,
+.salaries-page-header .header-icon-box,
+.employees-page-header .header-icon-box,
+.reports-page-header .header-icon-box,
+.analytics-page-header .header-icon-box,
+.audit-logs-page-header .header-icon-box,
+.settings-page-header .header-icon-box {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  font-size: 22px !important;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.28) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+}
+
+.header-icon-box::after,
+.page-header-icon::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: 60% !important;
+  height: 50% !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  border-radius: 0 14px 0 80px !important;
+  pointer-events: none !important;
+}
+
+/* 2. Primary Header Action Button (Deep Emerald Gradient + Sheen) */
+.btn-header-primary,
+button.btn-primary.btn-header-primary,
+button.btn-header-action.btn-primary,
+button.btn-header-action.btn-success,
+.btn-action-primary,
+.header-right-actions button.btn-primary,
+.header-right-actions .btn-header-primary {
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.32) !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 0 16px !important;
+  cursor: pointer !important;
+}
+
+.btn-header-primary:hover:not(:disabled),
+button.btn-primary.btn-header-primary:hover:not(:disabled),
+button.btn-header-action.btn-primary:hover:not(:disabled),
+.btn-action-primary:hover:not(:disabled),
+.header-right-actions button.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #047857 0%, #064E3B 100%) !important;
+  box-shadow: 0 6px 18px rgba(6, 95, 70, 0.42) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* 3. Subnav Tabs (Pills) */
+.subnav-tab-btn.active,
+.subnav-tabs-group .subnav-tab-btn.active,
+.filter-tab-pill.active,
+.tab-pill.active {
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.32) !important;
+}
+
+.subnav-tab-btn.active i,
+.subnav-tab-btn.active span {
+  color: #ffffff !important;
+}
+
+/* 4. Density Active State */
+.density-btn.active,
+.btn-density.active {
+  background: #d97706 !important;
+  background-color: #d97706 !important;
+  color: #ffffff !important;
+}
+
+/* 5. Contiguous 100% Emerald Table Headers Across EVERY Table */
+table thead,
+.table thead,
+.enterprise-table thead,
+.enterprise-payments-table thead,
+.enterprise-transports-table thead,
+.enterprise-drivers-table thead,
+.enterprise-sales-table thead,
+.enterprise-machines-table thead,
+.enterprise-dispatch-table thead,
+.enterprise-data-table thead,
+.inv-table thead,
+.vendor-data-table thead,
+.modern-table thead,
+.sticky-thead,
+table thead tr,
+.enterprise-table thead tr {
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+}
+
+table thead th,
+.table thead th,
+.enterprise-table thead th,
+.enterprise-payments-table thead th,
+.enterprise-transports-table thead th,
+.enterprise-drivers-table thead th,
+.enterprise-sales-table thead th,
+.enterprise-machines-table thead th,
+.enterprise-dispatch-table thead th,
+.enterprise-data-table thead th,
+.inv-table thead th,
+.vendor-data-table thead th,
+.modern-table thead th,
+.sticky-thead tr th,
+.sticky-thead th,
+.table-header-row th,
+table th,
+th.col-status,
+th.col-actions,
+th.col-settlement,
+th.sortable-th,
+th.th-actions,
+th.th-status,
+th.cell-actions,
+th.col-th-checkbox,
+th.th-checkbox,
+th.th-date,
+th.th-voucher,
+th.th-party,
+th.th-invoice,
+th.th-mode,
+th.th-amount,
+th.th-balance,
+th:last-child {
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.055em !important;
+  height: 42px !important;
+  line-height: 40px !important;
+  padding: 0 12px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #022c22 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+}
+
+table thead th:hover,
+th.sortable-th:hover {
+  background: linear-gradient(180deg, #047857 0%, #064E3B 100%) !important;
+  background-color: #047857 !important;
+  color: #ffffff !important;
+}
+
+/* 6. Responsive Table Horizontal Flow & Auto Layout (No Text Clipping) */
+.table-container,
+.table-responsive,
+.enterprise-table-container,
+.table-wrapper {
+  width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.enterprise-transports-table,
+.enterprise-drivers-table,
+.enterprise-sales-table,
+.enterprise-machines-table,
+.enterprise-payments-table,
+.enterprise-dispatch-table {
+  table-layout: auto !important;
+  min-width: 1320px !important;
+  width: 100% !important;
+}
+
+/* 7. Luxury 30x30 Micro-Action Buttons */
+table tbody td .row-actions,
+table tbody td.col-actions,
+table tbody td.th-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+table tbody td .btn-row-action,
+table tbody td .btn-action-audit,
+table tbody td.col-actions button,
+table tbody td.cell-actions button {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  border-radius: 7px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer !important;
+  border: 1px solid transparent !important;
+}
+
+table tbody td .btn-row-action.btn-view,
+table tbody td button.btn-view {
+  color: #0284c7 !important;
+  background: rgba(14, 165, 233, 0.08) !important;
+  border-color: rgba(14, 165, 233, 0.22) !important;
+}
+table tbody td .btn-row-action.btn-view:hover,
+table tbody td button.btn-view:hover {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+table tbody td .btn-row-action.btn-edit,
+table tbody td button.btn-edit {
+  color: #059669 !important;
+  background: rgba(16, 185, 129, 0.08) !important;
+  border-color: rgba(16, 185, 129, 0.22) !important;
+}
+table tbody td .btn-row-action.btn-edit:hover,
+table tbody td button.btn-edit:hover {
+  background: #059669 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+table tbody td .btn-row-action.btn-delete,
+table tbody td button.btn-delete {
+  color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+  border-color: rgba(239, 68, 68, 0.22) !important;
+}
+table tbody td .btn-row-action.btn-delete:hover,
+table tbody td button.btn-delete:hover {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+

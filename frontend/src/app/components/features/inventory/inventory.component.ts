@@ -62,6 +62,38 @@ export class InventoryComponent implements OnInit {
 
   // ---- Subtabs ----
   selectedSubtab: 'all' | 'in-stock' | 'low' | 'vegetable' | 'dairy' | 'stockout' = 'all';
+  selectedRows = new Set<string | number>();
+
+  toggleSelectAll(): void {
+    if (this.isAllSelected()) {
+      this.selectedRows.clear();
+    } else {
+      this.paginatedList.forEach(item => {
+        const id = item.id ?? item.inventoryId;
+        if (id) this.selectedRows.add(id);
+      });
+    }
+  }
+
+  isAllSelected(): boolean {
+    if (!this.paginatedList || this.paginatedList.length === 0) return false;
+    return this.paginatedList.every(item => {
+      const id = item.id ?? item.inventoryId;
+      return id ? this.selectedRows.has(id) : false;
+    });
+  }
+
+  toggleRowSelection(id: string | number): void {
+    if (this.selectedRows.has(id)) {
+      this.selectedRows.delete(id);
+    } else {
+      this.selectedRows.add(id);
+    }
+  }
+
+  isRowSelected(id: string | number): boolean {
+    return this.selectedRows.has(id);
+  }
 
   // ---- Search & Filter ----
   searchQuery = '';

@@ -37,6 +37,10 @@ import { EmptyStateComponent } from '../../shared/empty-state/empty-state.compon
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DriversComponent implements OnInit, OnChanges, OnDestroy {
+  get visibleColumnsCount(): number {
+    return this.defaultColumns.filter(c => this.isColumnVisible('drivers', c)).length;
+  }
+
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'drivers';
   @Input() loggedInUser: any = null;

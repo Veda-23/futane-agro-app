@@ -180,7 +180,7 @@ export class BillingHubComponent implements OnInit, OnChanges {
   }
 
   trackByRecordId = (index: number, item: any): any => {
-    return item?.id || item?.saleId || item?.paymentId || item?.rawMaterialId || item?.empId || index;
+    return item?.id || item?.saleId || item?.paymentId || item?.rawMaterialId || item?.empId || item?.transportId || item?.dispatchId || index;
   };
 
   loadMoreQueueRecords() {
@@ -194,7 +194,7 @@ export class BillingHubComponent implements OnInit, OnChanges {
 
   getRecordAmount(item: any): number {
     if (!item) return 0;
-    return item.totalAmount || (item.quantity && item.rate ? item.quantity * item.rate : 0) || item.amountReceived || item.amount || item.salaryAmount || 0;
+    return item.totalAmount || (item.quantity && item.rate ? item.quantity * item.rate : 0) || item.amountReceived || item.amount || item.salaryAmount || item.rent || 0;
   }
 
   getRecordPartyName(item: any): string {
@@ -206,6 +206,10 @@ export class BillingHubComponent implements OnInit, OnChanges {
     if (!item) return 'DOC';
     if (item.saleId) return `INV-${item.saleId}`;
     if (item.referenceNo) return `${item.referenceNo}`;
+    if (item.dispatchId) return `DC-${item.dispatchId}`;
+    if (item.paymentId) return `REC-${item.paymentId}`;
+    if (item.rawMaterialId) return `PO-${item.rawMaterialId}`;
+    if (item.transportId) return `TR-${item.transportId}`;
     if (item.id) {
       const idStr = String(item.id);
       return idStr.length > 8 ? idStr.substring(0, 8).toUpperCase() : idStr.toUpperCase();
@@ -238,6 +242,7 @@ export class BillingHubComponent implements OnInit, OnChanges {
 
   ngOnChanges() {
     this.extractAvailableYears();
+    this._cachedHubFilterKey = '';
     if (!this.selectedRecord) {
       this.autoSelectFirst();
     }
@@ -279,12 +284,14 @@ export class BillingHubComponent implements OnInit, OnChanges {
     }
     this.hasError = false;
     this.errorMessage = '';
+    this._cachedHubFilterKey = '';
 
     if (!this.salesList || this.salesList.length === 0 || isManual) {
       this.apiService.getSales().subscribe({
         next: res => { 
           if (res) { 
             this.salesList = res; 
+            this._cachedHubFilterKey = '';
             this.extractAvailableYears();
             this.autoSelectFirst(); 
           } 
@@ -302,12 +309,13 @@ export class BillingHubComponent implements OnInit, OnChanges {
         next: res => { 
           if (res) { 
             this.dispatchesList = res; 
+            this._cachedHubFilterKey = '';
             this.extractAvailableYears();
           } 
         },
         error: (err) => { 
           console.warn('BillingHub: dispatches error', err);
-          if (this.activeBillType === 'challan') {
+          if (this.activeBillType === 'delivery_challan') {
             this.hasError = true;
           }
         }
@@ -318,12 +326,13 @@ export class BillingHubComponent implements OnInit, OnChanges {
         next: res => { 
           if (res) { 
             this.paymentsList = res; 
+            this._cachedHubFilterKey = '';
             this.extractAvailableYears();
           } 
         },
         error: (err) => { 
           console.warn('BillingHub: payments error', err);
-          if (this.activeBillType === 'receipt') {
+          if (this.activeBillType === 'payment_receipt') {
             this.hasError = true;
           }
         }
@@ -334,6 +343,7 @@ export class BillingHubComponent implements OnInit, OnChanges {
         next: res => { 
           if (res) { 
             this.rawMaterialsList = res; 
+            this._cachedHubFilterKey = '';
             this.extractAvailableYears();
           } 
         },
@@ -350,12 +360,13 @@ export class BillingHubComponent implements OnInit, OnChanges {
         next: res => { 
           if (res) { 
             this.transportsList = res; 
+            this._cachedHubFilterKey = '';
             this.extractAvailableYears();
           } 
         },
         error: (err) => { 
           console.warn('BillingHub: transports error', err);
-          if (this.activeBillType === 'transport') {
+          if (this.activeBillType === 'transport_receipt') {
             this.hasError = true;
           }
         }
@@ -366,6 +377,7 @@ export class BillingHubComponent implements OnInit, OnChanges {
         next: res => { 
           if (res) { 
             this.salariesList = res; 
+            this._cachedHubFilterKey = '';
             this.extractAvailableYears();
           } 
         },
@@ -452,6 +464,9 @@ export class BillingHubComponent implements OnInit, OnChanges {
   onBillTypeChange() {
     this.selectedRecordId = '';
     this.selectedRecord = null;
+    this._cachedHubFilterKey = ''; // invalidate cache for new bill type
+    this.queuePageSize = 40;        // reset pagination
+    this.getFilteredRecords();      // recalculate KPIs immediately
     this.autoSelectFirst();
   }
 
@@ -496,6 +511,7 @@ export class BillingHubComponent implements OnInit, OnChanges {
     } else {
       this.selectedRecord = null;
       this.selectedRecordId = '';
+      this.currentDocumentNumber = '';
     }
   }
 
@@ -570,8 +586,14 @@ export class BillingHubComponent implements OnInit, OnChanges {
           item.sale?.party?.partyName,
           item.vendor?.vendorName,
           item.employee?.empName,
+          item.employee?.designation,
+          item.employee?.department,
+          item.department,
           item.driver?.driverName,
           item.driverName,
+          item.transporterName,
+          item.fromLocation,
+          item.toLocation,
           item.vehicleNumber,
           item.truckNumber,
           item.materialName,
@@ -583,7 +605,9 @@ export class BillingHubComponent implements OnInit, OnChanges {
           item.id,
           item.saleId,
           item.rawMaterialId,
-          item.paymentId
+          item.paymentId,
+          item.transportId,
+          item.dispatchId
         ].filter(Boolean).join(' ').toLowerCase();
 
         if (!searchPool.includes(query)) return false;
@@ -616,7 +640,14 @@ export class BillingHubComponent implements OnInit, OnChanges {
 
   getRecordDateString(item: any): string {
     if (!item) return '';
-    return item.date || item.dispatchDate || item.paymentDate || item.inwardDate || item.transportDate || item.disbursementDate || '';
+    if (item.date || item.dispatchDate || item.paymentDate || item.inwardDate || item.transportDate || item.disbursementDate) {
+      return item.date || item.dispatchDate || item.paymentDate || item.inwardDate || item.transportDate || item.disbursementDate;
+    }
+    if (item.year && item.month) {
+      const m = String(item.month).trim().padStart(2, '0');
+      return `${item.year}-${m}-01`;
+    }
+    return item.createdAt || '';
   }
 
   private getRecordYear(item: any, dateStr: string): string {
@@ -646,7 +677,7 @@ export class BillingHubComponent implements OnInit, OnChanges {
   }
 
   getRecordId(rec: any): string {
-    return rec?.id || rec?.saleId || rec?.paymentId || rec?.rawMaterialId || rec?.empId || '';
+    return rec?.id || rec?.saleId || rec?.paymentId || rec?.rawMaterialId || rec?.empId || rec?.transportId || rec?.dispatchId || '';
   }
 
   getRecordLabel(item: any): string {
@@ -696,7 +727,18 @@ export class BillingHubComponent implements OnInit, OnChanges {
   }
 
   generateDocNumber() {
-    const seq = Math.floor(1000 + Math.random() * 9000);
+    if (!this.selectedRecord) {
+      this.currentDocumentNumber = '';
+      return;
+    }
+    const id = this.getRecordId(this.selectedRecord);
+    // Use a stable hash of the record ID for a deterministic sequence number
+    let hash = 1000;
+    const idStr = String(id);
+    for (let i = 0; i < idStr.length; i++) {
+      hash = ((hash * 31) + idStr.charCodeAt(i)) % 9000;
+    }
+    const seq = 1000 + hash;
     this.currentDocumentNumber = `${this.currentTheme.prefix}${seq}`;
   }
 
@@ -716,6 +758,12 @@ export class BillingHubComponent implements OnInit, OnChanges {
     if (this.activeBillType === 'purchase_invoice') {
       const base = this.selectedRecord.amount || (this.selectedRecord.weight * this.selectedRecord.rate) || 0;
       return Math.round((base * 1.18) * 100) / 100;
+    }
+    if (this.activeBillType === 'transport_receipt') {
+      return (this.selectedRecord.rent || 5000) + 800;
+    }
+    if (this.activeBillType === 'salary_slip') {
+      return (this.selectedRecord.salaryAmount || 15000) + 2650;
     }
     return this.selectedRecord.totalAmount || this.selectedRecord.amountReceived || this.selectedRecord.amount || this.selectedRecord.salaryAmount || (this.selectedRecord.quantity * this.selectedRecord.rate) || 0;
   }

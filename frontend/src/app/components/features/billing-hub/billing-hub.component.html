@@ -1,15 +1,18 @@
 <div class="billinghub-enterprise-container">
 
   <!-- ── 1. CANONICAL ENTERPRISE PAGE HEADER ──────────────────────────── -->
-  <header class="billinghub-page-header no-print">
-    <div class="breadcrumb-trail">
-      <i class="bi bi-house-door-fill"></i>
-      <span>Futane Agro ERP</span>
-      <span class="sep">/</span>
-      <span>FINANCE &amp; ACCOUNTS</span>
-      <span class="sep">/</span>
-      <span class="active">BILLING HUB &amp; DOCUMENT CENTER</span>
-    </div>
+  <!-- ── 1. UNIFIED BREADCRUMB (OUTSIDE CARD) ────────────────────── -->
+  <div class="breadcrumb-trail no-print">
+    <i class="bi bi-house me-1"></i>
+    <span>Futane Agro ERP</span>
+    <span class="sep">/</span>
+    <span>Finance & Accounts</span>
+    <span class="sep">/</span>
+    <span class="active">Billing Hub & Document Center</span>
+  </div>
+
+<header class="billinghub-page-header no-print">
+    
 
     <!-- Header Primary Row -->
     <div class="header-primary-row">
@@ -19,7 +22,7 @@
         </div>
         <div>
           <div class="title-with-badge">
-            <h1 class="header-main-title">Billing Hub &amp; Document Center</h1>
+            <h1 class="header-main-title">{{ 'billinghub.title' | translate }}</h1>
             <span class="header-count-pill">{{ totalQueueCount }} Records</span>
           </div>
         </div>
@@ -38,26 +41,6 @@
           <span>{{ isLoading ? 'Syncing...' : 'Refresh' }}</span>
         </button>
 
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="printDocument()" 
-          title="Print current document"
-          aria-label="Print current document">
-          <i class="bi bi-printer me-1"></i>
-          <span>Print</span>
-        </button>
-
-        <button 
-          type="button" 
-          class="btn-header-action btn-primary" 
-          (click)="downloadPDF()" 
-          [disabled]="isExportingPdf || !selectedRecord" 
-          title="Export document as PDF"
-          aria-label="Export document as PDF">
-          <i class="bi me-1" [ngClass]="isExportingPdf ? 'bi-hourglass-split spin-animate' : 'bi-download'"></i>
-          <span>{{ isExportingPdf ? 'Generating...' : 'Export PDF' }}</span>
-        </button>
       </div>
     </div>
 
@@ -72,88 +55,6 @@
       </div>
     </div>
   </header>
-
-  <!-- ── 2. LAYER 3: PILL SUBTABS NAVIGATION BAR ────────────────────────── -->
-  <nav class="billinghub-subnav-bar no-print" role="tablist" aria-label="Billing Formats">
-    <div class="subnav-tabs-group">
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeBillType === 'tax_invoice'" 
-        (click)="activeBillType = 'tax_invoice'; onBillTypeChange()"
-        [attr.aria-selected]="activeBillType === 'tax_invoice'">
-        <i class="bi bi-receipt"></i>
-        <span>Tax Invoice</span>
-      </button>
-
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeBillType === 'proforma'" 
-        (click)="activeBillType = 'proforma'; onBillTypeChange()"
-        [attr.aria-selected]="activeBillType === 'proforma'">
-        <i class="bi bi-file-earmark-text"></i>
-        <span>Proforma</span>
-      </button>
-
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeBillType === 'delivery_challan'" 
-        (click)="activeBillType = 'delivery_challan'; onBillTypeChange()"
-        [attr.aria-selected]="activeBillType === 'delivery_challan'">
-        <i class="bi bi-truck"></i>
-        <span>Delivery Challan</span>
-      </button>
-
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeBillType === 'payment_receipt'" 
-        (click)="activeBillType = 'payment_receipt'; onBillTypeChange()"
-        [attr.aria-selected]="activeBillType === 'payment_receipt'">
-        <i class="bi bi-check2-circle"></i>
-        <span>Receipt</span>
-      </button>
-
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeBillType === 'purchase_invoice'" 
-        (click)="activeBillType = 'purchase_invoice'; onBillTypeChange()"
-        [attr.aria-selected]="activeBillType === 'purchase_invoice'">
-        <i class="bi bi-bag-check"></i>
-        <span>Purchase</span>
-      </button>
-
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeBillType === 'transport_receipt'" 
-        (click)="activeBillType = 'transport_receipt'; onBillTypeChange()"
-        [attr.aria-selected]="activeBillType === 'transport_receipt'">
-        <i class="bi bi-truck-flatbed"></i>
-        <span>Transport</span>
-      </button>
-
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeBillType === 'salary_slip'" 
-        (click)="activeBillType = 'salary_slip'; onBillTypeChange()"
-        [attr.aria-selected]="activeBillType === 'salary_slip'">
-        <i class="bi bi-person-badge"></i>
-        <span>Salary Slip</span>
-      </button>
-    </div>
-  </nav>
 
   <!-- ── 3. LAYER 4: 5-COLUMN KPI TELEMETRY GRID ───────────────────────── -->
   <section class="billinghub-kpi-grid no-print" aria-label="Billing Telemetry KPIs">
@@ -214,7 +115,7 @@
         <div class="billinghub-kpi-value-row">
           <strong class="billinghub-kpi-value font-mono">{{ currentTheme.prefix }}</strong>
         </div>
-        <span class="billinghub-kpi-meta"><i class="bi bi-calendar3 me-1"></i>FY 2025-26 Series</span>
+        <span class="billinghub-kpi-meta"><i class="bi bi-calendar3 me-1"></i>Statutory Format Series</span>
       </div>
     </div>
   </section>
@@ -231,10 +132,10 @@
 </app-empty-state>
 
 <!-- Structure 3: 2-Column Executive Document Workbench -->
-<div class="billing-workbench-container no-print" *ngIf="!hasError">
+<div class="billing-workbench-container" *ngIf="!hasError">
 
   <!-- LEFT COLUMN: Document Queue & Records Ledger (380px) -->
-  <div class="billing-workbench-left">
+  <div class="billing-workbench-left no-print">
     <!-- Category Pills -->
     <div class="doc-category-picker">
       <div class="category-picker-header">
@@ -345,10 +246,10 @@
   <!-- RIGHT COLUMN: Live Document Canvas (1fr) -->
   <div class="billing-workbench-right">
     <!-- Canvas Top Toolbar -->
-    <div class="canvas-action-toolbar">
+    <div class="canvas-action-toolbar no-print">
       <div class="canvas-doc-meta">
         <span class="canvas-doc-title">{{ currentTheme.title }}</span>
-        <span class="canvas-doc-num-pill" [style.background]="currentTheme.secondary" [style.color]="currentTheme.primary" [style.borderColor]="currentTheme.primary">
+        <span class="canvas-doc-num-pill" *ngIf="currentDocumentNumber" [style.background]="currentTheme.secondary" [style.color]="currentTheme.primary" [style.borderColor]="currentTheme.primary">
           {{ currentDocumentNumber }}
         </span>
         <span class="canvas-status-badge">
@@ -363,7 +264,7 @@
           <button type="button" class="btn-zoom" [class.active]="zoomLevel === 1.0" (click)="setZoom(1.0)">100%</button>
           <button type="button" class="btn-zoom" [class.active]="zoomLevel === 1.15" (click)="setZoom(1.15)">115%</button>
         </div>
-        <button type="button" class="btn-canvas-action" (click)="printDocument()" title="Print document">
+        <button type="button" class="btn-canvas-action" (click)="printDocument()" [disabled]="!selectedRecord" title="Print document">
           <i class="bi bi-printer me-1"></i> Print
         </button>
         <button type="button" class="btn-canvas-action primary" (click)="downloadPDF()" [disabled]="isExportingPdf || !selectedRecord" title="Export PDF">
@@ -609,11 +510,11 @@
         <div class="info-card-box">
           <div class="info-card-header" [style.background]="currentTheme.primary">TO:</div>
           <div class="info-card-body">
-            <strong>{{ selectedRecord?.party?.partyName || 'Shri Ganesh Traders' }}</strong><br>
-            {{ selectedRecord?.party?.partyAddress || selectedRecord?.party?.address || 'Shop No. 12, Main Market, Morshi Road, Amravati' }}<br>
+            <strong>{{ selectedRecord?.party?.partyName || selectedRecord?.partyName || 'Shri Ganesh Traders' }}</strong><br>
+            {{ selectedRecord?.party?.partyAddress || selectedRecord?.party?.address || selectedRecord?.deliveryAddress || 'Shop No. 12, Main Market, Morshi Road, Amravati' }}<br>
             Maharashtra - 444601<br>
-            <strong>GSTIN :</strong> {{ selectedRecord?.party?.gstNumber || selectedRecord?.party?.gstin || '27ABCDE1234F1Z5' }}<br>
-            <strong>Mobile :</strong> {{ selectedRecord?.party?.partyContact || selectedRecord?.party?.contact || '9876543210' }}
+            <strong>GSTIN :</strong> {{ selectedRecord?.party?.gstNumber || selectedRecord?.party?.gstin || selectedRecord?.gstin || '27ABCDE1234F1Z5' }}<br>
+            <strong>Mobile :</strong> {{ selectedRecord?.party?.partyContact || selectedRecord?.party?.contact || selectedRecord?.mobile || '9876543210' }}
           </div>
         </div>
         <div class="info-card-box">
@@ -642,7 +543,7 @@
           <tr>
             <td style="text-align:center;">1</td>
             <td>Plastic Crate ({{ selectedRecord?.crateType || '600 x 400 x 300 mm' }})</td>
-            <td style="text-align:center;">39231090</td>
+            <td style="text-align:center;">{{ selectedRecord?.hsnCode || '39231090' }}</td>
             <td style="text-align:center;">{{ selectedRecord?.quantity || 100 }}</td>
             <td style="text-align:right;">₹{{ (selectedRecord?.rate || 250) | number:'1.2-2' }}</td>
             <td style="text-align:right; font-weight:700;">₹{{ (selectedRecord?.totalAmount || (selectedRecord?.quantity * selectedRecord?.rate) || 25000) | number:'1.2-2' }}</td>
@@ -693,18 +594,18 @@
         <div class="info-card-box">
           <div class="info-card-header" [style.background]="currentTheme.primary">CONSIGNEE (TO) :</div>
           <div class="info-card-body">
-            <strong>{{ selectedRecord?.sale?.party?.partyName || 'Shri Ganesh Traders' }}</strong><br>
-            {{ selectedRecord?.sale?.party?.partyAddress || selectedRecord?.sale?.party?.address || 'Shop No. 12, Main Market, Morshi Road, Amravati' }}<br>
-            <strong>Mobile :</strong> {{ selectedRecord?.sale?.party?.partyContact || selectedRecord?.sale?.party?.contact || '9876543210' }}
+            <strong>{{ selectedRecord?.sale?.party?.partyName || selectedRecord?.party?.partyName || selectedRecord?.partyName || 'Shri Ganesh Traders' }}</strong><br>
+            {{ selectedRecord?.deliveryAddress || selectedRecord?.sale?.deliveryAddress || selectedRecord?.sale?.party?.partyAddress || selectedRecord?.sale?.party?.address || selectedRecord?.party?.partyAddress || 'Shop No. 12, Main Market, Morshi Road, Amravati' }}<br>
+            <strong>Mobile :</strong> {{ selectedRecord?.sale?.party?.partyContact || selectedRecord?.sale?.party?.contact || selectedRecord?.party?.partyContact || '9876543210' }}
           </div>
         </div>
         <div class="info-card-box">
           <div class="info-card-header" [style.background]="currentTheme.primary">TRANSPORT DETAILS</div>
           <div class="info-card-body">
-            <strong>Transport :</strong> Shri Sai Transport<br>
+            <strong>Transport :</strong> {{ selectedRecord?.transportName || selectedRecord?.sale?.transportName || 'Shri Sai Transport' }}<br>
             <strong>Vehicle No. :</strong> {{ selectedRecord?.vehicleNumber || 'MH 27 AB 1234' }}<br>
-            <strong>Driver Name :</strong> {{ selectedRecord?.driverName || 'Ramesh' }}<br>
-            <strong>E-Way Bill No. :</strong> 291234567890
+            <strong>Driver Name :</strong> {{ selectedRecord?.driverName || selectedRecord?.sale?.driverName || 'Ramesh' }}<br>
+            <strong>E-Way Bill No. :</strong> {{ selectedRecord?.ewayBillNo || selectedRecord?.sale?.ewayBill || '291234567890' }}
           </div>
         </div>
       </div>
@@ -723,17 +624,17 @@
         <tbody>
           <tr>
             <td style="text-align:center;">1</td>
-            <td>Plastic Crate ({{ selectedRecord?.sale?.crateType || '600 x 400 x 300 mm' }})</td>
-            <td style="text-align:center;">39231090</td>
-            <td style="text-align:center; font-weight:700;">{{ selectedRecord?.sale?.quantity || 400 }}</td>
-            <td style="text-align:center;">{{ selectedRecord?.sale?.quantity || 400 }}</td>
+            <td>Plastic Crate ({{ selectedRecord?.sale?.crateType || selectedRecord?.crateType || '600 x 400 x 300 mm' }})</td>
+            <td style="text-align:center;">{{ selectedRecord?.hsnCode || '39231090' }}</td>
+            <td style="text-align:center; font-weight:700;">{{ selectedRecord?.sale?.quantity || selectedRecord?.quantity || 400 }}</td>
+            <td style="text-align:center;">{{ selectedRecord?.sale?.quantity || selectedRecord?.quantity || 400 }}</td>
             <td style="text-align:center;">OK</td>
           </tr>
         </tbody>
       </table>
 
       <div style="font-weight:800; font-size:12.5px; margin:10px 0; color:#15803D;">
-        Total Qty. : {{ selectedRecord?.sale?.quantity || 400 }} Nos.
+        Total Qty. : {{ selectedRecord?.sale?.quantity || selectedRecord?.quantity || 400 }} Nos.
       </div>
 
       <div style="display:flex; justify-content:space-between; margin-top:16px; font-size:10.5px;">
@@ -763,14 +664,14 @@
         <div>
           <div>Received with thanks from :</div>
           <div style="font-size:14.5px; font-weight:800; color:#0F766E; margin-top:2px;">
-            {{ selectedRecord?.party?.partyName || 'Shri Ganesh Traders' }}
+            {{ selectedRecord?.party?.partyName || selectedRecord?.partyName || selectedRecord?.customerName || 'Shri Ganesh Traders' }}
           </div>
           <div style="color:#475569;">
-            {{ selectedRecord?.party?.partyAddress || selectedRecord?.party?.address || 'Shop No. 12, Main Market, Morshi Road, Amravati' }}
+            {{ selectedRecord?.party?.partyAddress || selectedRecord?.party?.address || selectedRecord?.deliveryAddress || 'Shop No. 12, Main Market, Morshi Road, Amravati' }}
           </div>
         </div>
         <div style="text-align:right;">
-          <div>Against Invoice No. : <strong>FA/24-25/0587</strong></div>
+          <div>Against Invoice No. : <strong>{{ selectedRecord?.invoiceNo || selectedRecord?.referenceNo || 'FA/24-25/0587' }}</strong></div>
           <div>Invoice Date : {{ today | date:'dd/MM/yyyy' }}</div>
         </div>
       </div>
@@ -779,10 +680,10 @@
       <div style="background:#F0FDFA; border:2px dashed #0F766E; border-radius:8px; padding:14px; text-align:center; margin:14px 0;">
         <div style="font-size:11.5px; font-weight:700; color:#0F766E;">Amount Received</div>
         <div style="font-size:28px; font-weight:900; color:#0F766E; margin:4px 0;">
-          ₹ {{ (selectedRecord?.amountReceived || 102070) | number:'1.2-2' }}
+          ₹ {{ (selectedRecord?.amountReceived || selectedRecord?.amount || 102070) | number:'1.2-2' }}
         </div>
         <div style="font-size:11px; font-style:italic; color:#334155;">
-          ({{ amountInWords(selectedRecord?.amountReceived || 102070) }})
+          ({{ amountInWords(selectedRecord?.amountReceived || selectedRecord?.amount || 102070) }})
         </div>
       </div>
 
@@ -790,12 +691,20 @@
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; margin-top:14px;">
         <div>
           <strong>Payment Mode :</strong> &nbsp;
-          <span><i class="bi bi-check-square me-1"></i>UPI</span> &nbsp;&nbsp;
-          <span>[ ] Cash</span> &nbsp;&nbsp;
-          <span>[ ] Cheque</span> &nbsp;&nbsp;
-          <span>[ ] Bank Transfer</span>
+          <span>
+            <i class="bi" [ngClass]="(!selectedRecord?.paymentMode || selectedRecord?.paymentMode === 'UPI') ? 'bi-check-square-fill text-success' : 'bi-square'"></i> UPI
+          </span> &nbsp;&nbsp;
+          <span>
+            <i class="bi" [ngClass]="selectedRecord?.paymentMode === 'Cash' ? 'bi-check-square-fill text-success' : 'bi-square'"></i> Cash
+          </span> &nbsp;&nbsp;
+          <span>
+            <i class="bi" [ngClass]="selectedRecord?.paymentMode === 'Cheque' ? 'bi-check-square-fill text-success' : 'bi-square'"></i> Cheque
+          </span> &nbsp;&nbsp;
+          <span>
+            <i class="bi" [ngClass]="(selectedRecord?.paymentMode === 'Bank Transfer' || selectedRecord?.paymentMode === 'NEFT' || selectedRecord?.paymentMode === 'RTGS') ? 'bi-check-square-fill text-success' : 'bi-square'"></i> Bank Transfer
+          </span>
           <div style="margin-top:6px;">
-            Transaction ID / Cheque No. : <strong>{{ selectedRecord?.referenceNo || '123456' }}</strong>
+            Transaction ID / Cheque No. : <strong>{{ selectedRecord?.referenceNo || selectedRecord?.transactionId || selectedRecord?.chequeNumber || '123456' }}</strong>
           </div>
         </div>
         <app-qr-code [value]="upiQrString" [size]="50"></app-qr-code>
@@ -814,16 +723,16 @@
         <div class="info-card-box">
           <div class="info-card-header" [style.background]="currentTheme.primary">VENDOR DETAILS :</div>
           <div class="info-card-body">
-            <strong>{{ selectedRecord?.vendor?.vendorName || 'Shree Plastics Raw Material' }}</strong><br>
-            {{ selectedRecord?.vendor?.address || 'Industrial Area, MIDC, Amravati - 444605' }}<br>
-            <strong>GSTIN :</strong> {{ selectedRecord?.vendor?.gstNumber || '27XYZAB01234F1Z5' }}
+            <strong>{{ selectedRecord?.vendor?.vendorName || selectedRecord?.vendorName || 'Shree Plastics Raw Material' }}</strong><br>
+            {{ selectedRecord?.vendor?.address || selectedRecord?.vendorAddress || 'Industrial Area, MIDC, Amravati - 444605' }}<br>
+            <strong>GSTIN :</strong> {{ selectedRecord?.vendor?.gstNumber || selectedRecord?.gstNumber || '27XYZAB01234F1Z5' }}
           </div>
         </div>
         <div class="info-card-box">
           <div class="info-card-header" [style.background]="currentTheme.primary">TRANSPORT</div>
           <div class="info-card-body">
-            <strong>Transport :</strong> Mohan Transport<br>
-            <strong>Vehicle No. :</strong> MH 27 CD 5678<br>
+            <strong>Transport :</strong> {{ selectedRecord?.transportName || 'Mohan Transport' }}<br>
+            <strong>Vehicle No. :</strong> {{ selectedRecord?.vehicleNumber || selectedRecord?.truckNumber || 'MH 27 CD 5678' }}<br>
             <strong>Inward Date :</strong> {{ (selectedRecord?.inwardDate || today) | date:'dd/MM/yyyy' }}
           </div>
         </div>
@@ -899,9 +808,9 @@
         <div class="info-card-box">
           <div class="info-card-header" [style.background]="currentTheme.primary">PAID TO :</div>
           <div class="info-card-body">
-            <strong>Shri Sai Transport</strong><br>
-            Transport Nagar, Amravati<br>
-            <strong>Mobile :</strong> 9876543210
+            <strong>{{ selectedRecord?.driver?.driverName || selectedRecord?.transporterName || 'Shri Sai Transport' }}</strong><br>
+            {{ selectedRecord?.driver?.address || 'Transport Nagar, Amravati' }}<br>
+            <strong>Mobile :</strong> {{ selectedRecord?.driver?.driverContact || selectedRecord?.driver?.contact || '9876543210' }}
           </div>
         </div>
         <div class="info-card-box">
@@ -909,7 +818,7 @@
           <div class="info-card-body">
             <strong>Vehicle No. :</strong> {{ selectedRecord?.truckNumber || 'MH 27 AB 1234' }}<br>
             <strong>Driver Name :</strong> {{ selectedRecord?.driver?.driverName || 'Ramesh' }}<br>
-            <strong>From :</strong> Achalpur &nbsp;|&nbsp; <strong>To :</strong> Amravati
+            <strong>From :</strong> {{ selectedRecord?.fromLocation || 'Achalpur' }} &nbsp;|&nbsp; <strong>To :</strong> {{ selectedRecord?.toLocation || 'Amravati' }}
           </div>
         </div>
       </div>
@@ -947,11 +856,11 @@
     <div *ngIf="activeBillType === 'salary_slip'" class="doc-body">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; font-size:11px; background:#F1F5F9; padding:8px 12px; border-radius:6px;">
         <div>
-          <div>Employee Name : <strong>{{ selectedRecord?.employee?.empName || 'Rahul Ramesh Deshmukh' }}</strong></div>
-          <div>Designation : {{ selectedRecord?.employee?.designation || 'Machine Operator' }}</div>
+          <div>Employee Name : <strong>{{ selectedRecord?.employee?.empName || selectedRecord?.empName || 'Rahul Ramesh Deshmukh' }}</strong></div>
+          <div>Designation : {{ selectedRecord?.employee?.designation || selectedRecord?.designation || 'Machine Operator' }}</div>
         </div>
         <div>
-          <div>Department : Production</div>
+          <div>Department : {{ selectedRecord?.employee?.department || selectedRecord?.department || 'Production' }}</div>
           <div>Salary Month/Year : <strong>{{ selectedRecord?.month || '08' }}/{{ selectedRecord?.year || '2026' }}</strong></div>
         </div>
       </div>
@@ -966,7 +875,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>Basic Salary</td><td style="text-align:right;">₹{{ (selectedRecord?.salaryAmount || 15000) | number:'1.2-2' }}</td></tr>
+            <tr><td>Basic Salary</td><td style="text-align:right;">₹{{ (selectedRecord?.basicSalary || selectedRecord?.salaryAmount || 15000) | number:'1.2-2' }}</td></tr>
             <tr><td>HRA</td><td style="text-align:right;">₹3,000.00</td></tr>
             <tr><td>Attendance Bonus</td><td style="text-align:right;">₹1,000.00</td></tr>
             <tr><td>Overtime</td><td style="text-align:right;">₹2,000.00</td></tr>
@@ -1021,9 +930,15 @@
       </div>
     </div>
 
-  </div>
-</div>
-      </div>
-    </div>
-  </div>
-</div>
+      </div>  <!-- document-sheet -->
+      </div>  <!-- document-sheet-wrapper -->
+        <div *ngIf="!selectedRecord" class="canvas-empty-state">
+          <i class="bi bi-file-earmark-text canvas-empty-icon"></i>
+          <p class="canvas-empty-title">No Document Selected</p>
+          <p class="canvas-empty-sub">Select a record from the queue on the left to preview the document.</p>
+        </div>
+      </div>  <!-- document-zoom-scaler -->
+      </div>  <!-- document-canvas-viewport -->
+    </div>  <!-- billing-workbench-right -->
+  </div>  <!-- billing-workbench-container -->
+</div>  <!-- billinghub-enterprise-container -->

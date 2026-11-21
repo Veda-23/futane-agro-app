@@ -182,8 +182,7 @@
   </section>
 
   <!-- ── 3. MAIN TABLE CARD (STRUCTURE 3 - LIKE PRODUCTION TAB) ──────── -->
-  <div class="glass-panel table-panel-card inv-main-panel">
-
+  
     <!-- ── UNIFIED TWO-ZONE TABLE TOOLBAR ────────────────────────────── -->
     <div class="table-unified-toolbar inv-toolbar no-print">
       <!-- Left side: Search & Filter inputs -->
@@ -375,6 +374,9 @@
       <table class="inv-table" appResizableTable [tableId]="'inventory_table'">
         <thead>
           <tr>
+            <th class="col-th-checkbox no-print" style="width: 44px; text-align: center;">
+              <input type="checkbox" class="enterprise-checkbox" [checked]="isAllSelected()" (change)="toggleSelectAll()" title="Select all on current page">
+            </th>
             <th *ngIf="isColumnVisible('ID')" class="col-id" (click)="setSort('id')">
               <div class="th-content">
                 <span>SKU ID</span>
@@ -396,36 +398,36 @@
               </div>
             </th>
 
-            <th *ngIf="isColumnVisible('Opening')" class="col-opening text-end" (click)="setSort('openingStock')" title="Opening balance recorded at cycle start">
-              <div class="th-content justify-end">
+            <th *ngIf="isColumnVisible('Opening')" class="col-opening text-center" (click)="setSort('openingStock')" title="Opening balance recorded at cycle start">
+              <div class="th-content justify-center text-center">
                 <span>Opening</span>
                 <i class="bi sort-icon" *ngIf="sortField === 'openingStock'" [ngClass]="sortAsc ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
               </div>
             </th>
 
-            <th *ngIf="isColumnVisible('Produced')" class="col-produced text-end" (click)="setSort('producedStock')" title="Total finished crates received from production plant">
-              <div class="th-content justify-end">
+            <th *ngIf="isColumnVisible('Produced')" class="col-produced text-center" (click)="setSort('producedStock')" title="Total finished crates received from production plant">
+              <div class="th-content justify-center text-center">
                 <span>Produced</span>
                 <i class="bi sort-icon" *ngIf="sortField === 'producedStock'" [ngClass]="sortAsc ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
               </div>
             </th>
 
-            <th *ngIf="isColumnVisible('Sold')" class="col-sold text-end" (click)="setSort('soldStock')" title="Total crates dispatched & sold to parties">
-              <div class="th-content justify-end">
+            <th *ngIf="isColumnVisible('Sold')" class="col-sold text-center" (click)="setSort('soldStock')" title="Total crates dispatched & sold to parties">
+              <div class="th-content justify-center text-center">
                 <span>Dispatched</span>
                 <i class="bi sort-icon" *ngIf="sortField === 'soldStock'" [ngClass]="sortAsc ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
               </div>
             </th>
 
-            <th *ngIf="isColumnVisible('Available')" class="col-available text-end" (click)="setSort('currentStock')" title="Current physically available warehouse stock">
-              <div class="th-content justify-end">
+            <th *ngIf="isColumnVisible('Available')" class="col-available text-center" (click)="setSort('currentStock')" title="Current physically available warehouse stock">
+              <div class="th-content justify-center text-center">
                 <span>Available</span>
                 <i class="bi sort-icon" *ngIf="sortField === 'currentStock'" [ngClass]="sortAsc ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
               </div>
             </th>
 
-            <th *ngIf="isColumnVisible('Valuation')" class="col-valuation text-end" (click)="setSort('valuation')" title="Estimated inventory asset value (Available × ₹85/unit)">
-              <div class="th-content justify-end">
+            <th *ngIf="isColumnVisible('Valuation')" class="col-valuation text-center" (click)="setSort('valuation')" title="Estimated inventory asset value (Available × ₹85/unit)">
+              <div class="th-content justify-center text-center">
                 <span>Valuation</span>
                 <i class="bi sort-icon" *ngIf="sortField === 'valuation'" [ngClass]="sortAsc ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
               </div>
@@ -457,7 +459,10 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let inv of paginatedList; trackBy: trackById" class="inv-table-row">
+          <tr *ngFor="let inv of paginatedList; trackBy: trackById" class="inv-table-row" [class.row-selected]="isRowSelected(inv.id ?? inv.inventoryId)">
+            <td class="col-th-checkbox no-print" style="width: 44px; text-align: center;">
+              <input type="checkbox" class="enterprise-checkbox" [checked]="isRowSelected(inv.id ?? inv.inventoryId)" (change)="toggleRowSelection(inv.id ?? inv.inventoryId)">
+            </td>
             <!-- ID / SKU -->
             <td *ngIf="isColumnVisible('ID')" class="col-id">
               <span class="sku-id-badge" [title]="'Tracking ID: ' + (inv.id ?? inv.inventoryId)">
@@ -647,7 +652,6 @@
         </div>
       </div>
     </div>
-  </div>
 
   <!-- ── 13. SLIDE-OVER DRAWER: ADD / EDIT CRATE ENTRY ─────────────── -->
   <div class="drawer-backdrop" *ngIf="isFormOpen" (click)="closeForm()">
@@ -1184,9 +1188,6 @@
 
       <!-- Details Footer -->
       <div class="drawer-footer" *ngIf="selectedItem">
-        <button type="button" class="btn btn-secondary btn-action-compact" (click)="closeDetails()">
-          Close
-        </button>
         <button type="button" 
                 class="btn btn-secondary btn-action-compact" 
                 *ngIf="!isViewer()" 

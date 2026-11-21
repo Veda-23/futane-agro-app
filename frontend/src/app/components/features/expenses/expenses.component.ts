@@ -128,6 +128,10 @@ export class ExpensesComponent implements OnInit {
   columnsVisibility: { [table: string]: { [col: string]: boolean } } = {};
   defaultCols = ['Date', 'Category', 'Description', 'Amount', 'Paid By', 'Mode', 'Actions'];
 
+  get visibleColumnsCount(): number {
+    return this.defaultCols.filter(col => this.isColumnVisible('expenses', col)).length;
+  }
+
   categories = [
     'Maintenance',
     'Utilities',

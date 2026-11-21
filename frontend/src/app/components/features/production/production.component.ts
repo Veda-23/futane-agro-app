@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, OnChanges, SimpleChanges, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { AutoSelectDirective } from '../../../directives/auto-select.directive';
 import { FormStateDirective } from '../../../directives/form-state.directive';
 import { NotificationService } from '../../../services/notification.service';
@@ -37,7 +37,7 @@ export interface ColumnConfig {
   styleUrls: ['./production.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'production';
   @Input() loggedInUser: any = null;
@@ -244,6 +244,18 @@ export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy {
     private notificationService: NotificationService,
     public cdr: ChangeDetectorRef
   ) {}
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['activeTab']) {
+      this.cdr.markForCheck();
+      if (this.activeTab === 'monthly-production') {
+        setTimeout(() => {
+          this.updatePpmChart();
+          this.cdr.markForCheck();
+        }, 150);
+      }
+    }
+  }
 
   ngOnInit() {
     this.loadPreferences();

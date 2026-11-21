@@ -42,6 +42,10 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
   styleUrls: ['./dispatch.component.css']
 })
 export class DispatchComponent implements OnInit {
+  get visibleColumnsCount(): number {
+    return this.defaultCols.filter(col => this.isColumnVisible(col)).length;
+  }
+
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'dispatch';
   @Input() loggedInUser: any = null;
@@ -58,6 +62,18 @@ export class DispatchComponent implements OnInit {
   // Search & Filter
   searchQuery = '';
   statusFilter = 'ALL';
+  showFilterPopover = false;
+
+  get activeFilterCount(): number {
+    return this.statusFilter !== 'ALL' ? 1 : 0;
+  }
+
+  resetFilters(): void {
+    this.statusFilter = 'ALL';
+    this.searchQuery = '';
+    this.currentPage = 1;
+    this.showFilterPopover = false;
+  }
 
   // Table Configuration & Pagination
   tableDensity: 'compact' | 'comfortable' | 'spacious' = 'comfortable';

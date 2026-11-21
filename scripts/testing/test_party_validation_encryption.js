@@ -32,15 +32,16 @@ async function runTests() {
   }, JSON.stringify({ username: 'SUPER_ADMIN', password: 'superadmin123' }));
 
   const loginData = JSON.parse(loginRes.body);
-  const otp = loginData.tempOtp || '123456';
-
-  const verifyRes = await request(`${BASE_URL}/api/users/login/verify`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' }
-  }, JSON.stringify({ username: 'SUPER_ADMIN', otp }));
-
-  const authData = JSON.parse(verifyRes.body);
-  const token = authData.token;
+  let token = loginData.token;
+  if (!token) {
+    const otp = loginData.tempOtp || '123456';
+    const verifyRes = await request(`${BASE_URL}/api/users/login/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    }, JSON.stringify({ username: 'SUPER_ADMIN', otp }));
+    const authData = JSON.parse(verifyRes.body);
+    token = authData.token;
+  }
   const headers = {
     'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'

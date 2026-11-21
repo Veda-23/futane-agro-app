@@ -108,6 +108,10 @@ export class BankComponent implements OnInit {
   columnsVisibility: { [table: string]: { [col: string]: boolean } } = {};
   defaultCols = ['Date', 'Type', 'Amount', 'Description', 'Reference', 'Actions'];
 
+  get visibleColumnsCount(): number {
+    return this.defaultCols.filter(col => this.isColumnVisible('bank', col)).length;
+  }
+
   Math = Math;
 
   constructor(

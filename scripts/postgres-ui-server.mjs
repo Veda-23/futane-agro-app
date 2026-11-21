@@ -57,22 +57,27 @@ const STUDIO_ADMIN_PASS = process.env.STUDIO_ADMIN_PASS || 'superadmin123';
 const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:8081';
 
 // In-Memory Session Store (< 25MB RAM footprint)
-const activeSessions = new Map(); // token -> { username, role, ip, expiresAt }
+const activeSessions = new Map(); // token -> { username, role, ip, expiresAt, lastActive }
 const failedLoginAttempts = new Map(); // ip -> { count, lockedUntil }
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours active session
+const STUDIO_IDLE_TIMEOUT_MS = parseInt(process.env.STUDIO_IDLE_TIMEOUT_MS || String(3 * 60 * 1000), 10); // 3 minutes inactivity threshold
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MS = 5 * 60 * 1000; // 5 minutes lockout
 
-// Periodic session & lockout cleanup (every 10 minutes)
+// Periodic session & lockout cleanup (every 30 seconds for prompt idle expiration)
 setInterval(() => {
   const now = Date.now();
   for (const [token, session] of activeSessions.entries()) {
-    if (now > session.expiresAt) activeSessions.delete(token);
+    const isExpired = now > session.expiresAt;
+    const isIdle = session.lastActive && (now - session.lastActive > STUDIO_IDLE_TIMEOUT_MS);
+    if (isExpired || isIdle) {
+      activeSessions.delete(token);
+    }
   }
   for (const [ip, rec] of failedLoginAttempts.entries()) {
     if (rec.lockedUntil && now > rec.lockedUntil) failedLoginAttempts.delete(ip);
   }
-}, 10 * 60 * 1000).unref();
+}, 30 * 1000).unref();
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy': "default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:5433 http://127.0.0.1:5433; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none';",
@@ -123,9 +128,25 @@ function getAuthenticatedSession(req) {
   const session = activeSessions.get(token);
   if (!session) return null;
 
-  if (Date.now() > session.expiresAt) {
+  const now = Date.now();
+  if (now > session.expiresAt) {
     activeSessions.delete(token);
     return null;
+  }
+
+  // Check if session has timed out due to user inactivity (3 minutes)
+  if (session.lastActive && (now - session.lastActive > STUDIO_IDLE_TIMEOUT_MS)) {
+    auditLog('AUTO_LOGOUT_IDLE', 'auth', `Session expired for '${session.username}' due to 3m inactivity`, req.socket ? req.socket.remoteAddress : '127.0.0.1');
+    activeSessions.delete(token);
+    return null;
+  }
+
+  // Background health & status polling should NOT keep the idle session alive.
+  // Only user-initiated actions update lastActive timestamp.
+  const reqUrl = req.url || '';
+  const isBackgroundPoll = reqUrl.startsWith('/api/health') || reqUrl.startsWith('/api/session-status');
+  if (!isBackgroundPoll) {
+    session.lastActive = now;
   }
 
   return session;
@@ -358,7 +379,8 @@ const server = http.createServer(async (req, res) => {
             username: vData.username || 'SUPER_ADMIN',
             role: role,
             ip: clientIp,
-            expiresAt: Date.now() + SESSION_TTL_MS
+            expiresAt: Date.now() + SESSION_TTL_MS,
+            lastActive: Date.now()
           });
           auditLog('SSO_LOGIN', 'auth', `ERP Single Sign-On for '${vData.username}'`, clientIp);
           res.writeHead(302, {
@@ -407,7 +429,8 @@ const server = http.createServer(async (req, res) => {
           username: user.username,
           role: user.role,
           ip: clientIp,
-          expiresAt: Date.now() + SESSION_TTL_MS
+          expiresAt: Date.now() + SESSION_TTL_MS,
+          lastActive: Date.now()
         });
 
         auditLog('LOGIN_SUCCESS', 'auth', `User '${user.username}' signed in to Studio`, clientIp);
@@ -431,10 +454,12 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/logout') {
     const cookies = parseCookies(req);
     const token = cookies['db_studio_session'];
+    const parsedUrl = url.parse(req.url, true);
+    const isIdle = parsedUrl.query.reason === 'idle_timeout';
     if (token) {
       const session = activeSessions.get(token);
       if (session) {
-        auditLog('LOGOUT', 'auth', `User '${session.username}' signed out`, clientIp);
+        auditLog(isIdle ? 'AUTO_LOGOUT_IDLE' : 'LOGOUT', 'auth', `User '${session.username}' ${isIdle ? 'auto-logged out due to 3m inactivity' : 'signed out'}`, clientIp);
         activeSessions.delete(token);
       }
     }
@@ -442,7 +467,7 @@ const server = http.createServer(async (req, res) => {
       'Content-Type': 'application/json',
       'Set-Cookie': 'db_studio_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'
     });
-    return res.end(JSON.stringify({ success: true, message: 'Studio session terminated.' }));
+    return res.end(JSON.stringify({ success: true, message: isIdle ? 'Session timed out due to inactivity.' : 'Studio session terminated.' }));
   }
 
   // -----------------------------------------------------------
@@ -1147,6 +1172,19 @@ const LOGIN_PAGE_HTML = `<!DOCTYPE html>
   </div>
 
   <script>
+    // Security Guard: Check if redirected due to idle inactivity timeout
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reason') === 'idle_timeout') {
+        const alertBox = document.getElementById('authAlert');
+        if (alertBox) {
+          alertBox.className = 'auth-alert warning';
+          alertBox.innerHTML = '<span>🔒</span><span>Session securely closed due to 3 minutes of inactivity. Please sign in again.</span>';
+          alertBox.style.display = 'flex';
+        }
+      }
+    });
+
     function togglePasswordVisibility() {
       const p = document.getElementById('password');
       p.type = p.type === 'password' ? 'text' : 'password';
@@ -2358,6 +2396,37 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
         window.location.reload();
       }
     }
+
+    // -------------------------------------------------------------
+    // SILENT IDLE AUTO-LOGOUT MONITOR (3 Minutes Inactivity Lock)
+    // Runs completely hidden in the background without UI distraction
+    // Automatically logs out and locks studio if user is inactive for 3m
+    // -------------------------------------------------------------
+    (function setupHiddenIdleAutoLogout() {
+      const IDLE_TIMEOUT_MS = 3 * 60 * 1000; // 3 minutes of user inactivity
+      let idleTimer = null;
+
+      function resetIdleTimer() {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(triggerIdleAutoLogout, IDLE_TIMEOUT_MS);
+      }
+
+      async function triggerIdleAutoLogout() {
+        try {
+          await fetch('/api/logout?reason=idle_timeout', { method: 'POST' });
+        } catch (e) {}
+        window.location.href = '/?reason=idle_timeout';
+      }
+
+      // Passively monitor user interaction events without blocking UI rendering
+      const activityEvents = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click'];
+      activityEvents.forEach(evt => {
+        window.addEventListener(evt, resetIdleTimer, { passive: true });
+      });
+
+      // Start the hidden idle timer on initial studio load
+      resetIdleTimer();
+    })();
 
     async function init() {
       try {

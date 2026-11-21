@@ -78,6 +78,23 @@ export class ReportsComponent implements OnInit, OnDestroy {
   };
 
   filteredReportData: any[] = [];
+  currentPage: number = 1;
+  pageSize: number = 25;
+  Math = Math;
+
+  get pagedReportData(): any[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return (this.filteredReportData || []).slice(start, start + this.pageSize);
+  }
+
+  get totalPages(): number {
+    return Math.ceil((this.filteredReportData?.length || 0) / this.pageSize) || 1;
+  }
+
+  onPageSizeChange(size: any) {
+    this.pageSize = Number(size);
+    this.currentPage = 1;
+  }
   reportTotals = { amount: 0, qty: 0, count: 0 };
   private reportChart: Chart | null = null;
   private themeSub?: Subscription;
@@ -225,6 +242,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   runReport(isManual: boolean = false) {
+    this.currentPage = 1;
     this.filteredReportData = [];
     const filter = this.reportFilter;
 
@@ -658,4 +676,9 @@ export class ReportsComponent implements OnInit, OnDestroy {
     };
     return titles[this.reportFilter.type] || 'Enterprise Audit Statement';
   }
+
+  trackById(index: number, item: any): any {
+    return item?.id ?? item?.key ?? item?.code ?? item?.name ?? item?.userId ?? item?.date ?? index;
+  }
 }
+

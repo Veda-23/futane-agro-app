@@ -62,7 +62,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   Math = Math;
-  stats: any = {};
+  stats: any = {
+    todayProduction: 0,
+    monthlyProduction: 0,
+    totalSales: 0,
+    totalSalesAmount: 0,
+    pendingAmount: 0,
+    inventoryStock: 0,
+    rawMaterialStock: 0,
+    employeeCount: 0,
+    transportCost: 0,
+    totalTransportCost: 0
+  };
   computedNetProfit = 0;
   systemHealth: any = null;
 
@@ -190,10 +201,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
     // 1. Fetch Stats & recalculate net profit (pass isManual to force fresh read)
     this.apiService.getStats(isManual).pipe(takeUntil(this.destroy$)).subscribe({
       next: (stats: any) => {
-        this.stats = stats;
+        if (stats && typeof stats === 'object') {
+          this.stats = {
+            todayProduction: stats.todayProduction ?? this.stats.todayProduction ?? 0,
+            monthlyProduction: stats.monthlyProduction ?? this.stats.monthlyProduction ?? 0,
+            totalSales: stats.totalSales ?? this.stats.totalSales ?? 0,
+            totalSalesAmount: stats.totalSalesAmount ?? stats.totalSales ?? this.stats.totalSalesAmount ?? 0,
+            pendingAmount: stats.pendingAmount ?? this.stats.pendingAmount ?? 0,
+            inventoryStock: stats.inventoryStock ?? this.stats.inventoryStock ?? 0,
+            rawMaterialStock: stats.rawMaterialStock ?? this.stats.rawMaterialStock ?? 0,
+            employeeCount: stats.employeeCount ?? stats.totalEmployees ?? this.stats.employeeCount ?? 0,
+            transportCost: stats.transportCost ?? stats.totalTransportCost ?? this.stats.transportCost ?? 0,
+            ...stats
+          };
+        }
         this.apiService.getExpenses().pipe(takeUntil(this.destroy$)).subscribe({
           next: (expenses: any) => {
-            this.recalculateNetProfit(stats, expenses);
+            this.recalculateNetProfit(this.stats, expenses);
           }
         });
         if (isManual) {
@@ -201,10 +225,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.notificationService.showDataRefreshed('Dashboard Telemetry');
         }
       },
-      error: () => {
+      error: (err: any) => {
         if (isManual) {
           setTimeout(() => { this.isRefreshing = false; }, 600);
-          this.notificationService.showDataRefreshed('Dashboard Telemetry');
+          this.notificationService.error('Telemetry Sync Failed', 'Unable to retrieve live telemetry from server. Retaining cached metrics.');
         }
       }
     });
@@ -397,7 +421,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       // Render mini sparklines for KPI cards (D-01)
       this.renderSparkline('sparkline-prod', [120, 145, 130, 165, 180, 150, 195], 'rgb(139, 92, 246)');
-      this.renderSparkline('sparkline-monthly', [2800, 3100, 3450, 3200, 3800, 4100, 4350], 'rgb(11, 71, 212)');
+      this.renderSparkline('sparkline-monthly', [2800, 3100, 3450, 3200, 3800, 4100, 4350], 'rgb(6, 95, 70)');
       this.renderSparkline('sparkline-sales', [45000, 52000, 48000, 61000, 59000, 72000, 85000], 'rgb(16, 185, 129)');
       this.renderSparkline('sparkline-pending', [25000, 22000, 29000, 21000, 18000, 19000, 15000], 'rgb(239, 68, 68)');
     });

@@ -295,8 +295,7 @@
 
 
   <!-- 5. SEARCH + FILTERS + SECONDARY ACTIONS (POSITIONED CLOSE TO TABLE) -->
-  <div class="party-table-card">
-    
+      
     <div class="party-table-toolbar">
       <div class="toolbar-search-filter-group">
         <!-- Search Input -->
@@ -429,7 +428,7 @@
     </div>
 
     <!-- 6. PARTY DIRECTORY TABLE CONTAINER -->
-    <div class="table-wrapper-custom" [class.table-compact]="tableDensity === 'compact'" [class.table-spacious]="tableDensity === 'spacious'">
+    <div class="table-wrapper-custom table-container" [class.print-hidden-on-modal]="showDossierModal" [class.table-compact]="tableDensity === 'compact'" [class.table-spacious]="tableDensity === 'spacious'">
       <table class="enterprise-data-table" appResizableTable [tableId]="'party_table'" aria-label="Customer Directory Table">
         <thead>
           <tr>
@@ -618,7 +617,6 @@
         </div>
       </div>
     </div>
-  </div>
 
   <!-- 9. SLIDE-IN DETAIL / EDIT DRAWER -->
   <div class="drawer-backdrop" *ngIf="isDrawerOpen" (click)="closeEditDrawer()"></div>
@@ -717,9 +715,6 @@
         </div>
       </div>
       <div class="dossier-header-actions no-print">
-        <button type="button" class="btn btn-primary btn-sm me-2" (click)="printPartyDossier()">
-          <i class="bi bi-printer me-1"></i> Print Dossier
-        </button>
         <button type="button" class="btn-dossier-close" (click)="closePartyDossier()" title="Close Dossier" aria-label="Close">
           <i class="bi bi-x-lg"></i>
         </button>
@@ -861,10 +856,7 @@
 
     <!-- Dossier Footer -->
     <div class="dossier-footer-bar no-print">
-      <button type="button" class="btn btn-secondary btn-sm" (click)="closePartyDossier()">
-        Close
-      </button>
-      <button type="button" class="btn btn-primary btn-sm ms-2" (click)="printPartyDossier()">
+      <button type="button" class="btn btn-primary btn-sm ms-auto" (click)="printPartyDossier()">
         <i class="bi bi-printer-fill me-1"></i> Print Official Dossier
       </button>
     </div>

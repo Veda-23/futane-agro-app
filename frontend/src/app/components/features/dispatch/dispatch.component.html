@@ -20,7 +20,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Logistics &amp; Dispatch Registry</h1>
+            <h1 class="header-main-title">{{ 'dispatch.title' | translate }}</h1>
             <span class="header-count-pill">{{ totalDispatchesCount }} Manifests</span>
           </div>
         </div>
@@ -54,7 +54,7 @@
                 (click)="toggleForm()" 
                 [title]="isFormOpen ? 'Close form' : 'Create new dispatch manifest'">
           <i class="bi" [ngClass]="isFormOpen ? 'bi-x-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isFormOpen ? 'Close Form' : '+ Create Manifest' }}</span>
+          <span>{{ isFormOpen ? 'Close Form' : 'Create Manifest' }}</span>
         </button>
       </div>
     </div>
@@ -166,23 +166,58 @@
 
   <!-- 4. Unified Control & Filter Bar -->
   <section class="erp-control-bar no-print">
-    <div class="erp-control-left">
+    <div class="erp-control-left toolbar-left-group">
       <!-- Live Search -->
-      <div class="erp-search-group">
-        <i class="bi bi-search erp-search-icon"></i>
+      <div class="erp-search-group toolbar-search-box">
+        <i class="bi bi-search erp-search-icon search-icon"></i>
         <input
           type="text"
-          class="erp-input erp-search-input"
+          class="erp-input erp-search-input search-input"
           [(ngModel)]="searchQuery"
           (input)="currentPage = 1"
           placeholder="Search by vehicle, driver, customer, manifest ID..."
         />
-        <button *ngIf="searchQuery" class="erp-clear-search" (click)="searchQuery = ''; currentPage = 1" title="Clear search">
+        <button *ngIf="searchQuery" class="erp-clear-search clear-search-btn" (click)="searchQuery = ''; currentPage = 1" title="Clear search">
           <i class="bi bi-x-circle-fill"></i>
         </button>
       </div>
-    </div>
 
+      <!-- Advanced Filters Trigger & Popover -->
+      <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
+        <button type="button" 
+                class="btn btn-secondary filter-trigger-btn" 
+                [class.active-filters]="activeFilterCount > 0"
+                (click)="showFilterPopover = !showFilterPopover" 
+                title="Filter manifests">
+          <i class="bi bi-funnel me-1"></i>
+          <span>Filters</span>
+          <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+        </button>
+
+        <!-- Filter Popover Panel -->
+        <div class="filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
+          <div class="popover-title-row">
+            <strong><i class="bi bi-sliders me-1"></i> Filter Manifests</strong>
+            <button type="button" class="btn-text" (click)="resetFilters()">Reset All</button>
+          </div>
+          <div class="popover-content-body">
+            <div class="filter-field-group">
+              <label>Delivery Status</label>
+              <select [(ngModel)]="statusFilter" (ngModelChange)="currentPage = 1" class="filter-select">
+                <option value="ALL">All Delivery Statuses</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Pending">Pending Clearance</option>
+              </select>
+            </div>
+          </div>
+          <div class="popover-footer-row">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">Close</button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false">Apply Filters</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="erp-control-right">
       <!-- Density Toggle -->
       <div class="density-group" role="group" aria-label="Table row density">
@@ -201,7 +236,7 @@
       <!-- Column Visibility Dropdown -->
       <div class="erp-dropdown">
         <button type="button" class="btn btn-secondary btn-sm" (click)="toggleColDropdown(); $event.stopPropagation()">
-          <i class="bi bi-layout-three-columns me-1"></i> Columns
+          <i class="bi bi-layout-three-columns me-1"></i><span>Columns ({{ visibleColumnsCount }})</span>
         </button>
         <div class="erp-dropdown-menu" *ngIf="showColDropdown" (click)="$event.stopPropagation()">
           <div class="erp-dropdown-header">
@@ -219,20 +254,7 @@
         </div>
       </div>
 
-      <!-- Consolidated Export Dropdown -->
-      <div class="erp-dropdown">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="toggleExportMenu(); $event.stopPropagation()" title="Export registry">
-          <i class="bi bi-download me-1"></i> Export &#x25BE;
-        </button>
-        <div class="erp-dropdown-menu" *ngIf="showExportMenu" (click)="$event.stopPropagation()">
-          <button type="button" class="erp-dropdown-item" (click)="exportData('csv')">
-            <i class="bi bi-filetype-csv me-2 text-primary"></i> Export CSV (.csv)
-          </button>
-          <button type="button" class="erp-dropdown-item" (click)="exportData('excel')">
-            <i class="bi bi-file-earmark-excel me-2 text-success"></i> Export Excel (.csv)
-          </button>
-        </div>
-      </div>
+      
     </div>
   </section>
 
@@ -405,7 +427,7 @@
       </div>
 
       <div class="table-content-wrap">
-        <div class="erp-table-responsive" [class.table-compact]="tableDensity === 'compact'" [class.table-spacious]="tableDensity === 'spacious'">
+        <div class="erp-table-responsive table-container" [class.print-hidden-on-modal]="showDispatchDossierModal" [class.table-compact]="tableDensity === 'compact'" [class.table-spacious]="tableDensity === 'spacious'">
           <table class="erp-table enterprise-dispatch-table" appResizableTable [tableId]="'dispatch_table'" aria-label="Logistics & Dispatch Registry">
             <thead>
               <tr>
@@ -439,7 +461,7 @@
                 <th *ngIf="isColumnVisible('Status')" (click)="setSort('dispatchStatus')" class="th-status sortable-th text-center">
                   Status <span *ngIf="sortField === 'dispatchStatus'">{{ sortAsc ? '↑' : '↓' }}</span>
                 </th>
-                <th *ngIf="isColumnVisible('Actions')" class="th-actions table-action-col text-end">
+                <th *ngIf="isColumnVisible('Actions')" class="th-actions table-action-col text-center">
                   Actions
                 </th>
               </tr>
@@ -491,7 +513,7 @@
                     {{ d.dispatchStatus || d.status || 'Pending' }}
                   </span>
                 </td>
-                <td *ngIf="isColumnVisible('Actions')" class="td-actions table-action-col text-end">
+                <td *ngIf="isColumnVisible('Actions')" class="td-actions table-action-col text-center">
                   <div class="row-actions-group">
                     <button type="button" class="btn-row-action btn-view" (click)="openDispatchDossier(d)" title="View Delivery Challan & Dispatch Dossier" aria-label="View dossier">
                       <i class="bi bi-eye"></i>
@@ -578,9 +600,7 @@
           </div>
         </div>
         <div class="dossier-top-actions">
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 fw-semibold" (click)="printDispatchDossier()">
-            <i class="bi bi-printer"></i> Print Challan
-          </button>
+          
           <button type="button" class="btn-close-modal ms-2" (click)="closeDispatchDossier()" title="Close Challan" aria-label="Close">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -699,10 +719,7 @@
       </div>
 
       <!-- Dossier Docked Footer Bar -->
-      <div class="dossier-footer-bar no-print" style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #e2e8f0; background: #ffffff;">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="closeDispatchDossier()">
-          Close
-        </button>
+      <div class="dossier-footer-bar no-print" style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-color, #e2e8f0); background: var(--bg-card, #ffffff);">
         <button type="button" class="btn btn-primary btn-sm" (click)="printDispatchDossier()">
           <i class="bi bi-printer-fill me-1"></i> Print Challan
         </button>

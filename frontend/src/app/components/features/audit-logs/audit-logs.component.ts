@@ -68,6 +68,54 @@ export class AuditLogsComponent implements OnInit {
   selectedLogForDetail: AuditLogItem | null = null;
   copiedPayload: boolean = false;
 
+  selectedSubtab: string = 'all';
+
+  get totalEventsCount(): number {
+    return this.auditLogsList.length;
+  }
+
+  get uniqueActorsCount(): number {
+    return new Set(this.auditLogsList.map(l => l.username || 'admin')).size;
+  }
+
+  get authEventsCount(): number {
+    return this.auditLogsList.filter(l => {
+      const a = (l.action || '').toUpperCase();
+      return a.includes('LOGIN') || a.includes('AUTH') || a.includes('SESSION') || a.includes('PASSWORD');
+    }).length;
+  }
+
+  get mutationEventsCount(): number {
+    return this.auditLogsList.filter(l => {
+      const a = (l.action || '').toUpperCase();
+      return a.includes('CREATE') || a.includes('UPDATE') || a.includes('DELETE') || a.includes('BATCH');
+    }).length;
+  }
+
+  get systemEventsCount(): number {
+    return this.auditLogsList.filter(l => {
+      const a = (l.action || '').toUpperCase();
+      return a.includes('SYSTEM') || a.includes('SYNC') || a.includes('BACKUP') || a.includes('CONFIG') || a.includes('ROLE');
+    }).length;
+  }
+
+  setSubtab(tab: string) {
+    this.selectedSubtab = tab;
+    this.currentPage = 1;
+  }
+
+  getSubtabCount(tab: string): number {
+    if (tab === 'all') return this.totalEventsCount;
+    if (tab === 'auth') return this.authEventsCount;
+    if (tab === 'mutations') return this.mutationEventsCount;
+    if (tab === 'system') return this.systemEventsCount;
+    return 0;
+  }
+
+  exportExcel() {
+    this.exportCSV();
+  }
+
   constructor(
     private apiService: ApiService,
     private notificationService: NotificationService
@@ -255,6 +303,12 @@ export class AuditLogsComponent implements OnInit {
 
   get filteredAuditLogs(): AuditLogItem[] {
     return (this.auditLogsList || []).filter(log => {
+      // Pill Subtab Category Filter
+      const a = (log.action || '').toUpperCase();
+      if (this.selectedSubtab === 'auth' && !(a.includes('LOGIN') || a.includes('AUTH') || a.includes('SESSION') || a.includes('PASSWORD'))) return false;
+      if (this.selectedSubtab === 'mutations' && !(a.includes('CREATE') || a.includes('UPDATE') || a.includes('DELETE') || a.includes('BATCH'))) return false;
+      if (this.selectedSubtab === 'system' && !(a.includes('SYSTEM') || a.includes('SYNC') || a.includes('BACKUP') || a.includes('CONFIG') || a.includes('ROLE'))) return false;
+
       const createdAt = new Date(log.timestamp || log.createdAt || '');
       if (this.auditFilter.fromDate && createdAt < new Date(this.auditFilter.fromDate)) return false;
       if (this.auditFilter.toDate && createdAt > new Date(this.auditFilter.toDate + 'T23:59:59')) return false;

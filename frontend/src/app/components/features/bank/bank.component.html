@@ -28,61 +28,37 @@
       <!-- Actions Group -->
       <div class="header-actions-group">
         <!-- Refresh Button -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="loadData(true)" 
-          [disabled]="isLoading"
-          title="Reload fresh bank ledger from database"
-          aria-label="Refresh data">
+        <button type="button" class="btn-header-action btn-secondary" (click)="loadData(true)" [disabled]="isLoading"
+          title="Reload fresh bank ledger from database" aria-label="Refresh data">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
           <span>Refresh</span>
         </button>
 
         <!-- CSV Export -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="exportCSV()" 
-          [disabled]="bankTransactionsList.length === 0" 
-          title="Export bank ledger to CSV"
-          aria-label="Export to CSV">
+        <button type="button" class="btn-header-action btn-secondary" (click)="exportCSV()"
+          [disabled]="bankTransactionsList.length === 0" title="Export bank ledger to CSV" aria-label="Export to CSV">
           <i class="bi bi-filetype-csv"></i>
           <span>CSV</span>
         </button>
 
         <!-- Excel Export -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="exportExcel()" 
-          [disabled]="bankTransactionsList.length === 0" 
-          title="Export bank ledger for Excel"
+        <button type="button" class="btn-header-action btn-secondary" (click)="exportExcel()"
+          [disabled]="bankTransactionsList.length === 0" title="Export bank ledger for Excel"
           aria-label="Export to Excel">
           <i class="bi bi-file-earmark-excel"></i>
           <span>Excel</span>
         </button>
 
         <!-- Print Ledger -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="printLedger()" 
-          [disabled]="bankTransactionsList.length === 0" 
-          title="Print bank ledger statement"
-          aria-label="Print ledger">
+        <button type="button" class="btn-header-action btn-secondary" (click)="printLedger()"
+          [disabled]="bankTransactionsList.length === 0" title="Print bank ledger statement" aria-label="Print ledger">
           <i class="bi bi-printer"></i>
           <span>Print</span>
         </button>
 
         <!-- Primary Action: + Add Transaction -->
-        <button 
-          *ngIf="!isViewer()" 
-          type="button" 
-          class="btn-header-action btn-primary" 
-          (click)="openDrawer()"
-          title="Record new treasury bank transaction"
-          aria-label="Add Transaction">
+        <button *ngIf="!isViewer()" type="button" class="btn-header-action btn-primary" (click)="openDrawer()"
+          title="Record new treasury bank transaction" aria-label="Add Transaction">
           <i class="bi bi-plus-lg"></i>
           <span>+ Add Transaction</span>
         </button>
@@ -104,61 +80,36 @@
   <!-- ── 2. LAYER 3: PILL SUBTABS NAVIGATION BAR ────────────────────────── -->
   <nav class="bank-subnav-bar no-print" role="tablist" aria-label="Bank Transaction Filter Subtabs">
     <div class="subnav-tabs-group">
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeSubtab === 'ALL'" 
-        (click)="setSubtab('ALL')"
-        [attr.aria-selected]="activeSubtab === 'ALL'">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeSubtab === 'ALL'"
+        (click)="setSubtab('ALL')" [attr.aria-selected]="activeSubtab === 'ALL'">
         <i class="bi bi-collection"></i>
         <span>All Transactions</span>
         <span class="tab-badge-pill">{{ getSubtabCount('ALL') }}</span>
       </button>
 
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeSubtab === 'Credit'" 
-        (click)="setSubtab('Credit')"
-        [attr.aria-selected]="activeSubtab === 'Credit'">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeSubtab === 'Credit'"
+        (click)="setSubtab('Credit')" [attr.aria-selected]="activeSubtab === 'Credit'">
         <i class="bi bi-arrow-down-left-circle-fill text-success"></i>
         <span>Inflows (Credits)</span>
         <span class="tab-badge-pill">{{ getSubtabCount('Credit') }}</span>
       </button>
 
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeSubtab === 'Debit'" 
-        (click)="setSubtab('Debit')"
-        [attr.aria-selected]="activeSubtab === 'Debit'">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeSubtab === 'Debit'"
+        (click)="setSubtab('Debit')" [attr.aria-selected]="activeSubtab === 'Debit'">
         <i class="bi bi-arrow-up-right-circle-fill text-danger"></i>
         <span>Outflows (Debits)</span>
         <span class="tab-badge-pill">{{ getSubtabCount('Debit') }}</span>
       </button>
 
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeSubtab === 'contra'" 
-        (click)="setSubtab('contra')"
-        [attr.aria-selected]="activeSubtab === 'contra'">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeSubtab === 'contra'"
+        (click)="setSubtab('contra')" [attr.aria-selected]="activeSubtab === 'contra'">
         <i class="bi bi-arrow-left-right text-info"></i>
         <span>Contra &amp; Transfers</span>
         <span class="tab-badge-pill">{{ getSubtabCount('contra') }}</span>
       </button>
 
-      <button 
-        type="button" 
-        role="tab" 
-        class="subnav-tab-btn" 
-        [class.active]="activeSubtab === 'high_value'" 
-        (click)="setSubtab('high_value')"
-        [attr.aria-selected]="activeSubtab === 'high_value'">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeSubtab === 'high_value'"
+        (click)="setSubtab('high_value')" [attr.aria-selected]="activeSubtab === 'high_value'">
         <i class="bi bi-shield-check text-primary"></i>
         <span>High Value (≥ ₹50k)</span>
         <span class="tab-badge-pill">{{ getSubtabCount('high_value') }}</span>
@@ -234,286 +185,258 @@
   </section>
 
   <!-- 5. ERROR STATE -->
-  <app-empty-state 
-    *ngIf="hasError"
-    variant="error"
-    icon="bi-exclamation-triangle-fill"
+  <app-empty-state *ngIf="hasError" variant="error" icon="bi-exclamation-triangle-fill"
     title="Unable to Load Bank Ledger"
     [description]="errorMessage || 'Failed to connect to the financial ledger service. Please check network connection and retry.'"
-    actionLabel="Retry Connection"
-    actionIcon="bi-arrow-clockwise"
-    (action)="loadData(true)">
+    actionLabel="Retry Connection" actionIcon="bi-arrow-clockwise" (action)="loadData(true)">
   </app-empty-state>
 
   <!-- 6. DATA TABLE PANEL -->
-  <section class="bank-table-card" *ngIf="!hasError">
-    <!-- Unified Filter & Search Toolbar -->
-    <div class="table-unified-toolbar no-print">
-      <div class="toolbar-left-cluster">
-        <!-- Search Input -->
-        <div class="search-input-box">
-          <i class="bi bi-search search-icon"></i>
-          <input 
-            type="text" 
-            [(ngModel)]="searchQuery" 
-            (input)="currentPage = 1" 
-            placeholder="Search description, reference no..." 
-            class="search-input" />
-          <button 
-            *ngIf="searchQuery" 
-            type="button" 
-            class="clear-search-btn" 
-            (click)="searchQuery = ''; currentPage = 1" 
-            title="Clear search">
-            <i class="bi bi-x-circle-fill"></i>
-          </button>
-        </div>
-
-        <!-- Consolidated Filter Popover -->
-        <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
-          <button 
-            type="button" 
-            class="filter-trigger-btn"
-            [class.active-filters]="activeFilterCount > 0"
-            (click)="showFilterPopover = !showFilterPopover"
-            title="Filter bank transactions">
-            <i class="bi bi-funnel"></i>
-            <span>Filters</span>
-            <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
-          </button>
-
-          <div class="filter-popover-panel shadow-lg" *ngIf="showFilterPopover">
-            <div class="popover-title-row">
-              <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Treasury Ledger</span>
-              <button type="button" class="btn-text" (click)="resetFilters(); activeSubtab = 'ALL'; showFilterPopover = false">Reset All</button>
-            </div>
-
-            <div class="popover-content-body">
-              <!-- Transaction Type Filter -->
-              <div class="filter-field-group">
-                <label>Transaction Type</label>
-                <select [(ngModel)]="filterType" (change)="activeSubtab = filterType; currentPage = 1" class="filter-select">
-                  <option value="ALL">All Types ({{ bankTransactionsList.length }})</option>
-                  <option value="Credit">Credits (+₹{{ totalInflow | number:'1.0-0' }})</option>
-                  <option value="Debit">Debits (-₹{{ totalOutflow | number:'1.0-0' }})</option>
-                </select>
-              </div>
-
-              <!-- From Date Filter -->
-              <div class="filter-field-group">
-                <label>From Date</label>
-                <input type="date" [(ngModel)]="filterDateFrom" (change)="currentPage = 1" class="filter-select">
-              </div>
-
-              <!-- To Date Filter -->
-              <div class="filter-field-group">
-                <label>To Date</label>
-                <input type="date" [(ngModel)]="filterDateTo" (change)="currentPage = 1" class="filter-select">
-              </div>
-            </div>
-
-            <div class="popover-footer-row">
-              <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">Close</button>
-              <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">Apply Filters</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Reset Button -->
-        <button 
-          *ngIf="filterType !== 'ALL' || searchQuery || filterDateFrom || filterDateTo || activeSubtab !== 'ALL'"
-          type="button" 
-          class="btn-reset-filters" 
-          (click)="resetFilters(); activeSubtab = 'ALL'" 
-          title="Reset active filters">
-          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+  <!-- Unified Filter & Search Toolbar -->
+  <div class="table-unified-toolbar no-print">
+    <div class="toolbar-left-cluster">
+      <!-- Search Input -->
+      <div class="search-input-box">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" [(ngModel)]="searchQuery" (input)="currentPage = 1"
+          placeholder="Search description, reference no..." class="search-input" />
+        <button *ngIf="searchQuery" type="button" class="clear-search-btn" (click)="searchQuery = ''; currentPage = 1"
+          title="Clear search">
+          <i class="bi bi-x-circle-fill"></i>
         </button>
       </div>
 
-      <!-- Toolbar Right Cluster (Density + Columns) -->
-      <div class="toolbar-right-cluster">
-        <!-- Table Density Toggle -->
-        <div class="density-btn-group" role="group" aria-label="Table density">
-          <button 
-            type="button" 
-            class="btn-density" 
-            [class.active]="tableDensity === 'compact'" 
-            (click)="setTableDensity('compact')" 
-            title="Compact row density">
-            <i class="bi bi-distribute-vertical"></i>
-          </button>
-          <button 
-            type="button" 
-            class="btn-density" 
-            [class.active]="tableDensity === 'comfortable'" 
-            (click)="setTableDensity('comfortable')" 
-            title="Comfortable row density">
-            <i class="bi bi-list"></i>
-          </button>
-          <button 
-            type="button" 
-            class="btn-density" 
-            [class.active]="tableDensity === 'spacious'" 
-            (click)="setTableDensity('spacious')" 
-            title="Spacious row density">
-            <i class="bi bi-distribute-horizontal"></i>
-          </button>
-        </div>
+      <!-- Consolidated Filter Popover -->
+      <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
+        <button type="button" class="filter-trigger-btn" [class.active-filters]="activeFilterCount > 0"
+          (click)="showFilterPopover = !showFilterPopover" title="Filter bank transactions">
+          <i class="bi bi-funnel"></i>
+          <span>Filters</span>
+          <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+        </button>
 
-        <!-- Column Visibility Dropdown -->
-        <div class="columns-dropdown-wrap">
-          <button 
-            type="button" 
-            class="btn-header-action btn-secondary btn-cols" 
-            (click)="toggleColDropdown('bank')" 
-            title="Show / hide table columns">
-            <i class="bi bi-layout-three-columns"></i>
-            <span>Cols</span>
-          </button>
-          <div class="columns-menu shadow-md" *ngIf="showColDropdown['bank']" (click)="$event.stopPropagation()">
-            <div class="columns-menu-header">Visible Columns</div>
-            <label *ngFor="let col of getTableColumns('bank')" class="column-item">
-              <input 
-                type="checkbox" 
-                class="form-check-input" 
-                [checked]="isColumnVisible('bank', col)" 
-                (change)="toggleColumn('bank', col)">
-              <span>{{ col }}</span>
-            </label>
+        <div class="filter-popover-panel shadow-lg" *ngIf="showFilterPopover">
+          <div class="popover-title-row">
+            <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Treasury Ledger</span>
+            <button type="button" class="btn-text"
+              (click)="resetFilters(); activeSubtab = 'ALL'; showFilterPopover = false">Reset All</button>
+          </div>
+
+          <div class="popover-content-body">
+            <!-- Transaction Type Filter -->
+            <div class="filter-field-group">
+              <label>Transaction Type</label>
+              <select [(ngModel)]="filterType" (change)="activeSubtab = filterType; currentPage = 1"
+                class="filter-select">
+                <option value="ALL">All Types ({{ bankTransactionsList.length }})</option>
+                <option value="Credit">Credits (+₹{{ totalInflow | number:'1.0-0' }})</option>
+                <option value="Debit">Debits (-₹{{ totalOutflow | number:'1.0-0' }})</option>
+              </select>
+            </div>
+
+            <!-- From Date Filter -->
+            <div class="filter-field-group">
+              <label>From Date</label>
+              <input type="date" [(ngModel)]="filterDateFrom" (change)="currentPage = 1" class="filter-select">
+            </div>
+
+            <!-- To Date Filter -->
+            <div class="filter-field-group">
+              <label>To Date</label>
+              <input type="date" [(ngModel)]="filterDateTo" (change)="currentPage = 1" class="filter-select">
+            </div>
+          </div>
+
+          <div class="popover-footer-row">
+            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">Close</button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">Apply
+              Filters</button>
           </div>
         </div>
       </div>
+
+      <!-- Reset Button -->
+      <button *ngIf="filterType !== 'ALL' || searchQuery || filterDateFrom || filterDateTo || activeSubtab !== 'ALL'"
+        type="button" class="btn-reset-filters" (click)="resetFilters(); activeSubtab = 'ALL'"
+        title="Reset active filters">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+      </button>
     </div>
 
-    <!-- Table Container -->
-    <div class="table-container" *ngIf="filteredList.length > 0">
-      <table class="enterprise-table" [ngClass]="'density-' + tableDensity" appResizableTable [tableId]="'bank_table'">
-        <thead>
-          <tr>
-            <th *ngIf="isColumnVisible('bank', 'Date')" (click)="setSort('transactionDate')" class="sortable-th th-date">
-              <div class="th-content">
-                <span>{{ 'bank.date' | translate:currentLang }}</span>
-                <i class="bi" [ngClass]="sortField === 'transactionDate' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
-              </div>
-            </th>
-            <th *ngIf="isColumnVisible('bank', 'Type')" (click)="setSort('transactionType')" class="sortable-th th-type">
-              <div class="th-content">
-                <span>{{ 'bank.type' | translate:currentLang }}</span>
-                <i class="bi" [ngClass]="sortField === 'transactionType' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
-              </div>
-            </th>
-            <th *ngIf="isColumnVisible('bank', 'Amount')" (click)="setSort('amount')" class="sortable-th th-amount text-end">
-              <div class="th-content justify-content-end">
-                <span>{{ 'bank.amount' | translate:currentLang }}</span>
-                <i class="bi" [ngClass]="sortField === 'amount' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
-              </div>
-            </th>
-            <th *ngIf="isColumnVisible('bank', 'Description')" class="th-desc">
-              <div class="th-content">
-                <span>{{ 'bank.desc' | translate:currentLang }}</span>
-              </div>
-            </th>
-            <th *ngIf="isColumnVisible('bank', 'Reference')" (click)="setSort('referenceNo')" class="sortable-th th-ref">
-              <div class="th-content">
-                <span>{{ 'bank.reference' | translate:currentLang }}</span>
-                <i class="bi" [ngClass]="sortField === 'referenceNo' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
-              </div>
-            </th>
-            <th *ngIf="isColumnVisible('bank', 'Actions')" class="th-actions text-center">
-              <div class="th-content justify-content-center">Actions</div>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let bt of paginatedList; trackBy: trackById" class="table-row-hover">
-            <td *ngIf="isColumnVisible('bank', 'Date')" class="td-date cell-date font-tabular">
-              {{ bt.transactionDate | indianDate }}
-            </td>
-            <td *ngIf="isColumnVisible('bank', 'Type')" class="td-type">
-              <span class="category-pill-badge" [ngClass]="bt.transactionType === 'Credit' ? 'badge-credit' : 'badge-debit'">
-                <i class="bi me-1" [ngClass]="bt.transactionType === 'Credit' ? 'bi-arrow-down-left' : 'bi-arrow-up-right'"></i>
-                {{ bt.transactionType }}
-              </span>
-            </td>
-            <td *ngIf="isColumnVisible('bank', 'Amount')" class="td-amount text-end font-tabular fw-700 font-mono" [ngClass]="bt.transactionType === 'Credit' ? 'text-success' : 'text-danger'">
-              {{ bt.transactionType === 'Credit' ? '+' : '-' }}₹{{ bt.amount | number:'1.2-2' }}
-            </td>
-            <td *ngIf="isColumnVisible('bank', 'Description')" class="td-desc">
-              <div class="desc-truncate" [title]="bt.description">{{ bt.description }}</div>
-            </td>
-            <td *ngIf="isColumnVisible('bank', 'Reference')" class="td-ref">
-              <span class="reference-badge font-mono text-truncate" *ngIf="bt.referenceNo">{{ bt.referenceNo }}</span>
-              <span class="text-muted" *ngIf="!bt.referenceNo">—</span>
-            </td>
-            <td *ngIf="isColumnVisible('bank', 'Actions')" class="td-actions text-center">
-              <div class="table-actions-cell">
-                <button type="button" class="btn-action-icon btn-view view-icon" (click)="openViewModal(bt)" title="View Bank Voucher">
-                  <i class="bi bi-eye"></i>
-                </button>
-                <button *ngIf="!isViewer()" type="button" class="btn-action-icon btn-edit edit-icon" (click)="editBankTransaction(bt)" title="Edit Transaction">
-                  <i class="bi bi-pencil-square"></i>
-                </button>
-                <button *ngIf="canDelete()" type="button" class="btn-action-icon btn-delete delete-icon" (click)="deleteBankTransaction(bt.id)" title="Delete Transaction">
-                  <i class="bi bi-trash3"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-        <tfoot class="table-summary-tfoot" *ngIf="filteredList.length > 0">
-          <tr>
-            <td *ngIf="isColumnVisible('bank', 'Date')" class="tfoot-label"><strong>TOTALS</strong></td>
-            <td *ngIf="isColumnVisible('bank', 'Type')"><strong>{{ filteredList.length }} transactions</strong></td>
-            <td *ngIf="isColumnVisible('bank', 'Amount')" class="text-end font-mono">
-              <strong class="text-primary">₹{{ filteredTotalAmount | number:'1.2-2' }}</strong>
-            </td>
-            <td *ngIf="isColumnVisible('bank', 'Description')"></td>
-            <td *ngIf="isColumnVisible('bank', 'Reference')"></td>
-            <td *ngIf="isColumnVisible('bank', 'Actions')" class="text-end"></td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-
-    <!-- Empty State -->
-    <app-empty-state 
-      *ngIf="filteredList.length === 0"
-      variant="search"
-      icon="bi-search"
-      title="No Bank Transactions Found"
-      description="No transaction records match your selected type filter, date range, or search criteria."
-      actionLabel="Clear Filters"
-      actionIcon="bi-arrow-counterclockwise"
-      [compact]="true"
-      (action)="resetFilters(); activeSubtab = 'ALL'">
-    </app-empty-state>
-
-    <!-- ── STANDARD PAGINATION FOOTER ── -->
-    <div class="erp-table-footer no-print" *ngIf="filteredList.length > 0">
-      <div class="erp-footer-info">
-        Showing <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> to
-        <strong>{{ Math.min(currentPage * pageSize, filteredList.length) }}</strong> of
-        <strong>{{ filteredList.length }}</strong> treasury transactions
+    <!-- Toolbar Right Cluster (Density + Columns) -->
+    <div class="toolbar-right-cluster">
+      <!-- Table Density Toggle -->
+      <div class="density-btn-group" role="group" aria-label="Table density">
+        <button type="button" class="btn-density" [class.active]="tableDensity === 'compact'"
+          (click)="setTableDensity('compact')" title="Compact row density">
+          <i class="bi bi-distribute-vertical"></i>
+        </button>
+        <button type="button" class="btn-density" [class.active]="tableDensity === 'comfortable'"
+          (click)="setTableDensity('comfortable')" title="Comfortable row density">
+          <i class="bi bi-list"></i>
+        </button>
+        <button type="button" class="btn-density" [class.active]="tableDensity === 'spacious'"
+          (click)="setTableDensity('spacious')" title="Spacious row density">
+          <i class="bi bi-distribute-horizontal"></i>
+        </button>
       </div>
-      <div class="erp-footer-controls">
-        <div class="erp-rows-selector">
-          <span>Rows:</span>
-          <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select">
-            <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
-          </select>
-        </div>
-        <div class="erp-page-buttons">
-          <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1">
-            <i class="bi bi-chevron-left"></i> Prev
-          </button>
-          <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
-          <button type="button" class="erp-page-nav-btn" [disabled]="currentPage >= totalPages" (click)="currentPage = currentPage + 1">
-            Next <i class="bi bi-chevron-right"></i>
-          </button>
+
+      <!-- Column Visibility Dropdown -->
+      <div class="columns-dropdown-wrap">
+        <button type="button" class="btn-header-action btn-secondary btn-cols" (click)="toggleColDropdown('bank')"
+          title="Show / hide table columns">
+          <i class="bi bi-layout-three-columns"></i>
+          <span>Columns ({{ visibleColumnsCount }})</span>
+        </button>
+        <div class="columns-menu shadow-md" *ngIf="showColDropdown['bank']" (click)="$event.stopPropagation()">
+          <div class="columns-menu-header">Visible Columns</div>
+          <label *ngFor="let col of getTableColumns('bank')" class="column-item">
+            <input type="checkbox" class="form-check-input" [checked]="isColumnVisible('bank', col)"
+              (change)="toggleColumn('bank', col)">
+            <span>{{ col }}</span>
+          </label>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+
+  <!-- Table Container -->
+  <div class="table-container" [class.print-hidden-on-modal]="showViewModal" *ngIf="filteredList.length > 0">
+    <table class="enterprise-table" [ngClass]="'density-' + tableDensity" appResizableTable [tableId]="'bank_table'">
+      <thead>
+        <tr>
+          <th *ngIf="isColumnVisible('bank', 'Date')" (click)="setSort('transactionDate')" class="sortable-th th-date">
+            <div class="th-content">
+              <span>{{ 'bank.date' | translate:currentLang }}</span>
+              <i class="bi"
+                [ngClass]="sortField === 'transactionDate' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
+            </div>
+          </th>
+          <th *ngIf="isColumnVisible('bank', 'Type')" (click)="setSort('transactionType')" class="sortable-th th-type">
+            <div class="th-content">
+              <span>{{ 'bank.type' | translate:currentLang }}</span>
+              <i class="bi"
+                [ngClass]="sortField === 'transactionType' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
+            </div>
+          </th>
+          <th *ngIf="isColumnVisible('bank', 'Amount')" (click)="setSort('amount')"
+            class="sortable-th th-amount text-center">
+            <div class="th-content justify-content-center">
+              <span>{{ 'bank.amount' | translate:currentLang }}</span>
+              <i class="bi"
+                [ngClass]="sortField === 'amount' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
+            </div>
+          </th>
+          <th *ngIf="isColumnVisible('bank', 'Description')" class="th-desc">
+            <div class="th-content">
+              <span>{{ 'bank.desc' | translate:currentLang }}</span>
+            </div>
+          </th>
+          <th *ngIf="isColumnVisible('bank', 'Reference')" (click)="setSort('referenceNo')" class="sortable-th th-ref">
+            <div class="th-content">
+              <span>{{ 'bank.reference' | translate:currentLang }}</span>
+              <i class="bi"
+                [ngClass]="sortField === 'referenceNo' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
+            </div>
+          </th>
+          <th *ngIf="isColumnVisible('bank', 'Actions')" class="th-actions text-center">
+            <div class="th-content justify-content-center">Actions</div>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let bt of paginatedList; trackBy: trackById" class="table-row-hover">
+          <td *ngIf="isColumnVisible('bank', 'Date')" class="td-date cell-date font-tabular">
+            {{ bt.transactionDate | indianDate }}
+          </td>
+          <td *ngIf="isColumnVisible('bank', 'Type')" class="td-type">
+            <span class="category-pill-badge"
+              [ngClass]="bt.transactionType === 'Credit' ? 'badge-credit' : 'badge-debit'">
+              <i class="bi me-1"
+                [ngClass]="bt.transactionType === 'Credit' ? 'bi-arrow-down-left' : 'bi-arrow-up-right'"></i>
+              {{ bt.transactionType }}
+            </span>
+          </td>
+          <td *ngIf="isColumnVisible('bank', 'Amount')" class="td-amount text-center font-tabular fw-700 font-mono"
+            [ngClass]="bt.transactionType === 'Credit' ? 'text-success' : 'text-danger'">
+            {{ bt.transactionType === 'Credit' ? '+' : '-' }}₹{{ bt.amount | number:'1.2-2' }}
+          </td>
+          <td *ngIf="isColumnVisible('bank', 'Description')" class="td-desc">
+            <div class="desc-truncate" [title]="bt.description">{{ bt.description }}</div>
+          </td>
+          <td *ngIf="isColumnVisible('bank', 'Reference')" class="td-ref">
+            <span class="reference-badge font-mono text-truncate" *ngIf="bt.referenceNo">{{ bt.referenceNo }}</span>
+            <span class="text-muted" *ngIf="!bt.referenceNo">—</span>
+          </td>
+          <td *ngIf="isColumnVisible('bank', 'Actions')" class="td-actions text-center">
+            <div class="table-actions-cell">
+              <button type="button" class="btn-action-icon btn-view view-icon" (click)="openViewModal(bt)"
+                title="View Bank Voucher">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button *ngIf="!isViewer()" type="button" class="btn-action-icon btn-edit edit-icon"
+                (click)="editBankTransaction(bt)" title="Edit Transaction">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button *ngIf="canDelete()" type="button" class="btn-action-icon btn-delete delete-icon"
+                (click)="deleteBankTransaction(bt.id)" title="Delete Transaction">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot class="table-summary-tfoot" *ngIf="filteredList.length > 0">
+        <tr>
+          <td *ngIf="isColumnVisible('bank', 'Date')" class="tfoot-label"><strong>TOTALS</strong></td>
+          <td *ngIf="isColumnVisible('bank', 'Type')"><strong>{{ filteredList.length }} transactions</strong></td>
+          <td *ngIf="isColumnVisible('bank', 'Amount')" class="text-center font-mono">
+            <strong class="text-primary">₹{{ filteredTotalAmount | number:'1.2-2' }}</strong>
+          </td>
+          <td *ngIf="isColumnVisible('bank', 'Description')"></td>
+          <td *ngIf="isColumnVisible('bank', 'Reference')"></td>
+          <td *ngIf="isColumnVisible('bank', 'Actions')" class="text-center"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <app-empty-state *ngIf="filteredList.length === 0" variant="search" icon="bi-search"
+    title="No Bank Transactions Found"
+    description="No transaction records match your selected type filter, date range, or search criteria."
+    actionLabel="Clear Filters" actionIcon="bi-arrow-counterclockwise" [compact]="true"
+    (action)="resetFilters(); activeSubtab = 'ALL'">
+  </app-empty-state>
+
+  <!-- ── STANDARD PAGINATION FOOTER ── -->
+  <div class="erp-table-footer no-print" *ngIf="filteredList.length > 0">
+    <div class="erp-footer-info">
+      Showing <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> to
+      <strong>{{ Math.min(currentPage * pageSize, filteredList.length) }}</strong> of
+      <strong>{{ filteredList.length }}</strong> treasury transactions
+    </div>
+    <div class="erp-footer-controls">
+      <div class="erp-rows-selector">
+        <span>Rows:</span>
+        <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select">
+          <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+      <div class="erp-page-buttons">
+        <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1"
+          (click)="currentPage = currentPage - 1">
+          <i class="bi bi-chevron-left"></i> Prev
+        </button>
+        <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages
+            }}</strong></span>
+        <button type="button" class="erp-page-nav-btn" [disabled]="currentPage >= totalPages"
+          (click)="currentPage = currentPage + 1">
+          Next <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ==========================================
@@ -529,19 +452,21 @@
       <div>
         <div class="drawer-heading-row">
           <h3 class="drawer-heading">{{ editingId ? 'Edit Bank Entry' : 'Record Treasury Bank Transaction' }}</h3>
-          <span *ngIf="editingId" class="drawer-id-pill font-mono" [title]="editingId">#{{ formatTxnId(editingId) }}</span>
+          <span *ngIf="editingId" class="drawer-id-pill font-mono" [title]="editingId">#{{ formatTxnId(editingId)
+            }}</span>
         </div>
-        <p class="drawer-subheading">{{ editingId ? 'Modify recorded bank ledger transaction details' : 'Log official bank credits, debits, contra or reconciliations' }}</p>
+        <p class="drawer-subheading">{{ editingId ? 'Modify recorded bank ledger transaction details' : 'Log official
+          bank credits, debits, contra or reconciliations' }}</p>
       </div>
     </div>
     <button type="button" class="btn-drawer-close" (click)="cancelEdit()" title="Close Drawer (Esc)">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
-  
+
   <div class="drawer-scroll-body">
     <form (submit)="saveBankTransaction()" class="drawer-form-layout">
-      
+
       <!-- Date -->
       <div class="form-field-group">
         <label class="field-label required">{{ 'bank.date' | translate:currentLang }}</label>
@@ -568,28 +493,16 @@
         <label class="field-label required">{{ 'bank.amount' | translate:currentLang }}</label>
         <div class="field-input-wrap">
           <span class="currency-symbol">₹</span>
-          <input 
-            type="number" 
-            step="0.01" 
-            min="0.01" 
-            [(ngModel)]="bankTxnForm.amount" 
-            name="txnAmt" 
-            class="field-input font-mono font-bold" 
-            placeholder="0.00" 
-            required>
+          <input type="number" step="0.01" min="0.01" [(ngModel)]="bankTxnForm.amount" name="txnAmt"
+            class="field-input font-mono font-bold" placeholder="0.00" required>
         </div>
       </div>
 
       <!-- Description -->
       <div class="form-field-group">
         <label class="field-label required">{{ 'bank.desc' | translate:currentLang }}</label>
-        <textarea 
-          [(ngModel)]="bankTxnForm.description" 
-          name="txnDesc" 
-          class="field-textarea" 
-          rows="3" 
-          placeholder="e.g. RTGS Customer Receipt from Shree Sai Tr. / Machinery loan EMI" 
-          required></textarea>
+        <textarea [(ngModel)]="bankTxnForm.description" name="txnDesc" class="field-textarea" rows="3"
+          placeholder="e.g. RTGS Customer Receipt from Shree Sai Tr. / Machinery loan EMI" required></textarea>
       </div>
 
       <!-- Reference No -->
@@ -597,11 +510,7 @@
         <label class="field-label">{{ 'bank.reference' | translate:currentLang }}</label>
         <div class="field-input-wrap">
           <i class="bi bi-hash field-icon"></i>
-          <input 
-            type="text" 
-            [(ngModel)]="bankTxnForm.referenceNo" 
-            name="txnRef" 
-            class="field-input font-mono" 
+          <input type="text" [(ngModel)]="bankTxnForm.referenceNo" name="txnRef" class="field-input font-mono"
             placeholder="UTR / Cheque No / IMPS Ref">
         </div>
       </div>
@@ -626,14 +535,17 @@
     <!-- Header -->
     <div class="voucher-header">
       <div class="voucher-title-wrap">
-        <div class="voucher-icon" [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'icon-credit' : 'icon-debit'">
-          <i class="bi" [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'bi-arrow-down-left-circle-fill' : 'bi-arrow-up-right-circle-fill'"></i>
+        <div class="voucher-icon"
+          [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'icon-credit' : 'icon-debit'">
+          <i class="bi"
+            [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'bi-arrow-down-left-circle-fill' : 'bi-arrow-up-right-circle-fill'"></i>
         </div>
         <div>
           <span class="voucher-eyebrow">Futane Agro Treasury & Bank Voucher</span>
           <div class="voucher-title-row">
             <h3 class="voucher-title">Transaction Receipt</h3>
-            <span class="voucher-id-pill font-mono" [title]="selectedTxnForView.id">#{{ formatTxnId(selectedTxnForView.id) }}</span>
+            <span class="voucher-id-pill font-mono" [title]="selectedTxnForView.id">#{{
+              formatTxnId(selectedTxnForView.id) }}</span>
           </div>
         </div>
       </div>
@@ -645,13 +557,16 @@
     <!-- Voucher Body -->
     <div class="voucher-body">
       <!-- Amount Card -->
-      <div class="voucher-amount-card" [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'amount-credit' : 'amount-debit'">
+      <div class="voucher-amount-card"
+        [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'amount-credit' : 'amount-debit'">
         <div class="amount-label">Voucher Value (INR)</div>
         <div class="amount-value font-mono">
-          {{ selectedTxnForView.transactionType === 'Credit' ? '+' : '-' }}₹{{ selectedTxnForView.amount | number:'1.2-2' }}
+          {{ selectedTxnForView.transactionType === 'Credit' ? '+' : '-' }}₹{{ selectedTxnForView.amount |
+          number:'1.2-2' }}
         </div>
         <div class="amount-badge">
-          <i class="bi me-1" [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'bi-shield-check' : 'bi-dash-circle'"></i>
+          <i class="bi me-1"
+            [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'bi-shield-check' : 'bi-dash-circle'"></i>
           {{ selectedTxnForView.transactionType === 'Credit' ? 'CREDIT / INFLOW' : 'DEBIT / OUTFLOW' }}
         </div>
       </div>
@@ -699,10 +614,7 @@
 
     <!-- Footer Actions -->
     <div class="voucher-footer no-print">
-      <button type="button" class="btn-header-action btn-secondary" (click)="closeViewModal()">
-        Close
-      </button>
-      <button type="button" class="btn-header-action btn-primary ms-2" (click)="printBankVoucher()">
+      <button type="button" class="btn-header-action btn-primary ms-auto" (click)="printBankVoucher()">
         <i class="bi bi-printer-fill me-1"></i>Print Official Voucher
       </button>
     </div>

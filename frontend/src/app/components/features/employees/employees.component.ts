@@ -53,6 +53,31 @@ export interface EmployeeItem {
   styleUrls: ['./employees.component.css']
 })
 export class EmployeesComponent implements OnInit {
+  selectedRows: Set<string> = new Set<string>();
+
+  isAllSelected(): boolean {
+    const list = this.getProcessedList(this.filteredEmployees, 'employees');
+    if (!list || list.length === 0) return false;
+    return list.every(e => this.selectedRows.has(e.id));
+  }
+
+  toggleSelectAll(event: any): void {
+    const list = this.getProcessedList(this.filteredEmployees, 'employees');
+    if (event.target.checked) {
+      list.forEach(e => this.selectedRows.add(e.id));
+    } else {
+      this.selectedRows.clear();
+    }
+  }
+
+  toggleRowSelection(id: string): void {
+    if (this.selectedRows.has(id)) {
+      this.selectedRows.delete(id);
+    } else {
+      this.selectedRows.add(id);
+    }
+  }
+
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'employees';
   @Input() loggedInUser: any = null;

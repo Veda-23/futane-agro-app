@@ -268,8 +268,7 @@
   </app-empty-state>
 
   <!-- 6. DATA TABLE PANEL -->
-  <section class="expenses-table-card" *ngIf="!hasError">
-    <!-- Unified Filter & Search Toolbar -->
+      <!-- Unified Filter & Search Toolbar -->
     <div class="table-unified-toolbar no-print">
       <div class="toolbar-left-cluster">
         <!-- Search Input -->
@@ -389,7 +388,7 @@
             (click)="toggleColDropdown('expenses')" 
             title="Show / hide table columns">
             <i class="bi bi-layout-three-columns"></i>
-            <span>Cols</span>
+            <span>Columns ({{ visibleColumnsCount }})</span>
           </button>
           <div class="columns-menu shadow-md" *ngIf="showColDropdown['expenses']" (click)="$event.stopPropagation()">
             <div class="columns-menu-header">Visible Columns</div>
@@ -407,7 +406,7 @@
     </div>
 
     <!-- Table Container -->
-    <div class="table-container" *ngIf="filteredList.length > 0">
+    <div class="table-container" [class.print-hidden-on-modal]="showVoucherModal" *ngIf="filteredList.length > 0">
       <table class="enterprise-table enterprise-expenses-table" [ngClass]="'density-' + tableDensity" appResizableTable [tableId]="'expenses_table'">
         <thead>
           <tr>
@@ -428,8 +427,8 @@
                 <span>{{ 'expense.description' | translate:currentLang }}</span>
               </div>
             </th>
-            <th *ngIf="isColumnVisible('expenses', 'Amount')" (click)="setSort('amount')" class="sortable-th text-end th-amount" style="width: 14%;">
-              <div class="th-content justify-content-end">
+            <th *ngIf="isColumnVisible('expenses', 'Amount')" (click)="setSort('amount')" class="sortable-th text-center th-amount" style="width: 14%;">
+              <div class="th-content justify-content-center">
                 <span>{{ 'label.amount' | translate:currentLang }}</span>
                 <i class="bi" [ngClass]="sortField === 'amount' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
               </div>
@@ -461,7 +460,7 @@
             <td *ngIf="isColumnVisible('expenses', 'Description')">
               <div class="desc-truncate" [title]="e.description">{{ e.description }}</div>
             </td>
-            <td *ngIf="isColumnVisible('expenses', 'Amount')" class="text-end font-tabular fw-700 text-rose font-mono">
+            <td *ngIf="isColumnVisible('expenses', 'Amount')" class="text-center font-tabular fw-700 text-rose font-mono">
               ₹{{ e.amount | number:'1.2-2' }}
             </td>
             <td *ngIf="isColumnVisible('expenses', 'Paid By')">
@@ -492,7 +491,7 @@
               <strong>{{ filteredList.length }} expenses</strong>
             </td>
             <td *ngIf="isColumnVisible('expenses', 'Description')"></td>
-            <td *ngIf="isColumnVisible('expenses', 'Amount')" class="text-end font-mono">
+            <td *ngIf="isColumnVisible('expenses', 'Amount')" class="text-center font-mono">
               <strong class="text-danger">₹{{ filteredTotalAmount | number:'1.2-2' }}</strong>
             </td>
             <td *ngIf="isColumnVisible('expenses', 'Paid By')"></td>
@@ -541,8 +540,7 @@
         </div>
       </div>
     </div>
-  </section>
-</div>
+  </div>
 
 <!-- ==========================================
      SIDE DRAWER FOR EXPENSE FORM
@@ -663,9 +661,7 @@
           </div>
         </div>
         <div class="dossier-top-actions">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="printVoucher()">
-            <i class="bi bi-printer me-1"></i> Print Voucher
-          </button>
+          
           <button type="button" class="btn-action-icon ms-2" (click)="closeVoucherModal()" title="Close">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -783,7 +779,6 @@
       <div class="dossier-footer-bar no-print d-flex align-items-center justify-content-between p-3 border-top bg-light">
         <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Official Cash Disbursement Voucher.</span>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="closeVoucherModal()">Close</button>
           <button type="button" class="btn btn-primary btn-sm" (click)="printVoucher()">
             <i class="bi bi-printer me-1"></i>Print Voucher
           </button>

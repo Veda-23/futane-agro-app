@@ -1685,6 +1685,13 @@ export class AppComponent implements OnInit, OnDestroy {
    *
    * @param tab Destination module identifier (e.g. 'dashboard', 'sales', 'production', 'billinghub').
    */
+  
+  prefetchTab(tab: string) {
+    if (!this.isAuthenticated || this.renderedTabs[tab]) return;
+    this.renderedTabs[tab] = true;
+    this.loadDataForTab(tab);
+  }
+
   switchTab(tab: string) {
     if ((tab === 'settings' || tab === 'audit-logs') && !this.isSuperAdmin) {
       this.notificationService.warning(

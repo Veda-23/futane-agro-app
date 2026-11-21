@@ -29,6 +29,9 @@ async function loginUser(username, password) {
   }, JSON.stringify({ username, password }));
 
   const loginData = JSON.parse(loginRes.body);
+  if (loginData.token) {
+    return loginData.token;
+  }
   const otp = loginData.tempOtp || '123456';
 
   const verifyRes = await request(`${BASE_URL}/api/users/login/verify`, {

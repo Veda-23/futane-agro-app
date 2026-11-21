@@ -47,19 +47,21 @@ async function runTests() {
     process.exit(1);
   }
   const loginBody = JSON.parse(loginRes.body);
-  const otp = loginBody.tempOtp || '123456';
+  let token = loginBody.token;
+  if (!token) {
+    const otp = loginBody.tempOtp || '123456';
+    console.log(`Step 2: Verifying 2FA OTP (${otp})...`);
+    const verifyRes = await request(`${BASE_URL}/api/users/login/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    }, JSON.stringify({ username: 'SUPER_ADMIN', otp: otp }));
 
-  console.log(`Step 2: Verifying 2FA OTP (${otp})...`);
-  const verifyRes = await request(`${BASE_URL}/api/users/login/verify`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' }
-  }, JSON.stringify({ username: 'SUPER_ADMIN', otp: otp }));
-
-  if (verifyRes.status !== 200) {
-    console.error("2FA verification failed:", verifyRes.status, verifyRes.body);
-    process.exit(1);
+    if (verifyRes.status !== 200) {
+      console.error("2FA verification failed:", verifyRes.status, verifyRes.body);
+      process.exit(1);
+    }
+    token = JSON.parse(verifyRes.body).token;
   }
-  const token = JSON.parse(verifyRes.body).token;
   console.log("Authentication successful! Acquired JWT token.\n");
 
   // TEST 1: Security Headers on API response
@@ -130,11 +132,14 @@ async function runTests() {
       headers: { 'Content-Type': 'application/json' }
     }, JSON.stringify({ username: 'SUPER_ADMIN', password: 'superadmin123' }));
     const lBody = JSON.parse(lRes.body);
-    const vRes = await request(`${BASE_URL}/api/users/login/verify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' }
-    }, JSON.stringify({ username: 'SUPER_ADMIN', otp: lBody.tempOtp || '123456' }));
-    const sessionToken = JSON.parse(vRes.body).token;
+    let sessionToken = lBody.token;
+    if (!sessionToken) {
+      const vRes = await request(`${BASE_URL}/api/users/login/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      }, JSON.stringify({ username: 'SUPER_ADMIN', otp: lBody.tempOtp || '123456' }));
+      sessionToken = JSON.parse(vRes.body).token;
+    }
 
     // Verify session token is initially valid
     const preCheck = await request(`${BASE_URL}/api/users/verify-session`, {

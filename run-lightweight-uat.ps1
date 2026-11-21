@@ -42,8 +42,8 @@ if (-not $pgConn) {
 # 4. Check if backend is already running on port 8081
 $backendConn = Get-NetTCPConnection -LocalPort 8081 -State Listen -ErrorAction SilentlyContinue
 if (-not $backendConn) {
-    Write-Host '[2/3] Starting Spring Boot UAT backend on port 8081 (Max 384MB RAM)...' -ForegroundColor Green
-    $backendArgs = @('-Xms128m', '-Xmx384m', '-jar', $JAR, '--spring.profiles.active=uat', '--server.port=8081', '--spring.liquibase.enabled=false')
+    Write-Host '[2/3] Starting Spring Boot UAT backend on port 8081 (Ultra-low RAM: Max 384MB, SerialGC)...' -ForegroundColor Green
+    $backendArgs = @('-XX:+UseSerialGC', '-XX:ReservedCodeCacheSize=64m', '-Djava.awt.headless=true', '-Xms128m', '-Xmx384m', '-jar', $JAR, '--spring.profiles.active=uat', '--server.port=8081', '--spring.liquibase.enabled=false')
     $backend = Start-Process 'java' -ArgumentList $backendArgs -PassThru -WindowStyle Minimized
     Write-Host '      Backend PID:' $backend.Id -ForegroundColor Gray
     Write-Host '      Waiting for backend to bind to port 8081...' -ForegroundColor Gray

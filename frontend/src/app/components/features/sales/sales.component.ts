@@ -69,6 +69,10 @@ export interface SaleItem {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SalesComponent implements OnInit, OnDestroy {
+  get visibleColumnsCount(): number {
+    return this.columnsConfig.filter(c => c.visible).length;
+  }
+
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'sales';
   @Input() loggedInUser: any = null;
@@ -959,9 +963,9 @@ export class SalesComponent implements OnInit, OnDestroy {
       html: `
         <div style="text-align: left; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #ffffff; border-radius: 12px; padding: 4px 6px; color: #0f172a;">
           <!-- Voucher Header -->
-          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0B47D4; padding-bottom: 12px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #065F46; padding-bottom: 12px; margin-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0B47D4 0%, #0066FF 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
+              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
                 <i class="bi bi-receipt-cutoff"></i>
               </div>
               <div>
@@ -969,14 +973,14 @@ export class SalesComponent implements OnInit, OnDestroy {
                 <div style="font-size: 11px; color: #64748b; font-weight: 500;">Fruit Crate Moulding & Commercial Division</div>
               </div>
             </div>
-            <span style="background: rgba(11, 71, 212, 0.08); color: #0B47D4; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
+            <span style="background: rgba(6, 95, 70, 0.25); color: #065F46; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
           </div>
 
           <!-- Metadata Grid -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 12px; margin-bottom: 14px;">
             <div><span style="color: #64748b; font-size: 11px;">Receipt Number:</span><br><strong style="color: #0f172a; font-family: monospace; font-size: 12.5px;">RZP-${paymentId}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Date & Time:</span><br><strong style="color: #0f172a;">${dateFormatted}</strong></div>
-            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #0B47D4; font-family: monospace;">#${invoiceNum}</strong></div>
+            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #065F46; font-family: monospace;">#${invoiceNum}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Customer / Party:</span><br><strong style="color: #0f172a;">${sale.party?.partyName || 'Valued Customer'}</strong></div>
             <div style="grid-column: span 2;"><span style="color: #64748b; font-size: 11px;">Ordered Items:</span><br><strong style="color: #334155;">${sale.quantity} units • ${sale.crateType} (${sale.crateMaterial})</strong></div>
           </div>
@@ -1011,7 +1015,7 @@ export class SalesComponent implements OnInit, OnDestroy {
       cancelButtonText: 'Close',
       cancelButtonColor: '#94a3b8',
       confirmButtonText: '<i class="bi bi-printer-fill me-1"></i> Print Voucher',
-      confirmButtonColor: '#0B47D4',
+      confirmButtonColor: '#065F46',
       width: '540px',
       customClass: {
         popup: 'futane-dialog-popup futane-receipt-popup'
@@ -1395,4 +1399,9 @@ export class SalesComponent implements OnInit, OnDestroy {
   trackBySale(index: number, item: SaleItem): any {
     return item?.id ?? item?.saleId ?? index;
   }
+
+  trackById(index: number, item: any): any {
+    return item?.id ?? item?.key ?? item?.code ?? item?.name ?? item?.userId ?? item?.date ?? index;
+  }
 }
+

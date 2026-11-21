@@ -48,19 +48,21 @@ async function runTests() {
     process.exit(1);
   }
   const loginBody = JSON.parse(loginRes.body);
-  const otp = loginBody.tempOtp || '123456';
-  
-  console.log(`Step 2: Verifying 2FA OTP (${otp})...`);
-  const verifyRes = await request(`${BASE_URL}/api/users/login/verify`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' }
-  }, JSON.stringify({ username: 'SUPER_ADMIN', otp: otp }));
+  let token = loginBody.token;
+  if (!token) {
+    const otp = loginBody.tempOtp || '123456';
+    console.log(`Step 2: Verifying 2FA OTP (${otp})...`);
+    const verifyRes = await request(`${BASE_URL}/api/users/login/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    }, JSON.stringify({ username: 'SUPER_ADMIN', otp: otp }));
 
-  if (verifyRes.status !== 200) {
-    console.error("2FA verification failed:", verifyRes.status, verifyRes.body);
-    process.exit(1);
+    if (verifyRes.status !== 200) {
+      console.error("2FA verification failed:", verifyRes.status, verifyRes.body);
+      process.exit(1);
+    }
+    token = JSON.parse(verifyRes.body).token;
   }
-  const token = JSON.parse(verifyRes.body).token;
   console.log("Authentication successful! Acquired JWT token.\n");
 
   const boundary = '----WebKitFormBoundary7MA4YWxkTrZu0gW';

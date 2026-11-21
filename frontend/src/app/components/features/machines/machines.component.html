@@ -49,14 +49,14 @@
                 class="btn-header-action btn-primary btn-header-primary" 
                 (click)="toggleMachineForm()">
           <i class="bi" [ngClass]="isMachineFormOpen ? 'bi-x-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isMachineFormOpen ? ('Close' | translate) : ('+ ' + ('machine.add_title' | translate)) }}</span>
+          <span>{{ isMachineFormOpen ? ('Close' | translate) : ('machine.add_title' | translate) }}</span>
         </button>
         <button *ngIf="!isViewer() && activeSubTab === 'breakdowns'" 
                 type="button" 
                 class="btn-header-action btn-primary btn-header-primary" 
                 (click)="toggleBreakdownForm()">
           <i class="bi" [ngClass]="isBreakdownFormOpen ? 'bi-x-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isBreakdownFormOpen ? ('Close' | translate) : '+ Log Breakdown' }}</span>
+          <span>{{ isBreakdownFormOpen ? ('Close' | translate) : 'Log Breakdown' }}</span>
         </button>
       </div>
     </div>
@@ -355,7 +355,7 @@
 
     <!-- RIGHT PANEL: Data Ledger Table Card -->
     <main class="erp-table-panel w-100">
-      <div class="glass-panel table-card-surface">
+      
 
         <!-- ── UNIFIED FILTER & ACTION TOOLBAR (Standard across all ERP tabs) ── -->
         <div class="table-unified-toolbar no-print">
@@ -432,26 +432,7 @@
               </div>
             </div>
 
-            <!-- Refresh Button -->
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadData()" [disabled]="isLoading" title="Refresh machinery records">
-              <i class="bi bi-arrow-clockwise me-1" [class.spin-animate]="isLoading"></i>
-              <span>Refresh</span>
-            </button>
-
-            <!-- Export Dropdown -->
-            <div class="export-dropdown-wrap" (click)="$event.stopPropagation()">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="toggleExportMenu()" title="Export options">
-                <i class="bi bi-download me-1"></i>Export<i class="bi bi-chevron-down ms-1"></i>
-              </button>
-              <div class="export-dropdown-menu animate-fade-in" *ngIf="showExportMenu">
-                <button type="button" class="export-item-btn" (click)="exportData('csv')">
-                  <i class="bi bi-file-earmark-text me-2 text-primary"></i>Export CSV
-                </button>
-                <button type="button" class="export-item-btn" (click)="exportData('excel')">
-                  <i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i>Export Excel (.xlsx)
-                </button>
-              </div>
-            </div>
+            
           </div>
         </div>
 
@@ -576,7 +557,7 @@
                   <td style="text-align: center;"></td>
                   <td *ngIf="isColumnVisible('machines', 'Code')" class="tfoot-label col-code"><strong>TOTALS</strong></td>
                   <td *ngIf="isColumnVisible('machines', 'Name')"><strong>{{ filteredMachines.length }} machines</strong></td>
-                  <td *ngIf="isColumnVisible('machines', 'Capacity')" class="text-end font-mono">
+                  <td *ngIf="isColumnVisible('machines', 'Capacity')" class="text-center font-mono">
                     <strong>{{ totalFilteredCapacity | number }}</strong> <span class="unit-text text-muted">&nbsp;crates/hr</span>
                   </td>
                   <td *ngIf="isColumnVisible('machines', 'Installed')"></td>
@@ -697,7 +678,7 @@
                   <td *ngIf="isColumnVisible('breakdowns', 'Machine')" class="tfoot-label col-machine"><strong>TOTALS</strong></td>
                   <td *ngIf="isColumnVisible('breakdowns', 'Date')"></td>
                   <td *ngIf="isColumnVisible('breakdowns', 'Description')"><strong>{{ filteredBreakdowns.length }} incidents</strong></td>
-                  <td *ngIf="isColumnVisible('breakdowns', 'Downtime')" class="text-end font-mono text-danger">
+                  <td *ngIf="isColumnVisible('breakdowns', 'Downtime')" class="text-center font-mono text-danger">
                     <strong>{{ totalFilteredDowntimeHours | number:'1.1-1' }} hrs</strong>
                   </td>
                   <td *ngIf="isColumnVisible('breakdowns', 'Resolved')" class="text-center"></td>
@@ -749,7 +730,7 @@
             </div>
           </div>
         </div>
-      </div>
+      
     </main>
 
   </div>

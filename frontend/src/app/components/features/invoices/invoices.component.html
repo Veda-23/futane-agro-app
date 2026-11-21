@@ -1,15 +1,18 @@
 <div class="invoices-enterprise-container" [attr.data-density]="tableDensity">
 
   <!-- ── 1. CANONICAL ENTERPRISE PAGE HEADER ──────────────────────────── -->
-  <header class="invoices-page-header no-print">
-    <div class="breadcrumb-trail">
-      <i class="bi bi-house-door-fill"></i>
-      <span>{{ terminologyService.get('appName') || 'Futane Agro ERP' }}</span>
-      <span class="sep">/</span>
-      <span>FINANCE &amp; ACCOUNTS</span>
-      <span class="sep">/</span>
-      <span class="active">GST BILLING &amp; TAX INVOICES</span>
-    </div>
+  <!-- ── 1. UNIFIED BREADCRUMB (OUTSIDE CARD) ────────────────────── -->
+  <div class="breadcrumb-trail no-print">
+    <i class="bi bi-house me-1"></i>
+    <span>Futane Agro ERP</span>
+    <span class="sep">/</span>
+    <span>Finance & Accounts</span>
+    <span class="sep">/</span>
+    <span class="active">GST Billing & Tax Invoices</span>
+  </div>
+
+<header class="invoices-page-header no-print">
+    
 
     <!-- Header Primary Row -->
     <div class="header-primary-row">
@@ -19,7 +22,7 @@
         </div>
         <div>
           <div class="title-with-badge">
-            <h1 class="header-main-title">GST Billing Hub &amp; Tax Invoices</h1>
+            <h1 class="header-main-title">{{ 'invoices.title' | translate }}</h1>
             <span class="header-count-pill">{{ invoicesList.length }} Invoices</span>
           </div>
         </div>
@@ -74,7 +77,7 @@
           title="Create and generate new GST tax invoice"
           aria-label="Create Invoice">
           <i class="bi bi-plus-lg"></i>
-          <span>+ Create Invoice</span>
+          <span>Create Invoice</span>
         </button>
       </div>
     </div>
@@ -222,7 +225,7 @@
   </section>
 
   <!-- ── 3. MAIN TABLE CARD (STRUCTURE 3) ─────────────────────────────────── -->
-  <div class="glass-panel table-panel-card invoices-main-panel">
+  
 
     <!-- ── UNIFIED TWO-ZONE TABLE TOOLBAR ────────────────────────────────── -->
     <div class="table-unified-toolbar inv-toolbar no-print">
@@ -399,7 +402,7 @@
     </app-empty-state>
 
     <!-- Active Data Table -->
-    <div class="invoices-table-card" *ngIf="!hasError && totalFilteredCount > 0">
+    <div class="invoices-table-card" [class.print-hidden-on-modal]="selectedInvoice" *ngIf="!hasError && totalFilteredCount > 0">
       <div class="table-container"
            [class.table-compact]="tableDensity === 'compact'"
            [class.table-spacious]="tableDensity === 'spacious'">
@@ -419,13 +422,13 @@
                 CUSTOMER NAME <span *ngIf="sortField==='sale.party.partyName'"><i class="bi" [ngClass]="sortAsc ? 'bi-arrow-up' : 'bi-arrow-down'"></i></span>
               </th>
               <th *ngIf="isColumnVisible('invoices','Description')" class="th-desc">DESCRIPTION</th>
-              <th *ngIf="isColumnVisible('invoices','Taxable Val')" (click)="setSort('taxable')" class="sortable-th th-taxable text-end">
+              <th *ngIf="isColumnVisible('invoices','Taxable Val')" (click)="setSort('taxable')" class="sortable-th th-taxable text-center">
                 TAXABLE (₹) <span *ngIf="sortField==='taxable'"><i class="bi" [ngClass]="sortAsc ? 'bi-arrow-up' : 'bi-arrow-down'"></i></span>
               </th>
-              <th *ngIf="isColumnVisible('invoices','GST 18%')" (click)="setSort('gst')" class="sortable-th th-gst text-end">
+              <th *ngIf="isColumnVisible('invoices','GST 18%')" (click)="setSort('gst')" class="sortable-th th-gst text-center">
                 GST (18%) <span *ngIf="sortField==='gst'"><i class="bi" [ngClass]="sortAsc ? 'bi-arrow-up' : 'bi-arrow-down'"></i></span>
               </th>
-              <th *ngIf="isColumnVisible('invoices','Total Bill')" (click)="setSort('sale.totalAmount')" class="sortable-th th-total text-end">
+              <th *ngIf="isColumnVisible('invoices','Total Bill')" (click)="setSort('sale.totalAmount')" class="sortable-th th-total text-center">
                 TOTAL BILL (₹) <span *ngIf="sortField==='sale.totalAmount'"><i class="bi" [ngClass]="sortAsc ? 'bi-arrow-up' : 'bi-arrow-down'"></i></span>
               </th>
               <th *ngIf="isColumnVisible('invoices','Status')" class="th-status text-center">STATUS</th>
@@ -435,26 +438,26 @@
           <tbody>
             <tr *ngFor="let inv of pagedInvoices; trackBy: trackByInvoiceId">
               <!-- ID -->
-              <td *ngIf="isColumnVisible('invoices','ID')" class="text-center">
+              <td *ngIf="isColumnVisible('invoices','ID')" class="th-id td-id text-center">
                 <span [title]="inv.id" class="id-badge font-mono">
                   #{{ inv.id?.toString().slice(-6).toUpperCase() }}
                 </span>
               </td>
 
               <!-- Invoice No -->
-              <td *ngIf="isColumnVisible('invoices','Invoice No')">
-                <span [title]="inv.invoiceNo" class="invoice-no-pill font-mono" (click)="viewInvoice(inv)">
-                  {{ inv.invoiceNo }}
+              <td *ngIf="isColumnVisible('invoices','Invoice No')" class="th-invoice td-invoice">
+                <span [title]="inv.invoiceNo || inv.id" class="invoice-no-pill font-mono" (click)="viewInvoice(inv)">
+                  {{ formatInvoiceNo(inv.invoiceNo, inv.id) }}
                 </span>
               </td>
 
               <!-- Date -->
-              <td *ngIf="isColumnVisible('invoices','Date')">
+              <td *ngIf="isColumnVisible('invoices','Date')" class="th-date td-date text-center">
                 <span class="date-cell">{{ (inv.createdDate || inv.date) | indianDate }}</span>
               </td>
 
               <!-- Party -->
-              <td *ngIf="isColumnVisible('invoices','Party')">
+              <td *ngIf="isColumnVisible('invoices','Party')" class="th-party td-party">
                 <div class="party-cell-group">
                   <strong class="party-name">{{ inv.sale?.party?.partyName || '—' }}</strong>
                   <span class="party-gst-sub font-mono" *ngIf="inv.sale?.party?.gstNumber">
@@ -464,29 +467,29 @@
               </td>
 
               <!-- Description -->
-              <td *ngIf="isColumnVisible('invoices','Description')" class="desc-cell"
+              <td *ngIf="isColumnVisible('invoices','Description')" class="th-desc td-desc"
                   [title]="inv.sale?.crateType + ' | ' + (inv.sale?.crateMaterial || 'HDPE') + ' | Qty: ' + inv.sale?.quantity">
                 <span class="desc-tag">{{ inv.sale?.crateType || 'Crate' }}</span>
                 <span class="desc-qty">({{ inv.sale?.quantity | number }} pcs)</span>
               </td>
 
               <!-- Taxable Value -->
-              <td *ngIf="isColumnVisible('invoices','Taxable Val')" class="text-end">
+              <td *ngIf="isColumnVisible('invoices','Taxable Val')" class="th-taxable td-taxable text-end">
                 <span class="amount-mono">₹{{ getTaxableAmount(inv) | number:'1.2-2' }}</span>
               </td>
 
               <!-- GST 18% -->
-              <td *ngIf="isColumnVisible('invoices','GST 18%')" class="text-end">
+              <td *ngIf="isColumnVisible('invoices','GST 18%')" class="th-gst td-gst text-end">
                 <span class="amount-mono text-tax">₹{{ getGstAmount(inv) | number:'1.2-2' }}</span>
               </td>
 
               <!-- Total Bill -->
-              <td *ngIf="isColumnVisible('invoices','Total Bill')" class="text-end">
+              <td *ngIf="isColumnVisible('invoices','Total Bill')" class="th-total td-total text-end">
                 <strong class="total-amount">₹{{ inv.sale?.totalAmount | number:'1.2-2' }}</strong>
               </td>
 
               <!-- Status Badge -->
-              <td *ngIf="isColumnVisible('invoices','Status')" class="text-center">
+              <td *ngIf="isColumnVisible('invoices','Status')" class="th-status td-status text-center">
                 <span class="status-badge"
                       [class.badge-paid]="inv.sale?.remaining === 0"
                       [class.badge-partial]="inv.sale?.remaining > 0 && inv.sale?.remaining < inv.sale?.totalAmount"
@@ -500,17 +503,11 @@
                 </span>
               </td>
 
-              <!-- Actions (Clean micro buttons with zero overlap) -->
-              <td *ngIf="isColumnVisible('invoices','Actions')" class="text-center td-actions">
+              <!-- Actions (Clean View & Print Action - Single Primary Trigger) -->
+              <td *ngIf="isColumnVisible('invoices','Actions')" class="th-actions td-actions text-center">
                 <div class="row-actions-group">
-                  <button type="button" class="btn-icon-action btn-view" (click)="viewInvoice(inv)" title="View Tax Invoice Preview">
+                  <button type="button" class="btn-icon-action btn-view" (click)="viewInvoice(inv)" title="View & Print Tax Invoice">
                     <i class="bi bi-eye"></i>
-                  </button>
-                  <button type="button" class="btn-icon-action btn-print" (click)="printInvoice(inv)" title="Direct Print Tax Invoice">
-                    <i class="bi bi-printer"></i>
-                  </button>
-                  <button type="button" class="btn-icon-action btn-pdf" (click)="downloadPDFInvoice(inv)" title="Download Official PDF">
-                    <i class="bi bi-file-earmark-pdf"></i>
                   </button>
                 </div>
               </td>
@@ -529,13 +526,13 @@
                 <strong>Filtered Ledger</strong>
               </td>
               <td *ngIf="isColumnVisible('invoices','Description')" class="th-desc"></td>
-              <td *ngIf="isColumnVisible('invoices','Taxable Val')" class="th-taxable text-end tfoot-val font-mono">
+              <td *ngIf="isColumnVisible('invoices','Taxable Val')" class="th-taxable text-center tfoot-val font-mono">
                 <strong>₹{{ getFilteredTaxableTotal() | number:'1.2-2' }}</strong>
               </td>
-              <td *ngIf="isColumnVisible('invoices','GST 18%')" class="th-gst text-end tfoot-val font-mono text-tax">
+              <td *ngIf="isColumnVisible('invoices','GST 18%')" class="th-gst text-center tfoot-val font-mono text-tax">
                 <strong>₹{{ getFilteredGstTotal() | number:'1.2-2' }}</strong>
               </td>
-              <td *ngIf="isColumnVisible('invoices','Total Bill')" class="th-total text-end tfoot-val font-mono">
+              <td *ngIf="isColumnVisible('invoices','Total Bill')" class="th-total text-center tfoot-val font-mono">
                 <strong class="total-amount">₹{{ getFilteredTotalBill() | number:'1.2-2' }}</strong>
               </td>
               <td *ngIf="isColumnVisible('invoices','Status')" class="th-status"></td>
@@ -574,7 +571,7 @@
   </div>
 
 </div>
-</div>
+
 
 
 <!-- ── 5. Premium Tax Invoice Modal ────────────────────────────────────────── -->
@@ -748,10 +745,8 @@
     </div>
 
     <!-- Footer -->
-    <div class="invoice-modal-footer no-print" style="justify-content: flex-end; display: flex; gap: 8px;">
-      <button type="button" class="btn btn-secondary me-auto" (click)="closeInvoiceModal()">
-        <i class="bi bi-x-lg me-1"></i> Close
-      </button>
+    <div class="invoice-modal-footer no-print">
+      <span class="text-muted small me-auto"><i class="bi bi-shield-check text-success me-1"></i>Statutory GST Tax Invoice &bull; Sec 31 CGST Act</span>
       <button type="button" class="btn btn-secondary" (click)="printCurrentInvoice()">
         <i class="bi bi-printer me-1"></i> Print Invoice
       </button>
@@ -925,7 +920,7 @@
 </div>
 
 <!-- ── 7. Direct Print Dedicated Tax Invoice Sheet (NO MODAL / NO POPUP) ─── -->
-<div class="direct-print-invoice-sheet print-only" *ngIf="printInvoiceData" id="direct-print-sheet">
+<div class="direct-print-invoice-sheet print-only" *ngIf="printInvoiceData && !selectedInvoice" id="direct-print-sheet">
   <div class="invoice-company-header">
     <div class="company-brand-group">
       <img src="assets/logo.svg" alt="Futane Agro" class="company-logo">

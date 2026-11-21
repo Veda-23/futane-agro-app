@@ -20,7 +20,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Polymer Raw Materials &amp; PP Granules Inventory</h1>
+            <h1 class="header-main-title">{{ 'raw_materials.title' | translate }}</h1>
             <span class="header-count-pill">{{ totalBatchesCount }} Batches</span>
           </div>
         </div>
@@ -49,7 +49,7 @@
                 (click)="toggleAddForm()" 
                 [title]="isAddFormOpen ? 'Close procurement form' : 'Log a new polymer purchase batch'">
           <i class="bi" [ngClass]="isAddFormOpen ? 'bi-x-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isAddFormOpen ? 'Close Form' : '+ Log Procurement Batch' }}</span>
+          <span>{{ isAddFormOpen ? 'Close Form' : 'Log Procurement Batch' }}</span>
         </button>
       </div>
     </div>
@@ -242,7 +242,7 @@
             <div class="erp-input-icon-left">
               <i class="bi bi-speedometer2"></i>
               <input type="number" step="0.1" min="0.1" [(ngModel)]="rawMaterialsForm.weight" name="netWeight" required placeholder="0.0" class="erp-input font-mono ps-5">
-              <span style="position: absolute; right: 12px; top: 10px; color: #94a3b8; font-size: 13px; font-weight: 500;">kg</span>
+              <span style="position: absolute; right: 12px; top: 10px; color: var(--text-muted, #94a3b8); font-size: 13px; font-weight: 500;">kg</span>
             </div>
           </div>
 
@@ -452,6 +452,7 @@
   <!-- ── 8. RAW MATERIAL INVENTORY DATA TABLE ──────────────────────── -->
   <div class="table-container erp-table-scroll"
        *ngIf="!isLoading && !hasError"
+       [class.print-hidden-on-modal]="showInspectionModal"
        [class.table-compact]="tableDensity === 'compact'" 
        [class.table-spacious]="tableDensity === 'spacious'">
 
@@ -505,24 +506,24 @@
           </th>
 
           <!-- Column 6: Net Weight (kg) -->
-          <th *ngIf="isColumnVisible('Weight')" (click)="setSort('weight')" class="sortable-th text-end th-weight" style="width: 11%;">
-            <div class="th-content justify-content-end">
+          <th *ngIf="isColumnVisible('Weight')" (click)="setSort('weight')" class="sortable-th text-center th-weight" style="width: 11%;">
+            <div class="th-content justify-content-center">
               <span>Net Weight (kg)</span>
               <i class="bi ms-1" [ngClass]="sortField === 'weight' ? (sortAsc ? 'bi-chevron-up' : 'bi-chevron-down') : 'bi-arrow-down-up opacity-40'"></i>
             </div>
           </th>
 
           <!-- Column 7: Purchase Rate (₹/kg) -->
-          <th *ngIf="isColumnVisible('Rate')" (click)="setSort('rate')" class="sortable-th text-end th-rate" style="width: 9%;">
-            <div class="th-content justify-content-end">
+          <th *ngIf="isColumnVisible('Rate')" (click)="setSort('rate')" class="sortable-th text-center th-rate" style="width: 9%;">
+            <div class="th-content justify-content-center">
               <span>Rate (₹/kg)</span>
               <i class="bi ms-1" [ngClass]="sortField === 'rate' ? (sortAsc ? 'bi-chevron-up' : 'bi-chevron-down') : 'bi-arrow-down-up opacity-40'"></i>
             </div>
           </th>
 
           <!-- Column 8: Batch Amount (₹) -->
-          <th *ngIf="isColumnVisible('Amount')" (click)="setSort('amount')" class="sortable-th text-end th-amount" style="width: 13%;">
-            <div class="th-content justify-content-end">
+          <th *ngIf="isColumnVisible('Amount')" (click)="setSort('amount')" class="sortable-th text-center th-amount" style="width: 13%;">
+            <div class="th-content justify-content-center">
               <span>Batch Value (₹)</span>
               <i class="bi ms-1" [ngClass]="sortField === 'amount' ? (sortAsc ? 'bi-chevron-up' : 'bi-chevron-down') : 'bi-arrow-down-up opacity-40'"></i>
             </div>
@@ -602,20 +603,20 @@
           </td>
 
           <!-- Net Weight (kg) -->
-          <td *ngIf="isColumnVisible('Weight')" class="text-end font-mono cell-weight">
-            <div class="weight-cell-block">
+          <td *ngIf="isColumnVisible('Weight')" class="text-center font-mono cell-weight">
+            <div class="weight-cell-block" style="justify-content: center;">
               <strong>{{ rm.weight | number:'1.1-2' }}</strong>
               <span class="unit-kg">kg</span>
             </div>
           </td>
 
           <!-- Purchase Rate (₹/kg) -->
-          <td *ngIf="isColumnVisible('Rate')" class="text-end font-mono cell-rate">
+          <td *ngIf="isColumnVisible('Rate')" class="text-center font-mono cell-rate">
             ₹{{ rm.rate | number:'1.2-2' }}
           </td>
 
           <!-- Batch Amount (₹) -->
-          <td *ngIf="isColumnVisible('Amount')" class="text-end font-mono cell-amount">
+          <td *ngIf="isColumnVisible('Amount')" class="text-center font-mono cell-amount">
             <strong class="text-success">₹{{ rm.amount | number:'1.2-2' }}</strong>
           </td>
 
@@ -674,13 +675,13 @@
           <td *ngIf="isColumnVisible('Material')"><strong>{{ filteredList.length }} batches</strong></td>
           <td *ngIf="isColumnVisible('Category')"></td>
           <td *ngIf="isColumnVisible('Supplier')"></td>
-          <td *ngIf="isColumnVisible('Weight')" class="text-end font-mono summary-metric-cell">
+          <td *ngIf="isColumnVisible('Weight')" class="text-center font-mono summary-metric-cell">
             <strong>{{ filteredTotalWeight | number:'1.1-2' }} kg</strong>
           </td>
-          <td *ngIf="isColumnVisible('Rate')" class="text-end font-mono summary-metric-cell">
+          <td *ngIf="isColumnVisible('Rate')" class="text-center font-mono summary-metric-cell">
             <strong>₹{{ filteredAverageRate | number:'1.2-2' }}/kg</strong>
           </td>
-          <td *ngIf="isColumnVisible('Amount')" class="text-end font-mono summary-metric-cell text-success">
+          <td *ngIf="isColumnVisible('Amount')" class="text-center font-mono summary-metric-cell text-success">
             <strong>₹{{ filteredTotalValue | number:'1.2-2' }}</strong>
           </td>
           <td *ngIf="isColumnVisible('References')"></td>
@@ -898,8 +899,7 @@
       </div>
 
       <div class="grn-voucher-footer">
-        <button type="button" class="btn btn-outline" (click)="closeInspectionModal()">Close</button>
-        <button type="button" class="btn btn-primary" (click)="printInspectionNote()">
+        <button type="button" class="btn btn-primary ms-auto" (click)="printInspectionNote()">
           <i class="bi bi-printer me-2"></i> Print Inward Note
         </button>
       </div>

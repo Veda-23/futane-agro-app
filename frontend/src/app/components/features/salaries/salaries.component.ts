@@ -40,6 +40,10 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
   styleUrls: ['./salaries.component.css']
 })
 export class SalariesComponent implements OnInit {
+  get visibleColumnsCount(): number {
+    return this.defaultColumns.filter(col => this.isColumnVisible('salaries', col)).length;
+  }
+
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'salaries';
   @Input() loggedInUser: any = null;

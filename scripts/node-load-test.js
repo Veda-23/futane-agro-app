@@ -168,19 +168,31 @@ async function main() {
         req.on('error', reject); req.write(loginPayload); req.end();
       });
       const loginData = JSON.parse(loginRes.body);
-      const otp = loginData.tempOtp || '123456';
-      const verifyPayload = JSON.stringify({ username: 'SUPER_ADMIN', otp });
-      const verifyRes = await new Promise((resolve, reject) => {
-        const u = new URL(`${BASE_URL}/api/users/login/verify`);
-        const req = http.request(u, { method: 'POST', headers: { 'Content-Type': 'application/json' } }, (res) => {
-          let d = ''; res.on('data', c => d += c); res.on('end', () => resolve({ status: res.statusCode, body: d }));
+      if (loginData.token) {
+        JWT_TOKEN = loginData.token;
+      } else {
+        const otp = loginData.tempOtp || '123456';
+        const verifyPayload = JSON.stringify({ username: 'SUPER_ADMIN', otp });
+        const verifyRes = await new Promise((resolve, reject) => {
+          const u = new URL(`${BASE_URL}/api/users/login/verify`);
+          const req = http.request(u, { method: 'POST', headers: { 'Content-Type': 'application/json' } }, (res) => {
+            let d = ''; res.on('data', c => d += c); res.on('end', () => resolve({ status: res.statusCode, body: d }));
+          });
+          req.on('error', reject); req.write(verifyPayload); req.end();
         });
-        req.on('error', reject); req.write(verifyPayload); req.end();
-      });
-      const verifyData = JSON.parse(verifyRes.body);
-      JWT_TOKEN = verifyData.token;
+        const verifyData = JSON.parse(verifyRes.body);
+        JWT_TOKEN = verifyData.token;
+      }
       console.log('Authentication successful! Token acquired.\n');
     }
+
+    // Cache & JIT Warm-Up Phase
+    console.log('Warming up JVM JIT compiler & Caffeine caches (10 requests)...');
+    for (let i = 0; i < 10; i++) {
+      const ep = ENDPOINTS[i % ENDPOINTS.length];
+      await fetchEndpoint(`${BASE_URL}${ep.path}`);
+    }
+    console.log('Cache warm-up complete! Beginning concurrent benchmark.\n');
 
     // Stage 1: 10 concurrent users (baseline)
     await runStage(10, 100);

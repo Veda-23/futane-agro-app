@@ -17,7 +17,7 @@
         <i class="bi bi-file-earmark-bar-graph-fill"></i>
       </div>
       <div class="header-title-meta">
-        <h1 class="header-main-title">Executive Reports &amp; Data Export</h1>
+        <h1 class="header-main-title">{{ 'reports.title' | translate }}</h1>
         <div class="header-sub-row">
           <span class="header-desc-text">Centralized analytics, P&amp;L statements, sales audits, customer ledgers &amp; Tally Prime export</span>
           <span class="header-badge-live">
@@ -338,7 +338,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of filteredReportData">
+          <tr *ngFor="let row of filteredReportData; trackBy: trackById">
             <td class="col-sticky-left cell-date">{{ row.date | indianDate }}</td>
             <td class="cell-crate"><strong>{{ row.crateType }}</strong></td>
             <td style="text-align:center;">
@@ -386,7 +386,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let m of monthlyProductionSummary">
+          <tr *ngFor="let m of monthlyProductionSummary; trackBy: trackById">
             <td class="col-sticky-left"><strong>{{ m.label }}</strong></td>
             <td style="text-align:center;">{{ m.days }} days</td>
             <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:700;">{{ m.totalProduction | number }}</td>
@@ -421,7 +421,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let s of filteredReportData">
+          <tr *ngFor="let s of filteredReportData; trackBy: trackById">
             <td class="col-sticky-left cell-date">{{ s.date | indianDate }}</td>
             <td><strong>{{ s.party?.partyName || 'Customer' }}</strong></td>
             <td>{{ s.crateType }} <span class="text-muted" *ngIf="s.crateMaterial">({{ s.crateMaterial }})</span></td>
@@ -479,7 +479,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let row of partyLedgerRows" [class.row-credit]="row.type === 'Payment'" [class.row-debit]="row.type !== 'Payment'">
+              <tr *ngFor="let row of partyLedgerRows; trackBy: trackById" [class.row-credit]="row.type === 'Payment'" [class.row-debit]="row.type !== 'Payment'">
                 <td class="col-sticky-left cell-date">{{ row.date | indianDate }}</td>
                 <td>
                   <span [style.color]="row.type === 'Payment' ? 'var(--accent-success, #10b981)' : 'var(--accent-warning, #d97706)'" style="font-weight:700;">
@@ -520,7 +520,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let item of filteredReportData">
+          <tr *ngFor="let item of filteredReportData; trackBy: trackById">
             <td class="col-sticky-left"><strong>{{ item.crateType }}</strong></td>
             <td>{{ item.crateMaterial || 'Plastic' }}</td>
             <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:700; font-size:14px;">{{ item.currentStock | number }}</td>
@@ -567,7 +567,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let sal of filteredReportData">
+            <tr *ngFor="let sal of filteredReportData; trackBy: trackById">
               <td class="col-sticky-left"><strong>{{ sal.employee?.empName || 'Employee' }}</strong></td>
               <td>{{ sal.employee?.designation }}</td>
               <td style="text-align:center;">{{ sal.month }} / {{ sal.year }}</td>
@@ -618,7 +618,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let ex of filteredReportData">
+            <tr *ngFor="let ex of filteredReportData; trackBy: trackById">
               <td class="col-sticky-left cell-date">{{ (ex.date || ex.expenseDate) | indianDate }}</td>
               <td><span class="report-status-badge status-info">{{ ex.category }}</span></td>
               <td>{{ ex.description }}</td>
@@ -654,7 +654,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let t of filteredReportData"
+          <tr *ngFor="let t of filteredReportData; trackBy: trackById"
               [class.row-overdue]="((t.rent || 0) - (t.advance || 0)) > 0">
             <td class="col-sticky-left cell-date">{{ t.date | indianDate }}</td>
             <td><strong>{{ t.truckNumber }}</strong></td>
@@ -692,6 +692,35 @@
         </tfoot>
       </table>
 
+    
+      <!-- Universal Enterprise Pagination Footer -->
+      <div class="erp-table-footer no-print" *ngIf="!isLoading && !hasError && filteredReportData.length > 0">
+        <div class="erp-footer-info">
+          Showing <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> to
+          <strong>{{ Math.min(currentPage * pageSize, filteredReportData.length) }}</strong> of
+          <strong>{{ filteredReportData.length }}</strong> records
+        </div>
+        <div class="erp-footer-controls">
+          <div class="erp-rows-selector">
+            <span>Rows:</span>
+            <select class="erp-rows-select" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+              <option [value]="10">10</option>
+              <option [value]="25">25</option>
+              <option [value]="50">50</option>
+              <option [value]="100">100</option>
+            </select>
+          </div>
+          <div class="erp-page-buttons">
+            <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1">
+              <i class="bi bi-chevron-left"></i> Prev
+            </button>
+            <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
+            <button type="button" class="erp-page-nav-btn" [disabled]="currentPage >= totalPages" (click)="currentPage = currentPage + 1">
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

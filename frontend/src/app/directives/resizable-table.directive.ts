@@ -166,18 +166,7 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
 
       this.renderer.setStyle(th, 'position', 'relative');
 
-      // 1. Sleek Action Menu Trigger (Mini Dots on Header Hover)
-      const actionTrigger = this.renderer.createElement('button');
-      this.renderer.addClass(actionTrigger, 'column-header-action-trigger');
-      this.renderer.setAttribute(actionTrigger, 'type', 'button');
-      this.renderer.setAttribute(actionTrigger, 'title', 'Column Options (Auto-fit, presets, reset)');
-      actionTrigger.innerHTML = '<i class="bi bi-three-dots-vertical"></i>';
-      this.renderer.listen(actionTrigger, 'click', (e: MouseEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        this.openColumnMenu(e, th, index);
-      });
-      this.renderer.appendChild(th, actionTrigger);
+      // 1. Action Menu Trigger disabled to eliminate ghost header dots
 
       // Context menu on right click as well
       this.renderer.listen(th, 'contextmenu', (e: MouseEvent) => {
@@ -599,7 +588,14 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     this.renderer.addClass(toast, `type-${type}`);
 
     const icon = type === 'success' ? 'bi-check2-circle' : (type === 'warn' ? 'bi-exclamation-triangle' : 'bi-info-circle');
-    toast.innerHTML = `<i class="bi ${icon} me-2"></i> ${message}`;
+    // SECURITY: DOM-based toast (no innerHTML XSS risk)
+    const iconEl = this.renderer.createElement('i');
+    this.renderer.addClass(iconEl, 'bi');
+    this.renderer.addClass(iconEl, icon);
+    this.renderer.addClass(iconEl, 'me-2');
+    const textNode = this.renderer.createText(' ' + message);
+    this.renderer.appendChild(toast, iconEl);
+    this.renderer.appendChild(toast, textNode);;
 
     this.renderer.appendChild(document.body, toast);
     setTimeout(() => {
@@ -608,3 +604,4 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     }, 2200);
   }
 }
+

@@ -18,7 +18,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Customer Receipts &amp; Payment Collections</h1>
+            <h1 class="header-main-title">{{ 'payments.title' | translate }}</h1>
             <span class="header-count-pill">{{ getAllCount() }} Receipts</span>
           </div>
         </div>
@@ -65,7 +65,7 @@
           [title]="isFormVisible ? 'Close Entry Form' : 'Record new customer receipt voucher'"
           aria-label="Record Payment">
           <i class="bi" [ngClass]="isFormVisible ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isFormVisible ? 'Close Form' : '+ Record Payment' }}</span>
+          <span>{{ isFormVisible ? 'Close Form' : 'Record Payment' }}</span>
         </button>
       </div>
     </div>
@@ -549,7 +549,7 @@
 
   <!-- 8. CUSTOMER RECEIPTS TABLE -->
   <section class="payments-table-card" aria-label="Customer receipts data table">
-    <div class="table-responsive-viewport" [class.density-compact]="tableDensity === 'compact'" [class.density-spacious]="tableDensity === 'spacious'">
+    <div class="table-responsive-viewport table-container" [class.print-hidden-on-modal]="selectedPaymentForVoucher" [class.density-compact]="tableDensity === 'compact'" [class.density-spacious]="tableDensity === 'spacious'">
       <!-- Loading Skeleton -->
       <div *ngIf="isLoading" class="table-loading-container" aria-busy="true">
         <div class="loading-spinner"></div>
@@ -634,13 +634,13 @@
 
             <th *ngIf="isColVisible('paymentMode')" class="th-mode">
               <div class="th-content">
-                <span>Channel / Mode</span>
+                <span>Payment Mode</span>
               </div>
             </th>
 
             <th *ngIf="isColVisible('amountReceived')" (click)="setSort('amountReceived')" class="sortable-th th-amount th-right">
               <div class="th-content th-right-content">
-                <span>Amount Received (₹)</span>
+                <span>Received (₹)</span>
                 <i class="bi" [ngClass]="sortField === 'amountReceived' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
               </div>
             </th>
@@ -863,9 +863,7 @@
         </div>
       </div>
       <div class="header-modal-actions">
-        <button type="button" class="btn btn-secondary btn-sm header-print-btn" (click)="printVoucher()" title="Print Receipt Voucher">
-          <i class="bi bi-printer me-1"></i> Print
-        </button>
+        
         <button type="button" class="btn-close-modal" (click)="closeVoucherModal()" title="Close Voucher (Esc)" aria-label="Close">
           <i class="bi bi-x-lg"></i>
         </button>
@@ -1021,9 +1019,6 @@
         <span>Official Computer-Generated Commercial Payment Receipt.</span>
       </div>
       <div class="footer-actions">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="closeVoucherModal()">
-          Close
-        </button>
         <button type="button" class="btn btn-primary btn-sm btn-print-voucher" (click)="printVoucher()">
           <i class="bi bi-printer me-1"></i> Print Receipt Voucher
         </button>

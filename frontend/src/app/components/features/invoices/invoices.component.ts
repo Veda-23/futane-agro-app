@@ -374,6 +374,21 @@ export class InvoicesComponent implements OnInit, OnDestroy {
     return (inv.sale.cgst || 0) + (inv.sale.sgst || 0);
   }
 
+  formatInvoiceNo(rawNo: any, id?: any): string {
+    if (!rawNo && !id) return '—';
+    const no = (rawNo || '').toString().trim();
+    if (!no) {
+      return '#' + (id?.toString().slice(-6).toUpperCase() || 'INV');
+    }
+    if (no.length > 20 && no.includes('-')) {
+      const parts = no.split('-');
+      const lastPart = parts[parts.length - 1];
+      const shortHash = lastPart.slice(-6).toUpperCase();
+      return `${parts[0]}-${parts[1] || ''}…${shortHash}`;
+    }
+    return no;
+  }
+
   printInvoiceData: any = null;
   pdfTargetInvoice: any = null;
 

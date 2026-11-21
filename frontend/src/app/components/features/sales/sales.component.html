@@ -22,7 +22,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Sales Orders &amp; Material Outward</h1>
+            <h1 class="header-main-title">{{ 'sales.title' | translate }}</h1>
             <span class="header-count-pill">{{ getTotalOrdersCount() }} Orders</span>
           </div>
         </div>
@@ -70,7 +70,7 @@
           [title]="isFormVisible ? 'Close Registration Form' : 'Create new commercial sales order'"
           aria-label="New Sales Order">
           <i class="bi" [ngClass]="isFormVisible ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isFormVisible ? 'Close Form' : '+ New Sales Order' }}</span>
+          <span>{{ isFormVisible ? 'Close Form' : 'New Sales Order' }}</span>
         </button>
       </div>
     </div>
@@ -532,7 +532,7 @@
           (click)="toggleColDropdown(); $event.stopPropagation()"
           title="Customize visible table columns">
           <i class="bi bi-columns-gap"></i>
-          <span>Columns</span>
+          <span>Columns ({{ visibleColumnsCount }})</span>
         </button>
 
         <div *ngIf="showColDropdown" class="column-dropdown-menu" (click)="$event.stopPropagation()">
@@ -1013,7 +1013,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let order of webOrdersList">
+          <tr *ngFor="let order of webOrdersList; trackBy: trackById">
             <td>
               <span class="badge-order-id font-mono">{{ order.orderNumber }}</span>
             </td>
@@ -1624,7 +1624,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let it of selectedWebOrder.items">
+            <tr *ngFor="let it of selectedWebOrder.items; trackBy: trackById">
               <td><strong>{{ it.crateType }}</strong></td>
               <td>{{ it.materialType }}</td>
               <td>{{ it.color }}</td>
@@ -1659,11 +1659,10 @@
         <button *ngIf="selectedWebOrder.orderStatus === 'NEW_ORDER'" type="button" class="btn-primary" (click)="approveWebOrder(selectedWebOrder); closeWebOrderDossier()">
           <i class="bi bi-check-circle-fill me-1"></i> Approve &amp; Reserve Stock
         </button>
-        <button *ngIf="selectedWebOrder.orderStatus === 'APPROVED' && !selectedWebOrder.erpSaleId" type="button" class="btn-primary" style="background:#d97706;" (click)="convertWebOrderToSale(selectedWebOrder); closeWebOrderDossier()">
+        <button *ngIf="selectedWebOrder.orderStatus === 'APPROVED' && !selectedWebOrder.erpSaleId" type="button" class="btn-primary" style="background: var(--color-warning, #d97706);" (click)="convertWebOrderToSale(selectedWebOrder); closeWebOrderDossier()">
           <i class="bi bi-receipt me-1"></i> Generate Tax Invoice
         </button>
-        <button type="button" class="btn-secondary" (click)="closeWebOrderDossier()">Close</button>
-      </div>
+        </div>
     </div>
   </div>
 

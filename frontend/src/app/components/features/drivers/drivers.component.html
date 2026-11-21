@@ -20,7 +20,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Commercial Vehicle Drivers Directory</h1>
+            <h1 class="header-main-title">{{ 'drivers.title' | translate }}</h1>
             <span class="header-count-pill">{{ totalDriversCount }} Drivers</span>
           </div>
         </div>
@@ -59,7 +59,7 @@
                 (click)="openEnrollDrawer()" 
                 title="Enroll a new commercial vehicle driver to the fleet roster">
           <i class="bi bi-person-plus-fill"></i>
-          <span>+ Enroll Driver</span>
+          <span>Enroll Driver</span>
         </button>
       </div>
     </div>
@@ -277,7 +277,7 @@
                 (click)="toggleColDropdown('drivers'); $event.stopPropagation()" 
                 title="Configure Visible Columns">
           <i class="bi bi-layout-three-columns me-1"></i>
-          <span>Columns</span>
+          <span>Columns ({{ visibleColumnsCount }})</span>
         </button>
         <div class="col-manager-popover" *ngIf="showColDropdown['drivers']" (click)="$event.stopPropagation()">
           <div class="popover-header">
@@ -299,7 +299,7 @@
   </div>
 
   <!-- ── 5. FULL-WIDTH ENTERPRISE TABLE WORKSPACE ──────────────────── -->
-  <div class="table-master-card glass-panel">
+  
     <!-- TABLE CONTAINER -->
     <div class="table-responsive-wrapper" 
          [class.table-compact]="tableDensity === 'compact'" 
@@ -379,8 +379,8 @@
 
             <th *ngIf="isColumnVisible('drivers', 'Gross Earnings')" 
                 (click)="setSort('earnings')" 
-                class="sortable-th text-end col-earnings">
-              <span class="th-content justify-content-end">
+                class="sortable-th text-center col-earnings">
+              <span class="th-content justify-content-center">
                 Gross Earnings (₹)
                 <span class="sort-icon" *ngIf="sortField === 'earnings'">{{ sortAsc ? '↑' : '↓' }}</span>
               </span>
@@ -438,7 +438,7 @@
             </td>
 
             <!-- Cumulative Earnings -->
-            <td *ngIf="isColumnVisible('drivers', 'Gross Earnings')" class="text-end font-mono">
+            <td *ngIf="isColumnVisible('drivers', 'Gross Earnings')" class="text-center font-mono">
               <strong class="earnings-value">₹{{ getDriverStats(driver.id).earnings | number:'1.2-2' }}</strong>
             </td>
 
@@ -494,7 +494,7 @@
             <td *ngIf="isColumnVisible('drivers', 'Trips Logged')" class="text-center font-mono">
               <strong>{{ getTotalFilteredTrips() }}</strong>
             </td>
-            <td *ngIf="isColumnVisible('drivers', 'Gross Earnings')" class="text-end font-mono">
+            <td *ngIf="isColumnVisible('drivers', 'Gross Earnings')" class="text-center font-mono">
               <strong>₹{{ getTotalFilteredEarnings() | number:'1.2-2' }}</strong>
             </td>
             <td *ngIf="isColumnVisible('drivers', 'Status')" class="text-center"></td>
@@ -529,7 +529,6 @@
         </div>
       </div>
     </div>
-  </div>
 
   <!-- ── 6. SLIDE-OVER ENROLLMENT / EDIT DRAWER ─────────────────────── -->
   <div class="drawer-backdrop" *ngIf="isFormDrawerOpen && !isViewer()" (click)="closeFormDrawer()">
