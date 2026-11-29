@@ -551,7 +551,7 @@
         </div>
 
         <!-- ── STANDARD PAGINATION FOOTER ── -->
-        <div class="erp-table-footer no-print">
+        <div class="erp-table-footer no-print" [class.print-hidden-on-modal]="isViewModalOpen">
           <div class="erp-footer-info">
             Showing <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> to
             <strong>{{ Math.min(currentPage * pageSize, tableFilteredCounts['salaries'] || 0) }}</strong> of
@@ -771,10 +771,13 @@
       <div class="voucher-slip-container" id="printableVoucherSlip">
         <!-- Voucher Header -->
         <div class="slip-header">
-          <div class="company-brand">
-            <h2 class="company-name">Futane Agro Products Pvt. Ltd.</h2>
-            <p class="company-address">Plot No. E-24, Kagal MIDC, Kolhapur, Maharashtra — 416236</p>
-            <p class="company-contact">Phone: +91 98220 12345 | GSTIN: 27AABCF1234F1Z8</p>
+          <div class="company-brand d-flex align-items-center gap-3">
+            <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="46" style="height: 46px !important; width: auto !important; max-height: 46px !important; max-width: 150px !important; object-fit: contain !important; display: block !important;" (error)="$any($event.target).style.display='none'">
+            <div>
+              <h2 class="company-name" style="margin: 0; font-size: 18px; font-weight: 800; color: #065F46;">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
+              <p class="company-address" style="margin: 2px 0; font-size: 11px; color: #475569;">Industrial Packaging &amp; Agricultural Crates Corporate Accounts Division</p>
+              <p class="company-contact font-mono" style="margin: 0; font-size: 9.5px; color: #64748b;">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX | State: 27 (Maharashtra)</p>
+            </div>
           </div>
           <div class="slip-doc-badge">
             <span class="slip-type">PAYMENT VOUCHER</span>
@@ -858,9 +861,17 @@
             <div class="signoff-line"></div>
             <span class="signoff-label">Verified By (Accounts / Finance)</span>
           </div>
-          <div class="signoff-box">
+          <div class="signoff-box official-seal-box">
+            <div class="corporate-seal">
+              <div class="seal-inner">
+                <i class="bi bi-shield-check seal-icon"></i>
+                <span class="seal-brand">FUTANE AGRO</span>
+                <span class="seal-dept">ACCOUNTS</span>
+                <span class="seal-status">APPROVED</span>
+              </div>
+            </div>
             <div class="signoff-line"></div>
-            <span class="signoff-label">Staff Signature / Receiver</span>
+            <span class="signoff-label">Authorized Signatory / Receiver</span>
           </div>
         </div>
 

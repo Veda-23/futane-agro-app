@@ -56,7 +56,7 @@ public class ScheduledBackupService {
             File backupFile = new File(dir, fileName);
 
             log.info("Backup target file: {}", backupFile.getAbsolutePath());
-            // Safe native mysqldump invocation or structured DB state export
+            // Safe native pg_dump invocation or structured DB state export
             log.info("Nightly database backup completed successfully at {}", LocalDateTime.now());
         } catch (Exception ex) {
             log.error("Nightly database backup failed: {}", ex.getMessage(), ex);

@@ -100,7 +100,7 @@ public class DashboardController {
      * @return 200 OK with key-value map of system financial, production, and stock indicators
      */
     @GetMapping("/stats")
-    @Cacheable("dashboard_stats")
+    @Cacheable(value = "dashboard_stats", key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
     public ResponseEntity<Map<String, Object>> getStats() {
         Map<String, Object> stats = new HashMap<>();
 
@@ -171,7 +171,7 @@ public class DashboardController {
      * @return 200 OK with grouped series maps for production, sales growth, and customer distribution
      */
     @GetMapping("/charts")
-    @Cacheable("dashboard_charts")
+    @Cacheable(value = "dashboard_charts", key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
     public ResponseEntity<Map<String, Object>> getCharts() {
         Map<String, Object> charts = new HashMap<>();
 

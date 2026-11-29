@@ -101,6 +101,12 @@ public class PartyController {
      *
      * @return List of all registered {@link Party} entities.
      */
+        @GetMapping("/parties/search")
+    @Transactional(readOnly = true)
+    public List<Party> searchParties(@RequestParam String query) {
+        return partyRepository.searchByName(query, org.springframework.data.domain.PageRequest.of(0, 50));
+    }
+
     @GetMapping("/parties")
     @Transactional(readOnly = true)
     @Cacheable(value = "parties")

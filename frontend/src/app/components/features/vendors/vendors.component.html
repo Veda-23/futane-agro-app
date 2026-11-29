@@ -721,7 +721,7 @@
   <div class="dossier-modal-backdrop" *ngIf="showDossierModal && selectedVendorForDossier" (click)="closeDossierModal()">
     <div class="dossier-voucher-dialog shadow-2xl animate-scale-up" (click)="$event.stopPropagation()">
       <!-- Dossier Header -->
-      <div class="dossier-header-bar">
+      <div class="dossier-header-bar no-print">
         <div class="dossier-title-group">
           <div class="drawer-header-icon vnd-icon">
             <i class="bi bi-building-fill"></i>
@@ -729,7 +729,7 @@
           <div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <h3 class="dossier-title-main">{{ getCleanVendorName(selectedVendorForDossier.vendorName) }}</h3>
-              <span class="badge-code-pill font-mono">#VND-{{ selectedVendorForDossier.vendorId || selectedVendorForDossier.id }}</span>
+              <span class="badge-code-pill font-mono">#VND-{{ selectedVendorForDossier.vendorId || (selectedVendorForDossier.id && selectedVendorForDossier.id.length > 8 ? selectedVendorForDossier.id.substring(0, 8).toUpperCase() : selectedVendorForDossier.id) }}</span>
             </div>
             <span class="dossier-subtitle">Approved Supplier Commercial Dossier • Baramati Procurement Registry</span>
           </div>
@@ -744,6 +744,24 @@
 
       <!-- Dossier Body -->
       <div class="dossier-body-content">
+        <!-- Official Corporate Print Letterhead -->
+        <div class="print-official-letterhead">
+          <div class="letterhead-brand">
+            <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="46" style="height: 46px !important; width: auto !important; max-height: 46px !important; max-width: 150px !important; object-fit: contain !important; display: block !important;" (error)="$any($event.target).style.display='none'">
+            <div>
+              <h2 class="company-name">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
+              <p class="company-sub">Industrial Packaging &amp; Agricultural Crates Manufacturing Division</p>
+              <p class="company-tax">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX | State: 27 (Maharashtra)</p>
+            </div>
+          </div>
+          <div class="letterhead-badge">
+            <span class="challan-badge-title">SUPPLIER COMMERCIAL DOSSIER</span>
+            <span class="challan-badge-rule">Baramati Procurement Registry</span>
+            <span class="challan-doc-no font-mono">#VND-{{ selectedVendorForDossier.vendorId || (selectedVendorForDossier.id && selectedVendorForDossier.id.length > 8 ? selectedVendorForDossier.id.substring(0, 8).toUpperCase() : selectedVendorForDossier.id) }}</span>
+          </div>
+        </div>
+        <div class="dossier-divider print-only-divider"></div>
+
         <!-- Banner Info Card -->
         <div class="dossier-info-banner">
           <div class="banner-cell">
@@ -773,7 +791,7 @@
             <h5 class="section-title"><i class="bi bi-person-badge me-2 text-primary"></i>Company &amp; Contact Details</h5>
             <div class="detail-row">
               <span class="detail-key">Supplier Code:</span>
-              <span class="detail-val font-mono">#VND-{{ selectedVendorForDossier.vendorId || selectedVendorForDossier.id }}</span>
+              <span class="detail-val font-mono">#VND-{{ selectedVendorForDossier.vendorId || (selectedVendorForDossier.id && selectedVendorForDossier.id.length > 8 ? selectedVendorForDossier.id.substring(0, 8).toUpperCase() : selectedVendorForDossier.id) }}</span>
             </div>
             <div class="detail-row">
               <span class="detail-key">Primary Phone:</span>
@@ -826,10 +844,23 @@
             <div class="signoff-line"></div>
             <span class="signoff-title">Procurement Officer</span>
           </div>
-          <div class="signoff-column">
+          <div class="signoff-column official-seal-box">
+            <div class="corporate-seal">
+              <div class="seal-inner">
+                <i class="bi bi-shield-check seal-icon"></i>
+                <span class="seal-brand">FUTANE AGRO</span>
+                <span class="seal-dept">PROCUREMENT</span>
+                <span class="seal-status">APPROVED</span>
+              </div>
+            </div>
             <div class="signoff-line"></div>
-            <span class="signoff-title">Authorized Factory Signatory</span>
+            <span class="signoff-title mt-1">Authorized Factory Signatory</span>
           </div>
+        </div>
+
+        <div class="challan-footer-note mt-3">
+          <span>This supplier dossier is an authentic computer-generated official commercial record from Futane Agro ERP System.</span>
+          <span class="font-mono">FUTANE-AGRO-VND-{{ selectedVendorForDossier.vendorId || selectedVendorForDossier.id }}</span>
         </div>
       </div>
 

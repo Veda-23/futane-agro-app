@@ -10,14 +10,13 @@ import { InrPipe } from '../../../pipes/inr-currency.pipe';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { Chart, registerables } from 'chart.js';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
+
+Chart.register(...registerables);
 import { forkJoin, Subscription } from 'rxjs';
 
 import { SearchableSelectComponent } from '../../shared/searchable-select/searchable-select.component';
 import { ThemeService } from '../../../services/theme.service';
 
-Chart.register(...registerables);
 
 /**
  * Analytical Report Generator, Business Audit & PDF Summary Hub.
@@ -81,6 +80,16 @@ export class ReportsComponent implements OnInit, OnDestroy {
   currentPage: number = 1;
   pageSize: number = 25;
   Math = Math;
+
+  /**
+   * ARCHITECTURE INVARIANT: Reporting Totals & Visualizations
+   * All reportTotals and Chart.js datasets are strictly computed over 100% of filteredReportData
+   * for the selected date range. Table rendering uses client-side paginatedReportData
+   * (default 25 records/page) to prevent DOM bloat on large datasets without sacrificing complete reporting accuracy.
+   */
+  get paginatedReportData(): any[] {
+    return this.pagedReportData;
+  }
 
   get pagedReportData(): any[] {
     const start = (this.currentPage - 1) * this.pageSize;
@@ -607,6 +616,10 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
     this.notificationService.info('Generating PDF', 'Please wait...');
     try {
+      const [{ jsPDF }, html2canvas] = await Promise.all([
+        import('jspdf'),
+        import('html2canvas').then(m => m.default)
+      ]);
       const canvas = await html2canvas(element, {
         scale: 2,
         backgroundColor: '#ffffff',

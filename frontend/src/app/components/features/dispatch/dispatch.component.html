@@ -555,7 +555,7 @@
         </app-empty-state>
 
         <!-- ── STANDARD PAGINATION FOOTER ── -->
-        <div class="erp-table-footer no-print" *ngIf="filteredDispatches.length > 0">
+        <div class="erp-table-footer no-print" [class.print-hidden-on-modal]="showDispatchDossierModal" *ngIf="filteredDispatches.length > 0">
           <div class="erp-footer-info">
             Showing <strong>{{ filteredDispatches.length === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</strong> to
             <strong>{{ Math.min(currentPage * pageSize, filteredDispatches.length) }}</strong> of
@@ -583,7 +583,7 @@
     </main>
 
   <!-- 6. OFFICIAL PRINTABLE DELIVERY CHALLAN & DISPATCH DOSSIER MODAL -->
-  <div class="dispatch-dossier-overlay no-print-backdrop" *ngIf="showDispatchDossierModal && selectedDispatchForDossier" (click)="closeDispatchDossier()">
+  <div class="dispatch-dossier-overlay" *ngIf="showDispatchDossierModal && selectedDispatchForDossier" (click)="closeDispatchDossier()">
     <div class="dispatch-dossier-dialog animate-scale-up" (click)="$event.stopPropagation()">
       <!-- Dossier Header Bar -->
       <div class="dossier-top-bar no-print">

@@ -578,7 +578,7 @@
   </div>
 
   <!-- 7. AUDITED ENTERPRISE DATA TABLE -->
-  <section class="sales-table-card" *ngIf="subTab !== 'web_orders'">
+  <section class="sales-table-card" [class.print-hidden-on-modal]="showSalesDossierModal || showWebOrderDossier" *ngIf="subTab !== 'web_orders'">
     <!-- Loading State -->
     <div *ngIf="isLoading" class="table-loading-container">
       <div class="loading-spinner"></div>
@@ -626,7 +626,8 @@
     <!-- Data Table Container -->
     <div 
       *ngIf="!isLoading && !hasError && getFilteredList().length > 0" 
-      class="table-responsive-viewport" 
+      class="table-container table-responsive-viewport" 
+      [class.print-hidden-on-modal]="showSalesDossierModal || showWebOrderDossier"
       [ngClass]="'density-' + tableDensity">
       <table class="enterprise-sales-table" appResizableTable [tableId]="'sales_table'" aria-label="Commercial Sales Orders Ledger">
         <thead>
@@ -976,7 +977,7 @@
   </section>
 
   <!-- 7B. STOREFRONT CUSTOMER WEB ORDERS TABLE (SUBTAB: WEB_ORDERS) -->
-  <section class="sales-table-card" *ngIf="subTab === 'web_orders'">
+  <section class="sales-table-card" [class.print-hidden-on-modal]="showSalesDossierModal || showWebOrderDossier" *ngIf="subTab === 'web_orders'">
     <!-- Loading -->
     <div *ngIf="webOrdersLoading" class="table-loading-container">
       <div class="loading-spinner"></div>
@@ -1412,7 +1413,7 @@
   </div>
 
   <!-- 9. OFFICIAL COMMERCIAL SALES CONTRACT & ORDER DOSSIER MODAL -->
-  <div class="sales-dossier-overlay no-print-backdrop" *ngIf="showSalesDossierModal && selectedSaleForDossier" (click)="closeSalesDossier()">
+  <div class="sales-dossier-overlay" *ngIf="showSalesDossierModal && selectedSaleForDossier" (click)="closeSalesDossier()">
     <div class="sales-dossier-dialog animate-scale-up" (click)="$event.stopPropagation()">
       <!-- Dossier Header Bar -->
       <div class="dossier-top-bar no-print">

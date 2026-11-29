@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # FUTANE AGRO ERP — PERMANENT LAPTOP HANG & RAM FIX
 # Designed specifically for 8 GB RAM Windows 11 laptops
 # ==============================================================================
@@ -52,7 +52,8 @@ $ExcludedPaths = @(
     "$WorkspaceRoot\frontend\.angular",
     "$WorkspaceRoot\backend\target",
     "$WorkspaceRoot\scratch",
-    "$WorkspaceRoot\logs"
+    "$WorkspaceRoot\logs",
+    "C:\Users\Vedant\.gemini"
 )
 
 foreach ($path in $ExcludedPaths) {
@@ -64,7 +65,7 @@ foreach ($path in $ExcludedPaths) {
     }
 }
 
-$ExcludedProcesses = @("node.exe", "java.exe", "esbuild.exe")
+$ExcludedProcesses = @("node.exe", "java.exe", "esbuild.exe", "agy.exe")
 foreach ($proc in $ExcludedProcesses) {
     try {
         Add-MpPreference -ExclusionProcess $proc -ErrorAction SilentlyContinue

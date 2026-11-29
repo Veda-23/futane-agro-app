@@ -265,6 +265,15 @@ export class VendorsComponent implements OnInit, OnDestroy {
     return name.replace(/\s+\d{6,}\s*$/, '').trim();
   }
 
+  formatVendorDocId(id: string | null | undefined): string {
+    if (!id) return 'VND-001';
+    let clean = String(id).replace(/^#?VND-?/i, '');
+    if (clean.length > 8) {
+      clean = clean.substring(0, 8).toUpperCase();
+    }
+    return 'VND-' + clean.toUpperCase();
+  }
+
   // --- Telemetry Calculations ---
   get totalVendorsCount(): number {
     return this.vendorsList.length;

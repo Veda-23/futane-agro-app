@@ -12,8 +12,6 @@ import { FilterBarComponent } from '../../shared/filter-bar/filter-bar.component
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { DataFilterService, FilterCriteria } from '../../../services/data-filter.service';
 import { NotificationService } from '../../../services/notification.service';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
 
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { SearchableSelectComponent } from '../../shared/searchable-select/searchable-select.component';
@@ -800,6 +798,10 @@ export class BillingHubComponent implements OnInit, OnChanges {
     if (!el) return;
     this.isExportingPdf = true;
     try {
+      const [{ jsPDF }, html2canvas] = await Promise.all([
+        import('jspdf'),
+        import('html2canvas').then(m => m.default)
+      ]);
       const canvas = await html2canvas(el, { scale: 2, useCORS: true });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });

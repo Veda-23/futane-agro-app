@@ -533,7 +533,7 @@
 <div class="voucher-modal-backdrop" *ngIf="showViewModal && selectedTxnForView" (click)="closeViewModal()">
   <div class="voucher-modal-container" (click)="$event.stopPropagation()">
     <!-- Header -->
-    <div class="voucher-header">
+    <div class="voucher-header no-print">
       <div class="voucher-title-wrap">
         <div class="voucher-icon"
           [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'icon-credit' : 'icon-debit'">
@@ -556,6 +556,23 @@
 
     <!-- Voucher Body -->
     <div class="voucher-body">
+      <!-- Official Corporate Print Letterhead -->
+      <div class="print-official-letterhead">
+        <div class="letterhead-brand">
+          <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="46" style="height: 46px !important; width: auto !important; max-height: 46px !important; max-width: 150px !important; object-fit: contain !important; display: block !important;" (error)="$any($event.target).style.display='none'">
+          <div>
+            <h2 class="company-name">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
+            <p class="company-sub">Industrial Packaging &amp; Agricultural Crates Treasury Division</p>
+            <p class="company-tax">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX | State: 27 (Maharashtra)</p>
+          </div>
+        </div>
+        <div class="letterhead-badge">
+          <span class="challan-badge-title">TREASURY TRANSACTION VOUCHER</span>
+          <span class="challan-badge-rule">Commercial Banking &amp; Audit Certified</span>
+          <span class="challan-doc-no font-mono">#BNK-{{ formatTxnId(selectedTxnForView.id) }}</span>
+        </div>
+      </div>
+      <div class="dossier-divider print-only-divider"></div>
       <!-- Amount Card -->
       <div class="voucher-amount-card"
         [ngClass]="selectedTxnForView.transactionType === 'Credit' ? 'amount-credit' : 'amount-debit'">
@@ -605,7 +622,15 @@
           <div class="line"></div>
           <span>Accounts Manager</span>
         </div>
-        <div class="signoff-box">
+        <div class="signoff-box official-seal-box">
+          <div class="corporate-seal">
+            <div class="seal-inner">
+              <i class="bi bi-shield-check seal-icon"></i>
+              <span class="seal-brand">FUTANE AGRO</span>
+              <span class="seal-dept">TREASURY</span>
+              <span class="seal-status">APPROVED</span>
+            </div>
+          </div>
           <div class="line"></div>
           <span>Authorized Signatory</span>
         </div>

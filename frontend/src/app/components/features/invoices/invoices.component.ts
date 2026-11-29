@@ -4,8 +4,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
 import { ApiService } from '../../../api.service';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
 import Swal from 'sweetalert2';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
@@ -411,9 +409,9 @@ export class InvoicesComponent implements OnInit, OnDestroy {
     // Direct Print: NEVER open selectedInvoice modal preview popup
     this.printInvoiceData = inv;
     document.body.classList.add('printing-direct-invoice');
-    setTimeout(() => {
+    setTimeout(async () => {
       window.print();
-      setTimeout(() => {
+      setTimeout(async () => {
         document.body.classList.remove('printing-direct-invoice');
         this.printInvoiceData = null;
       }, 500);
@@ -423,9 +421,9 @@ export class InvoicesComponent implements OnInit, OnDestroy {
   printCurrentInvoice() {
     this.printInvoiceData = this.selectedInvoice;
     document.body.classList.add('printing-direct-invoice');
-    setTimeout(() => {
+    setTimeout(async () => {
       window.print();
-      setTimeout(() => {
+      setTimeout(async () => {
         document.body.classList.remove('printing-direct-invoice');
         this.printInvoiceData = null;
       }, 500);
@@ -465,7 +463,7 @@ export class InvoicesComponent implements OnInit, OnDestroy {
       didOpen: () => Swal.showLoading()
     });
 
-    setTimeout(() => {
+    setTimeout(async () => {
       const element = document.getElementById('pdf-render-invoice-sheet');
       if (!element) {
         Swal.close();
@@ -474,6 +472,10 @@ export class InvoicesComponent implements OnInit, OnDestroy {
         return;
       }
 
+      const [{ jsPDF }, html2canvas] = await Promise.all([
+        import('jspdf'),
+        import('html2canvas').then(m => m.default)
+      ]);
       html2canvas(element, {
         scale: 2,
         useCORS: true,
@@ -515,7 +517,8 @@ export class InvoicesComponent implements OnInit, OnDestroy {
     }, 180);
   }
 
-  private generateInvoicePDFFallback(inv: any) {
+  private async generateInvoicePDFFallback(inv: any) {
+    const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
     doc.text('FUTANE AGRO INDUSTRIES PVT. LTD.', 105, 20, { align: 'center' });

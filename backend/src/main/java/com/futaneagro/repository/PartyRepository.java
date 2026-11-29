@@ -21,4 +21,7 @@ public interface PartyRepository extends JpaRepository<Party, String> {
     Optional<Party> findByPartyId(Integer partyId);
     Optional<Party> findFirstByPartyContact(String partyContact);
     Optional<Party> findFirstByPartyName(String partyName);
+
+    @org.springframework.data.jpa.repository.Query("SELECT p FROM Party p WHERE LOWER(p.partyName) LIKE LOWER(CONCAT('%', :query, '%'))")
+    java.util.List<Party> searchByName(@org.springframework.data.repository.query.Param("query") String query, org.springframework.data.domain.Pageable pageable);
 }

@@ -380,8 +380,23 @@ public class EnterpriseController {
      */
     @GetMapping("/bank-transactions")
     @Transactional(readOnly = true)
-    public List<BankTransaction> getAllTransactions() {
-        return bankRepo.findAll();
+    public List<BankTransaction> getAllTransactions(
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate lastDate,
+            @RequestParam(required = false) String lastId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size,
+            javax.servlet.http.HttpServletResponse response) {
+        int clampedSize = Math.min(Math.max(size, 1), 100);
+        if (lastDate != null || lastId != null) {
+            List<BankTransaction> keyset = bankRepo.findKeysetPage(lastDate, lastId, org.springframework.data.domain.PageRequest.of(0, clampedSize));
+            response.setHeader("X-Page-Size", String.valueOf(keyset.size()));
+            return keyset;
+        }
+        org.springframework.data.domain.Page<BankTransaction> paged = bankRepo.findAll(
+                org.springframework.data.domain.PageRequest.of(page, clampedSize, org.springframework.data.domain.Sort.by("date").descending()));
+        response.setHeader("X-Total-Count", String.valueOf(paged.getTotalElements()));
+        response.setHeader("X-Total-Pages", String.valueOf(paged.getTotalPages()));
+        return paged.getContent();
     }
 
     /**
@@ -539,9 +554,11 @@ public class EnterpriseController {
             }
             File backupFile = new File(backupFolder, safeBasename);
 
-            // Execute without shell interpolation: pass discrete arguments and redirect output safely
-            ProcessBuilder pb = new ProcessBuilder("mysqldump", "-u", dbUsername, "-p" + dbPassword, dbName);
-            pb.redirectOutput(backupFile);
+            // Execute pg_dump securely using discrete arguments and PGPASSWORD environment variable
+            ProcessBuilder pb = new ProcessBuilder("pg_dump", "-U", dbUsername, "-d", dbName, "-f", backupFile.getAbsolutePath(), "--no-owner", "--no-acl");
+            if (dbPassword != null && !dbPassword.isEmpty()) {
+                pb.environment().put("PGPASSWORD", dbPassword);
+            }
             pb.redirectErrorStream(true);
             Process process = pb.start();
             int exitCode = process.waitFor();
@@ -597,9 +614,11 @@ public class EnterpriseController {
             String activeProfile = System.getProperty("spring.profiles.active", "uat");
             String dbName = "futane_erp_" + activeProfile;
             
-            // Execute without shell interpolation: pass discrete arguments and redirect input safely
-            ProcessBuilder pb = new ProcessBuilder("mysql", "-u", dbUsername, "-p" + dbPassword, dbName);
-            pb.redirectInput(backupFile);
+            // Execute psql securely using discrete arguments and PGPASSWORD environment variable
+            ProcessBuilder pb = new ProcessBuilder("psql", "-U", dbUsername, "-d", dbName, "-f", backupFile.getAbsolutePath());
+            if (dbPassword != null && !dbPassword.isEmpty()) {
+                pb.environment().put("PGPASSWORD", dbPassword);
+            }
             pb.redirectErrorStream(true);
             Process process = pb.start();
             int exitCode = process.waitFor();

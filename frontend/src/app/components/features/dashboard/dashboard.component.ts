@@ -17,6 +17,7 @@ import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
 
+
 /**
  * Executive Telemetry & Plant Performance Dashboard.
  *

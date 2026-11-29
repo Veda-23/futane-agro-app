@@ -36,7 +36,8 @@ public class RateLimitingService {
         SESSION_VERIFY(30, 60_000L),   // 30 requests / 1 min (anti-fuzzing / anti-DDoS)
         WEBHOOK(60, 60_000L),          // 60 requests / 1 min
         UPLOAD(20, 60_000L),           // 20 uploads / 1 min
-        DATA_IMPORT(10, 60_000L);      // 10 imports / 1 min
+        DATA_IMPORT(10, 60_000L),      // 10 imports / 1 min
+        EXPORT(15, 60_000L);           // 15 report/PDF/Excel exports / 1 min
 
         public final int maxAttempts;
         public final long windowMs;

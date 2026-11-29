@@ -692,7 +692,7 @@
   </div>
 
   <!-- ── 10. STANDARD PAGINATION FOOTER ──────────────────────────── -->
-  <div class="erp-table-footer no-print" *ngIf="!isLoading && !hasError && filteredList.length > 0">
+  <div class="erp-table-footer no-print" [class.print-hidden-on-modal]="showInspectionModal" *ngIf="!isLoading && !hasError && filteredList.length > 0">
     <div class="erp-footer-info">
       Showing <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> to
       <strong>{{ Math.min(currentPage * pageSize, filteredList.length) }}</strong> of
@@ -739,7 +739,7 @@
   <!-- ── 11. GOODS RECEIPT NOTE (GRN) / INSPECTION MODAL ────────────── -->
   <div class="grn-voucher-backdrop animate-fade-in" *ngIf="showInspectionModal" (click)="closeInspectionModal()">
     <div class="grn-voucher-dialog shadow-2xl animate-scale-up" (click)="$event.stopPropagation()">
-      <div class="grn-voucher-header">
+      <div class="grn-voucher-header no-print">
         <div class="grn-title-group">
           <div class="grn-badge-icon">
             <i class="bi bi-shield-check text-success"></i>
@@ -749,17 +749,34 @@
             <p>Futane Agro Industries Pvt. Ltd. — Quality &amp; Weight Verification</p>
           </div>
         </div>
-        <button type="button" class="drawer-close-btn" (click)="closeInspectionModal()" aria-label="Close dialog" title="Close (Esc)">
+        <button type="button" class="drawer-close-btn no-print" (click)="closeInspectionModal()" aria-label="Close dialog" title="Close (Esc)">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
 
       <div class="grn-voucher-body" *ngIf="selectedMaterialForInspection">
+        <!-- Official Corporate Print Letterhead -->
+        <div class="print-official-letterhead">
+          <div class="letterhead-brand">
+            <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="46" style="height: 46px !important; width: auto !important; max-height: 46px !important; max-width: 150px !important; object-fit: contain !important; display: block !important;" (error)="$any($event.target).style.display='none'">
+            <div>
+              <h2 class="company-name">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
+              <p class="company-sub">Industrial Packaging &amp; Agricultural Crates Manufacturing Division</p>
+              <p class="company-tax">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX | State: 27 (Maharashtra)</p>
+            </div>
+          </div>
+          <div class="letterhead-badge">
+            <span class="challan-badge-title">GOODS RECEIPT NOTE (GRN)</span>
+            <span class="challan-badge-rule">Quality &amp; Weight Verification</span>
+            <span class="challan-doc-no font-mono">#GRN-{{ (selectedMaterialForInspection.rawMaterialId || selectedMaterialForInspection.id || '').length > 8 ? (selectedMaterialForInspection.rawMaterialId || selectedMaterialForInspection.id).substring(0, 8).toUpperCase() : (selectedMaterialForInspection.rawMaterialId || selectedMaterialForInspection.id) }}</span>
+          </div>
+        </div>
+        <div class="dossier-divider print-only-divider"></div>
         <!-- Voucher Meta Row -->
         <div class="grn-meta-banner">
           <div class="meta-item">
             <span class="meta-label">GRN Voucher Ref</span>
-            <strong class="meta-value font-mono">GRN-RM-{{ selectedMaterialForInspection.rawMaterialId || selectedMaterialForInspection.id }}</strong>
+            <strong class="meta-value font-mono">#GRN-{{ (selectedMaterialForInspection.rawMaterialId || selectedMaterialForInspection.id || '').length > 8 ? (selectedMaterialForInspection.rawMaterialId || selectedMaterialForInspection.id).substring(0, 8).toUpperCase() : (selectedMaterialForInspection.rawMaterialId || selectedMaterialForInspection.id) }}</strong>
           </div>
           <div class="meta-item">
             <span class="meta-label">Inward Date</span>
@@ -891,14 +908,22 @@
             <div class="sig-line"></div>
             <span>Quality Control Inspector</span>
           </div>
-          <div class="sig-box">
+          <div class="sig-box official-seal-box">
+            <div class="corporate-seal">
+              <div class="seal-inner">
+                <i class="bi bi-shield-check seal-icon"></i>
+                <span class="seal-brand">FUTANE AGRO</span>
+                <span class="seal-dept">QUALITY &amp; GRN</span>
+                <span class="seal-status">APPROVED</span>
+              </div>
+            </div>
             <div class="sig-line"></div>
             <span>Plant Commercial Manager</span>
           </div>
         </div>
       </div>
 
-      <div class="grn-voucher-footer">
+      <div class="grn-voucher-footer no-print">
         <button type="button" class="btn btn-primary ms-auto" (click)="printInspectionNote()">
           <i class="bi bi-printer me-2"></i> Print Inward Note
         </button>
