@@ -19,7 +19,7 @@
         </div>
         <div>
           <div class="title-with-badge">
-            <h1 class="header-main-title">Factory Personnel &amp; Staff Directory</h1>
+            <h1 class="header-main-title">{{ 'employees.title' | translate:currentLang }}</h1>
             <span class="header-count-pill">{{ totalEmployees }} Staff</span>
           </div>
         </div>
@@ -47,7 +47,7 @@
           title="Refresh workforce roster from server"
           aria-label="Refresh employees">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
+          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
         </button>
 
         <!-- CSV Export -->
@@ -81,7 +81,7 @@
           title="Enroll a new staff member into factory roster"
           aria-label="Enroll Staff Member">
           <i class="bi bi-person-plus-fill"></i>
-          <span>+ Enroll Staff Member</span>
+          <span>Enroll Staff Member</span>
         </button>
       </div>
     </div>
@@ -249,7 +249,7 @@
       <!-- Search Box -->
       <div class="toolbar-search-box">
         <i class="bi bi-search search-icon"></i>
-        <input 
+        <input inputmode="numeric" 
           appAutoSelect
           type="text" 
           class="search-input" 
@@ -276,14 +276,14 @@
           (click)="showFilterPopover = !showFilterPopover"
           title="Filter workforce roster">
           <i class="bi bi-funnel"></i>
-          <span>Filters</span>
+          <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
         </button>
 
         <div class="filter-popover-panel shadow-lg" *ngIf="showFilterPopover">
           <div class="popover-title-row">
             <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Staff Directory</span>
-            <button type="button" class="btn-text" (click)="resetFilters(); showFilterPopover = false">Reset All</button>
+            <button type="button" class="btn-text" (click)="resetFilters(); showFilterPopover = false">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
 
           <div class="popover-content-body">
@@ -309,8 +309,8 @@
           </div>
 
           <div class="popover-footer-row">
-            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">Close</button>
-            <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">Apply Filters</button>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">{{ 'btn.apply_filters' | translate:currentLang }}</button>
           </div>
         </div>
       </div>
@@ -364,12 +364,12 @@
             (click)="toggleColDropdown('employees', $event)" 
             title="Toggle visible table columns">
             <i class="bi bi-layout-three-columns me-1"></i>
-            <span>Columns ({{ visibleColumnCount }})</span>
+            <span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnCount }})</span>
           </button>
         <div class="columns-dropdown-menu shadow-lg animate-fade-in" *ngIf="showColDropdown['employees']">
           <div class="col-dropdown-header">
             <span>Visible Columns</span>
-            <button type="button" class="btn-link-sm" (click)="resetColumns()">Reset All</button>
+            <button type="button" class="btn-link-sm" (click)="resetColumns()">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
           <div class="col-dropdown-body">
             <label *ngFor="let col of getTableColumns('employees')" class="column-checkbox-label">
@@ -459,7 +459,7 @@
               </th>
 
               <th *ngIf="isColumnVisible('employees', 'Actions')" class="th-actions text-center">
-                <span>Actions</span>
+                <span>{{ 'col.actions' | translate:currentLang }}</span>
               </th>
             </tr>
           </thead>
@@ -562,7 +562,7 @@
           </tbody>
           <tfoot class="table-summary-tfoot" *ngIf="filteredEmployees.length > 0">
             <tr class="ledger-row">
-              <td *ngIf="isColumnVisible('employees', 'Staff Member')" class="tfoot-label"><strong>TOTALS</strong></td>
+              <td *ngIf="isColumnVisible('employees', 'Staff Member')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
               <td *ngIf="isColumnVisible('employees', 'Role / Designation')"></td>
               <td *ngIf="isColumnVisible('employees', 'Mobile Contact')">
                 <strong>{{ filteredEmployees.length }} employees</strong>
@@ -663,7 +663,7 @@
                 </label>
                 <div class="phone-input-wrap">
                   <span class="phone-prefix">+91</span>
-                  <input 
+                  <input inputmode="numeric" 
                     id="drawerEmpContact"
                     appAutoSelect 
                     type="tel" 
@@ -751,7 +751,7 @@
               </label>
               <div class="currency-input-wrap">
                 <span class="currency-prefix">₹</span>
-                <input 
+                <input inputmode="decimal" 
                   id="drawerEmpSalary"
                   appAutoSelect 
                   type="number" 
@@ -778,7 +778,7 @@
                 <label class="form-label" for="drawerEmpAadhaar">
                   12-Digit Aadhaar UID
                 </label>
-                <input 
+                <input inputmode="numeric" 
                   id="drawerEmpAadhaar"
                   appAutoSelect 
                   type="text" 
@@ -794,7 +794,7 @@
                 <label class="form-label" for="drawerEmpBank">
                   Bank Account / IFSC
                 </label>
-                <input 
+                <input inputmode="numeric" 
                   id="drawerEmpBank"
                   appAutoSelect 
                   type="text" 

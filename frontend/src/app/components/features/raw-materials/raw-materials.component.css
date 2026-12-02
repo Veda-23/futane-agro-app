@@ -1560,8 +1560,8 @@ button.btn-primary.btn-header-primary:hover:not(:disabled) {
   overflow: hidden;
   position: fixed !important;
   top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
+  left: auto !important;
+  transform: none !important;
   z-index: 100000 !important;
   margin: 0 !important;
 }
@@ -1569,8 +1569,8 @@ button.btn-primary.btn-header-primary:hover:not(:disabled) {
 @media screen and (min-width: 1025px) {
   body:not(.sidebar-closed) .grn-voucher-dialog,
   .app-container:not(.sidebar-closed):not(.sidebar-collapsed) .grn-voucher-dialog {
-    left: calc(50% + (var(--sidebar-width, 240px) / 2)) !important;
-    transform: translate(-50%, -50%) !important;
+    left: auto !important;
+  transform: none !important;
   }
 }
 }
@@ -2351,8 +2351,26 @@ button.btn-primary.btn-header-primary:hover:not(:disabled) {
 
 .erp-fields-grid-2col {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.erp-fields-grid-2col > *,
+.erp-form-group {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.erp-input,
+.erp-input-icon-left,
+.erp-input-icon-left .erp-input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .erp-fields-grid-2col .col-span-2 {

@@ -596,14 +596,14 @@ public class EnterpriseController {
             return ResponseEntity.badRequest().body("Filename is required.");
         }
         try {
-            // Path traversal defense: extract basename only and validate pattern
-            String safeBasename = new File(filename).getName();
-            if (!safeBasename.matches("^[a-zA-Z0-9_\\-\\.]+\\.sql$")) {
-                return ResponseEntity.badRequest().body("Invalid backup file name.");
+            // Strict filename-only validation: reject any path separators or traversal sequences
+            String trimmed = filename.trim();
+            if (trimmed.contains("/") || trimmed.contains("\\") || trimmed.contains("..") || !trimmed.matches("^[a-zA-Z0-9_\\-\\.]+\\.sql$")) {
+                return ResponseEntity.badRequest().body("Invalid backup file name. Only plain .sql filenames from the backup folder are allowed.");
             }
             
             File backupFolder = new File("backups").getCanonicalFile();
-            File backupFile = new File(backupFolder, safeBasename).getCanonicalFile();
+            File backupFile = new File(backupFolder, trimmed).getCanonicalFile();
             if (!backupFile.toPath().startsWith(backupFolder.toPath())) {
                 return ResponseEntity.status(403).body("Directory traversal attempt blocked.");
             }
@@ -624,10 +624,10 @@ public class EnterpriseController {
             int exitCode = process.waitFor();
             
             if (exitCode == 0) {
-                saveAuditLog("Restored database from backup: " + safeBasename, "Settings", null, null);
+                saveAuditLog("Restored database from backup: " + trimmed, "Settings", null, null);
                 Map<String, String> res = new HashMap<>();
                 res.put("status", "success");
-                res.put("message", "Database restored successfully from: " + safeBasename);
+                res.put("message", "Database restored successfully from: " + trimmed);
                 return ResponseEntity.ok(res);
             } else {
                 return ResponseEntity.status(500).body("Restore failed with exit code: " + exitCode);

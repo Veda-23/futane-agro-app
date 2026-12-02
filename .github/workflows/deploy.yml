@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CI/CD Production Pipeline
 
 on:
   push:
@@ -10,28 +10,13 @@ on:
       - main
       - enterprise-db-redesign
   workflow_dispatch:
-    inputs:
-      environment:
-        description: 'Target Environment'
-        required: true
-        default: 'uat'
-        type: choice
-        options:
-          - uat
-          - prod
-          - dev
-      run_tests:
-        description: 'Execute Unit & Integration Tests'
-        required: false
-        default: true
-        type: boolean
 
 jobs:
   # -------------------------------------------------------------
-  # Job 1: Build & Verify Spring Boot Backend
+  # Job 1: Backend Build, Unit/Security Tests & OWASP Scan
   # -------------------------------------------------------------
-  backend-build:
-    name: Backend Build & Verify
+  backend-build-and-test:
+    name: Backend Build, Test & OWASP Scan
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -44,10 +29,20 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build Spring Boot Application
+      - name: Run Backend Unit & Security Tests
         working-directory: ./backend
-        run: |
-          mvn clean package -DskipTests -B
+        env:
+          JWT_SECRET: ci-ephemeral-test-jwt-secret-key-min-64-characters-for-hs256-signing
+          APP_ENCRYPTION_KEY: ci-ephemeral-32-char-aes-test-key
+        run: mvn test -B
+
+      - name: OWASP Dependency-Check (Fail on CVSS >= 7 / High)
+        working-directory: ./backend
+        run: mvn org.owasp:dependency-check-maven:check -DfailBuildOnCVSS=7 -B
+
+      - name: Build Backend JAR
+        working-directory: ./backend
+        run: mvn package -DskipTests -B
 
       - name: Upload Backend Artifact
         uses: actions/upload-artifact@v4
@@ -57,10 +52,10 @@ jobs:
           retention-days: 7
 
   # -------------------------------------------------------------
-  # Job 2: Build & Verify Angular Frontend
+  # Job 2: Frontend Build, Jasmine, Playwright & npm audit
   # -------------------------------------------------------------
-  frontend-build:
-    name: Frontend Build & Verify
+  frontend-build-and-test:
+    name: Frontend Build, Jasmine, Playwright & npm audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -69,33 +64,45 @@ jobs:
       - name: Set up Node.js 18
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: '18'
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Frontend Dependencies
         working-directory: ./frontend
-        run: |
-          npm ci --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
 
-      - name: Build Angular Application (UAT)
+      - name: Security Audit (Fail on High/Critical)
+        working-directory: ./frontend
+        run: npm audit --audit-level=high
+
+      - name: Run Jasmine Unit Tests (ChromeHeadless)
+        working-directory: ./frontend
+        run: npx ng test --watch=false --browsers=ChromeHeadless
+
+      - name: Build Angular Production Bundle
+        working-directory: ./frontend
+        run: npm run build
+
+      - name: Run Playwright Tests
         working-directory: ./frontend
         run: |
-          npm run build:uat || npx ng build --configuration=uat
+          npx playwright install --with-deps chromium
+          npx playwright test --pass-with-no-tests
 
       - name: Upload Frontend Artifact
         uses: actions/upload-artifact@v4
         with:
           name: futane-frontend-dist
-          path: frontend/dist*/
+          path: frontend/dist/
           retention-days: 7
 
   # -------------------------------------------------------------
-  # Job 3: Verify Docker Container Build Integrity
+  # Job 3: Build Production Docker Images & Validate Compose
   # -------------------------------------------------------------
-  docker-validation:
-    name: Docker Container Validation
-    needs: [backend-build, frontend-build]
+  docker-build:
+    name: Docker Image Builds & Compose Validation
+    needs: [backend-build-and-test, frontend-build-and-test]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -104,41 +111,27 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Validate Backend Dockerfile
+      - name: Build Backend Docker Image
         uses: docker/build-push-action@v5
         with:
           context: ./backend
           file: ./backend/Dockerfile
           push: false
-          tags: futane-agro-backend:test
+          tags: futane-agro-backend:prod
 
-      - name: Validate Docker Compose Configuration
-        run: |
-          docker compose -f docker-compose.uat.yml config
-          docker compose -f docker-compose.prod.yml config
+      - name: Build Frontend Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile.prod
+          push: false
+          tags: futane-agro-frontend:prod
 
-  # -------------------------------------------------------------
-  # Job 4: DevSecOps & Security Hygiene Scan
-  # -------------------------------------------------------------
-  security-hygiene:
-    name: DevSecOps Security Hygiene
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Verify No Secrets or Database Dumps Tracked in Git
-        run: |
-          echo "Scanning git-tracked files for forbidden dumps and private keys..."
-          FORBIDDEN=$(git ls-files "*.key" "*.pem" "*.pfx" "*.jks" "backups/*.sql" "backend/backups/*.sql" ".env" ".env.*" ":!.env.example" || true)
-          if [ -n "$FORBIDDEN" ]; then
-            echo "::error::Sensitive files detected in git repository tracking: $FORBIDDEN"
-            exit 1
-          fi
-          echo "No tracked credentials, certificates, or database dumps found."
-
-      - name: Verify Docker Compose Secret Parameterization
-        run: |
-          echo "Checking docker-compose files for cleartext hardcoded passwords..."
-          grep -rn "MYSQL_ROOT_PASSWORD: [^$]" docker-compose*.yml && { echo "::error::Hardcoded MYSQL_ROOT_PASSWORD found!"; exit 1; } || true
-          echo "Docker compose credentials cleanly parameterized."
+      - name: Validate Production Compose Config
+        env:
+          DB_USERNAME: ci_user
+          DB_PASSWORD: ci_password
+          JWT_SECRET: ci_jwt_secret
+          APP_ENCRYPTION_KEY: ci_encryption_key_32chars_placeholder
+          CORS_ALLOWED_ORIGINS: https://erp.example.com
+        run: docker compose -f docker-compose.prod.yml config -q

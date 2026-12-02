@@ -190,19 +190,19 @@
           <!-- Successful -->
           <div class="form-field-col">
             <label class="field-label"><i class="bi bi-check2-circle me-1 text-success"></i>{{ 'ppd.successful' | translate:currentLang }} <span class="req-star">*</span></label>
-            <input appAutoSelect type="number" [(ngModel)]="ppdForm.successful" (ngModelChange)="recalculateTotal()" (input)="onProductionFieldChange()" name="ppdSuccessful" required min="0" placeholder="0" class="form-input-control font-mono">
+            <input appAutoSelect type="number" inputmode="numeric" [(ngModel)]="ppdForm.successful" (ngModelChange)="recalculateTotal()" (input)="onProductionFieldChange()" name="ppdSuccessful" required min="0" placeholder="0" class="form-input-control font-mono">
           </div>
 
           <!-- Rejected -->
           <div class="form-field-col">
             <label class="field-label"><i class="bi bi-x-octagon me-1 text-danger"></i>{{ 'ppd.rejected' | translate:currentLang }} <span class="req-star">*</span></label>
-            <input appAutoSelect type="number" [(ngModel)]="ppdForm.rejected" (ngModelChange)="recalculateTotal()" (input)="onProductionFieldChange()" name="ppdRejected" required min="0" placeholder="0" class="form-input-control font-mono">
+            <input appAutoSelect type="number" inputmode="numeric" [(ngModel)]="ppdForm.rejected" (ngModelChange)="recalculateTotal()" (input)="onProductionFieldChange()" name="ppdRejected" required min="0" placeholder="0" class="form-input-control font-mono">
           </div>
 
           <!-- Total Production (Auto computed) -->
           <div class="form-field-col">
             <label class="field-label"><i class="bi bi-calculator me-1 text-muted"></i>{{ 'ppd.totalProduction' | translate:currentLang }} <span class="auto-badge">(Auto)</span></label>
-            <input appAutoSelect type="number" [value]="ppdForm.totalProduction" name="ppdTotal" readonly class="form-input-control readonly-input font-mono" placeholder="0">
+            <input appAutoSelect type="number" inputmode="numeric" [value]="ppdForm.totalProduction" name="ppdTotal" readonly class="form-input-control readonly-input font-mono" placeholder="0">
           </div>
         </div>
 
@@ -231,7 +231,7 @@
         <button type="button" class="btn btn-secondary" (click)="toggleFormVisibility()">
           Cancel
         </button>
-        <button type="submit" class="btn btn-primary btn-save-entry">
+        <button type="submit" class="btn btn-primary btn-save-entry" [disabled]="isSaving || isSubmittingPpd">
           <i class="bi" [ngClass]="ppdForm.id ? 'bi-floppy-fill' : 'bi-check2-circle'"></i>
           <span>{{ ppdForm.id ? 'Update Record' : ('ppd.save_btn' | translate:currentLang) }}</span>
         </button>
@@ -1010,27 +1010,23 @@
     </div>
   </section>
 
-  <!-- 5. ADD / EDIT MONTHLY SUMMARY FORM (Collapsible 2-3 Column Card) -->
-  <div class="glass-panel form-expansion-panel animate-fade-in" *ngIf="!isViewer() && isPpmFormVisible" [class.editing-mode]="ppmForm.id">
-    <div class="form-panel-header">
-      <div class="form-header-title">
-        <span class="form-icon-pill" [class.editing]="ppmForm.id">
-          <i class="bi" [ngClass]="ppmForm.id ? 'bi-pencil-square' : 'bi-plus-circle-fill'"></i>
-        </span>
-        <div>
-          <h4>{{ ppmForm.id ? 'Edit Monthly Production Summary' : ('ppm.add_title' | translate:currentLang) }}</h4>
-          <span class="form-header-hint">Record aggregate monthly crate volume and power utility bill</span>
+  <!-- 5. ADD / EDIT MONTHLY SUMMARY FORM (Centered Gold Standard Pop Card) -->
+  <div class="production-modal-backdrop" *ngIf="!isViewer() && isPpmFormVisible" (click)="togglePpmFormVisibility()">
+    <div class="production-modal-dialog" (click)="$event.stopPropagation()" [class.editing-mode]="ppmForm.id">
+      <div class="form-panel-header">
+        <div class="form-header-title">
+          <span class="form-icon-pill" [class.editing]="ppmForm.id">
+            <i class="bi" [ngClass]="ppmForm.id ? 'bi-pencil-square' : 'bi-plus-circle-fill'"></i>
+          </span>
+          <div>
+            <h4>{{ ppmForm.id ? 'Edit Monthly Production Summary' : ('ppm.add_title' | translate:currentLang) }}</h4>
+            <span class="form-header-hint">Record aggregate monthly crate volume and power utility bill</span>
+          </div>
         </div>
-      </div>
-      <div class="form-header-actions">
-        <button *ngIf="ppmForm.id" type="button" class="btn btn-secondary btn-sm" (click)="ppmForm = { id: '', month: 'May', year: 2026, cratesProduced: 0, electricityUnits: 0, electricityBill: 0 }">
-          <i class="bi bi-x-circle me-1"></i> Cancel Edit
-        </button>
-        <button type="button" class="btn-panel-close" (click)="togglePpmFormVisibility()" title="Collapse form" aria-label="Collapse form">
-          <i class="bi bi-chevron-up"></i>
+        <button type="button" class="btn-close-modal" (click)="togglePpmFormVisibility()" title="Close form" aria-label="Close">
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
-    </div>
 
     <form (submit)="savePpm()" class="production-entry-form">
       <div class="form-fields-grid">
@@ -1075,8 +1071,8 @@
 
       <!-- Form Actions -->
       <div class="form-actions-row">
-        <button type="button" class="btn btn-secondary" (click)="ppmForm = { id: '', month: 'May', year: 2026, cratesProduced: 0, electricityUnits: 0, electricityBill: 0 }">
-          <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Fields
+        <button type="button" class="btn btn-secondary" (click)="togglePpmFormVisibility()">
+          Cancel
         </button>
         <button type="submit" class="btn btn-primary btn-save-entry">
           <i class="bi" [ngClass]="ppmForm.id ? 'bi-floppy-fill' : 'bi-check2-circle'"></i>
@@ -1084,6 +1080,7 @@
         </button>
       </div>
     </form>
+    </div>
   </div>
 
   <!-- 6. MONTHLY SUMMARY TABLE CARD -->
@@ -1511,8 +1508,8 @@
 <!-- ============================================================ -->
 <!-- BATCH QC INSPECTION SHEET & MANUFACTURING DOSSIER MODAL -->
 <!-- ============================================================ -->
-<div class="dossier-modal-backdrop" *ngIf="showPpdDossierModal && selectedPpdForDossier" (click)="closePpdDossier()"></div>
-<div class="dossier-modal-container animate-fade-in" *ngIf="showPpdDossierModal && selectedPpdForDossier" role="dialog" aria-modal="true" aria-labelledby="productionDossierTitle">
+<div class="dossier-modal-backdrop" *ngIf="showPpdDossierModal && selectedPpdForDossier" (click)="closePpdDossier()">
+<div class="dossier-modal-container animate-fade-in" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="productionDossierTitle">
   
   <!-- Header Bar -->
   <div class="dossier-header-bar no-print">
@@ -1739,5 +1736,6 @@
       </button>
     </div>
   </div>
+</div>
 </div>
 

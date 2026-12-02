@@ -94,6 +94,7 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
   activeFilterCount: number = 0;
 
   // Density & Columns
+  isSaving: boolean = false;
   tableDensity: 'compact' | 'comfortable' | 'spacious' = 'comfortable';
   showColDropdown: boolean = false;
   showExportDropdown: boolean = false;
@@ -657,9 +658,12 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
       weightSlipPath: this.rawMaterialsForm.weightSlipPath || ''
     };
 
+    if (this.isSaving) return;
+    this.isSaving = true;
     if (this.editingRawMaterialId) {
       this.apiService.updateRawMaterial(this.editingRawMaterialId, payload).subscribe({
         next: () => {
+          this.isSaving = false;
           this._cachedFilterKey = '';
           this._cachedPageKey = '';
           this.loadData();
@@ -668,6 +672,7 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
           this.cancelEdit();
         },
         error: (err) => {
+          this.isSaving = false;
           this.notificationService.error('Update Failed', err.error?.message || err.message);
           this.cdr.markForCheck();
         }
@@ -675,6 +680,7 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
     } else {
       this.apiService.createRawMaterial(payload).subscribe({
         next: (res) => {
+          this.isSaving = false;
           this._cachedFilterKey = '';
           this._cachedPageKey = '';
           this.loadData();
@@ -683,6 +689,7 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
           this.cancelEdit();
         },
         error: (err) => {
+          this.isSaving = false;
           this.notificationService.error('Save Failed', err.error?.message || err.message);
           this.cdr.markForCheck();
         }

@@ -1,71 +1,125 @@
 version: '3.8'
 
 services:
-  # MySQL Database Service for Production
-  mysql-prod:
-    image: mysql:8.0
-    container_name: futane_agro_mysql_prod
-    ports:
-      - "127.0.0.1:3306:3306"
+  # PostgreSQL 16 Database Service for Production (no source mounts, internal network)
+  postgres-prod:
+    image: postgres:16-alpine
+    container_name: futane_agro_postgres_prod
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-Vedant}
-      MYSQL_DATABASE: futane_agro_prod
+      POSTGRES_DB: ${DB_NAME:-futane_erp_prod}
+      POSTGRES_USER: ${DB_USERNAME:?DB_USERNAME must be set}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
     volumes:
-      - mysql_prod_data:/var/lib/mysql
-    restart: always
+      - postgres_prod_data:/var/lib/postgresql/data
+      - ./backups:/var/backups/futane-erp
+    expose:
+      - "5432"
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-Vedant}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME:-futane_erp_prod}"]
+      interval: 15s
       timeout: 5s
       retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1024M
+        reservations:
+          memory: 256M
     networks:
       - prod-network
 
-  # Spring Boot Backend Service for Production
+  # Spring Boot Backend Service for Production (no source mounts, internal Actuator port 8082)
   backend-prod:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: futane-agro-app_backend-prod:latest
+    image: futane-agro-backend:prod
     container_name: futane_agro_backend_prod
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
+      - "8082"
     environment:
-      - SPRING_PROFILES_ACTIVE=prod
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-prod:3306/futane_agro_prod?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-Vedant}
-      - MAIL_USERNAME=${MAIL_USERNAME:-vedantmehare25@gmail.com}
-      - MAIL_PASSWORD=${MAIL_PASSWORD:-vsbtirkwuqviuicj}
-      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
-      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
-      - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod,lite}
+      - DB_HOST=postgres-prod
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-futane_erp_prod}
+      - DB_USERNAME=${DB_USERNAME:?DB_USERNAME must be set}
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD must be set}
+      - PORT=8080
+      - MANAGEMENT_PORT=8082
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be set}
+      - JWT_EXPIRATION_MS=${JWT_EXPIRATION_MS:-900000}
+      - JWT_REFRESH_EXPIRATION_MS=${JWT_REFRESH_EXPIRATION_MS:-604800000}
+      - APP_ENCRYPTION_KEY=${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY must be set}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS must be set}
+      - MAIL_HOST=${MAIL_HOST:-smtp.gmail.com}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+      - TWILIO_ACCOUNT_SID=${TWILIO_ACCOUNT_SID:-}
+      - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN:-}
+      - TWILIO_PHONE_NUMBER=${TWILIO_PHONE_NUMBER:-}
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID:-}
+      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-}
+      - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-}
+      - AUTH_MFA_FIREBASE_ENABLED=${AUTH_MFA_FIREBASE_ENABLED:-false}
+      - FIREBASE_CREDENTIALS_PATH=${FIREBASE_CREDENTIALS_PATH:-}
+      - ERP_BACKUP_DIR=/app/backups
+      - ERP_BACKUP_RETENTION_DAYS=${ERP_BACKUP_RETENTION_DAYS:-30}
+      - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
     depends_on:
-      mysql-prod:
+      postgres-prod:
         condition: service_healthy
     volumes:
       - backend_prod_uploads:/app/uploads
-    restart: always
+      - ./backups:/app/backups
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/actuator/health | grep -q UP || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 768M
+        reservations:
+          memory: 384M
     networks:
       - prod-network
 
-  # Angular Frontend Service for Production
+  # Angular Frontend Service for Production (static Nginx bundle, no source mounts)
   frontend-prod:
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
-    image: futane-agro-app_frontend-prod:latest
+    image: futane-agro-frontend:prod
     container_name: futane_agro_frontend_prod
     depends_on:
-      - backend-prod
-    # No host port bindings — gateway nginx proxies to this container internally
+      backend-prod:
+        condition: service_healthy
     expose:
       - "80"
-    restart: always
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ > /dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
     networks:
       - prod-network
 
-  # Nginx Gateway — owns ports 80/443, routes to frontend + Grafana /monitoring/
+  # Nginx TLS Gateway — owns ports 80 (HTTP->HTTPS redirect) & 443 (TLS 1.2/1.3)
   gateway:
     image: nginx:1.25-alpine
     container_name: futane_agro_gateway
@@ -76,24 +130,28 @@ services:
       - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
-      - frontend-prod
-      - backend-prod
-    restart: always
+      frontend-prod:
+        condition: service_healthy
+      backend-prod:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
     networks:
       - prod-network
-      - monitoring-network
-      - uat-network
 
 volumes:
-  mysql_prod_data:
+  postgres_prod_data:
   backend_prod_uploads:
 
 networks:
   prod-network:
     name: futane-prod-network
-  monitoring-network:
-    name: futane-monitoring-network
-    external: true
-  uat-network:
-    name: futane-uat-network
-    external: true

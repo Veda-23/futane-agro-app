@@ -91,16 +91,37 @@ public class DataSeederService {
     @Autowired
     private CustomFieldDefinitionRepository customFieldDefRepo;
 
+    @org.springframework.beans.factory.annotation.Value("${app.demo.enabled:false}")
+    private boolean demoEnabled;
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     /**
-     * Executes the comprehensive full-system data seeding routine within a single transaction.
-     * Invokes private seeding methods across all 18 database domains and logs an audit log milestone.
+     * Clean-Install Master Data Bootstrap (Production / UAT / Lite).
+     * Seeds ONLY system configuration, branding, teams, role permissions,
+     * feature flags, and custom field schemas — zero dummy business data.
+     */
+    @Transactional
+    public void seedMasterDataOnly() {
+        log.info("DataSeederService: Seeding clean-install master configuration only (no demo business records).");
+        seedBrandingAndSettings();
+        seedTeams();
+        seedRolePermissions();
+        seedFeatureFlags();
+        seedCustomFieldDefinitions();
+    }
+
+    /**
+     * Executes the comprehensive full-system demo data seeding routine within a single transaction.
+     * Guarded by {@code app.demo.enabled=true} ("demo" Spring profile).
      *
      * @return a summary map containing execution status, human-readable confirmation message, and final record counts
      */
     @Transactional
     public Map<String, Object> seedAllComprehensiveData() {
+        if (!demoEnabled) {
+            throw new IllegalStateException("Demo data seeding is disabled outside the 'demo' profile.");
+        }
         System.out.println("🌾 DataSeederService: Initiating enterprise dummy dataset population...");
 
         // 0. Seed Settings, Teams, Permissions, Features

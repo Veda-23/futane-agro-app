@@ -62,6 +62,7 @@ import java.util.stream.Collectors;
  */
 @RestController
 @RequestMapping("/api/admin")
+@org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
 public class AdminControlCenterController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminControlCenterController.class);
@@ -222,6 +223,7 @@ public class AdminControlCenterController {
      * @return Key-value map of branding properties (display name, tagline, primary color, logo URL, default theme, languages).
      */
     @GetMapping("/branding")
+    @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
     @Cacheable(value = "branding", key = "'global'")
     public Map<String, String> getBrandingSettings() {
         Map<String, String> branding = new HashMap<>();
@@ -777,6 +779,7 @@ public class AdminControlCenterController {
      * @return List of {@link FeatureFlag} entities (e.g., WhatsApp integration, B2B storefront, automated forecasting).
      */
     @GetMapping("/features")
+    @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
     @Cacheable(value = "features", key = "'all'")
     public List<FeatureFlag> getAllFeatureFlags() {
         return featureFlagRepo.findAll();
@@ -825,6 +828,7 @@ public class AdminControlCenterController {
      * @return List of {@link CustomFieldDefinition} objects registered for the entity.
      */
     @GetMapping("/custom-fields/{entityName}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR', 'VIEWER')")
     @Cacheable(value = "customFields", key = "#entityName")
     public List<CustomFieldDefinition> getCustomFieldDefinitions(@PathVariable("entityName") String entityName) {
         return customFieldDefRepo.findByEntityName(entityName.toUpperCase());
@@ -922,6 +926,7 @@ public class AdminControlCenterController {
      * @return List of persisted {@link CustomFieldValue} entities.
      */
     @GetMapping("/custom-fields/values/{entityName}/{recordId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR', 'VIEWER')")
     public List<CustomFieldValue> getCustomFieldValues(@PathVariable("entityName") String entityName, @PathVariable("recordId") String recordId) {
         return customFieldValueRepo.findByEntityNameAndEntityRecordId(entityName.toUpperCase(), recordId);
     }
@@ -1261,6 +1266,7 @@ public class AdminControlCenterController {
      * @return List of {@link CompanyProfile} records with default company listed first.
      */
     @GetMapping("/billing/companies")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR', 'VIEWER')")
     public List<CompanyProfile> getCompanyProfiles() {
         List<CompanyProfile> list = companyProfileRepo.findByIsActiveTrueOrderByIsDefaultDescCompanyNameAsc();
         if (list.isEmpty()) {

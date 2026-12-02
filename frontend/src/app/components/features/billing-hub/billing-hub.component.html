@@ -145,7 +145,7 @@
       <div class="category-pills-wrap">
         <button type="button" class="cat-pill" [class.active]="activeBillType === 'tax_invoice'" (click)="activeBillType = 'tax_invoice'; onBillTypeChange()">
           <i class="bi bi-receipt"></i>
-          <span>Tax Invoice</span>
+          <span>{{ 'bill.tax_invoice_heading' | translate:currentLang }}</span>
         </button>
         <button type="button" class="cat-pill" [class.active]="activeBillType === 'proforma'" (click)="activeBillType = 'proforma'; onBillTypeChange()">
           <i class="bi bi-file-earmark-text"></i>
@@ -153,11 +153,11 @@
         </button>
         <button type="button" class="cat-pill" [class.active]="activeBillType === 'delivery_challan'" (click)="activeBillType = 'delivery_challan'; onBillTypeChange()">
           <i class="bi bi-truck"></i>
-          <span>Challan</span>
+          <span>{{ 'bill.delivery_challan_heading' | translate:currentLang }}</span>
         </button>
         <button type="button" class="cat-pill" [class.active]="activeBillType === 'payment_receipt'" (click)="activeBillType = 'payment_receipt'; onBillTypeChange()">
           <i class="bi bi-check2-circle"></i>
-          <span>Receipt</span>
+          <span>{{ 'bill.payment_receipt_heading' | translate:currentLang }}</span>
         </button>
         <button type="button" class="cat-pill" [class.active]="activeBillType === 'purchase_invoice'" (click)="activeBillType = 'purchase_invoice'; onBillTypeChange()">
           <i class="bi bi-bag-check"></i>
@@ -169,7 +169,7 @@
         </button>
         <button type="button" class="cat-pill" [class.active]="activeBillType === 'salary_slip'" (click)="activeBillType = 'salary_slip'; onBillTypeChange()">
           <i class="bi bi-person-badge"></i>
-          <span>Salary Slip</span>
+          <span>{{ 'bill.salary_slip_heading' | translate:currentLang }}</span>
         </button>
       </div>
     </div>
@@ -310,11 +310,11 @@
         <!-- Document Pill Title & Number Box -->
         <div style="text-align:right;">
           <div class="doc-title-pill" [style.background]="currentTheme.primary">
-            {{ activeBillType === 'tax_invoice' && invoiceTemplate.invoiceTitle ? invoiceTemplate.invoiceTitle : currentTheme.title }}
+            {{ activeBillType === 'tax_invoice' ? (invoiceTemplate.invoiceTitle || ('bill.tax_invoice_heading' | translate:currentLang)) : (activeBillType === 'delivery_challan' ? ('bill.delivery_challan_heading' | translate:currentLang) : (activeBillType === 'payment_receipt' ? ('bill.payment_receipt_heading' | translate:currentLang) : (activeBillType === 'salary_slip' ? ('bill.salary_slip_heading' | translate:currentLang) : currentTheme.title))) }}
           </div>
           <div class="doc-meta-box">
-            <div><strong>Document No. :</strong> {{ currentDocumentNumber }}</div>
-            <div><strong>Date :</strong> {{ (selectedRecord?.date || selectedRecord?.paymentDate || selectedRecord?.inwardDate || selectedRecord?.dispatchDate || today) | date:'dd/MM/yyyy' }}</div>
+            <div><strong>{{ 'bill.doc_no' | translate:currentLang }}</strong> {{ currentDocumentNumber }}</div>
+            <div><strong>{{ 'bill.doc_date' | translate:currentLang }}</strong> {{ (selectedRecord?.date || selectedRecord?.paymentDate || selectedRecord?.inwardDate || selectedRecord?.dispatchDate || today) | date:'dd/MM/yyyy' }}</div>
             <div *ngIf="activeBillType === 'tax_invoice' || activeBillType === 'proforma'">
               <strong>Due Date :</strong> {{ today | date:'dd/MM/yyyy' }}
             </div>
@@ -353,7 +353,7 @@
           </div>
         </div>
         <div class="info-card-box">
-          <div class="info-card-header" [style.background]="currentTheme.primary">SHIP TO (CONSIGNEE):</div>
+          <div class="info-card-header" [style.background]="currentTheme.primary">{{ 'bill.consignee_to' | translate:currentLang }}</div>
           <div class="info-card-body">
             <strong>{{ selectedRecord?.party?.partyName || selectedRecord?.partyName || 'Shri Ganesh Traders' }}</strong><br>
             {{ selectedRecord?.deliveryAddress || selectedRecord?.party?.partyAddress || selectedRecord?.party?.address || 'Shop No. 12, Main Market, Morshi Road, Amravati' }}<br>
@@ -478,14 +478,14 @@
           </div>
         </div>
 
-        <!-- Authorized Signatory Box -->
+        <!-- {{ 'bill.authorized_signatory' | translate:currentLang }} Box -->
         <div style="text-align:center; min-width:150px;">
           <div style="font-size:9.5px; font-weight:700; margin-bottom:18px;">
             For {{ companyProfiles[0]?.companyName || 'Futane Agro Industries Pvt. Ltd.' }}
           </div>
           <div style="font-family:'Brush Script MT', cursive; font-size:18px; color:#1e293b;">B. Futane</div>
           <div style="border-top:1px solid #64748b; font-weight:700; padding-top:2px; font-size:9px;">
-            {{ invoiceTemplate?.signatoryTitle || 'Authorized Signatory' }}
+            {{ invoiceTemplate?.signatoryTitle || ('bill.authorized_signatory' | translate:currentLang) }}
           </div>
         </div>
       </div>
@@ -553,7 +553,7 @@
 
       <div style="display:flex; justify-content:space-between; margin-top:8px;">
         <div style="font-size:10.5px; width:55%;">
-          <strong>Amount in Words :</strong><br>
+          <strong>{{ 'bill.amount_in_words' | translate:currentLang }}</strong><br>
           <em>{{ amountInWords(selectedRecord?.totalAmount || (selectedRecord?.quantity * selectedRecord?.rate) || 25000) }}</em>
           <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
             <app-qr-code [value]="upiQrString" [size]="50"></app-qr-code>
@@ -592,7 +592,7 @@
     <div *ngIf="activeBillType === 'delivery_challan'" class="doc-body">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
         <div class="info-card-box">
-          <div class="info-card-header" [style.background]="currentTheme.primary">CONSIGNEE (TO) :</div>
+          <div class="info-card-header" [style.background]="currentTheme.primary">{{ 'bill.consignee_to' | translate:currentLang }}</div>
           <div class="info-card-body">
             <strong>{{ selectedRecord?.sale?.party?.partyName || selectedRecord?.party?.partyName || selectedRecord?.partyName || 'Shri Ganesh Traders' }}</strong><br>
             {{ selectedRecord?.deliveryAddress || selectedRecord?.sale?.deliveryAddress || selectedRecord?.sale?.party?.partyAddress || selectedRecord?.sale?.party?.address || selectedRecord?.party?.partyAddress || 'Shop No. 12, Main Market, Morshi Road, Amravati' }}<br>
@@ -600,7 +600,7 @@
           </div>
         </div>
         <div class="info-card-box">
-          <div class="info-card-header" [style.background]="currentTheme.primary">TRANSPORT DETAILS</div>
+          <div class="info-card-header" [style.background]="currentTheme.primary">{{ 'bill.transport_details' | translate:currentLang }}</div>
           <div class="info-card-body">
             <strong>Transport :</strong> {{ selectedRecord?.transportName || selectedRecord?.sale?.transportName || 'Shri Sai Transport' }}<br>
             <strong>Vehicle No. :</strong> {{ selectedRecord?.vehicleNumber || 'MH 27 AB 1234' }}<br>
@@ -634,12 +634,12 @@
       </table>
 
       <div style="font-weight:800; font-size:12.5px; margin:10px 0; color:#15803D;">
-        Total Qty. : {{ selectedRecord?.sale?.quantity || selectedRecord?.quantity || 400 }} Nos.
+        {{ 'bill.total_qty_nos' | translate:currentLang }} {{ selectedRecord?.sale?.quantity || selectedRecord?.quantity || 400 }} Nos.
       </div>
 
       <div style="display:flex; justify-content:space-between; margin-top:16px; font-size:10.5px;">
         <div style="border:1px solid #cbd5e1; padding:8px 12px; border-radius:4px; width:45%;">
-          <strong>Goods received in good condition.</strong><br><br>
+          <strong>{{ 'bill.goods_received_note' | translate:currentLang }}</strong><br><br>
           Receiver's Name : ___________________<br>
           Signature : ___________________<br>
           Date : ___________________
@@ -647,7 +647,7 @@
         <div style="text-align:center; width:40%;">
           <div style="font-weight:700;">For FUTANE AGRO INDUSTRIES PVT. LTD.</div>
           <div style="margin-top:24px; font-family:'Brush Script MT', cursive; font-size:20px;">B. Futane</div>
-          <div style="border-top:1px solid #333; padding-top:2px;">Authorized Signatory</div>
+          <div style="border-top:1px solid #333; padding-top:2px;">{{ 'bill.authorized_signatory' | translate:currentLang }}</div>
         </div>
       </div>
 
@@ -842,7 +842,7 @@
       </table>
 
       <div style="font-size:10.5px; margin-top:8px; font-style:italic;">
-        <strong>Amount in Words :</strong> {{ amountInWords((selectedRecord?.rent || 5000) + 800) }}
+        <strong>{{ 'bill.amount_in_words' | translate:currentLang }}</strong> {{ amountInWords((selectedRecord?.rent || 5000) + 800) }}
       </div>
 
       <div class="bottom-banner" [style.background]="currentTheme.primary" style="margin-top:20px;">
@@ -870,7 +870,7 @@
         <table class="doc-table">
           <thead>
             <tr [style.background]="currentTheme.primary">
-              <th>EARNINGS</th>
+              <th>{{ 'bill.earnings' | translate:currentLang }}</th>
               <th style="text-align:right;">Amount (₹)</th>
             </tr>
           </thead>
@@ -890,7 +890,7 @@
         <table class="doc-table">
           <thead>
             <tr [style.background]="currentTheme.primary">
-              <th>DEDUCTIONS</th>
+              <th>{{ 'bill.deductions_hdr' | translate:currentLang }}</th>
               <th style="text-align:right;">Amount (₹)</th>
             </tr>
           </thead>
@@ -913,7 +913,7 @@
         <span style="font-size:18px;">₹{{ ((selectedRecord?.salaryAmount || 15000) + 2650) | number:'1.2-2' }}</span>
       </div>
       <div style="font-size:10.5px; margin-top:4px; font-style:italic;">
-        Amount in Words : {{ amountInWords((selectedRecord?.salaryAmount || 15000) + 2650) }}
+        {{ 'bill.amount_in_words' | translate:currentLang }} {{ amountInWords((selectedRecord?.salaryAmount || 15000) + 2650) }}
       </div>
     </div>
 

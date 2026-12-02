@@ -54,6 +54,7 @@ export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy, On
 
   isLoading = true;
   isRefreshing = false;
+  isSaving = false;
   isFormVisible = false;
   isPpmFormVisible = false;
   hasError = false;
@@ -141,6 +142,11 @@ export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy, On
   currentPage = 1;
   pageSize = 10;
   tableFilteredCounts: { [key: string]: number } = {};
+
+  get totalPages(): number {
+    const key = this.activeTab === 'monthly-production' ? 'ppm' : 'ppd';
+    return Math.max(1, Math.ceil((this.tableFilteredCounts[key] || 0) / (Number(this.pageSize) || 10)));
+  }
 
   // Table Density & Preferences
   tableDensity: 'compact' | 'comfortable' | 'spacious' = 'comfortable';
@@ -662,7 +668,7 @@ export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy, On
           ticks: {
             color: '#64748b',
             font: chartFont,
-            callback: (val: any) => Number(val).toLocaleString()
+            callback: (val: any) => Number(val).toLocaleString('en-IN')
           },
           title: { display: true, text: 'Crates Volume', color: '#64748b', font: { size: 10.5, weight: 'bold' } }
         },
@@ -719,7 +725,7 @@ export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy, On
           ticks: {
             color: '#64748b',
             font: chartFont,
-            callback: (val: any) => Number(val).toLocaleString() + ' kWh'
+            callback: (val: any) => Number(val).toLocaleString('en-IN') + ' kWh'
           },
           title: { display: true, text: 'Electricity (kWh)', color: '#64748b', font: { size: 10.5, weight: 'bold' } }
         },
@@ -1074,25 +1080,29 @@ export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy, On
 
   // --- Regular PPD CRUD ---
   savePpd() {
+    if (this.isSaving) return;
+    this.isSaving = true;
     const editId = (this.ppdForm as any).id;
     if (editId) {
       this.apiService.updatePpd(editId, this.ppdForm).subscribe({
         next: () => {
+          this.isSaving = false;
           this.loadData();
           this.notificationService.success('Updated', 'Daily production entry updated successfully.');
           this.ppdForm = { id: '', date: '', crateType: 'Apple Crate', totalProduction: 0, successful: 0, rejected: 0, shift: 'Morning Shift' };
         },
-        error: (err) => this.notificationService.error('Error', err.error?.message || err.message)
+        error: (err) => { this.isSaving = false; this.cdr.markForCheck(); this.notificationService.error('Error', err.error?.message || err.message); }
       });
     } else {
       this.apiService.createPpd(this.ppdForm).subscribe({
         next: (newItem) => {
+          this.isSaving = false;
           if (newItem) this.ppdList.unshift(newItem);
           this.loadData();
           this.notificationService.success('Data Added', 'Daily production entry added successfully.');
           this.ppdForm = { id: '', date: '', crateType: 'Apple Crate', totalProduction: 0, successful: 0, rejected: 0, shift: 'Morning Shift' };
         },
-        error: (err) => this.notificationService.error('Error', err.error?.message || err.message)
+        error: (err) => { this.isSaving = false; this.cdr.markForCheck(); this.notificationService.error('Error', err.error?.message || err.message); }
       });
     }
   }

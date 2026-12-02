@@ -104,6 +104,10 @@ export class TransportsComponent implements OnInit, OnDestroy {
   sortField = 'date';
   sortAsc = false;
   tableFilteredCounts: { [key: string]: number } = {};
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil((this.tableFilteredCounts['transports'] || 0) / (Number(this.pageSize) || 10)));
+  }
   showColDropdown: { [key: string]: boolean } = {};
   columnsVisibility: { [table: string]: { [col: string]: boolean } } = {};
 

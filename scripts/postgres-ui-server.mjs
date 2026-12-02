@@ -53,7 +53,7 @@ const ALLOWED_DATABASES = new Set(['futane_erp_uat', 'futane_erp_prod', 'postgre
 // ENTERPRISE PRODUCTION AUTHENTICATION & ACCESS CONTROL
 // -------------------------------------------------------------
 const STUDIO_ADMIN_USER = process.env.STUDIO_ADMIN_USER || 'SUPER_ADMIN';
-const STUDIO_ADMIN_PASS = process.env.STUDIO_ADMIN_PASS || 'superadmin123';
+const STUDIO_ADMIN_PASS = process.env.STUDIO_ADMIN_PASS || '';
 const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:8081';
 
 // In-Memory Session Store (< 25MB RAM footprint)
@@ -195,17 +195,10 @@ async function verifyStudioCredentials(username, password) {
                        constantTimeCompare(u.toLowerCase(), 'vedant') ||
                        constantTimeCompare(u.toLowerCase(), 'vedant.mehare');
 
-  if (isSuperAdmin) {
-    if (constantTimeCompare(p, STUDIO_ADMIN_PASS) ||
-        constantTimeCompare(p, DEV_PIN) ||
-        constantTimeCompare(p, 'superadmin123') ||
-        constantTimeCompare(p, 'futane2026')) {
+  if (isSuperAdmin && STUDIO_ADMIN_PASS) {
+    if (constantTimeCompare(p, STUDIO_ADMIN_PASS)) {
       return { username: 'SUPER_ADMIN', role: 'SUPER_ADMIN' };
     }
-  }
-
-  if (constantTimeCompare(p, DEV_PIN)) {
-    return { username: u || 'SUPER_ADMIN', role: 'SUPER_ADMIN' };
   }
 
   try {

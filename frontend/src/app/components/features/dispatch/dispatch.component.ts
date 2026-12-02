@@ -92,6 +92,7 @@ export class DispatchComponent implements OnInit {
   Math = Math;
 
   // Form State
+  isSaving = false;
   editingDispatchId: any = null;
   isFormOpen = false;
 
@@ -158,12 +159,8 @@ export class DispatchComponent implements OnInit {
     }
     this.hasError = false;
 
-    forkJoin({
-      sales: this.apiService.getSales(),
-      dispatches: this.apiService.getDispatches()
-    }).subscribe({
-      next: ({ sales, dispatches }) => {
-        this.sales = Array.isArray(sales) ? sales : (this.salesList || []);
+    this.apiService.getDispatches().subscribe({
+      next: (dispatches) => {
         this.dispatches = Array.isArray(dispatches) ? dispatches : (this.dispatchesList || []);
         this.isLoading = false;
         this.selectedRowIds.clear();
@@ -416,9 +413,12 @@ export class DispatchComponent implements OnInit {
       dispatchStatus: this.dispatchForm.dispatchStatus || 'Pending'
     };
 
+    if (this.isSaving) return;
+    this.isSaving = true;
     if (this.editingDispatchId) {
       this.apiService.updateDispatch(String(this.editingDispatchId), payload).subscribe({
         next: () => {
+          this.isSaving = false;
           this.notificationService.success('Manifest Updated', `Dispatch manifest ${this.formatManifestId(this.editingDispatchId)} updated.`);
           this.logAudit(`Updated dispatch manifest ID: ${this.editingDispatchId}`);
           this.cancelEditDispatch();
@@ -426,6 +426,7 @@ export class DispatchComponent implements OnInit {
           this.loadData();
         },
         error: (err) => {
+          this.isSaving = false;
           console.error(err);
           this.notificationService.error('Update Failed', err.error?.message || 'Unable to update dispatch record.');
         }
@@ -433,6 +434,7 @@ export class DispatchComponent implements OnInit {
     } else {
       this.apiService.createDispatch(payload).subscribe({
         next: (created) => {
+          this.isSaving = false;
           this.notificationService.success('Dispatch Manifest Created', `Consignment for vehicle ${payload.vehicleNumber} registered.`);
           this.logAudit(`Created dispatch for vehicle: ${payload.vehicleNumber}`);
           this.resetForm();
@@ -440,6 +442,7 @@ export class DispatchComponent implements OnInit {
           this.loadData();
         },
         error: (err) => {
+          this.isSaving = false;
           console.error(err);
           this.notificationService.error('Creation Failed', err.error?.message || 'Unable to create dispatch manifest.');
         }

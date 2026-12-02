@@ -34,7 +34,7 @@
                 [disabled]="isRefreshing"
                 title="Reload driver records and trip logs from server">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isRefreshing"></i>
-          <span>Refresh</span>
+          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
         </button>
 
         <button type="button" 
@@ -191,7 +191,7 @@
       <!-- Search Box -->
       <div class="toolbar-search-box">
         <i class="bi bi-search search-icon"></i>
-        <input type="text" 
+        <input inputmode="numeric" type="text" 
                class="search-input" 
                [ngModel]="searchInputText" 
                (ngModelChange)="onSearchInput($event)" 
@@ -233,7 +233,7 @@
               [disabled]="isRefreshing"
               title="Reload driver records and trip logs from server">
         <i class="bi bi-arrow-clockwise me-1" [class.spin-anim]="isRefreshing"></i>
-        <span>Refresh</span>
+        <span>{{ 'btn.refresh' | translate:currentLang }}</span>
       </button>
 
       <!-- Export CSV Button -->
@@ -277,7 +277,7 @@
                 (click)="toggleColDropdown('drivers'); $event.stopPropagation()" 
                 title="Configure Visible Columns">
           <i class="bi bi-layout-three-columns me-1"></i>
-          <span>Columns ({{ visibleColumnsCount }})</span>
+          <span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnsCount }})</span>
         </button>
         <div class="col-manager-popover" *ngIf="showColDropdown['drivers']" (click)="$event.stopPropagation()">
           <div class="popover-header">
@@ -487,7 +487,7 @@
         </tbody>
         <tfoot class="table-summary-tfoot" *ngIf="filteredDrivers.length > 0">
           <tr>
-            <td *ngIf="isColumnVisible('drivers', 'Driver')" class="tfoot-label"><strong>TOTALS</strong></td>
+            <td *ngIf="isColumnVisible('drivers', 'Driver')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
             <td *ngIf="isColumnVisible('drivers', 'Mobile Contact')"></td>
             <td *ngIf="isColumnVisible('drivers', 'Driving License')"></td>
             <td *ngIf="isColumnVisible('drivers', 'Base Depot / Address')"><strong>{{ filteredDrivers.length }} drivers</strong></td>
@@ -582,7 +582,7 @@
               </label>
               <div class="input-with-icon">
                 <i class="bi bi-telephone input-leading-icon"></i>
-                <input type="tel" 
+                <input inputmode="numeric" type="tel" 
                        class="form-control font-mono" 
                        [(ngModel)]="driverForm.mobile" 
                        name="mobile" 

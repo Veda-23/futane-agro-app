@@ -34,7 +34,7 @@
           title="Reload fresh payment records from database"
           aria-label="Refresh data">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isRefreshing"></i>
-          <span>Refresh</span>
+          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
         </button>
 
         <button 
@@ -291,7 +291,7 @@
           </label>
           <div class="input-with-icon">
             <span class="currency-prefix-box">₹</span>
-            <input 
+            <input inputmode="decimal" 
               type="number" 
               id="payAmount" 
               class="form-control font-mono bold-text" 
@@ -344,7 +344,7 @@
           class="btn-form btn-secondary" 
           (click)="cancelEditPayment()">
           <i class="bi bi-x-circle"></i>
-          <span>Cancel</span>
+          <span>{{ 'btn.cancel' | translate:currentLang }}</span>
         </button>
 
         <button 
@@ -392,7 +392,7 @@
           title="Filter receipts"
           aria-label="Filter receipts">
           <i class="bi bi-funnel"></i>
-          <span>Filters</span>
+          <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span *ngIf="getActiveFilterCount() > 0" class="filter-count-badge">{{ getActiveFilterCount() }}</span>
         </button>
 
@@ -400,7 +400,7 @@
         <div class="filter-popover-panel" *ngIf="isFilterPopoverOpen" (click)="$event.stopPropagation()">
           <div class="filter-popover-header">
             <strong><i class="bi bi-sliders me-1"></i> Receipt Filters</strong>
-            <button type="button" class="btn-text-reset" (click)="resetFilters()">Reset All</button>
+            <button type="button" class="btn-text-reset" (click)="resetFilters()">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
           <div class="filter-popover-body">
             <!-- Filter: Party -->
@@ -508,7 +508,7 @@
           (click)="showColDropdown = !showColDropdown; $event.stopPropagation()"
           title="Manage visible columns">
           <i class="bi bi-layout-three-columns"></i>
-          <span>Columns ({{ getVisibleColCount() }})</span>
+          <span>{{ 'btn.columns' | translate:currentLang }} ({{ getVisibleColCount() }})</span>
         </button>
 
         <div class="column-dropdown-menu" *ngIf="showColDropdown" (click)="$event.stopPropagation()">
@@ -653,11 +653,11 @@
 
             <th *ngIf="isColVisible('status')" class="th-status th-center">
               <div class="th-content th-center-content">
-                <span>Status</span>
+                <span>{{ 'col.status' | translate:currentLang }}</span>
               </div>
             </th>
 
-            <th *ngIf="isColVisible('actions')" class="th-actions text-right">Actions</th>
+            <th *ngIf="isColVisible('actions')" class="th-actions text-right">{{ 'col.actions' | translate:currentLang }}</th>
           </tr>
         </thead>
 
@@ -786,7 +786,7 @@
         <tfoot class="table-summary-tfoot" *ngIf="filteredPaymentsCount > 0">
           <tr>
             <td class="td-checkbox"></td>
-            <td *ngIf="isColVisible('paymentDate')" class="tfoot-label"><strong>TOTALS</strong></td>
+            <td *ngIf="isColVisible('paymentDate')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
             <td *ngIf="isColVisible('voucherRef')"></td>
             <td *ngIf="isColVisible('party')">
               <strong>{{ filteredPaymentsCount }} collections</strong>
@@ -837,13 +837,11 @@
   <div 
     *ngIf="isVoucherModalOpen" 
     class="receipt-voucher-backdrop" 
-    (click)="closeVoucherModal()" 
-    aria-hidden="true">
-  </div>
+    (click)="closeVoucherModal()">
 
   <div 
-    *ngIf="isVoucherModalOpen" 
     class="receipt-voucher-dialog" 
+    (click)="$event.stopPropagation()"
     role="dialog" 
     aria-label="Customer Receipt Voucher Slip">
     
@@ -1024,5 +1022,6 @@
         </button>
       </div>
     </div>
+  </div>
   </div>
 </div>

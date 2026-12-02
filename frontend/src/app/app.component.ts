@@ -353,7 +353,7 @@ export class AppComponent implements OnInit, OnDestroy {
     { key: 'state', label: 'State' },
     { key: 'createdDate', label: 'Date', type: 'date' }
   ];
-  
+
   partyTableActions = [
     { label: 'Edit', action: 'edit', class: 'btn btn-sm btn-primary' },
     { label: 'Delete', action: 'delete', class: 'btn btn-sm btn-danger' }
@@ -371,7 +371,7 @@ export class AppComponent implements OnInit, OnDestroy {
     { key: 'address', label: 'Address' },
     { key: 'createdDate', label: 'Date', type: 'date' }
   ];
-  
+
   vendorTableActions = [
     { label: 'Edit', action: 'edit', class: 'btn btn-sm btn-primary' },
     { label: 'Delete', action: 'delete', class: 'btn btn-sm btn-danger' }
@@ -389,7 +389,7 @@ export class AppComponent implements OnInit, OnDestroy {
     { key: 'salary', label: 'Salary', type: 'currency' },
     { key: 'joiningDate', label: 'Joined', type: 'date' }
   ];
-  
+
   employeeTableActions = [
     { label: 'Edit', action: 'edit', class: 'btn btn-sm btn-primary' },
     { label: 'Delete', action: 'delete', class: 'btn btn-sm btn-danger' }
@@ -602,7 +602,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private modalManager: ModalManagerService,
     private ngZone: NgZone,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   isTokenExpired(token: string): boolean {
     if (!token) return true;
@@ -744,7 +744,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @HostListener('document:visibilitychange')
   onVisibilityChange() {
     if (!this.isAuthenticated) return;
-    
+
     if (document.hidden) {
       this.lastVisibleTime = Date.now();
     } else {
@@ -802,7 +802,7 @@ export class AppComponent implements OnInit, OnDestroy {
           this.titleService.setTitle(`${b.app_display_name} [UAT]`);
         }
       },
-      error: () => {}
+      error: () => { }
     });
 
     if (this.isAuthenticated) {
@@ -813,7 +813,7 @@ export class AppComponent implements OnInit, OnDestroy {
             this.updateAccessibleTabs();
           }
         },
-        error: () => {}
+        error: () => { }
       });
 
       this.apiService.getAdminFeatureFlags().subscribe({
@@ -823,7 +823,7 @@ export class AppComponent implements OnInit, OnDestroy {
             this.updateAccessibleTabs();
           }
         },
-        error: () => {}
+        error: () => { }
       });
     }
   }
@@ -841,7 +841,7 @@ export class AppComponent implements OnInit, OnDestroy {
       'expenses', 'bank', 'invoices', 'billinghub', 'reports', 'analytics',
       'settings', 'audit-logs'
     ];
-    
+
     // Clear all
     allTabs.forEach(t => this.accessibleTabs[t] = false);
 
@@ -932,7 +932,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   updateClock() {
     const now = new Date();
-    this.currentDateTimeString = now.toLocaleString('en-US', {
+    this.currentDateTimeString = now.toLocaleString('en-IN', {
       weekday: 'short',
       year: 'numeric',
       month: 'short',
@@ -1065,8 +1065,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   handleLogout() {
     this.apiService.logout().subscribe({
-      next: () => {},
-      error: () => {}
+      next: () => { },
+      error: () => { }
     });
     this.logAudit("Logged out");
     this.isAuthenticated = false;
@@ -1333,7 +1333,7 @@ export class AppComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res) this.stats = { ...this.stats, ...res };
       },
-      error: () => {}
+      error: () => { }
     });
 
     // Stagger non-urgent alert checks by 300ms to grant active tab full HikariCP pool bandwidth
@@ -1343,21 +1343,21 @@ export class AppComponent implements OnInit, OnDestroy {
         next: (m) => {
           if (Array.isArray(m) && m.length > 0) this.machinesList = m;
         },
-        error: () => {}
+        error: () => { }
       });
       this.apiService.getInventory().subscribe({
         next: (inv) => {
           this.inventoryList = inv || [];
           this.checkAndPushNotifications();
         },
-        error: () => {}
+        error: () => { }
       });
       this.apiService.getTransports().subscribe({
         next: (tr) => {
           this.transportsList = tr || [];
           this.checkAndPushNotifications();
         },
-        error: () => {}
+        error: () => { }
       });
     }, 300);
   }
@@ -1450,7 +1450,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.notificationService.showDataRefreshed(this.formatModuleName(tab), count);
       }, 150);
     }
-    
+
     switch (tab) {
       case 'parties':
         this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
@@ -1508,14 +1508,14 @@ export class AppComponent implements OnInit, OnDestroy {
         });
         break;
       case 'machines':
-        this.apiService.getMachines().subscribe({ 
+        this.apiService.getMachines().subscribe({
           next: list => {
             this.machinesList = (list || []).map((m: any) => ({
               ...m,
               machineName: this.cleanEntityName(m.machineName),
               machineCode: m.machineCode || (m.machineId ? 'IMM-' + String(m.machineId).padStart(3, '0') : ('IMM-' + String(m.id || '1').substring(0, 4)))
             }));
-          } 
+          }
         });
         this.apiService.getMachineBreakdowns().subscribe({ next: list => this.machineBreakdownsList = list });
         break;
@@ -1685,7 +1685,7 @@ export class AppComponent implements OnInit, OnDestroy {
    *
    * @param tab Destination module identifier (e.g. 'dashboard', 'sales', 'production', 'billinghub').
    */
-  
+
   prefetchTab(tab: string) {
     if (!this.isAuthenticated || this.renderedTabs[tab]) return;
     this.renderedTabs[tab] = true;
@@ -1722,7 +1722,7 @@ export class AppComponent implements OnInit, OnDestroy {
       }
       // Instant Switching (Flipkart/Amazon style): Always load via ApiService SWR cache (0ms)
       this.loadDataForTab(tab);
-      
+
       // Auto-collapse navigation sidebar on mobile/tablet screens after tab selection
       if (window.innerWidth <= 1024) {
         this.isSidebarOpen = false;
@@ -1730,7 +1730,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
       try {
         window.scrollTo({ top: 0, behavior: 'instant' });
-      } catch (e) {}
+      } catch (e) { }
       this.cdr.detectChanges();
     }
   }
@@ -1879,7 +1879,7 @@ export class AppComponent implements OnInit, OnDestroy {
   saveParty() {
     if (!this.validateForm('party')) return;
     this.partyForm.city = this.partyForm.partyAddress.split(',').pop()?.trim() || '';
-    
+
     if (this.editingPartyId) {
       this.apiService.updateParty(this.editingPartyId, this.partyForm).subscribe({
         next: (res) => {
@@ -2197,14 +2197,14 @@ export class AppComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         const requestedAmount = parseFloat(result.value);
-        
+
         Swal.fire({ title: 'Initializing Payment...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
         const targetSaleId = sale.id ? sale.id : (sale.saleId ? sale.saleId.toString() : '');
         this.apiService.createRazorpayOrder(targetSaleId, requestedAmount).subscribe({
           next: (orderRes: any) => {
             Swal.close();
-            
+
             try {
               const options = {
                 "key": orderRes.key_id,
@@ -3569,7 +3569,7 @@ export class AppComponent implements OnInit, OnDestroy {
       { key: 'gstin_number', label: 'Company GSTIN', value: '27AAACF2920A1ZX', category: 'Tax & GST', type: 'text', description: 'Goods and Services Tax Identification Number.' },
       { key: 'lut_number', label: 'LUT Number for Export', value: 'LUT/2026/001', category: 'Tax & GST', type: 'text', description: 'Letter of Undertaking for tax-free exports.' },
       { key: 'e_way_bill_threshold', label: 'E-Way Bill Threshold (₹)', value: '50000', category: 'Tax & GST', type: 'number', description: 'Mandatory E-Way bill threshold limit.' },
-      
+
       // Category 2: Billing & Invoice Configuration (12 settings)
       { key: 'invoice_prefix', label: 'Invoice Prefix', value: 'FA/2026/', category: 'Billing & Invoice', type: 'text', description: 'Custom prefix prepended to all tax invoices.' },
       { key: 'proforma_prefix', label: 'Proforma Prefix', value: 'FAP/2026/', category: 'Billing & Invoice', type: 'text', description: 'Custom prefix prepended to all proforma invoices.' },
@@ -3660,7 +3660,7 @@ export class AppComponent implements OnInit, OnDestroy {
   get filteredSettings(): any[] {
     const q = (this.settingsSearchQuery || '').trim().toLowerCase();
     if (!q) return this.settingsList;
-    return this.settingsList.filter(s => 
+    return this.settingsList.filter(s =>
       s.key.toLowerCase().includes(q) ||
       s.label.toLowerCase().includes(q) ||
       s.description.toLowerCase().includes(q) ||
@@ -3699,12 +3699,12 @@ export class AppComponent implements OnInit, OnDestroy {
     } else {
       this.isDarkMode = !this.isDarkMode;
     }
-    
+
     const darkSetting = this.settingsList.find(s => s.key === 'theme_dark_mode_enabled');
     if (darkSetting) {
       darkSetting.value = this.isDarkMode;
     }
-    
+
     const darkModeKey = environment.production && !(environment as any).uat ? 'erp_dark_mode_prod' : 'erp_dark_mode_uat';
     localStorage.setItem(darkModeKey, this.isDarkMode ? 'true' : 'false');
     this.applyTheme();
@@ -3791,7 +3791,7 @@ export class AppComponent implements OnInit, OnDestroy {
   onBillTypeChange() {
     this.selectedBillRecordId = '';
     this.selectedBillRecord = null;
-    
+
     const list = this.getBillSourceList();
     if (list && list.length > 0) {
       const firstItem = list[0];
@@ -3804,7 +3804,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   getBillSourceList(): any[] {
-    switch(this.activeBillType) {
+    switch (this.activeBillType) {
       case 'tax_invoice':
       case 'proforma':
         return this.salesList;
@@ -3849,7 +3849,7 @@ export class AppComponent implements OnInit, OnDestroy {
     let recipientName = 'Customer';
     let rawPhone = '';
 
-    switch(this.activeBillType) {
+    switch (this.activeBillType) {
       case 'tax_invoice':
       case 'proforma':
         amount = this.selectedBillRecord.totalAmount;
@@ -4327,11 +4327,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   exportFilteredData() {
     this.logAudit("Exported filtered data to CSV/Excel for tab: " + this.activeTab);
-    
+
     let dataToExport: any[] = [];
     let filename = this.activeTab + '_filtered_data.csv';
 
-    switch(this.activeTab) {
+    switch (this.activeTab) {
       case 'production': dataToExport = this.ppdList; break;
       case 'monthly-production': dataToExport = this.ppmList; break;
       case 'parties': dataToExport = this.parties; break;
@@ -4361,7 +4361,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Convert processed to CSV string
     const headers = Object.keys(processed[0]).filter(k => typeof processed[0][k] !== 'object');
     let csv = headers.join(',') + '\n';
-    
+
     processed.forEach(row => {
       csv += headers.map(h => {
         let val = row[h];
@@ -4449,7 +4449,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   async triggerRestore(filename: string) {
     const confirmed = await this.notificationService.showDeleteConfirm(
-      'Restore Database?', 
+      'Restore Database?',
       `Are you sure you want to restore the database from ${filename}? Current data will be overwritten!`
     );
     if (confirmed) {
@@ -4481,7 +4481,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   getTableColumns(tableKey: string): string[] {
-    switch(tableKey) {
+    switch (tableKey) {
       case 'ppd': return ['Date', 'Crate Type', 'Total Production', 'Successful', 'Rejected', 'Actions'];
       case 'ppm': return ['Month/Year', 'Crates Produced', 'Electricity Units', 'Electricity Bill', 'Units/Crate', 'Cost/Crate', 'Actions'];
       case 'parties': return ['ID', 'Name', 'GST', 'Email', 'Address', 'Contact', 'Status', 'Actions'];
@@ -4562,8 +4562,8 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!dateStr) return false;
     const inputDate = new Date(dateStr);
     const today = new Date();
-    today.setHours(0,0,0,0);
-    inputDate.setHours(0,0,0,0);
+    today.setHours(0, 0, 0, 0);
+    inputDate.setHours(0, 0, 0, 0);
     return inputDate > today;
   }
 

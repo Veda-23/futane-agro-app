@@ -233,7 +233,7 @@ export class SalesComponent implements OnInit, OnDestroy {
     private apiService: ApiService,
     private notificationService: NotificationService,
     public cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.searchSubject.pipe(
@@ -524,7 +524,7 @@ export class SalesComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.dispatchesList.unshift(res);
         this.rebuildDispatchMap();
-        this.notificationService.success('Material Outward Created', `Dispatched Order #${sale.saleId || sale.id} with vehicle ${dispatchPayload.vehicleNumber}.`);
+        this.notificationService.success('Material Outward Created', `Dispatched Order #ORD-${String(sale.saleId || sale.id || '').replace(/-/g, '').slice(0, 8).toUpperCase()} with vehicle ${dispatchPayload.vehicleNumber}.`);
         this.logAudit(`Created material outward for sale #${sale.saleId || sale.id}`);
         this.closeOutwardModal();
       },
@@ -736,8 +736,8 @@ export class SalesComponent implements OnInit, OnDestroy {
       remaining: sale.remaining || 0
     };
     this.isFormVisible = true;
-    this.notificationService.info('Editing Order', `Editing Order #${sale.saleId || sale.id} for "${sale.party?.partyName || 'Customer'}".`);
-    
+    this.notificationService.info('Editing Order', `Editing Order #ORD-${String(sale.saleId || sale.id || '').replace(/-/g, '').slice(0, 8).toUpperCase()} for "${sale.party?.partyName || 'Customer'}".`);
+
     // Smooth scroll to form
     setTimeout(() => {
       const formEl = document.querySelector('.sales-form-card');
@@ -807,7 +807,7 @@ export class SalesComponent implements OnInit, OnDestroy {
   saveDrawerSale() {
     if (!this.drawerSaleForm.id) return;
     const selectedParty = this.parties.find(p => String(p.id) === String(this.drawerSaleForm.partyId));
-    
+
     const payload: any = {
       date: this.drawerSaleForm.date,
       crateType: this.drawerSaleForm.crateType,
@@ -848,13 +848,14 @@ export class SalesComponent implements OnInit, OnDestroy {
 
     Swal.fire({
       title: 'Collect Payment',
-      text: `Order #${sale.saleId || sale.id} — Customer: ${sale.party?.partyName || 'Customer'}`,
+      showCloseButton: true,
+      text: `Order #ORD-${String(sale.saleId || sale.id || '').replace(/-/g, '').slice(0, 8).toUpperCase()} — Customer: ${sale.party?.partyName || 'Customer'}`,
       input: 'number',
       inputLabel: 'Amount to Pay (₹)',
       inputValue: dueAmount,
       showCancelButton: true,
       confirmButtonText: 'Proceed to Payment Gateway',
-      confirmButtonColor: '#10b981',
+      confirmButtonColor: '#065f46',
       cancelButtonColor: '#64748b',
       inputValidator: (value) => {
         if (!value) return 'You must enter an amount!';
@@ -905,7 +906,7 @@ export class SalesComponent implements OnInit, OnDestroy {
       showCancelButton: true,
       confirmButtonText: 'Confirm & Record Payment (₹' + amount.toLocaleString('en-IN') + ')',
       cancelButtonText: 'Cancel',
-      confirmButtonColor: '#10b981',
+      confirmButtonColor: '#065f46',
       cancelButtonColor: '#64748b'
     }).then((res) => {
       if (res.isConfirmed) {
@@ -957,7 +958,7 @@ export class SalesComponent implements OnInit, OnDestroy {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit', hour12: true
     });
-    
+
     Swal.fire({
       title: '',
       html: `

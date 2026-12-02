@@ -38,7 +38,7 @@
           title="Reload fresh data from database"
           aria-label="Refresh data">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isRefreshing"></i>
-          <span>Refresh</span>
+          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
         </button>
 
         <button 
@@ -186,11 +186,15 @@
     </div>
   </section>
 
-  <!-- 4. COLLAPSIBLE ADD / EDIT SALES ORDER FORM -->
-  <section 
-    *ngIf="isFormVisible && !isViewer()" 
-    class="sales-form-card animated-fade-in" 
-    aria-label="Sales entry form">
+  <!-- 4. MODAL ADD / EDIT SALES ORDER FORM -->
+  <div
+    *ngIf="isFormVisible && !isViewer()"
+    class="sales-modal-backdrop"
+    (click)="cancelEditSale()">
+    <section
+      class="sales-form-card sales-form-modal-dialog animated-fade-in"
+      aria-label="Sales entry form"
+      (click)="$event.stopPropagation()">
     <div class="form-card-header">
       <div class="form-header-title">
         <div class="form-icon-pill" [class.editing-pill]="editingSaleId">
@@ -294,7 +298,7 @@
           </label>
           <div class="input-with-icon">
             <i class="bi bi-123 input-prefix-icon"></i>
-            <input 
+            <input inputmode="numeric" 
               id="saleQuantity" 
               type="number" 
               class="form-control text-right-num font-mono" 
@@ -314,7 +318,7 @@
           </label>
           <div class="input-with-icon">
             <i class="bi bi-currency-rupee input-prefix-icon"></i>
-            <input 
+            <input inputmode="decimal" 
               id="saleRate" 
               type="number" 
               step="0.01" 
@@ -335,7 +339,7 @@
           </label>
           <div class="input-with-icon">
             <i class="bi bi-cash-stack input-prefix-icon"></i>
-            <input 
+            <input inputmode="decimal" 
               id="salePaid" 
               type="number" 
               step="0.01" 
@@ -371,7 +375,7 @@
             class="btn-form btn-secondary" 
             (click)="cancelEditSale()">
             <i class="bi bi-x-circle"></i>
-            <span>Cancel</span>
+            <span>{{ 'btn.cancel' | translate:currentLang }}</span>
           </button>
 
           <button 
@@ -383,7 +387,8 @@
         </div>
       </div>
     </form>
-  </section>
+    </section>
+  </div>
 
 
   <!-- 6. CONTEXTUAL TOOLBAR & SEARCH FILTERS (POSITIONED CLOSE TO TABLE) -->
@@ -392,7 +397,7 @@
       <!-- Search Input -->
       <div class="search-input-wrapper">
         <i class="bi bi-search search-icon"></i>
-        <input 
+        <input inputmode="decimal" 
           type="text" 
           class="search-input" 
           placeholder="Search order #, customer, crate, vehicle..." 
@@ -420,7 +425,7 @@
           title="Filter sales orders"
           aria-label="Filter orders">
           <i class="bi bi-funnel"></i>
-          <span>Filters</span>
+          <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span *ngIf="getActiveFilterCount() > 0" class="filter-count-badge">{{ getActiveFilterCount() }}</span>
         </button>
 
@@ -428,7 +433,7 @@
         <div class="filter-popover-panel" *ngIf="isFilterPopoverOpen" (click)="$event.stopPropagation()">
           <div class="filter-popover-header">
             <strong><i class="bi bi-sliders me-1"></i> Order Filters</strong>
-            <button type="button" class="btn-text-reset" (click)="resetFilters()">Reset All</button>
+            <button type="button" class="btn-text-reset" (click)="resetFilters()">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
           <div class="filter-popover-body">
             <!-- Filter: Party -->
@@ -532,13 +537,13 @@
           (click)="toggleColDropdown(); $event.stopPropagation()"
           title="Customize visible table columns">
           <i class="bi bi-columns-gap"></i>
-          <span>Columns ({{ visibleColumnsCount }})</span>
+          <span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnsCount }})</span>
         </button>
 
         <div *ngIf="showColDropdown" class="column-dropdown-menu" (click)="$event.stopPropagation()">
           <div class="col-dropdown-header">
             <span class="col-dropdown-title">Manage Columns</span>
-            <button type="button" class="btn-text-sm" (click)="resetColumns()">Reset All</button>
+            <button type="button" class="btn-text-sm" (click)="resetColumns()">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
           <div class="col-dropdown-list">
             <label *ngFor="let col of columnsConfig" class="col-checkbox-item">
@@ -730,7 +735,7 @@
             <!-- Actions -->
             <th *ngIf="isColVisible('actions')" class="th-actions no-sort">
               <div class="th-content" style="justify-content: center;">
-                <span>Actions</span>
+                <span>{{ 'col.actions' | translate:currentLang }}</span>
               </div>
             </th>
           </tr>
@@ -915,7 +920,7 @@
         <tfoot class="table-summary-tfoot" *ngIf="getFilteredList().length > 0">
           <tr>
             <td class="col-checkbox"></td>
-            <td *ngIf="isColVisible('date')" class="cell-date tfoot-label"><strong>TOTALS</strong></td>
+            <td *ngIf="isColVisible('date')" class="cell-date tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
             <td *ngIf="isColVisible('orderRef')" class="cell-order-ref"></td>
             <td *ngIf="isColVisible('party')" class="cell-party">
               <strong>{{ getFilteredList().length }} Orders</strong>
@@ -1195,7 +1200,7 @@
         <div class="drawer-field-row">
           <div class="drawer-field">
             <label for="drwQty">Quantity</label>
-            <input 
+            <input inputmode="numeric" 
               id="drwQty" 
               type="number" 
               class="drawer-input" 
@@ -1204,7 +1209,7 @@
           </div>
           <div class="drawer-field">
             <label for="drwRate">Rate (₹)</label>
-            <input 
+            <input inputmode="decimal" 
               id="drwRate" 
               type="number" 
               step="0.01" 
@@ -1216,7 +1221,7 @@
 
         <div class="drawer-field">
           <label for="drwPaid">Paid Amount (₹)</label>
-          <input 
+          <input inputmode="decimal" 
             id="drwPaid" 
             type="number" 
             step="0.01" 
@@ -1352,7 +1357,7 @@
 
           <div class="form-group-item">
             <label class="form-item-label">GST E-Way Bill Number</label>
-            <input type="text" [(ngModel)]="outwardForm.ewayBillNo" name="outwardEwb" class="form-control-standard font-mono" placeholder="e.g. EWB-9821-4455-8899">
+            <input inputmode="decimal" type="text" [(ngModel)]="outwardForm.ewayBillNo" name="outwardEwb" class="form-control-standard font-mono" placeholder="e.g. EWB-9821-4455-8899">
           </div>
         </div>
 
@@ -1422,18 +1427,15 @@
             <i class="bi bi-cart-check-fill"></i>
           </div>
           <div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
               <h3 class="dossier-heading">Commercial Sales Contract &amp; Order Dossier</h3>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono fw-semibold px-2">#ORDER-{{ selectedSaleForDossier.saleId || selectedSaleForDossier.id }}</span>
+              <span class="badge-code-pill font-mono">#ORD-{{ selectedSaleForDossier.saleId || (selectedSaleForDossier.id && selectedSaleForDossier.id.length > 8 ? selectedSaleForDossier.id.substring(0, 8).toUpperCase() : selectedSaleForDossier.id) }}</span>
             </div>
-            <span class="dossier-subheading">Contract Order #{{ selectedSaleForDossier.saleId || selectedSaleForDossier.id }} &bull; Enterprise Certified CGST Compliant</span>
+            <span class="dossier-subheading">Contract Order #{{ selectedSaleForDossier.saleId || (selectedSaleForDossier.id && selectedSaleForDossier.id.length > 8 ? selectedSaleForDossier.id.substring(0, 8).toUpperCase() : selectedSaleForDossier.id) }} &bull; Enterprise Certified CGST Compliant</span>
           </div>
         </div>
         <div class="dossier-top-actions">
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 fw-semibold" (click)="printSalesDossier()">
-            <i class="bi bi-printer"></i> Print Order Dossier
-          </button>
-          <button type="button" class="btn-close-modal ms-2" (click)="closeSalesDossier()" title="Close Dossier" aria-label="Close">
+          <button type="button" class="btn-close-modal" (click)="closeSalesDossier()" title="Close Dossier" aria-label="Close">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
@@ -1441,8 +1443,8 @@
 
       <!-- Printable Sales Sheet -->
       <div class="sales-printable-sheet">
-        <!-- Letterhead -->
-        <div class="letterhead-header">
+        <!-- Letterhead (Print Only) -->
+        <div class="print-official-letterhead">
           <div class="letterhead-brand">
             <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="48" style="height: 48px !important; width: auto !important; max-height: 48px !important; max-width: 160px !important; object-fit: contain !important; display: block !important;" (error)="$any($event.target).style.display='none'">
             <div>
@@ -1454,11 +1456,11 @@
           <div class="letterhead-badge">
             <span class="challan-badge-title">COMMERCIAL SALES CONTRACT</span>
             <span class="challan-badge-rule">Section 31 - CGST Compliance</span>
-            <span class="challan-doc-no font-mono">ORDER #{{ selectedSaleForDossier.saleId || selectedSaleForDossier.id }}</span>
+            <span class="challan-doc-no font-mono">ORDER #{{ selectedSaleForDossier.saleId || (selectedSaleForDossier.id && selectedSaleForDossier.id.length > 8 ? selectedSaleForDossier.id.substring(0, 8).toUpperCase() : selectedSaleForDossier.id) }}</span>
           </div>
         </div>
 
-        <div class="dossier-divider"></div>
+        <div class="dossier-divider print-only-divider"></div>
 
         <!-- Telemetry Metadata Grid -->
         <div class="dossier-meta-grid">
@@ -1468,7 +1470,7 @@
           </div>
           <div class="meta-card">
             <span class="meta-label">ORDER REFERENCE</span>
-            <span class="meta-value font-mono text-primary fw-bold">#{{ selectedSaleForDossier.saleId || selectedSaleForDossier.id }}</span>
+            <span class="meta-value font-mono text-primary fw-bold">#ORD-{{ selectedSaleForDossier.saleId || (selectedSaleForDossier.id && selectedSaleForDossier.id.length > 8 ? selectedSaleForDossier.id.substring(0, 8).toUpperCase() : selectedSaleForDossier.id) }}</span>
           </div>
           <div class="meta-card">
             <span class="meta-label">SETTLEMENT STATUS</span>
@@ -1571,8 +1573,15 @@
 
         <div class="challan-footer-note">
           <span>This commercial sales contract record is generated by Futane Agro ERP and forms a legally binding sales agreement.</span>
-          <span class="font-mono">CONTRACT-REF-{{ selectedSaleForDossier.saleId || selectedSaleForDossier.id }}</span>
+          <span class="font-mono">CONTRACT-REF-{{ selectedSaleForDossier.saleId || (selectedSaleForDossier.id && selectedSaleForDossier.id.length > 8 ? selectedSaleForDossier.id.substring(0, 8).toUpperCase() : selectedSaleForDossier.id) }}</span>
         </div>
+      </div>
+
+      <!-- Dossier Footer -->
+      <div class="dossier-footer-bar no-print">
+        <button type="button" class="btn btn-primary ms-auto" (click)="printSalesDossier()">
+          <i class="bi bi-printer-fill me-2"></i> Print Order Dossier
+        </button>
       </div>
     </div>
   </div>

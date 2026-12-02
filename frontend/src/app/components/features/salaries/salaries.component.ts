@@ -97,6 +97,10 @@ export class SalariesComponent implements OnInit {
   sortField = 'paidDate';
   sortAsc = false;
   tableFilteredCounts: { [key: string]: number } = {};
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil((this.tableFilteredCounts['salaries'] || 0) / (Number(this.pageSize) || 10)));
+  }
   showColDropdown: { [key: string]: boolean } = {};
   columnsVisibility: { [table: string]: { [col: string]: boolean } } = {};
 

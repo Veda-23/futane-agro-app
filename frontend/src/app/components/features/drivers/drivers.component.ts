@@ -83,6 +83,10 @@ export class DriversComponent implements OnInit, OnChanges, OnDestroy {
   sortField = 'id';
   sortAsc = false;
   tableFilteredCounts: { [key: string]: number } = {};
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil((this.tableFilteredCounts['drivers'] || 0) / (Number(this.pageSize) || 10)));
+  }
   showColDropdown: { [key: string]: boolean } = {};
   columnsVisibility: { [table: string]: { [col: string]: boolean } } = {
     drivers: {

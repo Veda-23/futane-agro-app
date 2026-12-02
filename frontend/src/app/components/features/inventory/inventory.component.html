@@ -5,7 +5,7 @@
     <i class="bi bi-house me-1"></i>
     <span>Futane Agro ERP</span>
     <span class="sep">/</span>
-    <span>Warehouse &amp; Logistics</span>
+    <span>{{ 'inventory.title' | translate:currentLang }}</span>
     <span class="sep">/</span>
     <span class="active">Finished Goods Crates Warehouse Stock</span>
   </div>
@@ -31,7 +31,7 @@
         <!-- Refresh Button -->
         <button type="button" class="btn-header-action btn-header-secondary" (click)="loadData(true)" [disabled]="isLoading" title="Refresh inventory records from server">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
+          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
         </button>
 
         <!-- CSV Export Button -->
@@ -190,7 +190,7 @@
         <!-- Search Box -->
         <div class="toolbar-search-box inv-search-box">
           <i class="bi bi-search inv-search-icon"></i>
-          <input appAutoSelect 
+          <input inputmode="decimal" appAutoSelect 
                  type="text" 
                  class="inv-search-input" 
                  [(ngModel)]="searchQuery"
@@ -209,7 +209,7 @@
                   (click)="toggleFilterPopover($event)" 
                   title="Open advanced inventory filters">
             <i class="bi bi-funnel"></i>
-            <span>Filters</span>
+            <span>{{ 'btn.filters' | translate:currentLang }}</span>
             <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
           </button>
 
@@ -217,7 +217,7 @@
           <div class="filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
             <div class="popover-title-row">
               <strong><i class="bi bi-sliders me-1 text-primary"></i> Refine Crate Inventory</strong>
-              <button type="button" class="btn-text" (click)="resetFilters(); setSubtab('all')">Reset All</button>
+              <button type="button" class="btn-text" (click)="resetFilters(); setSubtab('all')">{{ 'btn.reset_all' | translate:currentLang }}</button>
             </div>
 
             <div class="popover-content-body">
@@ -273,8 +273,8 @@
             </div>
 
             <div class="popover-footer-row">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">Close</button>
-              <button type="button" class="btn btn-primary btn-sm" (click)="applyFilters()">Apply Filters</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="applyFilters()">{{ 'btn.apply_filters' | translate:currentLang }}</button>
             </div>
           </div>
         </div>
@@ -309,7 +309,7 @@
         <div class="col-manager-dropdown-wrapper" (click)="$event.stopPropagation()">
           <button type="button" class="btn btn-secondary btn-action-compact" (click)="toggleColDropdown()" title="Manage visible table columns">
             <i class="bi bi-layout-three-columns me-1"></i>
-            <span>Columns ({{ visibleColumnCount }})</span>
+            <span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnCount }})</span>
           </button>
           <div class="col-manager-popover shadow-lg animate-fade-in" *ngIf="showColDropdown">
             <div class="popover-header">
@@ -453,7 +453,7 @@
             </th>
 
             <th *ngIf="isColumnVisible('Actions')" class="col-actions text-center">
-              <span>Actions</span>
+              <span>{{ 'col.actions' | translate:currentLang }}</span>
             </th>
           </tr>
         </thead>
@@ -594,7 +594,7 @@
         <!-- Table Summary Totals Footer -->
         <tfoot class="table-summary-tfoot" *ngIf="filteredList.length > 0">
           <tr class="summary-row">
-            <td *ngIf="isColumnVisible('ID')" class="tfoot-label"><strong>TOTALS</strong></td>
+            <td *ngIf="isColumnVisible('ID')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
             <td *ngIf="isColumnVisible('Crate Type')">
               <strong>{{ filteredList.length }} SKUs</strong>
             </td>
@@ -687,7 +687,7 @@
               <!-- Crate Type Name -->
               <div class="form-group">
                 <label class="form-label">Crate Type / Name <span class="text-danger">*</span></label>
-                <input appAutoSelect 
+                <input inputmode="decimal" appAutoSelect 
                        type="text" 
                        class="form-control" 
                        [(ngModel)]="formData.crateType" 
@@ -723,7 +723,7 @@
               <!-- Unit Valuation Rate -->
               <div class="form-group">
                 <label class="form-label">Unit Rate (₹ per Crate)</label>
-                <input appAutoSelect 
+                <input inputmode="decimal" appAutoSelect 
                        type="number" 
                        class="form-control" 
                        [(ngModel)]="formData.unitPrice" 
@@ -744,7 +744,7 @@
               <!-- Opening Stock -->
               <div class="form-group">
                 <label class="form-label">Opening Stock</label>
-                <input appAutoSelect 
+                <input inputmode="decimal" appAutoSelect 
                        type="number" 
                        class="form-control" 
                        [(ngModel)]="formData.openingStock" 
@@ -757,7 +757,7 @@
               <!-- Produced Stock (+) -->
               <div class="form-group">
                 <label class="form-label">Total Produced (+)</label>
-                <input appAutoSelect 
+                <input inputmode="decimal" appAutoSelect 
                        type="number" 
                        class="form-control text-success font-semibold" 
                        [(ngModel)]="formData.producedStock" 
@@ -770,7 +770,7 @@
               <!-- Sold Stock (-) -->
               <div class="form-group">
                 <label class="form-label">Total Dispatched (&minus;)</label>
-                <input appAutoSelect 
+                <input inputmode="decimal" appAutoSelect 
                        type="number" 
                        class="form-control text-warning font-semibold" 
                        [(ngModel)]="formData.soldStock" 
@@ -800,7 +800,7 @@
 
       <!-- Drawer Footer -->
       <div class="drawer-footer" style="justify-content: flex-end;">
-        <button type="button" class="btn btn-secondary me-2" (click)="closeForm()">Cancel</button>
+        <button type="button" class="btn btn-secondary me-2" (click)="closeForm()">{{ 'btn.cancel' | translate:currentLang }}</button>
         <button type="button" class="btn btn-primary btn-action-primary" (click)="saveStockEntry()" [disabled]="isSaving">
           <i class="bi me-1" [ngClass]="isSaving ? 'bi-hourglass-split spin-anim' : 'bi-check2-circle'"></i>
           <span>{{ isSaving ? 'Saving...' : (isEditing ? 'Update Crate Stock' : 'Create Crate Entry') }}</span>
@@ -882,7 +882,7 @@
             <label class="form-label">
               {{ adjustMode === 'reconcile' ? 'New Verified Physical Count' : 'Quantity to ' + (adjustMode === 'add' ? 'Add' : 'Deduct') }}
             </label>
-            <input appAutoSelect 
+            <input inputmode="numeric" appAutoSelect 
                    type="number" 
                    class="form-control" 
                    [(ngModel)]="adjustQuantity" 
@@ -957,7 +957,7 @@
                 class="btn btn-secondary btn-action-secondary" 
                 (click)="closeAdjustmentModal()">
           <i class="bi bi-x-lg me-1"></i>
-          <span>Cancel</span>
+          <span>{{ 'btn.cancel' | translate:currentLang }}</span>
         </button>
         <button type="button" 
                 class="btn btn-primary btn-action-primary" 

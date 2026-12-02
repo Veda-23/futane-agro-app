@@ -55,6 +55,9 @@ public class SecurityConfig {
     @Autowired
     private JwtRequestFilter jwtRequestFilter;
 
+    @org.springframework.beans.factory.annotation.Value("${app.cors.allowed-origins:http://localhost:4300,http://127.0.0.1:4300}")
+    private String corsAllowedOrigins;
+
     /**
      * Standard BCrypt password hashing bean with default cryptographic work factor.
      */
@@ -95,8 +98,8 @@ public class SecurityConfig {
             .antMatchers("/actuator/health", "/actuator/prometheus").permitAll()
             .antMatchers("/actuator/**").hasRole("SUPER_ADMIN")
 
-            // Administrative Endpoints — Public branding & features; read company & custom fields; rest strictly SUPER_ADMIN
-            .antMatchers("/api/admin/branding", "/api/admin/features").permitAll()
+            // Administrative Endpoints — Public GET branding & features; read company & custom fields; rest strictly SUPER_ADMIN
+            .antMatchers(HttpMethod.GET, "/api/admin/branding", "/api/admin/features").permitAll()
             .antMatchers(HttpMethod.GET, "/api/admin/billing/companies", "/api/admin/custom-fields/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT", "OPERATOR", "VIEWER")
             .antMatchers("/api/admin/**").hasRole("SUPER_ADMIN")
             // Self-service user actions (logout, change password) open to all authenticated roles
@@ -174,26 +177,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList(
-            "http://localhost:4200",
-            "http://localhost:4201",
-            "http://127.0.0.1:4200",
-            "http://127.0.0.1:4201",
-            "http://localhost:4300",
-            "http://localhost:4301",
-            "http://127.0.0.1:4300",
-            "http://127.0.0.1:4301",
-            "http://localhost:8081",
-            "http://127.0.0.1:8081",
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            "http://localhost",
-            "http://127.0.0.1",
-            "https://80-225-192-171.sslip.io",
-            "https://uat.80-225-192-171.sslip.io",
-            "https://erp.futaneagro.com",
-            "https://uat.futaneagro.com"
-        ));
+        java.util.List<String> origins = Arrays.stream(corsAllowedOrigins.split(","))
+            .map(String::trim)
+            .filter(s -> !s.isEmpty())
+            .collect(java.util.stream.Collectors.toList());
+        configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList(
             "Authorization", "Cache-Control", "Content-Type", "X-Razorpay-Signature",

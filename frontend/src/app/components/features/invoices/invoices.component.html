@@ -43,7 +43,7 @@
           title="Reload fresh invoices from database"
           aria-label="Refresh invoices">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
+          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
         </button>
 
         <!-- Consolidated Export Dropdown -->
@@ -234,7 +234,7 @@
         <!-- Search Box -->
         <div class="inv-search-box">
           <i class="bi bi-search inv-search-icon"></i>
-          <input type="text" 
+          <input inputmode="decimal" type="text" 
                  appAutoSelect 
                  [ngModel]="filterSearchQuery" 
                  name="invSearch"
@@ -254,7 +254,7 @@
                   (click)="toggleFilterPopover($event)" 
                   title="Open advanced invoice filters">
             <i class="bi bi-funnel"></i>
-            <span>Filters</span>
+            <span>{{ 'btn.filters' | translate:currentLang }}</span>
             <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
           </button>
 
@@ -262,7 +262,7 @@
           <div class="filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
             <div class="popover-title-row">
               <strong><i class="bi bi-sliders me-1 text-primary"></i> Refine Invoice Ledger</strong>
-              <button type="button" class="btn-text" (click)="clearFilters()">Reset All</button>
+              <button type="button" class="btn-text" (click)="clearFilters()">{{ 'btn.reset_all' | translate:currentLang }}</button>
             </div>
 
             <div class="popover-content-body">
@@ -309,16 +309,16 @@
               <div class="filter-field-group">
                 <label>Bill Amount Range (₹)</label>
                 <div class="d-flex align-items-center gap-2">
-                  <input type="number" appAutoSelect [(ngModel)]="filterMinAmount" name="invMin" placeholder="Min ₹" min="0" (input)="currentPage=1; updateFilteredInvoices()" class="form-control form-control-sm">
+                  <input inputmode="decimal" type="number" appAutoSelect [(ngModel)]="filterMinAmount" name="invMin" placeholder="Min ₹" min="0" (input)="currentPage=1; updateFilteredInvoices()" class="form-control form-control-sm">
                   <span class="text-muted">–</span>
-                  <input type="number" appAutoSelect [(ngModel)]="filterMaxAmount" name="invMax" placeholder="Max ₹" min="0" (input)="currentPage=1; updateFilteredInvoices()" class="form-control form-control-sm">
+                  <input inputmode="decimal" type="number" appAutoSelect [(ngModel)]="filterMaxAmount" name="invMax" placeholder="Max ₹" min="0" (input)="currentPage=1; updateFilteredInvoices()" class="form-control form-control-sm">
                 </div>
               </div>
             </div>
 
             <div class="popover-footer-row">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">Close</button>
-              <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false">Apply Filters</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false">{{ 'btn.apply_filters' | translate:currentLang }}</button>
             </div>
           </div>
         </div>
@@ -353,7 +353,7 @@
         <div class="column-visibility-dropdown" (click)="$event.stopPropagation()">
           <button type="button" class="btn btn-secondary btn-action-compact" (click)="toggleColDropdown('invoices')" title="Manage visible table columns">
             <i class="bi bi-layout-three-columns me-1"></i>
-            <span>Columns ({{ getTableColumns('invoices').length }})</span>
+            <span>{{ 'btn.columns' | translate:currentLang }} ({{ getTableColumns('invoices').length }})</span>
           </button>
           <div class="dropdown-menu column-menu shadow-lg animate-fade-in" *ngIf="showColDropdown['invoices']">
             <div class="column-menu-header">Table Columns</div>
@@ -431,8 +431,8 @@
               <th *ngIf="isColumnVisible('invoices','Total Bill')" (click)="setSort('sale.totalAmount')" class="sortable-th th-total text-center">
                 TOTAL BILL (₹) <span *ngIf="sortField==='sale.totalAmount'"><i class="bi" [ngClass]="sortAsc ? 'bi-arrow-up' : 'bi-arrow-down'"></i></span>
               </th>
-              <th *ngIf="isColumnVisible('invoices','Status')" class="th-status text-center">STATUS</th>
-              <th *ngIf="isColumnVisible('invoices','Actions')" class="th-actions text-center">ACTIONS</th>
+              <th *ngIf="isColumnVisible('invoices','Status')" class="th-status text-center">{{ 'col.status' | translate:currentLang }}</th>
+              <th *ngIf="isColumnVisible('invoices','Actions')" class="th-actions text-center">{{ 'col.actions' | translate:currentLang }}</th>
             </tr>
           </thead>
           <tbody>
@@ -517,7 +517,7 @@
           <!-- Table Summary Totals Footer -->
           <tfoot class="table-summary-tfoot" *ngIf="pagedInvoices.length > 0">
             <tr class="summary-row">
-              <td *ngIf="isColumnVisible('invoices','ID')" class="th-id tfoot-label text-center"><strong>TOTALS</strong></td>
+              <td *ngIf="isColumnVisible('invoices','ID')" class="th-id tfoot-label text-center"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
               <td *ngIf="isColumnVisible('invoices','Invoice No')" class="th-invoice text-center font-mono">
                 <span class="tfoot-meta-count">{{ totalFilteredCount }} Records</span>
               </td>
@@ -821,7 +821,7 @@
 
           <div class="drawer-form-group" *ngIf="selectedPartyDetails">
             <label class="form-label">Party GSTIN</label>
-            <input type="text" [value]="selectedPartyDetails.gstNumber || 'Unregistered'" readonly class="form-control drawer-control bg-readonly font-mono">
+            <input inputmode="decimal" type="text" [value]="selectedPartyDetails.gstNumber || 'Unregistered'" readonly class="form-control drawer-control bg-readonly font-mono">
           </div>
         </div>
 
@@ -861,17 +861,17 @@
 
           <div class="drawer-form-group">
             <label for="invQty" class="form-label">Quantity (Units) <span class="text-danger">*</span></label>
-            <input id="invQty" type="number" [(ngModel)]="newInvoice.quantity" name="quantity" min="1" class="form-control drawer-control font-mono" required>
+            <input inputmode="numeric" id="invQty" type="number" [(ngModel)]="newInvoice.quantity" name="quantity" min="1" class="form-control drawer-control font-mono" required>
           </div>
 
           <div class="drawer-form-group">
             <label for="invRate" class="form-label">Rate per Unit (₹) <span class="text-danger">*</span></label>
-            <input id="invRate" type="number" [(ngModel)]="newInvoice.rate" name="rate" min="0.01" step="0.01" class="form-control drawer-control font-mono" required>
+            <input inputmode="decimal" id="invRate" type="number" [(ngModel)]="newInvoice.rate" name="rate" min="0.01" step="0.01" class="form-control drawer-control font-mono" required>
           </div>
 
           <div class="drawer-form-group">
             <label for="invPaid" class="form-label">Upfront Payment Received (₹)</label>
-            <input id="invPaid" type="number" [(ngModel)]="newInvoice.paid" name="paid" min="0" step="0.01" class="form-control drawer-control font-mono">
+            <input inputmode="decimal" id="invPaid" type="number" [(ngModel)]="newInvoice.paid" name="paid" min="0" step="0.01" class="form-control drawer-control font-mono">
           </div>
         </div>
       </div>

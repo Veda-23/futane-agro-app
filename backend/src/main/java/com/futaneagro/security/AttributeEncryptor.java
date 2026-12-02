@@ -58,18 +58,24 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
     private final List<SecretKey> fallbackKeys = new ArrayList<>();
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public AttributeEncryptor(@Value("${app.encryption.key:FutaneAgroERPPRODEncryptionKeySe}") String secretKey) {
+    public AttributeEncryptor(
+            @Value("${app.encryption.key:}") String secretKey,
+            @Value("${app.encryption.fallback-keys:}") String fallbackKeysCsv) {
+        if (secretKey == null || secretKey.isBlank()) {
+            throw new IllegalStateException(
+                "SECURITY ERROR: app.encryption.key (APP_ENCRYPTION_KEY) must be configured via environment variable.");
+        }
         this.key = deriveKey(secretKey);
 
-        // Add known historical keys as fallback for seamless migration
-        String[] historicalKeys = {
-            "FutaneAgroERPPRODEncryptionKeySe",
-            "FutaneAgroERPUATEncryptionKeySec"
-        };
-        for (String hk : historicalKeys) {
-            SecretKey candidate = deriveKey(hk);
-            if (!Arrays.equals(candidate.getEncoded(), this.key.getEncoded())) {
-                fallbackKeys.add(candidate);
+        if (fallbackKeysCsv != null && !fallbackKeysCsv.isBlank()) {
+            for (String hk : fallbackKeysCsv.split(",")) {
+                String trimmed = hk.trim();
+                if (!trimmed.isEmpty()) {
+                    SecretKey candidate = deriveKey(trimmed);
+                    if (!Arrays.equals(candidate.getEncoded(), this.key.getEncoded())) {
+                        fallbackKeys.add(candidate);
+                    }
+                }
             }
         }
     }

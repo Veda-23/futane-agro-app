@@ -46,7 +46,7 @@ const DB_HOST = process.env.DB_HOST || 'localhost';
 const DB_PORT = process.env.DB_PORT || '5432';
 const DB_NAME = process.env.DB_NAME || 'futane_erp_uat';
 const DB_USER = process.env.DB_USERNAME || 'futane_app_user';
-const DB_PASS = process.env.DB_PASSWORD || 'FutaneAgro#Secure2026!App';
+const DB_PASS = process.env.DB_PASSWORD || '';
 
 if (!fs.existsSync(sqlFilePath)) {
   console.error(`❌ SQL file not found at: ${sqlFilePath}`);

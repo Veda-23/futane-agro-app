@@ -31,7 +31,7 @@
         <button type="button" class="btn-header-action btn-secondary" (click)="loadData(true)" [disabled]="isLoading"
           title="Reload fresh bank ledger from database" aria-label="Refresh data">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
+          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
         </button>
 
         <!-- CSV Export -->
@@ -60,7 +60,7 @@
         <button *ngIf="!isViewer()" type="button" class="btn-header-action btn-primary" (click)="openDrawer()"
           title="Record new treasury bank transaction" aria-label="Add Transaction">
           <i class="bi bi-plus-lg"></i>
-          <span>+ Add Transaction</span>
+          <span>Add Transaction</span>
         </button>
       </div>
     </div>
@@ -211,7 +211,7 @@
         <button type="button" class="filter-trigger-btn" [class.active-filters]="activeFilterCount > 0"
           (click)="showFilterPopover = !showFilterPopover" title="Filter bank transactions">
           <i class="bi bi-funnel"></i>
-          <span>Filters</span>
+          <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
         </button>
 
@@ -219,7 +219,7 @@
           <div class="popover-title-row">
             <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Treasury Ledger</span>
             <button type="button" class="btn-text"
-              (click)="resetFilters(); activeSubtab = 'ALL'; showFilterPopover = false">Reset All</button>
+              (click)="resetFilters(); activeSubtab = 'ALL'; showFilterPopover = false">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
 
           <div class="popover-content-body">
@@ -248,7 +248,7 @@
           </div>
 
           <div class="popover-footer-row">
-            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">Close</button>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
             <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">Apply
               Filters</button>
           </div>
@@ -286,7 +286,7 @@
         <button type="button" class="btn-header-action btn-secondary btn-cols" (click)="toggleColDropdown('bank')"
           title="Show / hide table columns">
           <i class="bi bi-layout-three-columns"></i>
-          <span>Columns ({{ visibleColumnsCount }})</span>
+          <span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnsCount }})</span>
         </button>
         <div class="columns-menu shadow-md" *ngIf="showColDropdown['bank']" (click)="$event.stopPropagation()">
           <div class="columns-menu-header">Visible Columns</div>
@@ -340,7 +340,7 @@
             </div>
           </th>
           <th *ngIf="isColumnVisible('bank', 'Actions')" class="th-actions text-center">
-            <div class="th-content justify-content-center">Actions</div>
+            <div class="th-content justify-content-center">{{ 'col.actions' | translate:currentLang }}</div>
           </th>
         </tr>
       </thead>
@@ -388,7 +388,7 @@
       </tbody>
       <tfoot class="table-summary-tfoot" *ngIf="filteredList.length > 0">
         <tr>
-          <td *ngIf="isColumnVisible('bank', 'Date')" class="tfoot-label"><strong>TOTALS</strong></td>
+          <td *ngIf="isColumnVisible('bank', 'Date')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
           <td *ngIf="isColumnVisible('bank', 'Type')"><strong>{{ filteredList.length }} transactions</strong></td>
           <td *ngIf="isColumnVisible('bank', 'Amount')" class="text-center font-mono">
             <strong class="text-primary">₹{{ filteredTotalAmount | number:'1.2-2' }}</strong>
@@ -442,90 +442,91 @@
 <!-- ==========================================
      SIDE DRAWER FOR BANK TRANSACTION FORM
 =========================================== -->
-<div class="drawer-backdrop" *ngIf="isDrawerOpen && !isViewer()" (click)="cancelEdit()"></div>
-<div class="enterprise-drawer" *ngIf="isDrawerOpen && !isViewer()" [class.drawer-open]="isDrawerOpen && !isViewer()">
-  <div class="drawer-header-strip">
-    <div class="drawer-title-group">
-      <div class="drawer-icon-box">
-        <i class="bi" [ngClass]="editingId ? 'bi-pencil-square' : 'bi-bank2'"></i>
-      </div>
-      <div>
-        <div class="drawer-heading-row">
-          <h3 class="drawer-heading">{{ editingId ? 'Edit Bank Entry' : 'Record Treasury Bank Transaction' }}</h3>
-          <span *ngIf="editingId" class="drawer-id-pill font-mono" [title]="editingId">#{{ formatTxnId(editingId)
-            }}</span>
+<div class="drawer-backdrop" *ngIf="isDrawerOpen && !isViewer()" (click)="cancelEdit()">
+  <div class="enterprise-drawer drawer-open" (click)="$event.stopPropagation()">
+    <div class="drawer-header-strip">
+      <div class="drawer-title-group">
+        <div class="drawer-icon-box">
+          <i class="bi" [ngClass]="editingId ? 'bi-pencil-square' : 'bi-bank2'"></i>
         </div>
-        <p class="drawer-subheading">{{ editingId ? 'Modify recorded bank ledger transaction details' : 'Log official
-          bank credits, debits, contra or reconciliations' }}</p>
+        <div>
+          <div class="drawer-heading-row">
+            <h3 class="drawer-heading">{{ editingId ? 'Edit Bank Entry' : 'Record Treasury Bank Transaction' }}</h3>
+            <span *ngIf="editingId" class="drawer-id-pill font-mono" [title]="editingId">#{{ formatTxnId(editingId)
+              }}</span>
+          </div>
+          <p class="drawer-subheading">{{ editingId ? 'Modify recorded bank ledger transaction details' : 'Log official
+            bank credits, debits, contra or reconciliations' }}</p>
+        </div>
       </div>
+      <button type="button" class="btn-drawer-close" (click)="cancelEdit()" title="Close Drawer (Esc)">
+        <i class="bi bi-x-lg"></i>
+      </button>
     </div>
-    <button type="button" class="btn-drawer-close" (click)="cancelEdit()" title="Close Drawer (Esc)">
-      <i class="bi bi-x-lg"></i>
-    </button>
-  </div>
 
-  <div class="drawer-scroll-body">
-    <form (submit)="saveBankTransaction()" class="drawer-form-layout">
+    <div class="drawer-scroll-body">
+      <form (submit)="saveBankTransaction()" class="drawer-form-layout">
 
-      <!-- Date -->
-      <div class="form-field-group">
-        <label class="field-label required">{{ 'bank.date' | translate:currentLang }}</label>
-        <div class="field-input-wrap">
-          <i class="bi bi-calendar3 field-icon"></i>
-          <input type="date" [(ngModel)]="bankTxnForm.transactionDate" name="txnDate" class="field-input" required>
+        <!-- Date -->
+        <div class="form-field-group">
+          <label class="field-label required">{{ 'bank.date' | translate:currentLang }}</label>
+          <div class="field-input-wrap">
+            <i class="bi bi-calendar3 field-icon"></i>
+            <input type="date" [(ngModel)]="bankTxnForm.transactionDate" name="txnDate" class="field-input" required>
+          </div>
         </div>
-      </div>
 
-      <!-- Transaction Type -->
-      <div class="form-field-group">
-        <label class="field-label required">{{ 'bank.type' | translate:currentLang }}</label>
-        <div class="field-input-wrap">
-          <i class="bi bi-arrow-left-right field-icon"></i>
-          <select [(ngModel)]="bankTxnForm.transactionType" name="txnType" class="field-input field-select" required>
-            <option value="Credit">Credit (Deposit / Money Inflow)</option>
-            <option value="Debit">Debit (Withdrawal / Money Outflow)</option>
-          </select>
+        <!-- Transaction Type -->
+        <div class="form-field-group">
+          <label class="field-label required">{{ 'bank.type' | translate:currentLang }}</label>
+          <div class="field-input-wrap">
+            <i class="bi bi-arrow-left-right field-icon"></i>
+            <select [(ngModel)]="bankTxnForm.transactionType" name="txnType" class="field-input field-select" required>
+              <option value="Credit">Credit (Deposit / Money Inflow)</option>
+              <option value="Debit">Debit (Withdrawal / Money Outflow)</option>
+            </select>
+          </div>
         </div>
-      </div>
 
-      <!-- Amount -->
-      <div class="form-field-group">
-        <label class="field-label required">{{ 'bank.amount' | translate:currentLang }}</label>
-        <div class="field-input-wrap">
-          <span class="currency-symbol">₹</span>
-          <input type="number" step="0.01" min="0.01" [(ngModel)]="bankTxnForm.amount" name="txnAmt"
-            class="field-input font-mono font-bold" placeholder="0.00" required>
+        <!-- Amount -->
+        <div class="form-field-group">
+          <label class="field-label required">{{ 'bank.amount' | translate:currentLang }}</label>
+          <div class="field-input-wrap">
+            <span class="currency-symbol">₹</span>
+            <input inputmode="decimal" type="number" step="0.01" min="0.01" [(ngModel)]="bankTxnForm.amount" name="txnAmt"
+              class="field-input font-mono font-bold" placeholder="0.00" required>
+          </div>
         </div>
-      </div>
 
-      <!-- Description -->
-      <div class="form-field-group">
-        <label class="field-label required">{{ 'bank.desc' | translate:currentLang }}</label>
-        <textarea [(ngModel)]="bankTxnForm.description" name="txnDesc" class="field-textarea" rows="3"
-          placeholder="e.g. RTGS Customer Receipt from Shree Sai Tr. / Machinery loan EMI" required></textarea>
-      </div>
-
-      <!-- Reference No -->
-      <div class="form-field-group">
-        <label class="field-label">{{ 'bank.reference' | translate:currentLang }}</label>
-        <div class="field-input-wrap">
-          <i class="bi bi-hash field-icon"></i>
-          <input type="text" [(ngModel)]="bankTxnForm.referenceNo" name="txnRef" class="field-input font-mono"
-            placeholder="UTR / Cheque No / IMPS Ref">
+        <!-- Description -->
+        <div class="form-field-group">
+          <label class="field-label required">{{ 'bank.desc' | translate:currentLang }}</label>
+          <textarea [(ngModel)]="bankTxnForm.description" name="txnDesc" class="field-textarea" rows="3"
+            placeholder="e.g. RTGS Customer Receipt from Shree Sai Tr. / Machinery loan EMI" required></textarea>
         </div>
-      </div>
 
-      <!-- Drawer Actions -->
-      <div class="drawer-action-footer">
-        <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
-          Cancel
-        </button>
-        <button type="submit" class="btn-header-action btn-primary flex-2">
-          <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
-          <span>{{ editingId ? 'Update Entry' : ('btn.save' | translate:currentLang) }}</span>
-        </button>
-      </div>
-    </form>
+        <!-- Reference No -->
+        <div class="form-field-group">
+          <label class="field-label">{{ 'bank.reference' | translate:currentLang }}</label>
+          <div class="field-input-wrap">
+            <i class="bi bi-hash field-icon"></i>
+            <input type="text" [(ngModel)]="bankTxnForm.referenceNo" name="txnRef" class="field-input font-mono"
+              placeholder="UTR / Cheque No / IMPS Ref">
+          </div>
+        </div>
+
+        <!-- Drawer Actions -->
+        <div class="drawer-action-footer">
+          <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
+            Cancel
+          </button>
+          <button type="submit" class="btn-header-action btn-primary flex-2">
+            <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
+            <span>{{ editingId ? 'Update Entry' : ('btn.save' | translate:currentLang) }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -559,11 +560,14 @@
       <!-- Official Corporate Print Letterhead -->
       <div class="print-official-letterhead">
         <div class="letterhead-brand">
-          <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="46" style="height: 46px !important; width: auto !important; max-height: 46px !important; max-width: 150px !important; object-fit: contain !important; display: block !important;" (error)="$any($event.target).style.display='none'">
+          <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="46"
+            style="height: 46px !important; width: auto !important; max-height: 46px !important; max-width: 150px !important; object-fit: contain !important; display: block !important;"
+            (error)="$any($event.target).style.display='none'">
           <div>
             <h2 class="company-name">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
             <p class="company-sub">Industrial Packaging &amp; Agricultural Crates Treasury Division</p>
-            <p class="company-tax">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX | State: 27 (Maharashtra)</p>
+            <p class="company-tax">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX |
+              State: 27 (Maharashtra)</p>
           </div>
         </div>
         <div class="letterhead-badge">

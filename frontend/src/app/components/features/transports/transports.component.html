@@ -34,7 +34,7 @@
                 [disabled]="isLoading"
                 title="Reload transport records from server">
           <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
+          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
         </button>
 
         <button type="button" 
@@ -190,7 +190,7 @@
       <!-- Search Box -->
       <div class="toolbar-search-box">
         <i class="bi bi-search search-icon"></i>
-        <input type="text" 
+        <input inputmode="decimal" type="text" 
                class="search-input" 
                [ngModel]="searchInputText" 
                (ngModelChange)="onSearchInput($event)" 
@@ -213,7 +213,7 @@
                 (click)="showFilterPopover = !showFilterPopover" 
                 title="Open advanced haulage filters">
           <i class="bi bi-funnel me-1"></i>
-          <span>Filters</span>
+          <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
         </button>
 
@@ -221,7 +221,7 @@
         <div class="filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
           <div class="popover-title-row">
             <strong><i class="bi bi-sliders me-1"></i> Refine Haulage Trips</strong>
-            <button type="button" class="btn-text" (click)="resetFilters()">Reset All</button>
+            <button type="button" class="btn-text" (click)="resetFilters()">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
 
           <div class="popover-content-body">
@@ -270,8 +270,8 @@
           </div>
 
           <div class="popover-footer-row">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">Close</button>
-            <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false; currentPage = 1">Apply Filters</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false; currentPage = 1">{{ 'btn.apply_filters' | translate:currentLang }}</button>
           </div>
         </div>
       </div>
@@ -319,7 +319,7 @@
                 (click)="toggleColDropdown('transports', $event)" 
                 title="Toggle Columns Visibility">
           <i class="bi bi-layout-three-columns me-1"></i>
-          <span>Columns ({{ getVisibleColCount('transports') }})</span>
+          <span>{{ 'btn.columns' | translate:currentLang }} ({{ getVisibleColCount('transports') }})</span>
         </button>
         <div class="col-manager-popover shadow-lg animate-fade-in" *ngIf="showColDropdown['transports']">
           <div class="popover-header">
@@ -416,7 +416,7 @@
                 </th>
 
                 <th *ngIf="isColumnVisible('transports', 'Status')" class="col-status text-center">Settlement</th>
-                <th *ngIf="isColumnVisible('transports', 'Actions')" class="col-actions text-center">Actions</th>
+                <th *ngIf="isColumnVisible('transports', 'Actions')" class="col-actions text-center">{{ 'col.actions' | translate:currentLang }}</th>
               </tr>
             </thead>
             <tbody>
@@ -514,7 +514,7 @@
             </tbody>
             <tfoot class="table-summary-tfoot" *ngIf="filteredTransports.length > 0">
               <tr class="ledger-row">
-                <td *ngIf="isColumnVisible('transports', 'Trip Date')" class="tfoot-label col-date"><strong>TOTALS</strong></td>
+                <td *ngIf="isColumnVisible('transports', 'Trip Date')" class="tfoot-label col-date"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
                 <td *ngIf="isColumnVisible('transports', 'Vehicle Number')" class="col-truck"></td>
                 <td *ngIf="isColumnVisible('transports', 'Assigned Driver')" class="col-driver"><strong>{{ filteredTransports.length }} trips</strong></td>
                 <td *ngIf="isColumnVisible('transports', 'Freight Rent')" class="col-rent text-center font-mono">
@@ -663,7 +663,7 @@
                 </label>
                 <div class="currency-input-wrap">
                   <span class="currency-prefix">₹</span>
-                  <input id="trRent" 
+                  <input inputmode="decimal" id="trRent" 
                          appAutoSelect 
                          type="number" 
                          class="form-control font-mono currency-input" 
@@ -682,7 +682,7 @@
                 </label>
                 <div class="currency-input-wrap">
                   <span class="currency-prefix">₹</span>
-                  <input id="trAdv" 
+                  <input inputmode="decimal" id="trAdv" 
                          appAutoSelect 
                          type="number" 
                          class="form-control font-mono currency-input" 

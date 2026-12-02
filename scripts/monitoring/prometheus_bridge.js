@@ -137,7 +137,7 @@ async function authenticate() {
           } catch { resolve(null); }
         });
       });
-      req.write(JSON.stringify({ username: 'admin', password: 'admin123' }));
+      req.write(JSON.stringify({ username: process.env.MONITOR_USER || 'admin', password: process.env.MONITOR_PASSWORD || '' }));
       req.end();
     } catch {
       resolve(null);

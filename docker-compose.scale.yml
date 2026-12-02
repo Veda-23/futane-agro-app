@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: futane_erp_uat
       POSTGRES_USER: ${DB_USERNAME:-futane_app_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-FutaneAgro#Secure2026!App}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
     volumes:
       - pg_scale_data:/var/lib/postgresql/data
     healthcheck:
@@ -25,7 +25,7 @@ services:
     container_name: futane_pgbouncer
     environment:
       DB_USER: ${DB_USERNAME:-futane_app_user}
-      DB_PASSWORD: ${DB_PASSWORD:-FutaneAgro#Secure2026!App}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       DB_HOST: postgres-primary
       DB_PORT: "5432"
       DB_NAME: futane_erp_uat
