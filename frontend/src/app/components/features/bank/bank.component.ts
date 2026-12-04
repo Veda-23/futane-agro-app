@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, HostListener } from '@angular/core';
+import { Component, OnInit, Input, HostListener, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
@@ -46,6 +48,8 @@ export interface BankTransactionItem {
   styleUrls: ['./bank.component.css']
 })
 export class BankComponent implements OnInit {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('bank').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'bank';
   @Input() loggedInUser: any = null;

@@ -18,33 +18,33 @@
       </div>
     </div>
 
-    <!-- Live Executive Plant Telemetry HUD -->
+    <!-- Live Executive Plant Telemetry HUD (100% Real Backend Telemetry) -->
     <div class="cch-telemetry-hud" role="group" aria-label="Live Plant Telemetry">
-      <div class="cch-hud-item" title="Shift 1: Morning Shift active (08:00 - 16:00)">
-        <span class="hud-label"><i class="bi bi-clock-history me-1 text-primary"></i>Shift 1 (Day):</span>
-        <span class="hud-val">08:00 - 16:00</span>
-        <div class="hud-progress-bar" role="progressbar" [attr.aria-valuenow]="plantTelemetry.shiftProgress" aria-valuemin="0" aria-valuemax="100">
-          <div class="hud-progress-fill" [style.width.%]="plantTelemetry.shiftProgress"></div>
-        </div>
-        <span class="hud-pct">{{ plantTelemetry.shiftProgress }}%</span>
+      <div class="cch-hud-item" [title]="truthSummary?.oee?.message || 'Overall Equipment Effectiveness'">
+        <span class="hud-label"><i class="bi bi-speedometer2 me-1 text-success"></i>Plant OEE:</span>
+        <strong class="hud-val" [class.text-success]="truthSummary?.oee?.computable" [class.text-warning]="!truthSummary?.oee?.computable">
+          {{ truthSummary?.oee?.computable ? (truthSummary.oee.oeePct + '%') : 'Cannot compute' }}
+        </strong>
+        <span class="hud-badge-online">{{ truthSummary?.oee?.computable ? 'A×P×Q' : 'Missing inputs' }}</span>
       </div>
-      <div class="cch-hud-item" title="Overall Equipment Effectiveness across 26 IMM lines">
-        <span class="hud-label"><i class="bi bi-speedometer2 me-1 text-success"></i>Fleet OEE:</span>
-        <strong class="hud-val text-success">{{ plantTelemetry.fleetOee }}%</strong>
-        <span class="hud-badge-online">Optimal</span>
+      <div class="cch-hud-item" title="Moulding machines status (excludes auxiliary utilities)">
+        <span class="hud-label"><i class="bi bi-gear-wide-connected me-1 text-info"></i>Moulding Fleet:</span>
+        <strong class="hud-val">{{ truthSummary?.machines?.mouldingOnline ?? 0 }} / {{ truthSummary?.machines?.mouldingTotal ?? 0 }}</strong>
+        <span class="hud-badge-online">{{ truthSummary?.machines?.utilizationPct != null ? (truthSummary.machines.utilizationPct + '% Online') : 'No machines' }}</span>
       </div>
-      <div class="cch-hud-item" title="Injection Molding fleet telemetry">
-        <span class="hud-label"><i class="bi bi-gear-wide-connected me-1 text-info"></i>Fleet:</span>
-        <strong class="hud-val">{{ plantTelemetry.activeLines }} / {{ plantTelemetry.totalLines }}</strong>
-        <span class="hud-badge-online">100% Online</span>
+      <div class="cch-hud-item" title="Configured shift hours per day in Settings">
+        <span class="hud-label"><i class="bi bi-clock-history me-1 text-primary"></i>Shift Hours:</span>
+        <span class="hud-val">{{ truthSummary?.targets?.shiftHoursPerDay?.display || 'Not set' }}</span>
       </div>
     </div>
 
-    <!-- Header Actions (Utility / Secondary) -->
+    <!-- Header Actions (Shared Period Selector + Sync) -->
     <div class="cch-right">
-      <div class="cch-stat-pill" title="Reporting Period">
-        <i class="bi bi-calendar3 me-1 text-primary"></i>
-        <span>{{ currentPeriodLabel }}</span>
+      <div class="cch-stat-pill d-flex align-items-center gap-1" title="Reporting Period">
+        <i class="bi bi-calendar3 text-primary"></i>
+        <input type="date" [(ngModel)]="fromDate" (change)="loadDashboardData(true)" class="border-0 bg-transparent p-0" style="font-size:11.5px; width:108px;" aria-label="From date">
+        <span>–</span>
+        <input type="date" [(ngModel)]="toDate" (change)="loadDashboardData(true)" class="border-0 bg-transparent p-0" style="font-size:11.5px; width:108px;" aria-label="To date">
       </div>
       <button type="button" class="btn btn-secondary btn-sm refresh-btn" (click)="loadDashboardData(true)" [disabled]="isRefreshing" title="Refresh dashboard telemetry" aria-label="Refresh dashboard telemetry">
         <i class="bi bi-arrow-clockwise me-1" [class.spin-refresh]="isRefreshing"></i>
@@ -92,38 +92,38 @@
         </div>
         <span class="alert-action">Collect &rarr;</span>
       </div>
-      <div class="alert-gauge-wrap" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100">
-        <div class="alert-gauge-fill warning-fill" style="width: 68%;"></div>
+      <div class="alert-gauge-wrap" role="progressbar" [attr.aria-valuenow]="recoveryRatePct" aria-valuemin="0" aria-valuemax="100">
+        <div class="alert-gauge-fill warning-fill" [style.width.%]="recoveryRatePct"></div>
       </div>
-      <div class="alert-gauge-sub">Recovery Rate: 68.8% Collected (₹877,500 settled)</div>
+      <div class="alert-gauge-sub">Recovery Rate: {{ recoveryRatePct }}% Collected (₹{{ settledAmount | number:'1.0-0' }} settled)</div>
     </div>
 
     <div class="alert-pill alert-info-pill" *ngIf="canAccess('raw-materials')" (click)="quickNavigate('raw-materials')" role="button" tabindex="0" title="Click to view raw polymer inventory">
       <div class="alert-top-row">
         <div class="alert-headline-box">
           <span class="alert-icon"><i class="bi bi-droplet-half text-info"></i></span>
-          <span class="alert-text"><strong>Polymer Buffer:</strong> {{ (stats?.rawMaterialStock || 0) | number }} kg HDPE granules on hand</span>
+          <span class="alert-text"><strong>Polymer Buffer:</strong> {{ (truthSummary?.rawMaterials?.totalAvailableKg ?? stats?.rawMaterialStock ?? 0) | number:'1.0-1' }} kg available</span>
         </div>
         <span class="alert-action">Details &rarr;</span>
       </div>
-      <div class="alert-gauge-wrap" role="progressbar" [attr.aria-valuenow]="polymerBufferPct" aria-valuemin="0" aria-valuemax="100">
-        <div class="alert-gauge-fill info-fill" [style.width.%]="polymerBufferPct"></div>
+      <div class="alert-gauge-wrap" role="progressbar" [attr.aria-valuenow]="polymerBufferPct ?? 0" aria-valuemin="0" aria-valuemax="100">
+        <div class="alert-gauge-fill info-fill" [style.width.%]="polymerBufferPct ?? 0"></div>
       </div>
-      <div class="alert-gauge-sub">Buffer: {{ polymerBufferPct }}% Capacity (~16,300 crates equivalent)</div>
+      <div class="alert-gauge-sub">Depletion (30d): {{ truthSummary?.rawMaterials?.depletionLabel || 'No usage data' }} &bull; Safety: {{ truthSummary?.targets?.safetyStockHdpeKg?.display || 'Not set' }}</div>
     </div>
 
-    <div class="alert-pill alert-success-pill" *ngIf="canAccess('production')" (click)="quickNavigate('production')" role="button" tabindex="0" title="Click to view plant output">
+    <div class="alert-pill alert-success-pill" *ngIf="canAccess('machines')" (click)="quickNavigate('machines')" role="button" tabindex="0" title="Click to view plant machines">
       <div class="alert-top-row">
         <div class="alert-headline-box">
           <span class="alert-icon"><i class="bi bi-check-circle-fill text-success"></i></span>
-          <span class="alert-text"><strong>Plant Pacing:</strong> Running on schedule with 26 injection lines active</span>
+          <span class="alert-text"><strong>Moulding Fleet:</strong> {{ truthSummary?.machines?.mouldingOnline ?? 0 }} of {{ truthSummary?.machines?.mouldingTotal ?? 0 }} lines Running</span>
         </div>
         <span class="alert-action">View &rarr;</span>
       </div>
-      <div class="alert-gauge-wrap" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
-        <div class="alert-gauge-fill success-fill" style="width: 100%;"></div>
+      <div class="alert-gauge-wrap" role="progressbar" [attr.aria-valuenow]="truthSummary?.machines?.utilizationPct ?? 0" aria-valuemin="0" aria-valuemax="100">
+        <div class="alert-gauge-fill success-fill" [style.width.%]="truthSummary?.machines?.utilizationPct ?? 0"></div>
       </div>
-      <div class="alert-gauge-sub">100% Machine Fleet Operational &bull; 0 Downtime</div>
+      <div class="alert-gauge-sub">{{ truthSummary?.machines?.utilizationPct != null ? (truthSummary.machines.utilizationPct + '% Online') : 'No moulding machines' }} &bull; {{ truthSummary?.machines?.downtimeHours ?? 0 }}h downtime ({{ currentPeriodLabel }})</div>
     </div>
   </section>
 
@@ -136,7 +136,7 @@
         <div class="kpi-icon-wrap kpi-icon-purple" aria-hidden="true">
           <i class="bi bi-boxes" style="font-size: 19px;"></i>
         </div>
-        <span class="kpi-badge-trend positive"><i class="bi bi-arrow-up-short"></i> +12.4% vs lw</span>
+        <span class="kpi-badge-trend neutral">{{ currentPeriodLabel }}</span>
       </div>
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.todayProduction' | translate:currentLang }}</div>
@@ -156,7 +156,7 @@
         <div class="kpi-icon-wrap kpi-icon-blue" aria-hidden="true">
           <i class="bi bi-calendar2-check" style="font-size: 19px;"></i>
         </div>
-        <span class="kpi-badge-trend positive"><i class="bi bi-bullseye me-1"></i>98.1% Target</span>
+        <span class="kpi-badge-trend neutral"><i class="bi bi-bullseye me-1"></i>{{ monthlyTargetPct != null ? (monthlyTargetPct + '% Target') : 'Target: Not set' }}</span>
       </div>
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.monthlyProduction' | translate:currentLang }}</div>
@@ -176,7 +176,7 @@
         <div class="kpi-icon-wrap kpi-icon-green" aria-hidden="true">
           <i class="bi bi-graph-up-arrow" style="font-size: 19px;"></i>
         </div>
-        <span class="kpi-badge-trend positive"><i class="bi bi-speedometer2 me-1"></i>+18.2% Velocity</span>
+        <span class="kpi-badge-trend positive">{{ recoveryRatePct }}% Collected</span>
       </div>
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.totalSales' | translate:currentLang }}</div>
@@ -196,7 +196,7 @@
         <div class="kpi-icon-wrap kpi-icon-red" aria-hidden="true">
           <i class="bi bi-clock-history" style="font-size: 19px;"></i>
         </div>
-        <span class="kpi-badge-trend neutral"><i class="bi bi-hourglass-split me-1"></i>23.7% Unbilled</span>
+        <span class="kpi-badge-trend neutral"><i class="bi bi-hourglass-split me-1"></i>{{ unbilledPct }}% Open AR</span>
       </div>
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.pendingAmount' | translate:currentLang }}</div>
@@ -263,15 +263,15 @@
     <div class="telemetry-pill-card" (click)="quickNavigate('inventory')" role="button" tabindex="0" title="Click to view finished goods inventory">
       <div class="tpc-top-row">
         <div class="tpc-icon tpc-icon-warning"><i class="bi bi-box-seam"></i></div>
-        <span class="tpc-badge warning">{{ warehouseUtilizationPct }}% Full</span>
+        <span class="tpc-badge warning">{{ warehouseUtilizationPct != null ? (warehouseUtilizationPct + '% Full') : 'Cap: Not set' }}</span>
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.inventoryStock' | translate:currentLang }}</div>
         <div class="tpc-val">{{ (stats?.inventoryStock || 0) | number }} <span class="tpc-unit">crates</span></div>
-        <div class="tpc-progress-bar" role="progressbar" [attr.aria-valuenow]="warehouseUtilizationPct" aria-valuemin="0" aria-valuemax="100">
-          <div class="tpc-progress-fill warning-fill" [style.width.%]="warehouseUtilizationPct"></div>
+        <div class="tpc-progress-bar" role="progressbar" [attr.aria-valuenow]="warehouseUtilizationPct ?? 0" aria-valuemin="0" aria-valuemax="100">
+          <div class="tpc-progress-fill warning-fill" [style.width.%]="warehouseUtilizationPct ?? 0"></div>
         </div>
-        <div class="tpc-sub">Warehouse: {{ (stats?.inventoryStock || 0) | number }} / 50k crates capacity</div>
+        <div class="tpc-sub">Capacity: {{ truthSummary?.targets?.warehouseCapacityCrates?.display || 'Not set' }}</div>
       </div>
     </div>
 
@@ -279,15 +279,15 @@
     <div class="telemetry-pill-card" (click)="quickNavigate('raw-materials')" role="button" tabindex="0" title="Click to view raw polymer inventory">
       <div class="tpc-top-row">
         <div class="tpc-icon tpc-icon-info"><i class="bi bi-droplet-half"></i></div>
-        <span class="tpc-badge info">{{ polymerBufferPct }}% Buffer</span>
+        <span class="tpc-badge info">{{ truthSummary?.rawMaterials?.depletionLabel || 'No usage data' }}</span>
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.rawMaterialStock' | translate:currentLang }}</div>
-        <div class="tpc-val">{{ (stats?.rawMaterialStock || 0) | number }} <span class="tpc-unit">kg</span></div>
-        <div class="tpc-progress-bar" role="progressbar" [attr.aria-valuenow]="polymerBufferPct" aria-valuemin="0" aria-valuemax="100">
-          <div class="tpc-progress-fill info-fill" [style.width.%]="polymerBufferPct"></div>
+        <div class="tpc-val">{{ (truthSummary?.rawMaterials?.totalAvailableKg ?? stats?.rawMaterialStock ?? 0) | number:'1.0-1' }} <span class="tpc-unit">kg</span></div>
+        <div class="tpc-progress-bar" role="progressbar" [attr.aria-valuenow]="polymerBufferPct ?? 0" aria-valuemin="0" aria-valuemax="100">
+          <div class="tpc-progress-fill info-fill" [style.width.%]="polymerBufferPct ?? 0"></div>
         </div>
-        <div class="tpc-sub">Buffer stock: ~16,300 crates reserve</div>
+        <div class="tpc-sub">Safety Stock: {{ truthSummary?.targets?.safetyStockHdpeKg?.display || 'Not set' }}</div>
       </div>
     </div>
 
@@ -295,7 +295,7 @@
     <div class="telemetry-pill-card" (click)="quickNavigate('employees')" role="button" tabindex="0" title="Click to view factory workforce">
       <div class="tpc-top-row">
         <div class="tpc-icon tpc-icon-success"><i class="bi bi-people-fill"></i></div>
-        <span class="tpc-badge success">100% Present</span>
+        <span class="tpc-badge success">Registered</span>
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.employees' | translate:currentLang }}</div>
@@ -303,7 +303,7 @@
         <div class="tpc-progress-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
           <div class="tpc-progress-fill success-fill" style="width: 100%;"></div>
         </div>
-        <div class="tpc-sub">All operators & crew active on shift</div>
+        <div class="tpc-sub">Active employee roster count</div>
       </div>
     </div>
 
@@ -311,15 +311,15 @@
     <div class="telemetry-pill-card" (click)="quickNavigate('transports')" role="button" tabindex="0" title="Click to view freight logistics">
       <div class="tpc-top-row">
         <div class="tpc-icon tpc-icon-danger"><i class="bi bi-truck"></i></div>
-        <span class="tpc-badge danger">14 Trips</span>
+        <span class="tpc-badge danger">Logistics</span>
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.transportCost' | translate:currentLang }}</div>
         <div class="tpc-val">₹{{ (stats?.transportCost || stats?.totalTransportCost || 0) | number:'1.0-0' }}</div>
-        <div class="tpc-progress-bar" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
-          <div class="tpc-progress-fill danger-fill" style="width: 78%;"></div>
+        <div class="tpc-progress-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+          <div class="tpc-progress-fill danger-fill" style="width: 100%;"></div>
         </div>
-        <div class="tpc-sub">Freight cleared: 14 outbound trips</div>
+        <div class="tpc-sub">Cumulative transport freight expense</div>
       </div>
     </div>
   </section>
@@ -447,19 +447,19 @@
     <div class="diagnostics-grid">
       <div class="diagnostics-item">
         <span class="diagnostics-label">Spring Boot API</span>
-        <span class="badge badge-success">ONLINE</span>
+        <span class="badge badge-success">{{ systemHealth?.status || 'UNKNOWN' }}</span>
       </div>
       <div class="diagnostics-item">
         <span class="diagnostics-label">PostgreSQL 16</span>
-        <span class="badge badge-success">ONLINE (1.2ms)</span>
+        <span class="badge badge-success">{{ systemHealth?.components?.db?.status || systemHealth?.status || 'UNKNOWN' }}</span>
       </div>
       <div class="diagnostics-item">
         <span class="diagnostics-label">Caffeine Cache</span>
-        <span class="badge badge-success">ACTIVE (98.7% HIT)</span>
+        <span class="badge badge-success">CONFIGURED</span>
       </div>
       <div class="diagnostics-item">
         <span class="diagnostics-label">WebSocket Broker</span>
-        <span class="badge badge-info">STOMP CONNECTED</span>
+        <span class="badge badge-info">SIMPLE BROKER</span>
       </div>
     </div>
   </section>

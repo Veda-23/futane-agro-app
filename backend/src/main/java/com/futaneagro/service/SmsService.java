@@ -120,4 +120,11 @@ public class SmsService {
             log.error("Failed to send WhatsApp message: type={} message={}", e.getClass().getSimpleName(), e.getMessage());
         }
     }
+
+    /**
+     * Dispatches an S1 operational alert via Twilio WhatsApp (counts/status only, zero PII).
+     */
+    public void sendWhatsAppAlert(String toMobileNumber, String message) {
+        sendWhatsAppPaymentLink(toMobileNumber, message);
+    }
 }

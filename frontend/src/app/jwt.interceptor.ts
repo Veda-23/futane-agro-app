@@ -1,5 +1,8 @@
-import { HttpInterceptorFn, HttpErrorResponse, HttpRequest, HttpHandlerFn } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import { inject } from '@angular/core';
+import { HttpInterceptorFn, HttpErrorResponse, HttpRequest, HttpHandlerFn, HttpResponse } from '@angular/common/http';
+import { catchError, tap, throwError } from 'rxjs';
+import { DiagnosticsService } from './services/diagnostics.service';
+import { NotificationService } from './services/notification.service';
 
 /**
  * JWT Authentication Interceptor — SECURITY HARDENED
@@ -20,11 +23,17 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
 
   const isMutation = req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE';
 
+  const diagnostics = inject(DiagnosticsService);
+  const notifications = inject(NotificationService);
+  const startedAt = performance.now();
+  const lang = localStorage.getItem('lang') || 'en';
+
   const headersMap: { [key: string]: string } = {
     'bypass-tunnel-reminder': 'true',
     'Cache-Control': 'no-store, no-cache',
     'Pragma': 'no-cache',
     'X-Request-Timestamp': Date.now().toString(),
+    'Accept-Language': lang,
   };
 
   // Automated Enterprise Financial Mutation Idempotency Protection
@@ -43,14 +52,42 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
   const authReq = req.clone({ setHeaders: headersMap });
 
   return next(authReq).pipe(
+    tap((event) => {
+      if (event instanceof HttpResponse && isApiCall) {
+        diagnostics.recordApiCall({
+          timestamp: new Date().toISOString(),
+          method: req.method,
+          url: req.url,
+          status: event.status,
+          durationMs: Math.round(performance.now() - startedAt),
+          correlationId: event.headers.get('X-Correlation-ID') || ''
+        });
+      }
+    }),
     catchError((error: HttpErrorResponse) => {
+      const corrId = error.headers?.get('X-Correlation-ID') || error.error?.correlationId || error.error?.traceId || '';
+      if (isApiCall) {
+        diagnostics.recordApiCall({
+          timestamp: new Date().toISOString(),
+          method: req.method,
+          url: req.url,
+          status: error.status || 0,
+          durationMs: Math.round(performance.now() - startedAt),
+          correlationId: corrId
+        });
+      }
       if (error.status === 401 && !req.url.includes('/users/login')) {
         // 401 = token expired/invalid — perform full secure logout
         performSecureLogout(token);
-      }
-      if (error.status === 403) {
+      } else if (error.status === 403) {
         // 403 = authenticated but insufficient role — log for visibility
         console.warn('[SECURITY] Access denied (403) for:', req.url);
+      } else if ((error.status >= 500 || error.status === 0) && !req.url.includes('/api/feedback')) {
+        const ref = corrId || `HTTP-${error.status || 'NET'}`;
+        notifications.error(
+          'Request Failed',
+          `Something went wrong. Reference: ${ref}. Please press Report a problem.`
+        );
       }
       return throwError(() => error);
     })

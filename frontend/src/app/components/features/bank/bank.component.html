@@ -28,13 +28,7 @@
       <!-- Actions Group -->
       <div class="header-actions-group">
         <!-- Refresh Button -->
-        <button type="button" class="btn-header-action btn-secondary" (click)="loadData(true)" [disabled]="isLoading"
-          title="Reload fresh bank ledger from database" aria-label="Refresh data">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
-        </button>
-
-        <!-- CSV Export -->
+<!-- CSV Export -->
         <button type="button" class="btn-header-action btn-secondary" (click)="exportCSV()"
           [disabled]="bankTransactionsList.length === 0" title="Export bank ledger to CSV" aria-label="Export to CSV">
           <i class="bi bi-filetype-csv"></i>
@@ -464,8 +458,9 @@
       </button>
     </div>
 
+    <form (submit)="saveBankTransaction()" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
     <div class="drawer-scroll-body">
-      <form (submit)="saveBankTransaction()" class="drawer-form-layout">
+      <div class="drawer-form-layout">
 
         <!-- Date -->
         <div class="form-field-group">
@@ -514,19 +509,20 @@
               placeholder="UTR / Cheque No / IMPS Ref">
           </div>
         </div>
-
-        <!-- Drawer Actions -->
-        <div class="drawer-action-footer">
-          <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
-            Cancel
-          </button>
-          <button type="submit" class="btn-header-action btn-primary flex-2">
-            <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
-            <span>{{ editingId ? 'Update Entry' : ('btn.save' | translate:currentLang) }}</span>
-          </button>
-        </div>
-      </form>
+      </div>
     </div>
+
+    <!-- Drawer Actions -->
+    <div class="drawer-action-footer">
+      <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
+        Cancel
+      </button>
+      <button type="submit" class="btn-header-action btn-primary flex-2">
+        <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
+        <span>{{ editingId ? 'Update Entry' : ('btn.save' | translate:currentLang) }}</span>
+      </button>
+    </div>
+    </form>
   </div>
 </div>
 
@@ -643,7 +639,10 @@
 
     <!-- Footer Actions -->
     <div class="voucher-footer no-print">
-      <button type="button" class="btn-header-action btn-primary ms-auto" (click)="printBankVoucher()">
+      <button type="button" class="btn btn-secondary ms-auto" (click)="closeViewModal()">
+        Close
+      </button>
+      <button type="button" class="btn-header-action btn-primary" (click)="printBankVoucher()">
         <i class="bi bi-printer-fill me-1"></i>Print Official Voucher
       </button>
     </div>

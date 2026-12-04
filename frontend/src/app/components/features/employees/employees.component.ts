@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, HostListener, ChangeDetectorRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../api.service';
@@ -53,6 +55,8 @@ export interface EmployeeItem {
   styleUrls: ['./employees.component.css']
 })
 export class EmployeesComponent implements OnInit {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('employees').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   selectedRows: Set<string> = new Set<string>();
 
   isAllSelected(): boolean {

@@ -74,6 +74,9 @@ public class DashboardController {
     @Autowired
     private com.futaneagro.security.FileSecurityService fileSecurityService;
 
+    @Autowired
+    private com.futaneagro.service.PlantAnalyticsService plantAnalyticsService;
+
     /**
      * <b>GET /api/dashboard/stats</b> - Computes high-level KPI metrics for the executive overview.
      * <p>
@@ -148,6 +151,20 @@ public class DashboardController {
         stats.put("totalSalaries", totalSalaries != null ? totalSalaries : BigDecimal.ZERO);
 
         return ResponseEntity.ok(stats);
+    }
+
+    /**
+     * <b>GET /api/dashboard/truth-summary</b> - Canonical, zero-hardcode analytics summary
+     * shared across Dashboard, Analytics/BI, Reports, Inventory Forecast, Raw Materials, and Machines.
+     */
+    @GetMapping("/truth-summary")
+    @Cacheable(value = "dashboard_stats", key = "'truth_' + (#fromDate ?: 'mtd') + '_' + (#toDate ?: 'today')")
+    public ResponseEntity<Map<String, Object>> getTruthSummary(
+            @RequestParam(required = false) String fromDate,
+            @RequestParam(required = false) String toDate) {
+        LocalDate from = (fromDate != null && !fromDate.isBlank()) ? LocalDate.parse(fromDate) : null;
+        LocalDate to = (toDate != null && !toDate.isBlank()) ? LocalDate.parse(toDate) : null;
+        return ResponseEntity.ok(plantAnalyticsService.buildTruthSummary(from, to));
     }
 
     /**

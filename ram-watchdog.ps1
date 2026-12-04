@@ -4,8 +4,8 @@
 # When Free RAM drops below 1.2 GB, automatically frees 1-2 GB instantly!
 # ==============================================================================
 
-$ThresholdFreeGB = 2.0
-$IntervalSec = 30
+$ThresholdFreeGB = 0.8
+$IntervalSec = 60
 $LogDir = Join-Path $PSScriptRoot "logs"
 if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir -Force | Out-Null }
 $LogFile = Join-Path $LogDir "ram-watchdog.log"
@@ -54,8 +54,13 @@ while ($true) {
                 Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
             }
 
-            # 2. Trim working sets (target memory-heavy processes > 15MB for instantaneous response)
-            $allProcs = Get-Process | Where-Object { $_.Id -gt 4 -and $_.ProcessName -notmatch "System|Idle" -and $_.WorkingSet64 -gt 15MB }
+            # 2. Trim working sets (exclude active DB/backend unless critical < 0.5 GB to prevent page-fault stutters)
+            $allProcs = Get-Process | Where-Object {
+                $_.Id -gt 4 -and
+                $_.ProcessName -notmatch "System|Idle|postgres|Memory Compression" -and
+                ($freeGB -lt 0.5 -or $_.ProcessName -notmatch "^java$") -and
+                $_.WorkingSet64 -gt 25MB
+            }
             foreach ($pr in $allProcs) {
                 [RamBooster]::TrimProcess($pr.Id)
             }

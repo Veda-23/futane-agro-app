@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, HostListener, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -42,6 +44,8 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
   styleUrls: ['./dispatch.component.css']
 })
 export class DispatchComponent implements OnInit {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('dispatch').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   get visibleColumnsCount(): number {
     return this.defaultCols.filter(col => this.isColumnVisible(col)).length;
   }

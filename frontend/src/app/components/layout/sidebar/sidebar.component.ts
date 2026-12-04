@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, inject } from '@angular
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '../../../translate.service';
 import { TerminologyService } from '../../../services/terminology.service';
+import { AppVersionService } from '../../../services/app-version.service';
 
 /**
  * Modular Navigation Sidebar & Collapsible Icon Rail.
@@ -22,6 +23,7 @@ import { TerminologyService } from '../../../services/terminology.service';
 })
 export class SidebarComponent implements OnInit {
   public terminologyService = inject(TerminologyService);
+  public versionService = inject(AppVersionService);
   @Input() isSidebarOpen: boolean = false;
   @Input() isCollapsed: boolean = false;
   @Input() loggedInUser: any = null;

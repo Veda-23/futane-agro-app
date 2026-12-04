@@ -1,4 +1,6 @@
-import { Component, OnInit, OnChanges, OnDestroy, SimpleChanges, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnChanges, OnDestroy, SimpleChanges, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, Subject } from 'rxjs';
@@ -37,6 +39,8 @@ import { EmptyStateComponent } from '../../shared/empty-state/empty-state.compon
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DriversComponent implements OnInit, OnChanges, OnDestroy {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('drivers').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   get visibleColumnsCount(): number {
     return this.defaultColumns.filter(c => this.isColumnVisible('drivers', c)).length;
   }

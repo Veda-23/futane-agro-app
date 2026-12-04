@@ -29,12 +29,7 @@
 
       <!-- Right Header Actions -->
       <div class="header-right-actions">
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="loadData()" [disabled]="isLoading" title="Refresh machinery records">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>{{ 'Refresh' | translate }}</span>
-        </button>
-
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('csv')" title="Export machinery records to CSV">
+<button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('csv')" title="Export machinery records to CSV">
           <i class="bi bi-download"></i>
           <span>{{ 'CSV' | translate }}</span>
         </button>
@@ -220,6 +215,15 @@
             </div>
 
             <div class="erp-form-group">
+              <label class="erp-label">Asset Classification</label>
+              <select class="erp-input" [(ngModel)]="machineForm.assetType" name="mAssetType">
+                <option value="MOULDING_MACHINE">Moulding Machine (Production)</option>
+                <option value="SORTING_PACKAGING">Sorting / Packaging Line</option>
+                <option value="AUXILIARY_UTILITY">Auxiliary Utility (Generator / Chiller)</option>
+              </select>
+            </div>
+
+            <div class="erp-form-group">
               <label class="erp-label">Rated Capacity (Crates/hr)</label>
               <input inputmode="numeric" type="number" class="erp-input font-mono" [(ngModel)]="machineForm.capacityPerHour" name="mCapacity" min="0" step="10">
             </div>
@@ -240,9 +244,9 @@
             </div>
 
             <!-- Live Output Preview Badge -->
-            <div *ngIf="machineForm.capacityPerHour > 0" class="erp-alert-info col-span-2 d-flex justify-content-between align-items-center">
+            <div *ngIf="(machineForm.capacityPerHour || 0) > 0" class="erp-alert-info col-span-2 d-flex justify-content-between align-items-center">
               <span class="small"><i class="bi bi-lightning-charge-fill me-1 text-primary"></i> Daily Rated Output:</span>
-              <strong class="font-mono text-primary">{{ machineForm.capacityPerHour * 24 | number:'1.0-0' }} crates/day</strong>
+              <strong class="font-mono text-primary">{{ (machineForm.capacityPerHour || 0) * 24 | number:'1.0-0' }} crates/day</strong>
             </div>
           </div>
         </div>
@@ -495,11 +499,14 @@
                   <td *ngIf="isColumnVisible('machines', 'Name')">
                     <div class="entity-name-cell">
                       <span class="entity-primary">{{ m.machineName }}</span>
-                      <span class="entity-secondary font-mono">{{ m.machineCode || ('IMM-' + (m.id + '').substring(0, 8).toUpperCase()) }}</span>
+                      <span class="entity-secondary font-mono">{{ m.machineCode || ('IMM-' + (m.id + '').substring(0, 8).toUpperCase()) }} &bull; {{ m.assetType || 'MOULDING_MACHINE' }}</span>
                     </div>
                   </td>
                   <td *ngIf="isColumnVisible('machines', 'Capacity')" class="text-center font-mono">
-                    <strong class="val-num">{{ (m.capacityPerHour || 0) | number }}</strong> <span class="unit-text text-muted">&nbsp;crates/hr</span>
+                    <ng-container *ngIf="m.capacityPerHour != null; else noCapTpl">
+                      <strong class="val-num">{{ m.capacityPerHour | number }}</strong> <span class="unit-text text-muted">&nbsp;crates/hr</span>
+                    </ng-container>
+                    <ng-template #noCapTpl><span class="text-muted">N/A (Non-Moulding)</span></ng-template>
                   </td>
                   <td *ngIf="isColumnVisible('machines', 'Installed')" class="font-mono text-muted">
                     {{ m.installedDate ? (m.installedDate | indianDate) : '—' }}

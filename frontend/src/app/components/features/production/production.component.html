@@ -2,7 +2,7 @@
 <!-- 2. DAILY PRODUCTION & SHIFT OPERATIONS (PPD) -->
 <!-- ============================================================ -->
 <div *ngIf="activeTab === 'production'" class="production-screen-wrapper">
-  
+
   <!-- 1. BREADCRUMB TRAIL (LAYER 1) -->
   <div class="production-breadcrumb-trail no-print">
     <i class="bi bi-house breadcrumb-home-ico"></i>
@@ -28,24 +28,30 @@
         </div>
       </div>
 
-      <!-- Right-side actions: Refresh, CSV, Excel, + New Production -->
+      <!-- Right-side actions: Yield Chip, CSV, Excel, + New Production -->
       <div class="header-right-actions">
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="loadData()" [disabled]="isRefreshing" title="Refresh production data" aria-label="Refresh production data">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isRefreshing"></i>
-          <span>Refresh</span>
-        </button>
-
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportCurrentFilteredCsv('ppd', getFullFilteredList(ppdList, 'ppd'))" title="Export production batches to CSV" aria-label="Export to CSV">
+        <span class="smart-context-chip chip-emerald" title="Current filtered batch yield">
+          <i class="bi bi-speedometer2"></i>
+          <span>Yield {{ getFilteredPpdOverallYield() | number:'1.1-1' }}%</span>
+        </span>
+<button type="button" class="btn-header-action btn-header-secondary"
+          (click)="exportCurrentFilteredCsv('ppd', getFullFilteredList(ppdList, 'ppd'))"
+          title="Export production batches to CSV" aria-label="Export to CSV">
           <i class="bi bi-download"></i>
           <span>CSV</span>
         </button>
 
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportCurrentFilteredExcel('ppd', getFullFilteredList(ppdList, 'ppd'))" title="Export production batches for Microsoft Excel" aria-label="Export to Excel">
+        <button type="button" class="btn-header-action btn-header-secondary"
+          (click)="exportCurrentFilteredExcel('ppd', getFullFilteredList(ppdList, 'ppd'))"
+          title="Export production batches for Microsoft Excel" aria-label="Export to Excel">
           <i class="bi bi-file-earmark-excel"></i>
           <span>Excel</span>
         </button>
 
-        <button type="button" *ngIf="!isViewer()" class="btn-header-action btn-primary btn-header-primary" (click)="toggleFormVisibility()" [title]="isFormVisible ? 'Collapse Entry Form' : 'Open Production Entry Form'" aria-label="Add Production Entry">
+        <button type="button" *ngIf="!isViewer()" class="btn-header-action btn-primary btn-header-primary"
+          (click)="toggleFormVisibility()"
+          [title]="isFormVisible ? 'Collapse Entry Form' : 'Open Production Entry Form'"
+          aria-label="Add Production Entry">
           <i class="bi" [ngClass]="isFormVisible ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
           <span>{{ isFormVisible ? 'Hide Form' : 'Add Production' }}</span>
         </button>
@@ -57,7 +63,8 @@
       <p class="header-subtitle">
         Daily manufacturing, shift-wise output, rejection rates &amp; quality telemetry
       </p>
-      <span class="header-formula-badge" title="Manufacturing Yield Formula: Total Produced – Rejections = Net Stock Ready">
+      <span class="header-formula-badge"
+        title="Manufacturing Yield Formula: Total Produced – Rejections = Net Stock Ready">
         <i class="bi bi-calculator me-1"></i>
         <span>Total Produced &minus; Rejections = Net Stock Ready</span>
       </span>
@@ -67,12 +74,14 @@
   <!-- 3. PILL SUBTABS NAVIGATION BAR -->
   <div class="production-subnav-bar no-print">
     <div class="subnav-tabs-group" role="tablist">
-      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeTab === 'production'" (click)="switchSubTab('production')">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeTab === 'production'"
+        (click)="switchSubTab('production')">
         <i class="bi bi-calendar2-check"></i>
         <span>Daily Production (PPD)</span>
         <span class="tab-badge-pill">{{ ppdList.length }}</span>
       </button>
-      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeTab === 'monthly-production'" (click)="switchSubTab('monthly-production')">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeTab === 'monthly-production'"
+        (click)="switchSubTab('monthly-production')">
         <i class="bi bi-bar-chart-steps"></i>
         <span>Monthly Summary (PPM)</span>
         <span class="tab-badge-pill">{{ ppmList.length }}</span>
@@ -111,7 +120,8 @@
       <div class="production-kpi-body">
         <span class="production-kpi-label">REJECTIONS</span>
         <div class="production-kpi-value">{{ getPpdRejected() | number }}</div>
-        <div class="production-kpi-sub">{{ getPpdTotal() > 0 ? ((getPpdRejected() / getPpdTotal()) * 100 | number:'1.1-1') : 0 }}% scrap rate</div>
+        <div class="production-kpi-sub">{{ getPpdTotal() > 0 ? ((getPpdRejected() / getPpdTotal()) * 100 |
+          number:'1.1-1') : 0 }}% scrap rate</div>
       </div>
     </div>
 
@@ -139,8 +149,10 @@
   </section>
 
   <!-- 4. FIXED CENTERED MODAL: ADD / EDIT PRODUCTION ENTRY -->
-  <div class="production-modal-overlay" *ngIf="!isViewer() && isFormVisible" (click)="toggleFormVisibility()" aria-hidden="true"></div>
-  <div class="production-modal-dialog" *ngIf="!isViewer() && isFormVisible" role="dialog" aria-modal="true" aria-label="Daily Production Batch Modal">
+  <div class="production-modal-overlay" *ngIf="!isViewer() && isFormVisible" (click)="toggleFormVisibility()"
+    aria-hidden="true"></div>
+  <div class="production-modal-dialog" *ngIf="!isViewer() && isFormVisible" role="dialog" aria-modal="true"
+    aria-label="Daily Production Batch Modal">
     <div class="form-header-banner">
       <div class="form-header-title">
         <span class="form-icon-pill" [class.editing]="ppdForm.id">
@@ -148,15 +160,15 @@
         </span>
         <div>
           <h4>{{ ppdForm.id ? 'Edit Daily Production Record' : ('ppd.add_title' | translate:currentLang) }}</h4>
-          <span class="form-header-hint" *ngIf="ppdForm.id">Editing entry #{{ ppdForm.id }} • Real-time totals and yield recalculated automatically</span>
-          <span class="form-header-hint" *ngIf="!ppdForm.id">Log shift batch crate count, verify defect count, and commit to manufacturing registry</span>
+          <span class="form-header-hint" *ngIf="ppdForm.id">Editing entry #{{ ppdForm.id }} • Real-time totals and yield
+            recalculated automatically</span>
+          <span class="form-header-hint" *ngIf="!ppdForm.id">Log shift batch crate count, verify defect count, and
+            commit to manufacturing registry</span>
         </div>
       </div>
       <div class="form-header-actions">
-        <button *ngIf="ppdForm.id" type="button" class="btn btn-secondary btn-sm" (click)="ppdForm = { id: '', date: '', crateType: 'Apple Crate', totalProduction: 0, successful: 0, rejected: 0, shift: 'Morning Shift' }">
-          <i class="bi bi-x-circle me-1"></i> Cancel Edit
-        </button>
-        <button type="button" class="btn-panel-close" (click)="toggleFormVisibility()" title="Close Form" aria-label="Close Form">
+        <button type="button" class="btn-panel-close" (click)="toggleFormVisibility()" title="Close Form"
+          aria-label="Close Form">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
@@ -167,13 +179,16 @@
         <div class="form-fields-grid">
           <!-- Date -->
           <div class="form-field-col">
-            <label class="field-label"><i class="bi bi-calendar-event me-1 text-primary"></i>{{ 'label.date' | translate:currentLang }} <span class="req-star">*</span></label>
-            <input appAutoSelect type="date" [(ngModel)]="ppdForm.date" name="ppdDate" required class="form-input-control">
+            <label class="field-label"><i class="bi bi-calendar-event me-1 text-primary"></i>{{ 'label.date' |
+              translate:currentLang }} <span class="req-star">*</span></label>
+            <input appAutoSelect type="date" [(ngModel)]="ppdForm.date" name="ppdDate" required
+              class="form-input-control">
           </div>
 
           <!-- Crate Type -->
           <div class="form-field-col">
-            <label class="field-label"><i class="bi bi-box-seam me-1 text-primary"></i>{{ 'ppd.crateType' | translate:currentLang }} <span class="req-star">*</span></label>
+            <label class="field-label"><i class="bi bi-box-seam me-1 text-primary"></i>{{ 'ppd.crateType' |
+              translate:currentLang }} <span class="req-star">*</span></label>
             <select [(ngModel)]="ppdForm.crateType" name="ppdCrateType" required class="form-input-control">
               <option *ngFor="let c of crateTypes" [value]="c">{{ c }}</option>
             </select>
@@ -181,7 +196,8 @@
 
           <!-- Shift -->
           <div class="form-field-col">
-            <label class="field-label"><i class="bi bi-clock me-1 text-primary"></i>Shift <span class="req-star">*</span></label>
+            <label class="field-label"><i class="bi bi-clock me-1 text-primary"></i>Shift <span
+                class="req-star">*</span></label>
             <select [(ngModel)]="ppdForm.shift" name="ppdShift" required class="form-input-control">
               <option *ngFor="let s of shifts" [value]="s">{{ s }}</option>
             </select>
@@ -189,28 +205,38 @@
 
           <!-- Successful -->
           <div class="form-field-col">
-            <label class="field-label"><i class="bi bi-check2-circle me-1 text-success"></i>{{ 'ppd.successful' | translate:currentLang }} <span class="req-star">*</span></label>
-            <input appAutoSelect type="number" inputmode="numeric" [(ngModel)]="ppdForm.successful" (ngModelChange)="recalculateTotal()" (input)="onProductionFieldChange()" name="ppdSuccessful" required min="0" placeholder="0" class="form-input-control font-mono">
+            <label class="field-label"><i class="bi bi-check2-circle me-1 text-success"></i>{{ 'ppd.successful' |
+              translate:currentLang }} <span class="req-star">*</span></label>
+            <input appAutoSelect type="number" inputmode="numeric" [(ngModel)]="ppdForm.successful"
+              (ngModelChange)="recalculateTotal()" (input)="onProductionFieldChange()" name="ppdSuccessful" required
+              min="0" placeholder="0" class="form-input-control font-mono">
           </div>
 
           <!-- Rejected -->
           <div class="form-field-col">
-            <label class="field-label"><i class="bi bi-x-octagon me-1 text-danger"></i>{{ 'ppd.rejected' | translate:currentLang }} <span class="req-star">*</span></label>
-            <input appAutoSelect type="number" inputmode="numeric" [(ngModel)]="ppdForm.rejected" (ngModelChange)="recalculateTotal()" (input)="onProductionFieldChange()" name="ppdRejected" required min="0" placeholder="0" class="form-input-control font-mono">
+            <label class="field-label"><i class="bi bi-x-octagon me-1 text-danger"></i>{{ 'ppd.rejected' |
+              translate:currentLang }} <span class="req-star">*</span></label>
+            <input appAutoSelect type="number" inputmode="numeric" [(ngModel)]="ppdForm.rejected"
+              (ngModelChange)="recalculateTotal()" (input)="onProductionFieldChange()" name="ppdRejected" required
+              min="0" placeholder="0" class="form-input-control font-mono">
           </div>
 
           <!-- Total Production (Auto computed) -->
           <div class="form-field-col">
-            <label class="field-label"><i class="bi bi-calculator me-1 text-muted"></i>{{ 'ppd.totalProduction' | translate:currentLang }} <span class="auto-badge">(Auto)</span></label>
-            <input appAutoSelect type="number" inputmode="numeric" [value]="ppdForm.totalProduction" name="ppdTotal" readonly class="form-input-control readonly-input font-mono" placeholder="0">
+            <label class="field-label"><i class="bi bi-calculator me-1 text-muted"></i>{{ 'ppd.totalProduction' |
+              translate:currentLang }} <span class="auto-badge">(Auto)</span></label>
+            <input appAutoSelect type="number" inputmode="numeric" [value]="ppdForm.totalProduction" name="ppdTotal"
+              readonly class="form-input-control readonly-input font-mono" placeholder="0">
           </div>
         </div>
 
         <!-- Live Quality & Batch Yield Telemetry Preview -->
         <div *ngIf="ppdForm.totalProduction > 0" class="form-live-yield-bar animate-fade-in">
           <div class="yield-header">
-            <span class="yield-title"><i class="bi bi-speedometer2 me-1 text-primary"></i>Batch Efficiency Preview:</span>
-            <strong class="yield-val" [style.color]="(ppdForm.successful / ppdForm.totalProduction >= 0.95) ? 'var(--primary)' : 'var(--color-warning)'">
+            <span class="yield-title"><i class="bi bi-speedometer2 me-1 text-primary"></i>Batch Efficiency
+              Preview:</span>
+            <strong class="yield-val"
+              [style.color]="(ppdForm.successful / ppdForm.totalProduction >= 0.95) ? 'var(--primary)' : 'var(--color-warning)'">
               {{ (ppdForm.successful / ppdForm.totalProduction * 100) | number:'1.1-1' }}%
             </strong>
           </div>
@@ -218,9 +244,11 @@
             <div class="yield-progress" [style.width.%]="ppdForm.successful / ppdForm.totalProduction * 100"></div>
           </div>
           <div class="yield-meta">
-            <span>Rejections: {{ (ppdForm.rejected / ppdForm.totalProduction * 100) | number:'1.1-1' }}% ({{ ppdForm.rejected }} units)</span>
+            <span>Rejections: {{ (ppdForm.rejected / ppdForm.totalProduction * 100) | number:'1.1-1' }}% ({{
+              ppdForm.rejected }} units)</span>
             <span class="quality-badge" [class.quality-good]="ppdForm.successful / ppdForm.totalProduction >= 0.95">
-              {{ (ppdForm.successful / ppdForm.totalProduction >= 0.95) ? '● Optimal Quality Gate' : '▲ Higher Than Normal Scrap' }}
+              {{ (ppdForm.successful / ppdForm.totalProduction >= 0.95) ? '● Optimal Quality Gate' : '▲ Higher Than
+              Normal Scrap' }}
             </span>
           </div>
         </div>
@@ -241,29 +269,28 @@
 
   <!-- 5. PRODUCTION TABLE CARD -->
   <div class="glass-panel table-panel-card">
-    
+
     <!-- Table Toolbar: Search, Filters, Active Filter Pills, Reset, Density, Columns, Exports -->
     <div class="table-unified-toolbar no-print">
-      
+
       <!-- Left side: Search & Filter inputs -->
       <div class="toolbar-left-group">
         <!-- Search Input -->
         <div class="toolbar-search-box">
           <i class="bi bi-search search-lead-icon"></i>
-          <input type="text" [(ngModel)]="filterSearchQuery" (input)="currentPage = 1" placeholder="Search production records..." class="toolbar-search-input" title="Search by crate type, shift, date, or numbers">
-          <button *ngIf="filterSearchQuery" type="button" class="search-clear-btn" (click)="filterSearchQuery = ''; currentPage = 1" title="Clear search" aria-label="Clear search">
+          <input type="text" [(ngModel)]="filterSearchQuery" (input)="currentPage = 1"
+            placeholder="Search production records..." class="toolbar-search-input"
+            title="Search by crate type, shift, date, or numbers">
+          <button *ngIf="filterSearchQuery" type="button" class="search-clear-btn"
+            (click)="filterSearchQuery = ''; currentPage = 1" title="Clear search" aria-label="Clear search">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
 
         <!-- Consolidated Filter Popover -->
         <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
-          <button 
-            type="button" 
-            class="filter-trigger-btn"
-            [class.active-filters]="getPpdFilterCount() > 0"
-            (click)="showFilterPopover['ppd'] = !showFilterPopover['ppd']"
-            title="Filter daily production records">
+          <button type="button" class="filter-trigger-btn" [class.active-filters]="getPpdFilterCount() > 0"
+            (click)="showFilterPopover['ppd'] = !showFilterPopover['ppd']" title="Filter daily production records">
             <i class="bi bi-funnel"></i>
             <span>Filters</span>
             <span class="filter-badge" *ngIf="getPpdFilterCount() > 0">{{ getPpdFilterCount() }}</span>
@@ -272,7 +299,8 @@
           <div class="filter-popover-panel shadow-lg" *ngIf="showFilterPopover['ppd']">
             <div class="popover-title-row">
               <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Production Entries</span>
-              <button type="button" class="btn-text" (click)="resetFilters('ppd'); showFilterPopover['ppd'] = false">Reset All</button>
+              <button type="button" class="btn-text"
+                (click)="resetFilters('ppd'); showFilterPopover['ppd'] = false">Reset All</button>
             </div>
 
             <div class="popover-content-body">
@@ -302,42 +330,45 @@
             </div>
 
             <div class="popover-footer-row">
-              <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover['ppd'] = false">Close</button>
-              <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover['ppd'] = false">Apply Filters</button>
+              <button type="button" class="btn btn-sm btn-secondary"
+                (click)="showFilterPopover['ppd'] = false">Close</button>
+              <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover['ppd'] = false">Apply
+                Filters</button>
             </div>
           </div>
         </div>
 
         <!-- Quick Reset Trigger -->
-        <button *ngIf="getActiveFilterCount('ppd') > 0" 
-                type="button" 
-                class="btn btn-secondary btn-action-compact" 
-                (click)="resetFilters('ppd')" 
-                title="Reset all applied filters" 
-                aria-label="Reset filters">
+        <button *ngIf="getActiveFilterCount('ppd') > 0" type="button" class="btn btn-secondary btn-action-compact"
+          (click)="resetFilters('ppd')" title="Reset all applied filters" aria-label="Reset filters">
           <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
         </button>
       </div>
 
       <!-- Right side: Density, Column Manager, Exports -->
       <div class="toolbar-right-group">
-        
+
         <!-- Density Switcher -->
         <div class="density-group" role="group" aria-label="Table row density">
-          <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'" (click)="setDensity('compact')" title="Compact Density" aria-label="Compact table density">
+          <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'"
+            (click)="setDensity('compact')" title="Compact Density" aria-label="Compact table density">
             <i class="bi bi-view-list"></i>
           </button>
-          <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'" (click)="setDensity('comfortable')" title="Normal Density" aria-label="Normal table density">
+          <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'"
+            (click)="setDensity('comfortable')" title="Normal Density" aria-label="Normal table density">
             <i class="bi bi-distribute-vertical"></i>
           </button>
-          <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'" (click)="setDensity('spacious')" title="Spacious Density" aria-label="Spacious table density">
+          <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'"
+            (click)="setDensity('spacious')" title="Spacious Density" aria-label="Spacious table density">
             <i class="bi bi-arrows-expand"></i>
           </button>
         </div>
 
         <!-- Column Manager Dropdown -->
         <div class="col-manager-dropdown-wrapper">
-          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action" (click)="showColManager['ppd'] = !showColManager['ppd']; $event.stopPropagation()" title="Customize visible columns" aria-label="Customize columns">
+          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action"
+            (click)="showColManager['ppd'] = !showColManager['ppd']; $event.stopPropagation()"
+            title="Customize visible columns" aria-label="Customize columns">
             <i class="bi bi-layout-three-columns me-1"></i> Columns ({{ getVisibleColCount('ppd') }})
           </button>
 
@@ -356,8 +387,11 @@
                   <span>{{ col.label }}</span>
                 </label>
                 <div class="col-reorder-btns" *ngIf="col.key !== 'select' && col.key !== 'actions'">
-                  <button type="button" [disabled]="idx <= 1" (click)="moveColumn('ppd', idx, 'up')" title="Move column left" aria-label="Move left"><i class="bi bi-arrow-up"></i></button>
-                  <button type="button" [disabled]="idx >= columnsConfig['ppd'].length - 2" (click)="moveColumn('ppd', idx, 'down')" title="Move column right" aria-label="Move right"><i class="bi bi-arrow-down"></i></button>
+                  <button type="button" [disabled]="idx <= 1" (click)="moveColumn('ppd', idx, 'up')"
+                    title="Move column left" aria-label="Move left"><i class="bi bi-arrow-up"></i></button>
+                  <button type="button" [disabled]="idx >= columnsConfig['ppd'].length - 2"
+                    (click)="moveColumn('ppd', idx, 'down')" title="Move column right" aria-label="Move right"><i
+                      class="bi bi-arrow-down"></i></button>
                 </div>
               </div>
             </div>
@@ -366,10 +400,14 @@
 
         <!-- Export Buttons (CSV & Excel) -->
         <div class="export-actions-group">
-          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action" (click)="exportCurrentFilteredCsv('ppd', getFullFilteredList(ppdList, 'ppd'))" title="Export matching records to CSV" aria-label="Export to CSV">
+          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action"
+            (click)="exportCurrentFilteredCsv('ppd', getFullFilteredList(ppdList, 'ppd'))"
+            title="Export matching records to CSV" aria-label="Export to CSV">
             <i class="bi bi-filetype-csv me-1 text-primary"></i> CSV
           </button>
-          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action" (click)="exportCurrentFilteredExcel('ppd', getFullFilteredList(ppdList, 'ppd'))" title="Export matching records to Excel" aria-label="Export to Excel">
+          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action"
+            (click)="exportCurrentFilteredExcel('ppd', getFullFilteredList(ppdList, 'ppd'))"
+            title="Export matching records to Excel" aria-label="Export to Excel">
             <i class="bi bi-file-earmark-excel me-1 text-success"></i> Excel
           </button>
         </div>
@@ -381,14 +419,17 @@
     <!-- BULK ACTION BAR (Floating Pill above table when rows selected) -->
     <div class="bulk-action-bar animate-fade-in" *ngIf="getSelectedCount('ppd') > 0">
       <div class="bulk-bar-left">
-        <span class="bulk-count-pill"><i class="bi bi-check-circle-fill"></i> {{ getSelectedCount('ppd') }} record(s) selected</span>
-        <button type="button" class="btn-clear-selection" (click)="clearSelection('ppd')"><i class="bi bi-x-lg me-1"></i> Clear</button>
+        <span class="bulk-count-pill"><i class="bi bi-check-circle-fill"></i> {{ getSelectedCount('ppd') }} record(s)
+          selected</span>
+        <button type="button" class="btn-clear-selection" (click)="clearSelection('ppd')"><i
+            class="bi bi-x-lg me-1"></i> Clear</button>
       </div>
       <div class="bulk-bar-right">
         <button type="button" class="btn-bulk-action btn-export-bulk" (click)="bulkExportSelected('ppd')">
           <i class="bi bi-download me-1"></i> Export ({{ getSelectedCount('ppd') }})
         </button>
-        <button type="button" class="btn-bulk-action btn-delete-bulk" *ngIf="canDelete()" (click)="bulkDeleteSelected('ppd')">
+        <button type="button" class="btn-bulk-action btn-delete-bulk" *ngIf="canDelete()"
+          (click)="bulkDeleteSelected('ppd')">
           <i class="bi bi-trash3 me-1"></i> Delete ({{ getSelectedCount('ppd') }})
         </button>
       </div>
@@ -401,67 +442,82 @@
 
     <!-- Error State -->
     <div *ngIf="!isLoading && hasError" class="empty-state-card" style="padding: 48px; text-align: center;">
-      <div class="state-icon-wrap text-warning"><i class="bi bi-exclamation-triangle-fill" style="font-size: 40px;"></i></div>
+      <div class="state-icon-wrap text-warning"><i class="bi bi-exclamation-triangle-fill" style="font-size: 40px;"></i>
+      </div>
       <h3 class="state-title">Unable to Load Production Records</h3>
       <p class="state-desc">The manufacturing API server did not return daily records. Check your network or retry.</p>
-      <button type="button" class="btn btn-primary" (click)="loadData()"><i class="bi bi-arrow-clockwise me-1"></i> Retry Connection</button>
+      <button type="button" class="btn btn-primary" (click)="loadData()"><i class="bi bi-arrow-clockwise me-1"></i>
+        Retry Connection</button>
     </div>
 
     <!-- Table Container (Horizontal Scroll Inside Container Only) -->
     <div *ngIf="!isLoading && !hasError">
-      <div class="table-responsive table-wrapper-custom table-container" [class.print-hidden-on-modal]="showPpdDossierModal" [ngClass]="'density-' + tableDensity">
+      <div class="table-responsive table-wrapper-custom table-container"
+        [class.print-hidden-on-modal]="showPpdDossierModal" [ngClass]="'density-' + tableDensity">
         <table class="table enterprise-table" appResizableTable tableId="ppd_table">
           <thead class="sticky-thead">
             <tr>
               <ng-container *ngFor="let col of columnsConfig['ppd']">
                 <!-- Select Checkbox -->
-                <th *ngIf="col.visible && col.key === 'select'" class="col-th-checkbox" style="width: 44px; text-align: center;">
-                  <input type="checkbox" 
-                    class="enterprise-row-checkbox"
-                    [checked]="isAllSelected('ppd', getProcessedList(ppdList, 'ppd'))" 
-                    (change)="toggleSelectAll('ppd', getProcessedList(ppdList, 'ppd'))" 
-                    title="Select All records on current page"
-                    aria-label="Select all rows">
+                <th *ngIf="col.visible && col.key === 'select'" class="col-th-checkbox"
+                  style="width: 44px; text-align: center;">
+                  <input type="checkbox" class="enterprise-row-checkbox"
+                    [checked]="isAllSelected('ppd', getProcessedList(ppdList, 'ppd'))"
+                    (change)="toggleSelectAll('ppd', getProcessedList(ppdList, 'ppd'))"
+                    title="Select All records on current page" aria-label="Select all rows">
                 </th>
 
                 <!-- Date -->
-                <th *ngIf="col.visible && col.key === 'date'" (click)="setSort('date')" class="sortable-th col-th-date" style="min-width: 120px;">
+                <th *ngIf="col.visible && col.key === 'date'" (click)="setSort('date')" class="sortable-th col-th-date"
+                  style="min-width: 120px;">
                   <span class="th-content">{{ 'label.date' | translate:currentLang }}</span>
-                  <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'date' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+                  <span class="sort-indicator"><i class="bi"
+                      [ngClass]="sortField === 'date' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
                 </th>
 
                 <!-- Crate Type -->
-                <th *ngIf="col.visible && col.key === 'crateType'" (click)="setSort('crateType')" class="sortable-th col-th-crate" style="min-width: 170px;">
+                <th *ngIf="col.visible && col.key === 'crateType'" (click)="setSort('crateType')"
+                  class="sortable-th col-th-crate" style="min-width: 170px;">
                   <span class="th-content">{{ 'ppd.crateType' | translate:currentLang }}</span>
-                  <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'crateType' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+                  <span class="sort-indicator"><i class="bi"
+                      [ngClass]="sortField === 'crateType' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
                 </th>
 
                 <!-- Shift -->
-                <th *ngIf="col.visible && col.key === 'shift'" (click)="setSort('shift')" class="sortable-th col-th-shift" style="min-width: 130px;">
+                <th *ngIf="col.visible && col.key === 'shift'" (click)="setSort('shift')"
+                  class="sortable-th col-th-shift" style="min-width: 130px;">
                   <span class="th-content">Shift</span>
-                  <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'shift' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+                  <span class="sort-indicator"><i class="bi"
+                      [ngClass]="sortField === 'shift' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
                 </th>
 
                 <!-- Total Production -->
-                <th *ngIf="col.visible && col.key === 'totalProduction'" (click)="setSort('totalProduction')" class="sortable-th text-center col-th-total" style="min-width: 130px;">
+                <th *ngIf="col.visible && col.key === 'totalProduction'" (click)="setSort('totalProduction')"
+                  class="sortable-th text-center col-th-total" style="min-width: 130px;">
                   <span class="th-content">{{ 'ppd.totalProduction' | translate:currentLang }}</span>
-                  <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'totalProduction' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+                  <span class="sort-indicator"><i class="bi"
+                      [ngClass]="sortField === 'totalProduction' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
                 </th>
 
                 <!-- Successful -->
-                <th *ngIf="col.visible && col.key === 'successful'" (click)="setSort('successful')" class="sortable-th text-center col-th-success" style="min-width: 120px;">
+                <th *ngIf="col.visible && col.key === 'successful'" (click)="setSort('successful')"
+                  class="sortable-th text-center col-th-success" style="min-width: 120px;">
                   <span class="th-content">{{ 'ppd.successful' | translate:currentLang }}</span>
-                  <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'successful' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+                  <span class="sort-indicator"><i class="bi"
+                      [ngClass]="sortField === 'successful' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
                 </th>
 
                 <!-- Rejected -->
-                <th *ngIf="col.visible && col.key === 'rejected'" (click)="setSort('rejected')" class="sortable-th text-center col-th-rejected" style="min-width: 110px;">
+                <th *ngIf="col.visible && col.key === 'rejected'" (click)="setSort('rejected')"
+                  class="sortable-th text-center col-th-rejected" style="min-width: 110px;">
                   <span class="th-content">{{ 'ppd.rejected' | translate:currentLang }}</span>
-                  <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'rejected' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+                  <span class="sort-indicator"><i class="bi"
+                      [ngClass]="sortField === 'rejected' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
                 </th>
 
                 <!-- Efficiency -->
-                <th *ngIf="col.visible && col.key === 'efficiency'" class="text-center col-th-efficiency" style="min-width: 110px;">
+                <th *ngIf="col.visible && col.key === 'efficiency'" class="text-center col-th-efficiency"
+                  style="min-width: 110px;">
                   <span class="th-content">Batch Yield</span>
                 </th>
 
@@ -492,18 +548,20 @@
                     </button>
                   </div>
                   <div class="empty-state-hints">
-                    <span class="hint-item"><i class="bi bi-search me-1 text-primary"></i> Press <kbd>Ctrl + K</kbd> to search</span>
+                    <span class="hint-item"><i class="bi bi-search me-1 text-primary"></i> Press <kbd>Ctrl + K</kbd> to
+                      search</span>
                     <span class="hint-sep">&bull;</span>
                     <span class="hint-item"><i class="bi bi-arrow-repeat me-1 text-success"></i> Real-time sync</span>
                     <span class="hint-sep">&bull;</span>
-                    <span class="hint-item"><i class="bi bi-filetype-csv me-1 text-info"></i> CSV &amp; Excel ready</span>
+                    <span class="hint-item"><i class="bi bi-filetype-csv me-1 text-info"></i> CSV &amp; Excel
+                      ready</span>
                   </div>
                 </div>
               </td>
             </tr>
 
             <!-- Data Rows with Multi-select and Inline Double-click Editing -->
-            <tr *ngFor="let ppd of getProcessedList(ppdList, 'ppd'); trackBy: trackById" 
+            <tr *ngFor="let ppd of getProcessedList(ppdList, 'ppd'); trackBy: trackById"
               [class.row-selected]="isRowSelected('ppd', ppd.id)"
               [class.row-high-scrap]="ppd.totalProduction > 0 && (ppd.rejected / ppd.totalProduction) > 0.05"
               class="enterprise-data-row">
@@ -511,7 +569,8 @@
               <ng-container *ngFor="let col of columnsConfig['ppd']">
                 <!-- Checkbox -->
                 <td *ngIf="col.visible && col.key === 'select'" style="text-align: center;">
-                  <input type="checkbox" class="enterprise-row-checkbox" [checked]="isRowSelected('ppd', ppd.id)" (change)="toggleSelectRow('ppd', ppd.id)" title="Select row" aria-label="Select row">
+                  <input type="checkbox" class="enterprise-row-checkbox" [checked]="isRowSelected('ppd', ppd.id)"
+                    (change)="toggleSelectRow('ppd', ppd.id)" title="Select row" aria-label="Select row">
                 </td>
 
                 <!-- Date -->
@@ -520,85 +579,115 @@
                     {{ ppd.date | indianDate }}
                   </span>
                   <div *ngIf="editingCell?.id === ppd.id && editingCell?.field === 'date'" class="inline-edit-box">
-                    <input type="date" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)" (keydown.escape)="cancelInlineEdit()" class="form-input-inline">
-                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save" aria-label="Save"><i class="bi bi-check2"></i></button>
-                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                    <input type="date" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)"
+                      (keydown.escape)="cancelInlineEdit()" class="form-input-inline">
+                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save"
+                      aria-label="Save"><i class="bi bi-check2"></i></button>
+                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel"
+                      aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
                   </div>
                 </td>
 
                 <!-- Crate Type -->
-                <td *ngIf="col.visible && col.key === 'crateType'" (dblclick)="startInlineEdit('ppd', ppd, 'crateType')">
-                  <span *ngIf="!(editingCell?.id === ppd.id && editingCell?.field === 'crateType')" class="crate-type-pill">
+                <td *ngIf="col.visible && col.key === 'crateType'"
+                  (dblclick)="startInlineEdit('ppd', ppd, 'crateType')">
+                  <span *ngIf="!(editingCell?.id === ppd.id && editingCell?.field === 'crateType')"
+                    class="crate-type-pill">
                     <i class="bi bi-box-seam me-1 text-muted"></i>{{ ppd.crateType }}
                   </span>
                   <div *ngIf="editingCell?.id === ppd.id && editingCell?.field === 'crateType'" class="inline-edit-box">
-                    <select [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)" (keydown.escape)="cancelInlineEdit()" class="form-input-inline">
+                    <select [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)"
+                      (keydown.escape)="cancelInlineEdit()" class="form-input-inline">
                       <option *ngFor="let c of crateTypes" [value]="c">{{ c }}</option>
                     </select>
-                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save" aria-label="Save"><i class="bi bi-check2"></i></button>
-                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save"
+                      aria-label="Save"><i class="bi bi-check2"></i></button>
+                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel"
+                      aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
                   </div>
                 </td>
 
                 <!-- Shift -->
                 <td *ngIf="col.visible && col.key === 'shift'" (dblclick)="startInlineEdit('ppd', ppd, 'shift')">
-                  <span *ngIf="!(editingCell?.id === ppd.id && editingCell?.field === 'shift')" class="shift-badge" [class.shift-morning]="ppd.shift === 'Morning Shift'" [class.shift-afternoon]="ppd.shift === 'Afternoon Shift'" [class.shift-night]="ppd.shift === 'Night Shift'">
+                  <span *ngIf="!(editingCell?.id === ppd.id && editingCell?.field === 'shift')" class="shift-badge"
+                    [class.shift-morning]="ppd.shift === 'Morning Shift'"
+                    [class.shift-afternoon]="ppd.shift === 'Afternoon Shift'"
+                    [class.shift-night]="ppd.shift === 'Night Shift'">
                     <i class="bi bi-clock-history me-1"></i>{{ ppd.shift || 'Morning Shift' }}
                   </span>
                   <div *ngIf="editingCell?.id === ppd.id && editingCell?.field === 'shift'" class="inline-edit-box">
-                    <select [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)" (keydown.escape)="cancelInlineEdit()" class="form-input-inline">
+                    <select [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)"
+                      (keydown.escape)="cancelInlineEdit()" class="form-input-inline">
                       <option *ngFor="let s of shifts" [value]="s">{{ s }}</option>
                     </select>
-                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save" aria-label="Save"><i class="bi bi-check2"></i></button>
-                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save"
+                      aria-label="Save"><i class="bi bi-check2"></i></button>
+                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel"
+                      aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
                   </div>
                 </td>
 
                 <!-- Total Production -->
-                <td *ngIf="col.visible && col.key === 'totalProduction'" class="text-center font-mono" style="font-weight: 700;">
+                <td *ngIf="col.visible && col.key === 'totalProduction'" class="text-center font-mono"
+                  style="font-weight: 700;">
                   {{ ppd.totalProduction | number }}
                 </td>
 
                 <!-- Successful -->
-                <td *ngIf="col.visible && col.key === 'successful'" class="text-center font-mono" (dblclick)="startInlineEdit('ppd', ppd, 'successful')">
-                  <span *ngIf="!(editingCell?.id === ppd.id && editingCell?.field === 'successful')" class="badge badge-success-pill">
+                <td *ngIf="col.visible && col.key === 'successful'" class="text-center font-mono"
+                  (dblclick)="startInlineEdit('ppd', ppd, 'successful')">
+                  <span *ngIf="!(editingCell?.id === ppd.id && editingCell?.field === 'successful')"
+                    class="badge badge-success-pill">
                     {{ ppd.successful | number }}
                   </span>
-                  <div *ngIf="editingCell?.id === ppd.id && editingCell?.field === 'successful'" class="inline-edit-box">
-                    <input type="number" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)" (keydown.escape)="cancelInlineEdit()" class="form-input-inline font-mono" style="width: 75px;">
-                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save" aria-label="Save"><i class="bi bi-check2"></i></button>
-                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                  <div *ngIf="editingCell?.id === ppd.id && editingCell?.field === 'successful'"
+                    class="inline-edit-box">
+                    <input type="number" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)"
+                      (keydown.escape)="cancelInlineEdit()" class="form-input-inline font-mono" style="width: 75px;">
+                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save"
+                      aria-label="Save"><i class="bi bi-check2"></i></button>
+                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel"
+                      aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
                   </div>
                 </td>
 
                 <!-- Rejected -->
-                <td *ngIf="col.visible && col.key === 'rejected'" class="text-center font-mono" (dblclick)="startInlineEdit('ppd', ppd, 'rejected')">
-                  <span *ngIf="!(editingCell?.id === ppd.id && editingCell?.field === 'rejected')" class="badge badge-danger-pill">
+                <td *ngIf="col.visible && col.key === 'rejected'" class="text-center font-mono"
+                  (dblclick)="startInlineEdit('ppd', ppd, 'rejected')">
+                  <span *ngIf="!(editingCell?.id === ppd.id && editingCell?.field === 'rejected')"
+                    class="badge badge-danger-pill">
                     {{ ppd.rejected | number }}
                   </span>
                   <div *ngIf="editingCell?.id === ppd.id && editingCell?.field === 'rejected'" class="inline-edit-box">
-                    <input type="number" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)" (keydown.escape)="cancelInlineEdit()" class="form-input-inline font-mono" style="width: 75px;">
-                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save" aria-label="Save"><i class="bi bi-check2"></i></button>
-                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                    <input type="number" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppd', ppd)"
+                      (keydown.escape)="cancelInlineEdit()" class="form-input-inline font-mono" style="width: 75px;">
+                    <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppd', ppd)" title="Save"
+                      aria-label="Save"><i class="bi bi-check2"></i></button>
+                    <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel"
+                      aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
                   </div>
                 </td>
 
                 <!-- Efficiency -->
                 <td *ngIf="col.visible && col.key === 'efficiency'" class="text-center font-mono">
-                  <span class="badge efficiency-pill" [style.background]="getEfficiencyColor(ppd.successful, ppd.totalProduction)">
+                  <span class="badge efficiency-pill"
+                    [style.background]="getEfficiencyColor(ppd.successful, ppd.totalProduction)">
                     ● {{ getEfficiencyPct(ppd.successful, ppd.totalProduction) }}%
                   </span>
                 </td>
                 <!-- Actions -->
                 <td *ngIf="col.visible && col.key === 'actions'" class="table-action-col text-center">
                   <div class="action-buttons-group">
-                    <button type="button" class="btn-action-icon btn-view" (click)="openPpdDossier(ppd)" title="View Batch QC Inspection Slip" aria-label="View Batch Slip">
+                    <button type="button" class="btn-action-icon btn-view" (click)="openPpdDossier(ppd)"
+                      title="View Batch QC Inspection Slip" aria-label="View Batch Slip">
                       <i class="bi bi-eye"></i>
                     </button>
-                    <button type="button" class="btn-action-icon btn-edit" *ngIf="!isViewer()" (click)="editPpd(ppd)" title="Edit production record" aria-label="Edit Record">
+                    <button type="button" class="btn-action-icon btn-edit" *ngIf="!isViewer()" (click)="editPpd(ppd)"
+                      title="Edit production record" aria-label="Edit Record">
                       <i class="bi bi-pencil-square"></i>
                     </button>
-                    <button type="button" class="btn-action-icon btn-delete" *ngIf="canDelete()" (click)="deletePpd(ppd.id)" title="Delete record" aria-label="Delete Record">
+                    <button type="button" class="btn-action-icon btn-delete" *ngIf="canDelete()"
+                      (click)="deletePpd(ppd.id)" title="Delete record" aria-label="Delete Record">
                       <i class="bi bi-trash3"></i>
                     </button>
                   </div>
@@ -644,7 +733,8 @@
         <div class="erp-footer-controls">
           <div class="erp-rows-selector">
             <span>Rows:</span>
-            <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select" title="Select rows per page">
+            <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select"
+              title="Select rows per page">
               <option [ngValue]="10">10</option>
               <option [ngValue]="25">25</option>
               <option [ngValue]="50">50</option>
@@ -652,11 +742,15 @@
             </select>
           </div>
           <div class="erp-page-buttons">
-            <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1">
+            <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1"
+              (click)="currentPage = currentPage - 1">
               <i class="bi bi-chevron-left"></i> Prev
             </button>
-            <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
-            <button type="button" class="erp-page-nav-btn" [disabled]="currentPage * pageSize >= (tableFilteredCounts['ppd'] || 0)" (click)="currentPage = currentPage + 1">
+            <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages
+                }}</strong></span>
+            <button type="button" class="erp-page-nav-btn"
+              [disabled]="currentPage * pageSize >= (tableFilteredCounts['ppd'] || 0)"
+              (click)="currentPage = currentPage + 1">
               Next <i class="bi bi-chevron-right"></i>
             </button>
           </div>
@@ -667,7 +761,8 @@
 
   <!-- 6. PRODUCTION BATCH QC INSPECTION SLIP / DOSSIER MODAL (DEPRECATED - MASTER DOSSIER AT BOTTOM OF TEMPLATE) -->
   <div class="dossier-modal-backdrop" *ngIf="false" (click)="closePpdDossier()" aria-hidden="true"></div>
-  <div class="dossier-modal-container" *ngIf="false" role="dialog" aria-modal="true" aria-label="Batch QC Inspection Slip">
+  <div class="dossier-modal-container" *ngIf="false" role="dialog" aria-modal="true"
+    aria-label="Batch QC Inspection Slip">
     <!-- Pinned Header Bar -->
     <div class="dossier-header-bar no-print">
       <div class="dossier-header-title">
@@ -675,8 +770,9 @@
         <span>Official Quality Inspection Slip • Batch #{{ selectedPpdForDossier.id }}</span>
       </div>
       <div class="dossier-header-controls">
-        
-        <button type="button" class="btn-dossier-close" (click)="closePpdDossier()" title="Close Dossier" aria-label="Close Dossier">
+
+        <button type="button" class="btn-dossier-close" (click)="closePpdDossier()" title="Close Dossier"
+          aria-label="Close Dossier">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
@@ -688,7 +784,8 @@
         <!-- Corporate Letterhead -->
         <div class="dossier-letterhead">
           <div class="dossier-logo-box">
-            <img src="assets/logo.svg" alt="Futane Agro" class="dossier-company-logo" (error)="ppdLogoErr = true" *ngIf="!ppdLogoErr">
+            <img src="assets/logo.svg" alt="Futane Agro" class="dossier-company-logo" (error)="ppdLogoErr = true"
+              *ngIf="!ppdLogoErr">
             <i class="bi bi-boxes dossier-fallback-icon" *ngIf="ppdLogoErr"></i>
           </div>
           <div class="dossier-company-info">
@@ -715,7 +812,8 @@
         <div class="dossier-doc-banner">
           <div class="doc-title-group">
             <h3>DAILY PRODUCTION &amp; DEFECT INSPECTION SLIP</h3>
-            <span class="doc-subtitle font-mono">Log Date: {{ selectedPpdForDossier.date | indianDate }} | Shift: {{ selectedPpdForDossier.shift || 'Morning Shift' }}</span>
+            <span class="doc-subtitle font-mono">Log Date: {{ selectedPpdForDossier.date | indianDate }} | Shift: {{
+              selectedPpdForDossier.shift || 'Morning Shift' }}</span>
           </div>
           <div class="doc-audit-stamp font-mono">
             <span>RECORD ID: #{{ selectedPpdForDossier.id }}</span>
@@ -768,14 +866,20 @@
             </tr>
             <tr class="table-row-success">
               <td><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Successful / Passed QC</strong></td>
-              <td class="text-end font-mono text-success"><strong>{{ selectedPpdForDossier.successful | number }}</strong></td>
-              <td class="text-end font-mono text-success"><strong>{{ (selectedPpdForDossier.totalProduction > 0 ? (selectedPpdForDossier.successful / selectedPpdForDossier.totalProduction * 100) : 0) | number:'1.1-1' }}%</strong></td>
+              <td class="text-end font-mono text-success"><strong>{{ selectedPpdForDossier.successful | number
+                  }}</strong></td>
+              <td class="text-end font-mono text-success"><strong>{{ (selectedPpdForDossier.totalProduction > 0 ?
+                  (selectedPpdForDossier.successful / selectedPpdForDossier.totalProduction * 100) : 0) | number:'1.1-1'
+                  }}%</strong></td>
               <td>Approved for Inventory Transfer</td>
             </tr>
             <tr class="table-row-danger">
               <td><i class="bi bi-x-circle-fill text-danger me-2"></i><strong>Rejections / Defective Scrap</strong></td>
-              <td class="text-end font-mono text-danger"><strong>{{ selectedPpdForDossier.rejected | number }}</strong></td>
-              <td class="text-end font-mono text-danger"><strong>{{ (selectedPpdForDossier.totalProduction > 0 ? (selectedPpdForDossier.rejected / selectedPpdForDossier.totalProduction * 100) : 0) | number:'1.1-1' }}%</strong></td>
+              <td class="text-end font-mono text-danger"><strong>{{ selectedPpdForDossier.rejected | number }}</strong>
+              </td>
+              <td class="text-end font-mono text-danger"><strong>{{ (selectedPpdForDossier.totalProduction > 0 ?
+                  (selectedPpdForDossier.rejected / selectedPpdForDossier.totalProduction * 100) : 0) | number:'1.1-1'
+                  }}%</strong></td>
               <td>Regrind / Recycling Reprocessing</td>
             </tr>
           </tbody>
@@ -809,7 +913,8 @@
         </div>
 
         <div class="dossier-print-legal-notice">
-          <span>Futane Agro ERP Enterprise Quality Ledger • Computer Generated Quality Inspection Document • ISO 9001 Compliant</span>
+          <span>Futane Agro ERP Enterprise Quality Ledger • Computer Generated Quality Inspection Document • ISO 9001
+            Compliant</span>
         </div>
       </div>
     </div>
@@ -834,7 +939,7 @@
 <!-- 3. MONTHLY PRODUCTION & ENERGY COST SUMMARY (PPM) -->
 <!-- ============================================================ -->
 <div *ngIf="activeTab === 'monthly-production'" class="production-screen-wrapper">
-  
+
   <!-- 1. BREADCRUMB TRAIL (LAYER 1) -->
   <div class="production-breadcrumb-trail no-print">
     <i class="bi bi-house breadcrumb-home-ico"></i>
@@ -863,23 +968,24 @@
       <!-- Right-side actions: Refresh, CSV, Excel, Add Monthly Summary -->
       <div class="header-right-actions">
         <!-- Refresh Data Button -->
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="loadData()" [disabled]="isRefreshing" title="Refresh monthly data" aria-label="Refresh monthly data">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isRefreshing"></i>
-          <span>Refresh</span>
-        </button>
-
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportCurrentFilteredCsv('ppm', getFullFilteredList(ppmList, 'ppm'))" title="Export monthly summaries to CSV" aria-label="Export to CSV">
+<button type="button" class="btn-header-action btn-header-secondary"
+          (click)="exportCurrentFilteredCsv('ppm', getFullFilteredList(ppmList, 'ppm'))"
+          title="Export monthly summaries to CSV" aria-label="Export to CSV">
           <i class="bi bi-download"></i>
           <span>CSV</span>
         </button>
 
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportCurrentFilteredExcel('ppm', getFullFilteredList(ppmList, 'ppm'))" title="Export monthly summaries for Microsoft Excel" aria-label="Export to Excel">
+        <button type="button" class="btn-header-action btn-header-secondary"
+          (click)="exportCurrentFilteredExcel('ppm', getFullFilteredList(ppmList, 'ppm'))"
+          title="Export monthly summaries for Microsoft Excel" aria-label="Export to Excel">
           <i class="bi bi-file-earmark-excel"></i>
           <span>Excel</span>
         </button>
 
         <!-- Primary Action: Add Monthly Summary -->
-        <button type="button" *ngIf="!isViewer()" class="btn-header-action btn-primary btn-header-primary" (click)="togglePpmFormVisibility()" [title]="isPpmFormVisible ? 'Collapse Summary Form' : 'Add Monthly Summary'" aria-label="Add Monthly Summary">
+        <button type="button" *ngIf="!isViewer()" class="btn-header-action btn-primary btn-header-primary"
+          (click)="togglePpmFormVisibility()"
+          [title]="isPpmFormVisible ? 'Collapse Summary Form' : 'Add Monthly Summary'" aria-label="Add Monthly Summary">
           <i class="bi" [ngClass]="isPpmFormVisible ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
           <span>{{ isPpmFormVisible ? 'Hide Form' : 'Add Summary' }}</span>
         </button>
@@ -891,7 +997,8 @@
       <p class="header-subtitle">
         Monthly manufacturing volume, power unit consumption &amp; electricity cost per crate
       </p>
-      <span class="header-formula-badge" title="Energy Overhead Formula: Electricity Bill ÷ Total Crates = Power Cost / Crate">
+      <span class="header-formula-badge"
+        title="Energy Overhead Formula: Electricity Bill ÷ Total Crates = Power Cost / Crate">
         <i class="bi bi-calculator me-1"></i>
         <span>Electricity Bill &divide; Total Crates = Power Cost / Crate</span>
       </span>
@@ -901,12 +1008,14 @@
   <!-- 2. PRODUCTION MODULE SUB-NAVIGATION (Tabs) -->
   <div class="production-subnav-bar">
     <div class="subnav-tabs-group" role="tablist">
-      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeTab === 'production'" (click)="switchSubTab('production')" aria-selected="false">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeTab === 'production'"
+        (click)="switchSubTab('production')" aria-selected="false">
         <i class="bi bi-calendar2-check"></i>
         <span>Daily Production (PPD)</span>
         <span class="tab-badge-pill">{{ ppdList.length }}</span>
       </button>
-      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeTab === 'monthly-production'" (click)="switchSubTab('monthly-production')" aria-selected="true">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="activeTab === 'monthly-production'"
+        (click)="switchSubTab('monthly-production')" aria-selected="true">
         <i class="bi bi-bar-chart-steps"></i>
         <span>Monthly Summary (PPM)</span>
         <span class="tab-badge-pill">{{ ppmList.length }}</span>
@@ -931,8 +1040,10 @@
       <div class="kpi-icon-wrap kpi-icon-amber"><i class="bi bi-lightning-charge-fill"></i></div>
       <div class="kpi-content">
         <span class="kpi-label">TOTAL ELECTRICITY</span>
-        <strong class="kpi-value text-amber">{{ getPpmTotalUnits() | number:'1.1-1' }} <span class="kpi-unit">kWh</span></strong>
-        <span class="kpi-meta"><i class="bi bi-speedometer2 me-1"></i>{{ getPpmAverageUnitsPerMonth() | number:'1.0-0' }} kWh / mo avg</span>
+        <strong class="kpi-value text-amber">{{ getPpmTotalUnits() | number:'1.1-1' }} <span
+            class="kpi-unit">kWh</span></strong>
+        <span class="kpi-meta"><i class="bi bi-speedometer2 me-1"></i>{{ getPpmAverageUnitsPerMonth() | number:'1.0-0'
+          }} kWh / mo avg</span>
       </div>
     </div>
 
@@ -942,7 +1053,8 @@
       <div class="kpi-content">
         <span class="kpi-label">POWER UTILITY BILL</span>
         <strong class="kpi-value text-rose">₹{{ getPpmTotalBill() | number:'1.2-2' }}</strong>
-        <span class="kpi-meta"><i class="bi bi-receipt me-1"></i>₹{{ getPpmAverageBillPerMonth() | number:'1.0-0' }} / mo avg</span>
+        <span class="kpi-meta"><i class="bi bi-receipt me-1"></i>₹{{ getPpmAverageBillPerMonth() | number:'1.0-0' }} /
+          mo avg</span>
       </div>
     </div>
 
@@ -952,7 +1064,8 @@
       <div class="kpi-content">
         <span class="kpi-label">OVERHEAD / CRATE</span>
         <strong class="kpi-value text-slate">₹{{ getPpmAvgCostPerCrate() | number:'1.2-2' }}</strong>
-        <span class="kpi-meta"><i class="bi bi-cpu me-1"></i>{{ getPpmAvgUnitsPerCrate() | number:'1.2-2' }} kWh per finished crate</span>
+        <span class="kpi-meta"><i class="bi bi-cpu me-1"></i>{{ getPpmAvgUnitsPerCrate() | number:'1.2-2' }} kWh per
+          finished crate</span>
       </div>
     </div>
 
@@ -976,23 +1089,27 @@
         </div>
         <div>
           <h3 class="chart-section-title">Monthly Output & Energy Cost Trajectory</h3>
-          <span class="chart-section-subtitle">Comparative timeline of crate output volume vs electricity unit overhead</span>
+          <span class="chart-section-subtitle">Comparative timeline of crate output volume vs electricity unit
+            overhead</span>
         </div>
       </div>
 
       <div class="chart-header-right">
         <!-- Metric View Switcher -->
         <div class="chart-metric-toggle" role="group" aria-label="Chart metric toggle">
-          <button type="button" class="btn-metric-toggle" [class.active]="chartMetricView === 'crates-cost'" (click)="setChartMetricView('crates-cost')">
+          <button type="button" class="btn-metric-toggle" [class.active]="chartMetricView === 'crates-cost'"
+            (click)="setChartMetricView('crates-cost')">
             <i class="bi bi-bar-chart-line me-1"></i> Crates & Cost
           </button>
-          <button type="button" class="btn-metric-toggle" [class.active]="chartMetricView === 'units'" (click)="setChartMetricView('units')">
+          <button type="button" class="btn-metric-toggle" [class.active]="chartMetricView === 'units'"
+            (click)="setChartMetricView('units')">
             <i class="bi bi-lightning-charge me-1"></i> Energy (kWh)
           </button>
         </div>
 
         <!-- Toggle Visibility Button -->
-        <button type="button" class="btn btn-secondary btn-sm btn-chart-collapse" (click)="toggleChartVisibility()" [title]="isChartVisible ? 'Hide Performance Chart' : 'Show Performance Chart'" aria-label="Toggle Chart">
+        <button type="button" class="btn btn-secondary btn-sm btn-chart-collapse" (click)="toggleChartVisibility()"
+          [title]="isChartVisible ? 'Hide Performance Chart' : 'Show Performance Chart'" aria-label="Toggle Chart">
           <i class="bi" [ngClass]="isChartVisible ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
           <span>{{ isChartVisible ? 'Hide' : 'Show Chart' }}</span>
         </button>
@@ -1001,7 +1118,8 @@
 
     <div class="chart-panel-body" *ngIf="isChartVisible">
       <div class="chart-canvas-container" *ngIf="ppmList.length > 0">
-        <canvas id="ppmPerformanceChartCanvas" role="img" aria-label="Monthly Production Performance Trajectory Chart"></canvas>
+        <canvas id="ppmPerformanceChartCanvas" role="img"
+          aria-label="Monthly Production Performance Trajectory Chart"></canvas>
       </div>
       <div class="chart-empty-state" *ngIf="ppmList.length === 0">
         <i class="bi bi-bar-chart empty-chart-icon"></i>
@@ -1010,29 +1128,37 @@
     </div>
   </section>
 
-  <!-- 5. ADD / EDIT MONTHLY SUMMARY FORM (Centered Gold Standard Pop Card) -->
-  <div class="production-modal-backdrop" *ngIf="!isViewer() && isPpmFormVisible" (click)="togglePpmFormVisibility()">
-    <div class="production-modal-dialog" (click)="$event.stopPropagation()" [class.editing-mode]="ppmForm.id">
-      <div class="form-panel-header">
-        <div class="form-header-title">
-          <span class="form-icon-pill" [class.editing]="ppmForm.id">
-            <i class="bi" [ngClass]="ppmForm.id ? 'bi-pencil-square' : 'bi-plus-circle-fill'"></i>
-          </span>
-          <div>
-            <h4>{{ ppmForm.id ? 'Edit Monthly Production Summary' : ('ppm.add_title' | translate:currentLang) }}</h4>
-            <span class="form-header-hint">Record aggregate monthly crate volume and power utility bill</span>
-          </div>
+  <!-- 5. ADD / EDIT MONTHLY SUMMARY FORM (Collapsible 2-3 Column Card) -->
+  <div class="glass-panel form-expansion-panel animate-fade-in" *ngIf="!isViewer() && isPpmFormVisible"
+    [class.editing-mode]="ppmForm.id">
+    <div class="form-panel-header">
+      <div class="form-header-title">
+        <span class="form-icon-pill" [class.editing]="ppmForm.id">
+          <i class="bi" [ngClass]="ppmForm.id ? 'bi-pencil-square' : 'bi-plus-circle-fill'"></i>
+        </span>
+        <div>
+          <h4>{{ ppmForm.id ? 'Edit Monthly Production Summary' : ('ppm.add_title' | translate:currentLang) }}</h4>
+          <span class="form-header-hint">Record aggregate monthly crate volume and power utility bill</span>
         </div>
-        <button type="button" class="btn-close-modal" (click)="togglePpmFormVisibility()" title="Close form" aria-label="Close">
-          <i class="bi bi-x-lg"></i>
+      </div>
+      <div class="form-header-actions">
+        <button *ngIf="ppmForm.id" type="button" class="btn btn-secondary btn-sm"
+          (click)="ppmForm = { id: '', month: 'May', year: 2026, cratesProduced: 0, electricityUnits: 0, electricityBill: 0 }">
+          <i class="bi bi-x-circle me-1"></i> Cancel Edit
+        </button>
+        <button type="button" class="btn-panel-close" (click)="togglePpmFormVisibility()" title="Collapse form"
+          aria-label="Collapse form">
+          <i class="bi bi-chevron-up"></i>
         </button>
       </div>
+    </div>
 
     <form (submit)="savePpm()" class="production-entry-form">
       <div class="form-fields-grid">
         <!-- Month -->
         <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-calendar-month me-1 text-primary"></i>{{ 'ppm.month' | translate:currentLang }} <span class="req-star">*</span></label>
+          <label class="field-label"><i class="bi bi-calendar-month me-1 text-primary"></i>{{ 'ppm.month' |
+            translate:currentLang }} <span class="req-star">*</span></label>
           <select [(ngModel)]="ppmForm.month" name="ppmMonth" required class="form-input-control" title="Select Month">
             <option *ngFor="let m of months" [value]="m">{{ m }}</option>
           </select>
@@ -1040,39 +1166,51 @@
 
         <!-- Year -->
         <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-calendar3 me-1 text-primary"></i>Year <span class="req-star">*</span></label>
-          <input appAutoSelect type="number" [(ngModel)]="ppmForm.year" name="ppmYear" required placeholder="2026" class="form-input-control font-mono" title="Enter Year">
+          <label class="field-label"><i class="bi bi-calendar3 me-1 text-primary"></i>Year <span
+              class="req-star">*</span></label>
+          <input appAutoSelect type="number" [(ngModel)]="ppmForm.year" name="ppmYear" required placeholder="2026"
+            class="form-input-control font-mono" title="Enter Year">
         </div>
 
         <!-- Crates Produced -->
         <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-boxes me-1 text-primary"></i>{{ 'ppd.totalProduction' | translate:currentLang }} <span class="req-star">*</span></label>
-          <input appAutoSelect type="number" [(ngModel)]="ppmForm.cratesProduced" name="ppmCrates" required placeholder="0" class="form-input-control font-mono" title="Crates Produced">
+          <label class="field-label"><i class="bi bi-boxes me-1 text-primary"></i>{{ 'ppd.totalProduction' |
+            translate:currentLang }} <span class="req-star">*</span></label>
+          <input appAutoSelect type="number" [(ngModel)]="ppmForm.cratesProduced" name="ppmCrates" required
+            placeholder="0" class="form-input-control font-mono" title="Crates Produced">
         </div>
 
         <!-- Electricity Units -->
         <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-lightning-charge me-1 text-info"></i>{{ 'ppm.units' | translate:currentLang }} (kWh) <span class="req-star">*</span></label>
-          <input appAutoSelect type="number" step="0.01" [(ngModel)]="ppmForm.electricityUnits" name="ppmUnits" required placeholder="0.00" class="form-input-control font-mono" title="Electricity Units">
+          <label class="field-label"><i class="bi bi-lightning-charge me-1 text-info"></i>{{ 'ppm.units' |
+            translate:currentLang }} (kWh) <span class="req-star">*</span></label>
+          <input appAutoSelect type="number" step="0.01" [(ngModel)]="ppmForm.electricityUnits" name="ppmUnits" required
+            placeholder="0.00" class="form-input-control font-mono" title="Electricity Units">
         </div>
 
         <!-- Electricity Bill -->
         <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-currency-rupee me-1 text-warning"></i>{{ 'ppm.bill' | translate:currentLang }} (₹) <span class="req-star">*</span></label>
-          <input appAutoSelect type="number" step="0.01" [(ngModel)]="ppmForm.electricityBill" name="ppmBill" required placeholder="0.00" class="form-input-control font-mono" title="Electricity Bill">
+          <label class="field-label"><i class="bi bi-currency-rupee me-1 text-warning"></i>{{ 'ppm.bill' |
+            translate:currentLang }} (₹) <span class="req-star">*</span></label>
+          <input appAutoSelect type="number" step="0.01" [(ngModel)]="ppmForm.electricityBill" name="ppmBill" required
+            placeholder="0.00" class="form-input-control font-mono" title="Electricity Bill">
         </div>
 
         <!-- Computed Factor Previews -->
         <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-calculator me-1 text-muted"></i>Estimated Cost / Crate <span class="auto-badge">(Live)</span></label>
-          <input type="text" [value]="'₹' + ((ppmForm.cratesProduced ? (ppmForm.electricityBill / ppmForm.cratesProduced) : 0) | number:'1.2-2')" readonly class="form-input-control readonly-input font-mono">
+          <label class="field-label"><i class="bi bi-calculator me-1 text-muted"></i>Estimated Cost / Crate <span
+              class="auto-badge">(Live)</span></label>
+          <input type="text"
+            [value]="'₹' + ((ppmForm.cratesProduced ? (ppmForm.electricityBill / ppmForm.cratesProduced) : 0) | number:'1.2-2')"
+            readonly class="form-input-control readonly-input font-mono">
         </div>
       </div>
 
       <!-- Form Actions -->
       <div class="form-actions-row">
-        <button type="button" class="btn btn-secondary" (click)="togglePpmFormVisibility()">
-          Cancel
+        <button type="button" class="btn btn-secondary"
+          (click)="ppmForm = { id: '', month: 'May', year: 2026, cratesProduced: 0, electricityUnits: 0, electricityBill: 0 }">
+          <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Fields
         </button>
         <button type="submit" class="btn btn-primary btn-save-entry">
           <i class="bi" [ngClass]="ppmForm.id ? 'bi-floppy-fill' : 'bi-check2-circle'"></i>
@@ -1080,34 +1218,31 @@
         </button>
       </div>
     </form>
-    </div>
   </div>
 
   <!-- 6. MONTHLY SUMMARY TABLE CARD -->
   <div class="glass-panel table-panel-card">
-    
+
     <!-- Table Toolbar -->
     <div class="table-unified-toolbar no-print">
-      
+
       <!-- Left side: Search & Filter inputs -->
       <div class="toolbar-left-group">
         <!-- Search Input -->
         <div class="toolbar-search-box">
           <i class="bi bi-search search-lead-icon"></i>
-          <input type="text" [(ngModel)]="filterSearchQuery" (input)="currentPage = 1" placeholder="Search monthly summaries..." class="toolbar-search-input" title="Search summaries">
-          <button *ngIf="filterSearchQuery" type="button" class="search-clear-btn" (click)="filterSearchQuery = ''; currentPage = 1" title="Clear search" aria-label="Clear search">
+          <input type="text" [(ngModel)]="filterSearchQuery" (input)="currentPage = 1"
+            placeholder="Search monthly summaries..." class="toolbar-search-input" title="Search summaries">
+          <button *ngIf="filterSearchQuery" type="button" class="search-clear-btn"
+            (click)="filterSearchQuery = ''; currentPage = 1" title="Clear search" aria-label="Clear search">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
 
         <!-- Consolidated Filter Popover -->
         <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
-          <button 
-            type="button" 
-            class="filter-trigger-btn"
-            [class.active-filters]="getPpmFilterCount() > 0"
-            (click)="showFilterPopover['ppm'] = !showFilterPopover['ppm']"
-            title="Filter monthly records">
+          <button type="button" class="filter-trigger-btn" [class.active-filters]="getPpmFilterCount() > 0"
+            (click)="showFilterPopover['ppm'] = !showFilterPopover['ppm']" title="Filter monthly records">
             <i class="bi bi-funnel"></i>
             <span>Filters</span>
             <span class="filter-badge" *ngIf="getPpmFilterCount() > 0">{{ getPpmFilterCount() }}</span>
@@ -1116,14 +1251,16 @@
           <div class="filter-popover-panel shadow-lg" *ngIf="showFilterPopover['ppm']">
             <div class="popover-title-row">
               <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Monthly Summaries</span>
-              <button type="button" class="btn-text" (click)="resetFilters('ppm'); updatePpmChart(); showFilterPopover['ppm'] = false">Reset All</button>
+              <button type="button" class="btn-text"
+                (click)="resetFilters('ppm'); updatePpmChart(); showFilterPopover['ppm'] = false">Reset All</button>
             </div>
 
             <div class="popover-content-body">
               <!-- Month Filter -->
               <div class="filter-field-group">
                 <label>Billing Month</label>
-                <select [(ngModel)]="tabFilterPpmMonth" (change)="currentPage = 1; updatePpmChart()" class="filter-select">
+                <select [(ngModel)]="tabFilterPpmMonth" (change)="currentPage = 1; updatePpmChart()"
+                  class="filter-select">
                   <option value="">All Months</option>
                   <option *ngFor="let m of months" [value]="m">{{ m }}</option>
                 </select>
@@ -1132,7 +1269,8 @@
               <!-- Year Filter -->
               <div class="filter-field-group">
                 <label>Financial Year</label>
-                <select [(ngModel)]="tabFilterPpmYear" (change)="currentPage = 1; updatePpmChart()" class="filter-select">
+                <select [(ngModel)]="tabFilterPpmYear" (change)="currentPage = 1; updatePpmChart()"
+                  class="filter-select">
                   <option value="">All Years</option>
                   <option *ngFor="let y of getPpmYears()" [value]="y">{{ y }}</option>
                 </select>
@@ -1140,49 +1278,53 @@
             </div>
 
             <div class="popover-footer-row">
-              <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover['ppm'] = false">Close</button>
-              <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover['ppm'] = false">Apply Filters</button>
+              <button type="button" class="btn btn-sm btn-secondary"
+                (click)="showFilterPopover['ppm'] = false">Close</button>
+              <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover['ppm'] = false">Apply
+                Filters</button>
             </div>
           </div>
         </div>
 
         <!-- Quick Reset Trigger -->
-        <button *ngIf="getActiveFilterCount('ppm') > 0" 
-                type="button" 
-                class="btn btn-secondary btn-action-compact" 
-                (click)="resetFilters('ppm'); updatePpmChart()" 
-                title="Reset filters" 
-                aria-label="Reset filters">
+        <button *ngIf="getActiveFilterCount('ppm') > 0" type="button" class="btn btn-secondary btn-action-compact"
+          (click)="resetFilters('ppm'); updatePpmChart()" title="Reset filters" aria-label="Reset filters">
           <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
         </button>
       </div>
 
       <!-- Right side: Density, Column Manager, Exports -->
       <div class="toolbar-right-group">
-        
+
         <!-- Density Switcher -->
         <div class="density-group" role="group" aria-label="Table row density">
-          <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'" (click)="setDensity('compact')" title="Compact Density" aria-label="Compact table density">
+          <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'"
+            (click)="setDensity('compact')" title="Compact Density" aria-label="Compact table density">
             <i class="bi bi-view-list"></i>
           </button>
-          <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'" (click)="setDensity('comfortable')" title="Normal Density" aria-label="Normal table density">
+          <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'"
+            (click)="setDensity('comfortable')" title="Normal Density" aria-label="Normal table density">
             <i class="bi bi-distribute-vertical"></i>
           </button>
-          <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'" (click)="setDensity('spacious')" title="Spacious Density" aria-label="Spacious table density">
+          <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'"
+            (click)="setDensity('spacious')" title="Spacious Density" aria-label="Spacious table density">
             <i class="bi bi-arrows-expand"></i>
           </button>
         </div>
 
         <!-- Column Manager -->
         <div class="col-manager-dropdown-wrapper">
-          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action" (click)="showColManager['ppm'] = !showColManager['ppm']; $event.stopPropagation()" title="Customize columns" aria-label="Customize columns">
+          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action"
+            (click)="showColManager['ppm'] = !showColManager['ppm']; $event.stopPropagation()" title="Customize columns"
+            aria-label="Customize columns">
             <i class="bi bi-layout-three-columns me-1"></i> Columns ({{ getVisibleColCount('ppm') }})
           </button>
 
           <div class="col-manager-popover" *ngIf="showColManager['ppm']" (click)="$event.stopPropagation()">
             <div class="popover-header">
               <span class="popover-title"><i class="bi bi-sliders me-1"></i>Table Columns</span>
-              <button type="button" class="btn-text-action" (click)="resetColumnLayout('ppm')"><i class="bi bi-arrow-counterclockwise me-1"></i> Reset</button>
+              <button type="button" class="btn-text-action" (click)="resetColumnLayout('ppm')"><i
+                  class="bi bi-arrow-counterclockwise me-1"></i> Reset</button>
             </div>
             <div class="popover-body">
               <div class="col-item-row" *ngFor="let col of columnsConfig['ppm']; let idx = index">
@@ -1191,8 +1333,11 @@
                   <span>{{ col.label }}</span>
                 </label>
                 <div class="col-reorder-btns" *ngIf="col.key !== 'select' && col.key !== 'actions'">
-                  <button type="button" [disabled]="idx <= 1" (click)="moveColumn('ppm', idx, 'up')" title="Move up" aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
-                  <button type="button" [disabled]="idx >= columnsConfig['ppm'].length - 2" (click)="moveColumn('ppm', idx, 'down')" title="Move down" aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
+                  <button type="button" [disabled]="idx <= 1" (click)="moveColumn('ppm', idx, 'up')" title="Move up"
+                    aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
+                  <button type="button" [disabled]="idx >= columnsConfig['ppm'].length - 2"
+                    (click)="moveColumn('ppm', idx, 'down')" title="Move down" aria-label="Move down"><i
+                      class="bi bi-arrow-down"></i></button>
                 </div>
               </div>
             </div>
@@ -1201,10 +1346,14 @@
 
         <!-- Export Buttons -->
         <div class="export-actions-group">
-          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action" (click)="exportCurrentFilteredCsv('ppm', getFullFilteredList(ppmList, 'ppm'))" title="Export matching to CSV" aria-label="Export to CSV">
+          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action"
+            (click)="exportCurrentFilteredCsv('ppm', getFullFilteredList(ppmList, 'ppm'))"
+            title="Export matching to CSV" aria-label="Export to CSV">
             <i class="bi bi-filetype-csv me-1 text-primary"></i> CSV
           </button>
-          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action" (click)="exportCurrentFilteredExcel('ppm', getFullFilteredList(ppmList, 'ppm'))" title="Export matching to Excel" aria-label="Export to Excel">
+          <button type="button" class="btn btn-secondary btn-sm btn-toolbar-action"
+            (click)="exportCurrentFilteredExcel('ppm', getFullFilteredList(ppmList, 'ppm'))"
+            title="Export matching to Excel" aria-label="Export to Excel">
             <i class="bi bi-file-earmark-excel me-1 text-success"></i> Excel
           </button>
         </div>
@@ -1216,14 +1365,17 @@
     <!-- Bulk Action Bar -->
     <div class="bulk-action-bar animate-fade-in" *ngIf="getSelectedCount('ppm') > 0">
       <div class="bulk-bar-left">
-        <span class="bulk-count-pill"><i class="bi bi-check-circle-fill"></i> {{ getSelectedCount('ppm') }} summary row(s) selected</span>
-        <button type="button" class="btn-clear-selection" (click)="clearSelection('ppm')"><i class="bi bi-x-lg me-1"></i> Clear</button>
+        <span class="bulk-count-pill"><i class="bi bi-check-circle-fill"></i> {{ getSelectedCount('ppm') }} summary
+          row(s) selected</span>
+        <button type="button" class="btn-clear-selection" (click)="clearSelection('ppm')"><i
+            class="bi bi-x-lg me-1"></i> Clear</button>
       </div>
       <div class="bulk-bar-right">
         <button type="button" class="btn-bulk-action btn-export-bulk" (click)="bulkExportSelected('ppm')">
           <i class="bi bi-download me-1"></i> Export ({{ getSelectedCount('ppm') }})
         </button>
-        <button type="button" class="btn-bulk-action btn-delete-bulk" *ngIf="canDelete()" (click)="bulkDeleteSelected('ppm')">
+        <button type="button" class="btn-bulk-action btn-delete-bulk" *ngIf="canDelete()"
+          (click)="bulkDeleteSelected('ppm')">
           <i class="bi bi-trash3 me-1"></i> Delete ({{ getSelectedCount('ppm') }})
         </button>
       </div>
@@ -1235,35 +1387,47 @@
         <thead class="sticky-thead">
           <tr>
             <ng-container *ngFor="let col of columnsConfig['ppm']">
-              <th *ngIf="col.visible && col.key === 'select'" class="col-th-checkbox" style="width: 44px; text-align: center;">
-                <input type="checkbox" 
-                  class="enterprise-row-checkbox"
-                  [checked]="isAllSelected('ppm', getProcessedList(ppmList, 'ppm'))" 
-                  (change)="toggleSelectAll('ppm', getProcessedList(ppmList, 'ppm'))" 
-                  title="Select All summaries on current page"
-                  aria-label="Select all rows">
+              <th *ngIf="col.visible && col.key === 'select'" class="col-th-checkbox"
+                style="width: 44px; text-align: center;">
+                <input type="checkbox" class="enterprise-row-checkbox"
+                  [checked]="isAllSelected('ppm', getProcessedList(ppmList, 'ppm'))"
+                  (change)="toggleSelectAll('ppm', getProcessedList(ppmList, 'ppm'))"
+                  title="Select All summaries on current page" aria-label="Select all rows">
               </th>
-              <th *ngIf="col.visible && col.key === 'monthYear'" (click)="setSort('month')" class="sortable-th" style="min-width: 140px;">
+              <th *ngIf="col.visible && col.key === 'monthYear'" (click)="setSort('month')" class="sortable-th"
+                style="min-width: 140px;">
                 <span class="th-content">{{ 'ppm.month_year' | translate:currentLang }}</span>
-                <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'month' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+                <span class="sort-indicator"><i class="bi"
+                    [ngClass]="sortField === 'month' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
               </th>
-              <th *ngIf="col.visible && col.key === 'cratesProduced'" (click)="setSort('cratesProduced')" class="sortable-th text-center" style="min-width: 140px;">
-                <span class="th-content justify-content-center text-center">{{ 'ppd.totalProduction' | translate:currentLang }}</span>
-                <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'cratesProduced' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+              <th *ngIf="col.visible && col.key === 'cratesProduced'" (click)="setSort('cratesProduced')"
+                class="sortable-th text-center" style="min-width: 140px;">
+                <span class="th-content justify-content-center text-center">{{ 'ppd.totalProduction' |
+                  translate:currentLang }}</span>
+                <span class="sort-indicator"><i class="bi"
+                    [ngClass]="sortField === 'cratesProduced' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
               </th>
-              <th *ngIf="col.visible && col.key === 'electricityUnits'" (click)="setSort('electricityUnits')" class="sortable-th text-center" style="min-width: 140px;">
-                <span class="th-content justify-content-center text-center">{{ 'ppm.units' | translate:currentLang }} (kWh)</span>
-                <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'electricityUnits' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+              <th *ngIf="col.visible && col.key === 'electricityUnits'" (click)="setSort('electricityUnits')"
+                class="sortable-th text-center" style="min-width: 140px;">
+                <span class="th-content justify-content-center text-center">{{ 'ppm.units' | translate:currentLang }}
+                  (kWh)</span>
+                <span class="sort-indicator"><i class="bi"
+                    [ngClass]="sortField === 'electricityUnits' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
               </th>
-              <th *ngIf="col.visible && col.key === 'electricityBill'" (click)="setSort('electricityBill')" class="sortable-th text-center" style="min-width: 140px;">
-                <span class="th-content justify-content-center text-center">{{ 'ppm.bill' | translate:currentLang }} (₹)</span>
-                <span class="sort-indicator"><i class="bi" [ngClass]="sortField === 'electricityBill' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
+              <th *ngIf="col.visible && col.key === 'electricityBill'" (click)="setSort('electricityBill')"
+                class="sortable-th text-center" style="min-width: 140px;">
+                <span class="th-content justify-content-center text-center">{{ 'ppm.bill' | translate:currentLang }}
+                  (₹)</span>
+                <span class="sort-indicator"><i class="bi"
+                    [ngClass]="sortField === 'electricityBill' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i></span>
               </th>
               <th *ngIf="col.visible && col.key === 'unitsPerCrate'" class="text-center" style="min-width: 120px;">
-                <span class="th-content justify-content-center text-center">{{ 'ppm.units_crate' | translate:currentLang }}</span>
+                <span class="th-content justify-content-center text-center">{{ 'ppm.units_crate' | translate:currentLang
+                  }}</span>
               </th>
               <th *ngIf="col.visible && col.key === 'costPerCrate'" class="text-center" style="min-width: 120px;">
-                <span class="th-content justify-content-center text-center">{{ 'ppm.cost_crate' | translate:currentLang }}</span>
+                <span class="th-content justify-content-center text-center">{{ 'ppm.cost_crate' | translate:currentLang
+                  }}</span>
               </th>
               <th *ngIf="col.visible && col.key === 'actions'" class="table-action-col text-center">
                 <span class="th-content">{{ 'label.actions' | translate:currentLang }}</span>
@@ -1287,7 +1451,8 @@
                   </button>
                 </div>
                 <div class="empty-state-hints">
-                  <span class="hint-item"><i class="bi bi-calendar3 me-1 text-primary"></i> Monthly roll-ups auto-generate from daily PPD batches</span>
+                  <span class="hint-item"><i class="bi bi-calendar3 me-1 text-primary"></i> Monthly roll-ups
+                    auto-generate from daily PPD batches</span>
                   <span class="hint-sep">&bull;</span>
                   <span class="hint-item"><i class="bi bi-arrow-repeat me-1 text-success"></i> Auto-synced</span>
                 </div>
@@ -1296,53 +1461,80 @@
           </tr>
 
           <!-- Data Rows -->
-          <tr *ngFor="let ppm of getProcessedList(ppmList, 'ppm'); trackBy: trackById" 
-            [class.row-selected]="isRowSelected('ppm', ppm.id)"
-            class="enterprise-data-row">
+          <tr *ngFor="let ppm of getProcessedList(ppmList, 'ppm'); trackBy: trackById"
+            [class.row-selected]="isRowSelected('ppm', ppm.id)" class="enterprise-data-row">
 
             <ng-container *ngFor="let col of columnsConfig['ppm']">
               <td *ngIf="col.visible && col.key === 'select'" style="text-align: center;">
-                <input type="checkbox" class="enterprise-row-checkbox" [checked]="isRowSelected('ppm', ppm.id)" (change)="toggleSelectRow('ppm', ppm.id)" title="Select summary" aria-label="Select row">
+                <input type="checkbox" class="enterprise-row-checkbox" [checked]="isRowSelected('ppm', ppm.id)"
+                  (change)="toggleSelectRow('ppm', ppm.id)" title="Select summary" aria-label="Select row">
               </td>
               <td *ngIf="col.visible && col.key === 'monthYear'" style="font-weight: 700;">
-                <span class="date-cell"><i class="bi bi-calendar3 me-1 text-muted"></i>{{ ppm.month | uppercase }} {{ ppm.year }}</span>
+                <span class="date-cell"><i class="bi bi-calendar3 me-1 text-muted"></i>{{ ppm.month | uppercase }} {{
+                  ppm.year }}</span>
               </td>
-              <td *ngIf="col.visible && col.key === 'cratesProduced'" class="text-center font-mono" style="font-weight: 700;" (dblclick)="startInlineEdit('ppm', ppm, 'cratesProduced')">
-                <span *ngIf="!(editingCell?.id === ppm.id && editingCell?.field === 'cratesProduced')">{{ ppm.cratesProduced | number }}</span>
-                <div *ngIf="editingCell?.id === ppm.id && editingCell?.field === 'cratesProduced'" class="inline-edit-box justify-content-center">
-                  <input type="number" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppm', ppm)" (keydown.escape)="cancelInlineEdit()" class="form-input-inline font-mono" style="width: 80px;">
-                  <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppm', ppm)" title="Save" aria-label="Save"><i class="bi bi-check2"></i></button>
-                  <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+              <td *ngIf="col.visible && col.key === 'cratesProduced'" class="text-center font-mono"
+                style="font-weight: 700;" (dblclick)="startInlineEdit('ppm', ppm, 'cratesProduced')">
+                <span *ngIf="!(editingCell?.id === ppm.id && editingCell?.field === 'cratesProduced')">{{
+                  ppm.cratesProduced | number }}</span>
+                <div *ngIf="editingCell?.id === ppm.id && editingCell?.field === 'cratesProduced'"
+                  class="inline-edit-box justify-content-center">
+                  <input type="number" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppm', ppm)"
+                    (keydown.escape)="cancelInlineEdit()" class="form-input-inline font-mono" style="width: 80px;">
+                  <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppm', ppm)" title="Save"
+                    aria-label="Save"><i class="bi bi-check2"></i></button>
+                  <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel"
+                    aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
                 </div>
               </td>
-              <td *ngIf="col.visible && col.key === 'electricityUnits'" class="text-center font-mono" (dblclick)="startInlineEdit('ppm', ppm, 'electricityUnits')">
-                <span *ngIf="!(editingCell?.id === ppm.id && editingCell?.field === 'electricityUnits')">{{ ppm.electricityUnits | number:'1.2-2' }}</span>
-                <div *ngIf="editingCell?.id === ppm.id && editingCell?.field === 'electricityUnits'" class="inline-edit-box justify-content-center">
-                  <input type="number" step="0.01" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppm', ppm)" (keydown.escape)="cancelInlineEdit()" class="form-input-inline font-mono" style="width: 80px;">
-                  <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppm', ppm)" title="Save" aria-label="Save"><i class="bi bi-check2"></i></button>
-                  <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+              <td *ngIf="col.visible && col.key === 'electricityUnits'" class="text-center font-mono"
+                (dblclick)="startInlineEdit('ppm', ppm, 'electricityUnits')">
+                <span *ngIf="!(editingCell?.id === ppm.id && editingCell?.field === 'electricityUnits')">{{
+                  ppm.electricityUnits | number:'1.2-2' }}</span>
+                <div *ngIf="editingCell?.id === ppm.id && editingCell?.field === 'electricityUnits'"
+                  class="inline-edit-box justify-content-center">
+                  <input type="number" step="0.01" [(ngModel)]="inlineEditValue"
+                    (keydown.enter)="saveInlineEdit('ppm', ppm)" (keydown.escape)="cancelInlineEdit()"
+                    class="form-input-inline font-mono" style="width: 80px;">
+                  <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppm', ppm)" title="Save"
+                    aria-label="Save"><i class="bi bi-check2"></i></button>
+                  <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel"
+                    aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
                 </div>
               </td>
-              <td *ngIf="col.visible && col.key === 'electricityBill'" class="text-center font-mono" style="font-weight: 700; color: var(--accent-warning);" (dblclick)="startInlineEdit('ppm', ppm, 'electricityBill')">
-                <span *ngIf="!(editingCell?.id === ppm.id && editingCell?.field === 'electricityBill')">₹{{ ppm.electricityBill | number:'1.2-2' }}</span>
-                <div *ngIf="editingCell?.id === ppm.id && editingCell?.field === 'electricityBill'" class="inline-edit-box justify-content-center">
-                  <input type="number" step="0.01" [(ngModel)]="inlineEditValue" (keydown.enter)="saveInlineEdit('ppm', ppm)" (keydown.escape)="cancelInlineEdit()" class="form-input-inline font-mono" style="width: 80px;">
-                  <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppm', ppm)" title="Save" aria-label="Save"><i class="bi bi-check2"></i></button>
-                  <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+              <td *ngIf="col.visible && col.key === 'electricityBill'" class="text-center font-mono"
+                style="font-weight: 700; color: var(--accent-warning);"
+                (dblclick)="startInlineEdit('ppm', ppm, 'electricityBill')">
+                <span *ngIf="!(editingCell?.id === ppm.id && editingCell?.field === 'electricityBill')">₹{{
+                  ppm.electricityBill | number:'1.2-2' }}</span>
+                <div *ngIf="editingCell?.id === ppm.id && editingCell?.field === 'electricityBill'"
+                  class="inline-edit-box justify-content-center">
+                  <input type="number" step="0.01" [(ngModel)]="inlineEditValue"
+                    (keydown.enter)="saveInlineEdit('ppm', ppm)" (keydown.escape)="cancelInlineEdit()"
+                    class="form-input-inline font-mono" style="width: 80px;">
+                  <button type="button" class="btn-inline-save" (click)="saveInlineEdit('ppm', ppm)" title="Save"
+                    aria-label="Save"><i class="bi bi-check2"></i></button>
+                  <button type="button" class="btn-inline-cancel" (click)="cancelInlineEdit()" title="Cancel"
+                    aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
                 </div>
               </td>
-              <td *ngIf="col.visible && col.key === 'unitsPerCrate'" class="text-center font-mono">{{ (ppm.cratesProduced ? (ppm.electricityUnits / ppm.cratesProduced) : 0) | number:'1.2-2' }}</td>
-              <td *ngIf="col.visible && col.key === 'costPerCrate'" class="text-center font-mono" style="font-weight: 700;">
-                <span class="badge-cost-eff" [ngClass]="getCostEfficiencyClass(ppm.cratesProduced ? (ppm.electricityBill / ppm.cratesProduced) : 0)">
+              <td *ngIf="col.visible && col.key === 'unitsPerCrate'" class="text-center font-mono">{{
+                (ppm.cratesProduced ? (ppm.electricityUnits / ppm.cratesProduced) : 0) | number:'1.2-2' }}</td>
+              <td *ngIf="col.visible && col.key === 'costPerCrate'" class="text-center font-mono"
+                style="font-weight: 700;">
+                <span class="badge-cost-eff"
+                  [ngClass]="getCostEfficiencyClass(ppm.cratesProduced ? (ppm.electricityBill / ppm.cratesProduced) : 0)">
                   ₹{{ (ppm.cratesProduced ? (ppm.electricityBill / ppm.cratesProduced) : 0) | number:'1.2-2' }}
                 </span>
               </td>
               <td *ngIf="col.visible && col.key === 'actions'" class="table-action-col text-center">
                 <div class="row-actions-group">
-                  <button type="button" class="btn-row-action btn-edit" *ngIf="!isViewer()" (click)="openDrawerEdit('ppm', ppm)" title="Edit Summary" aria-label="Edit summary">
+                  <button type="button" class="btn-row-action btn-edit" *ngIf="!isViewer()"
+                    (click)="openDrawerEdit('ppm', ppm)" title="Edit Summary" aria-label="Edit summary">
                     <i class="bi bi-pencil-square"></i>
                   </button>
-                  <button type="button" class="btn-row-action btn-delete" *ngIf="canDelete()" (click)="deletePpm(ppm.id)" title="Delete Summary" aria-label="Delete summary">
+                  <button type="button" class="btn-row-action btn-delete" *ngIf="canDelete()"
+                    (click)="deletePpm(ppm.id)" title="Delete Summary" aria-label="Delete summary">
                     <i class="bi bi-trash3"></i>
                   </button>
                 </div>
@@ -1396,11 +1588,15 @@
           </select>
         </div>
         <div class="erp-page-buttons">
-          <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1">
+          <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1"
+            (click)="currentPage = currentPage - 1">
             <i class="bi bi-chevron-left"></i> Prev
           </button>
-          <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
-          <button type="button" class="erp-page-nav-btn" [disabled]="currentPage * pageSize >= (tableFilteredCounts['ppm'] || 0)" (click)="currentPage = currentPage + 1">
+          <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages
+              }}</strong></span>
+          <button type="button" class="erp-page-nav-btn"
+            [disabled]="currentPage * pageSize >= (tableFilteredCounts['ppm'] || 0)"
+            (click)="currentPage = currentPage + 1">
             Next <i class="bi bi-chevron-right"></i>
           </button>
         </div>
@@ -1421,15 +1617,17 @@
           <i class="bi bi-pencil-square"></i>
         </div>
         <div class="drawer-title">
-          <h3 class="mb-0">{{ drawerMode === 'ppd' ? 'Edit Daily Production Record' : 'Edit Monthly Production Summary' }}</h3>
+          <h3 class="mb-0">{{ drawerMode === 'ppd' ? 'Edit Daily Production Record' : 'Edit Monthly Production Summary'
+            }}</h3>
           <p class="drawer-subtitle mb-0">Modify record parameters with live auto-recalculation.</p>
         </div>
       </div>
-      <button type="button" class="drawer-close-btn" (click)="closeDrawerEdit()" title="Close drawer (Esc)" aria-label="Close drawer"><i class="bi bi-x-lg"></i></button>
+      <button type="button" class="drawer-close-btn" (click)="closeDrawerEdit()" title="Close drawer (Esc)"
+        aria-label="Close drawer"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="drawer-body" *ngIf="drawerRecord">
-      
+
       <!-- PPD Drawer Fields -->
       <div *ngIf="drawerMode === 'ppd'" class="drawer-fields-grid">
         <div class="form-group">
@@ -1450,15 +1648,20 @@
         </div>
         <div class="form-group">
           <label class="field-label">Successful Units <span class="req-star">*</span></label>
-          <input type="number" [(ngModel)]="drawerRecord.successful" (input)="drawerRecord.totalProduction = (drawerRecord.successful || 0) + (drawerRecord.rejected || 0)" class="form-control font-mono">
+          <input type="number" [(ngModel)]="drawerRecord.successful"
+            (input)="drawerRecord.totalProduction = (drawerRecord.successful || 0) + (drawerRecord.rejected || 0)"
+            class="form-control font-mono">
         </div>
         <div class="form-group">
           <label class="field-label">Rejected Units <span class="req-star">*</span></label>
-          <input type="number" [(ngModel)]="drawerRecord.rejected" (input)="drawerRecord.totalProduction = (drawerRecord.successful || 0) + (drawerRecord.rejected || 0)" class="form-control font-mono">
+          <input type="number" [(ngModel)]="drawerRecord.rejected"
+            (input)="drawerRecord.totalProduction = (drawerRecord.successful || 0) + (drawerRecord.rejected || 0)"
+            class="form-control font-mono">
         </div>
         <div class="form-group">
           <label class="field-label">Total Production (Auto)</label>
-          <input type="number" [value]="(drawerRecord.successful || 0) + (drawerRecord.rejected || 0)" readonly class="form-control readonly-input font-mono">
+          <input type="number" [value]="(drawerRecord.successful || 0) + (drawerRecord.rejected || 0)" readonly
+            class="form-control readonly-input font-mono">
         </div>
       </div>
 
@@ -1488,11 +1691,15 @@
         </div>
         <div class="form-group">
           <label class="field-label">Est. Cost / Crate <span class="auto-badge">(Live)</span></label>
-          <input type="text" [value]="'₹' + ((drawerRecord.cratesProduced ? (drawerRecord.electricityBill / drawerRecord.cratesProduced) : 0) | number:'1.2-2')" readonly class="form-control readonly-input font-mono text-success fw-bold">
+          <input type="text"
+            [value]="'₹' + ((drawerRecord.cratesProduced ? (drawerRecord.electricityBill / drawerRecord.cratesProduced) : 0) | number:'1.2-2')"
+            readonly class="form-control readonly-input font-mono text-success fw-bold">
         </div>
         <div class="form-group col-span-2">
           <label class="field-label">Est. Energy / Crate <span class="auto-badge">(Live)</span></label>
-          <input type="text" [value]="((drawerRecord.cratesProduced ? (drawerRecord.electricityUnits / drawerRecord.cratesProduced) : 0) | number:'1.2-2') + ' kWh / crate'" readonly class="form-control readonly-input font-mono">
+          <input type="text"
+            [value]="((drawerRecord.cratesProduced ? (drawerRecord.electricityUnits / drawerRecord.cratesProduced) : 0) | number:'1.2-2') + ' kWh / crate'"
+            readonly class="form-control readonly-input font-mono">
         </div>
       </div>
 
@@ -1500,7 +1707,8 @@
 
     <div class="drawer-footer">
       <button type="button" class="btn btn-secondary" (click)="closeDrawerEdit()">Cancel</button>
-      <button type="button" class="btn btn-success" (click)="saveDrawerEdit()"><i class="bi bi-floppy me-1"></i> Save Changes</button>
+      <button type="button" class="btn btn-success" (click)="saveDrawerEdit()"><i class="bi bi-floppy me-1"></i> Save
+        Changes</button>
     </div>
   </div>
 </div>
@@ -1509,233 +1717,250 @@
 <!-- BATCH QC INSPECTION SHEET & MANUFACTURING DOSSIER MODAL -->
 <!-- ============================================================ -->
 <div class="dossier-modal-backdrop" *ngIf="showPpdDossierModal && selectedPpdForDossier" (click)="closePpdDossier()">
-<div class="dossier-modal-container animate-fade-in" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="productionDossierTitle">
-  
-  <!-- Header Bar -->
-  <div class="dossier-header-bar no-print">
-    <div class="dossier-header-title" id="productionDossierTitle">
-      <div class="dossier-header-icon">
-        <i class="bi bi-file-earmark-check-fill"></i>
-      </div>
-      <div>
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-          <span class="dossier-main-title">Batch QC Inspection &amp; Manufacturing Release Dossier</span>
-          <span class="dossier-lot-pill font-mono" [title]="'Batch ID: ' + selectedPpdForDossier.id">
-            {{ formatLotBadge(selectedPpdForDossier) }}
-          </span>
-        </div>
-        <div class="dossier-header-sub">Statutory Shift Inspection Standard &bull; BIS IS:15473 Compliance</div>
-      </div>
-    </div>
-    <div class="dossier-header-controls">
-      <button type="button" class="btn-dossier-close" (click)="closePpdDossier()" title="Close Dossier (Esc)" aria-label="Close">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-  </div>
+  <div class="dossier-modal-container animate-fade-in" (click)="$event.stopPropagation()" role="dialog"
+    aria-modal="true" aria-labelledby="productionDossierTitle">
 
-  <!-- Scroll Viewport -->
-  <div class="dossier-scroll-viewport">
-    <div id="printableProductionSheet" class="printable-dossier-sheet">
-      
-      <!-- Letterhead -->
-      <div class="dossier-letterhead">
-        <div class="d-flex align-items-center gap-3">
-          <div class="dossier-logo-box">
-            <i class="bi bi-boxes dossier-fallback-icon"></i>
+    <!-- Header Bar -->
+    <div class="dossier-header-bar no-print">
+      <div class="dossier-header-title" id="productionDossierTitle">
+        <div class="dossier-header-icon">
+          <i class="bi bi-file-earmark-check-fill"></i>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="dossier-main-title">Batch QC Inspection &amp; Manufacturing Release Dossier</span>
+            <span class="dossier-lot-pill font-mono" [title]="'Batch ID: ' + selectedPpdForDossier.id">
+              {{ formatLotBadge(selectedPpdForDossier) }}
+            </span>
           </div>
-          <div class="dossier-company-info">
-            <h2 class="company-legal-name">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
-            <p class="company-tagline">Advanced Precision Plastics &amp; Agricultural Crates Division &bull; Plant Unit #1</p>
-            <div class="company-tax-chips">
-              <span class="tax-chip font-mono">GSTIN: 27AABCF1234F1Z8</span>
-              <span class="tax-chip font-mono">CIN: U01111MH2021PTC356789</span>
-              <span class="tax-chip">ISO 9001:2015 QA Certified</span>
+          <div class="dossier-header-sub">Statutory Shift Inspection Standard &bull; BIS IS:15473 Compliance</div>
+        </div>
+      </div>
+      <div class="dossier-header-controls">
+        <button type="button" class="btn-dossier-close" (click)="closePpdDossier()" title="Close Dossier (Esc)"
+          aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scroll Viewport -->
+    <div class="dossier-scroll-viewport">
+      <div id="printableProductionSheet" class="printable-dossier-sheet">
+
+        <!-- Letterhead -->
+        <div class="dossier-letterhead">
+          <div class="d-flex align-items-center gap-3">
+            <div class="dossier-logo-box">
+              <i class="bi bi-boxes dossier-fallback-icon"></i>
+            </div>
+            <div class="dossier-company-info">
+              <h2 class="company-legal-name">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
+              <p class="company-tagline">Advanced Precision Plastics &amp; Agricultural Crates Division &bull; Plant
+                Unit #1</p>
+              <div class="company-tax-chips">
+                <span class="tax-chip font-mono">GSTIN: 27AABCF1234F1Z8</span>
+                <span class="tax-chip font-mono">CIN: U01111MH2021PTC356789</span>
+                <span class="tax-chip">ISO 9001:2015 QA Certified</span>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="dossier-account-badge">
-          <span class="badge-type-label">BATCH RELEASE VOUCHER</span>
-          <span class="badge-account-id font-mono" [title]="'Full ID: ' + selectedPpdForDossier.id">#PPD-{{ formatShortId(selectedPpdForDossier.id) }}</span>
-          <span class="badge-verified-tag text-success">
-            <i class="bi bi-shield-check me-1"></i> CIPET VERIFIED
-          </span>
-        </div>
-      </div>
-
-      <div class="dossier-divider-line"></div>
-
-      <!-- Document Banner -->
-      <div class="dossier-doc-banner">
-        <div class="doc-title-group">
-          <h3>DAILY INJECTION MOULDING LOG &amp; QUALITY CLEARANCE</h3>
-          <span class="doc-subtitle">Statutory Shift Inspection Standard &bull; BIS IS:15473 Polymer Compliance</span>
-        </div>
-        <div class="doc-audit-stamp">
-          <span class="text-muted font-mono">Timestamp: {{ selectedPpdForDossier.date | indianDate }}</span>
-          <span class="text-primary font-mono fw-bold">{{ selectedPpdForDossier.shift || 'General Shift' }}</span>
-        </div>
-      </div>
-
-      <!-- Metadata Grid -->
-      <div class="dossier-section-title">
-        <i class="bi bi-info-circle me-1 text-primary"></i> 1. Manufacturing Batch Parameters
-      </div>
-      <div class="dossier-meta-grid">
-        <div class="meta-field-card">
-          <span class="field-lbl">Production Date</span>
-          <strong class="field-val font-mono">{{ selectedPpdForDossier.date | indianDate }}</strong>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Shift &amp; Crew</span>
-          <strong class="field-val">{{ selectedPpdForDossier.shift || 'Morning Shift' }} (Crew Alpha)</strong>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Crate / Mould Profile</span>
-          <strong class="field-val text-primary">{{ selectedPpdForDossier.crateType }}</strong>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Moulding Unit</span>
-          <strong class="field-val font-mono">IMM Line #04 (550T Press)</strong>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Polymer Raw Material</span>
-          <span class="field-val">PP-CP MFI 12 + 2% UV</span>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Tooling Cavity Count</span>
-          <span class="field-val font-mono">Single Cavity Hot Runner</span>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Cycle Time</span>
-          <span class="field-val font-mono">48.2 sec / cycle</span>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Polymer Consumed</span>
-          <strong class="field-val font-mono text-dark">{{ (selectedPpdForDossier.totalProduction * 1.85) | number:'1.1-1' }} kg</strong>
-        </div>
-      </div>
-
-      <!-- Telemetry Output Table -->
-      <div class="dossier-section-title">
-        <i class="bi bi-graph-up-arrow me-1 text-primary"></i> 2. Shift Production Run Telemetry
-      </div>
-      <table class="dossier-table">
-        <thead>
-          <tr>
-            <th>Production Metric</th>
-            <th>Standard Nominal</th>
-            <th class="text-end">Actual Recorded</th>
-            <th class="text-center">QC Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Gross Shots / Total Run</strong></td>
-            <td class="font-mono text-muted">Planned Shift Target</td>
-            <td class="text-end font-mono"><strong>{{ selectedPpdForDossier.totalProduction | number }} Units</strong></td>
-            <td class="text-center"><span class="badge bg-secondary-subtle text-secondary font-mono">RECORDED</span></td>
-          </tr>
-          <tr class="table-row-success">
-            <td><strong>Successful Quality Pass Crates</strong></td>
-            <td class="font-mono text-muted">Net Warehouse Inward</td>
-            <td class="text-end font-mono"><strong class="text-success">{{ selectedPpdForDossier.successful | number }} Units</strong></td>
-            <td class="text-center"><span class="badge bg-success font-mono"><i class="bi bi-check-lg me-1"></i>PASSED</span></td>
-          </tr>
-          <tr class="table-row-danger">
-            <td><strong>Rejection Scrap / Defect Run</strong></td>
-            <td class="font-mono text-muted">Max Scrap Allowable: &le; 2.5%</td>
-            <td class="text-end font-mono"><strong class="text-danger">{{ selectedPpdForDossier.rejected | number }} Units</strong></td>
-            <td class="text-center">
-              <span class="badge font-mono" [ngClass]="(selectedPpdForDossier.rejected / selectedPpdForDossier.totalProduction) > 0.025 ? 'bg-danger' : 'bg-success-subtle text-success'">
-                {{ selectedPpdForDossier.totalProduction > 0 ? ((selectedPpdForDossier.rejected / selectedPpdForDossier.totalProduction) * 100 | number:'1.1-1') : 0 }}% SCRAP
-              </span>
-            </td>
-          </tr>
-          <tr>
-            <td><strong>Overall First-Pass Efficiency Yield</strong></td>
-            <td class="font-mono text-muted">Target Threshold: &ge; 95.0%</td>
-            <td class="text-end font-mono">
-              <strong [style.color]="getEfficiencyColor(selectedPpdForDossier.successful, selectedPpdForDossier.totalProduction)">
-                {{ getEfficiencyPct(selectedPpdForDossier.successful, selectedPpdForDossier.totalProduction) }}%
-              </strong>
-            </td>
-            <td class="text-center">
-              <span class="badge font-mono" [style.background]="getEfficiencyColor(selectedPpdForDossier.successful, selectedPpdForDossier.totalProduction)">
-                {{ getEfficiencyPct(selectedPpdForDossier.successful, selectedPpdForDossier.totalProduction) >= 95 ? 'OPTIMAL' : 'MONITOR' }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- 3-Point Laboratory Physical QC -->
-      <div class="dossier-section-title mt-3">
-        <i class="bi bi-shield-check me-1 text-primary"></i> 3. Laboratory Physical &amp; Stress Testing Strip
-      </div>
-      <div class="dossier-meta-grid">
-        <div class="meta-field-card">
-          <span class="field-lbl">Drop Impact Test</span>
-          <strong class="field-val text-success"><i class="bi bi-check-circle-fill me-1"></i> PASS (2.0m height)</strong>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Stacking Compressive Load</span>
-          <strong class="field-val text-success"><i class="bi bi-check-circle-fill me-1"></i> PASS (500 kg static)</strong>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">Mean Crate Tare Weight</span>
-          <strong class="field-val font-mono">1,848g (Spec: 1,850 &plusmn; 25g)</strong>
-        </div>
-        <div class="meta-field-card">
-          <span class="field-lbl">UV &amp; Thermal Resistance</span>
-          <strong class="field-val text-success"><i class="bi bi-check-circle-fill me-1"></i> CONFORMANT</strong>
-        </div>
-      </div>
-
-      <!-- Signatures & Stamp -->
-      <div class="dossier-footer-signatures">
-        <div class="signature-col">
-          <div class="sign-line"></div>
-          <span class="sign-label">Shift Floor Supervisor</span>
-          <span class="sign-sub">Manufacturing Operations</span>
-        </div>
-
-        <div class="official-stamp-seal">
-          <div class="stamp-outer-ring">
-            <div class="stamp-inner-ring">
-              <span class="stamp-company-text">FUTANE AGRO QA</span>
-              <i class="bi bi-award-fill stamp-star-icon"></i>
-              <span class="stamp-audit-text">INSPECTED &amp; CLEARED</span>
-              <span class="stamp-valid">RELEASED FOR DISPATCH</span>
-            </div>
+          <div class="dossier-account-badge">
+            <span class="badge-type-label">BATCH RELEASE VOUCHER</span>
+            <span class="badge-account-id font-mono" [title]="'Full ID: ' + selectedPpdForDossier.id">#PPD-{{
+              formatShortId(selectedPpdForDossier.id) }}</span>
+            <span class="badge-verified-tag text-success">
+              <i class="bi bi-shield-check me-1"></i> CIPET VERIFIED
+            </span>
           </div>
         </div>
 
-        <div class="signature-col">
-          <div class="sign-line"></div>
-          <span class="sign-label">Quality Assurance Manager</span>
-          <span class="sign-sub">ISO 9001 Compliance Lead</span>
+        <div class="dossier-divider-line"></div>
+
+        <!-- Document Banner -->
+        <div class="dossier-doc-banner">
+          <div class="doc-title-group">
+            <h3>DAILY INJECTION MOULDING LOG &amp; QUALITY CLEARANCE</h3>
+            <span class="doc-subtitle">Statutory Shift Inspection Standard &bull; BIS IS:15473 Polymer Compliance</span>
+          </div>
+          <div class="doc-audit-stamp">
+            <span class="text-muted font-mono">Timestamp: {{ selectedPpdForDossier.date | indianDate }}</span>
+            <span class="text-primary font-mono fw-bold">{{ selectedPpdForDossier.shift || 'General Shift' }}</span>
+          </div>
+        </div>
+
+        <!-- Metadata Grid -->
+        <div class="dossier-section-title">
+          <i class="bi bi-info-circle me-1 text-primary"></i> 1. Manufacturing Batch Parameters
+        </div>
+        <div class="dossier-meta-grid">
+          <div class="meta-field-card">
+            <span class="field-lbl">Production Date</span>
+            <strong class="field-val font-mono">{{ selectedPpdForDossier.date | indianDate }}</strong>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Shift &amp; Crew</span>
+            <strong class="field-val">{{ selectedPpdForDossier.shift || 'Morning Shift' }} (Crew Alpha)</strong>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Crate / Mould Profile</span>
+            <strong class="field-val text-primary">{{ selectedPpdForDossier.crateType }}</strong>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Moulding Unit</span>
+            <strong class="field-val font-mono">IMM Line #04 (550T Press)</strong>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Polymer Raw Material</span>
+            <span class="field-val">PP-CP MFI 12 + 2% UV</span>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Tooling Cavity Count</span>
+            <span class="field-val font-mono">Single Cavity Hot Runner</span>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Cycle Time</span>
+            <span class="field-val font-mono">48.2 sec / cycle</span>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Polymer Consumed</span>
+            <strong class="field-val font-mono text-dark">{{ (selectedPpdForDossier.totalProduction * 1.85) |
+              number:'1.1-1' }} kg</strong>
+          </div>
+        </div>
+
+        <!-- Telemetry Output Table -->
+        <div class="dossier-section-title">
+          <i class="bi bi-graph-up-arrow me-1 text-primary"></i> 2. Shift Production Run Telemetry
+        </div>
+        <table class="dossier-table">
+          <thead>
+            <tr>
+              <th>Production Metric</th>
+              <th>Standard Nominal</th>
+              <th class="text-end">Actual Recorded</th>
+              <th class="text-center">QC Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Gross Shots / Total Run</strong></td>
+              <td class="font-mono text-muted">Planned Shift Target</td>
+              <td class="text-end font-mono"><strong>{{ selectedPpdForDossier.totalProduction | number }} Units</strong>
+              </td>
+              <td class="text-center"><span class="badge bg-secondary-subtle text-secondary font-mono">RECORDED</span>
+              </td>
+            </tr>
+            <tr class="table-row-success">
+              <td><strong>Successful Quality Pass Crates</strong></td>
+              <td class="font-mono text-muted">Net Warehouse Inward</td>
+              <td class="text-end font-mono"><strong class="text-success">{{ selectedPpdForDossier.successful | number
+                  }} Units</strong></td>
+              <td class="text-center"><span class="badge bg-success font-mono"><i
+                    class="bi bi-check-lg me-1"></i>PASSED</span></td>
+            </tr>
+            <tr class="table-row-danger">
+              <td><strong>Rejection Scrap / Defect Run</strong></td>
+              <td class="font-mono text-muted">Max Scrap Allowable: &le; 2.5%</td>
+              <td class="text-end font-mono"><strong class="text-danger">{{ selectedPpdForDossier.rejected | number }}
+                  Units</strong></td>
+              <td class="text-center">
+                <span class="badge font-mono"
+                  [ngClass]="(selectedPpdForDossier.rejected / selectedPpdForDossier.totalProduction) > 0.025 ? 'bg-danger' : 'bg-success-subtle text-success'">
+                  {{ selectedPpdForDossier.totalProduction > 0 ? ((selectedPpdForDossier.rejected /
+                  selectedPpdForDossier.totalProduction) * 100 | number:'1.1-1') : 0 }}% SCRAP
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Overall First-Pass Efficiency Yield</strong></td>
+              <td class="font-mono text-muted">Target Threshold: &ge; 95.0%</td>
+              <td class="text-end font-mono">
+                <strong
+                  [style.color]="getEfficiencyColor(selectedPpdForDossier.successful, selectedPpdForDossier.totalProduction)">
+                  {{ getEfficiencyPct(selectedPpdForDossier.successful, selectedPpdForDossier.totalProduction) }}%
+                </strong>
+              </td>
+              <td class="text-center">
+                <span class="badge font-mono"
+                  [style.background]="getEfficiencyColor(selectedPpdForDossier.successful, selectedPpdForDossier.totalProduction)">
+                  {{ getEfficiencyPct(selectedPpdForDossier.successful, selectedPpdForDossier.totalProduction) >= 95 ?
+                  'OPTIMAL' : 'MONITOR' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 3-Point Laboratory Physical QC -->
+        <div class="dossier-section-title mt-3">
+          <i class="bi bi-shield-check me-1 text-primary"></i> 3. Laboratory Physical &amp; Stress Testing Strip
+        </div>
+        <div class="dossier-meta-grid">
+          <div class="meta-field-card">
+            <span class="field-lbl">Drop Impact Test</span>
+            <strong class="field-val text-success"><i class="bi bi-check-circle-fill me-1"></i> PASS (2.0m
+              height)</strong>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Stacking Compressive Load</span>
+            <strong class="field-val text-success"><i class="bi bi-check-circle-fill me-1"></i> PASS (500 kg
+              static)</strong>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">Mean Crate Tare Weight</span>
+            <strong class="field-val font-mono">1,848g (Spec: 1,850 &plusmn; 25g)</strong>
+          </div>
+          <div class="meta-field-card">
+            <span class="field-lbl">UV &amp; Thermal Resistance</span>
+            <strong class="field-val text-success"><i class="bi bi-check-circle-fill me-1"></i> CONFORMANT</strong>
+          </div>
+        </div>
+
+        <!-- Signatures & Stamp -->
+        <div class="dossier-footer-signatures">
+          <div class="signature-col">
+            <div class="sign-line"></div>
+            <span class="sign-label">Shift Floor Supervisor</span>
+            <span class="sign-sub">Manufacturing Operations</span>
+          </div>
+
+          <div class="official-stamp-seal">
+            <div class="stamp-outer-ring">
+              <div class="stamp-inner-ring">
+                <span class="stamp-company-text">FUTANE AGRO QA</span>
+                <i class="bi bi-award-fill stamp-star-icon"></i>
+                <span class="stamp-audit-text">INSPECTED &amp; CLEARED</span>
+                <span class="stamp-valid">RELEASED FOR DISPATCH</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="signature-col">
+            <div class="sign-line"></div>
+            <span class="sign-label">Quality Assurance Manager</span>
+            <span class="sign-sub">ISO 9001 Compliance Lead</span>
+          </div>
+        </div>
+
+        <div class="dossier-print-legal-notice">
+          System-generated manufacturing quality certificate under Futane Agro ERP core release engine. Verified under
+          Factory Rule 44 / BIS IS:15473.
         </div>
       </div>
+    </div>
 
-      <div class="dossier-print-legal-notice">
-        System-generated manufacturing quality certificate under Futane Agro ERP core release engine. Verified under Factory Rule 44 / BIS IS:15473.
+    <!-- Footer Bar -->
+    <div class="dossier-footer-bar no-print">
+      <div class="footer-status-pill">
+        <i class="bi bi-check-circle-fill me-1"></i>
+        <span>Batch Ready for Warehouse Inventory Transfer</span>
       </div>
-    </div>
-  </div>
-
-  <!-- Footer Bar -->
-  <div class="dossier-footer-bar no-print">
-    <div class="footer-status-pill">
-      <i class="bi bi-check-circle-fill me-1"></i>
-      <span>Batch Ready for Warehouse Inventory Transfer</span>
-    </div>
-    <div class="footer-btn-group">
-      <button type="button" class="btn btn-primary" (click)="printPpdDossier()">
-        <i class="bi bi-printer me-1"></i> Print Batch Sheet
-      </button>
+      <div class="footer-btn-group">
+        <button type="button" class="btn btn-primary" (click)="printPpdDossier()">
+          <i class="bi bi-printer me-1"></i> Print Batch Sheet
+        </button>
+      </div>
     </div>
   </div>
 </div>
-</div>
-

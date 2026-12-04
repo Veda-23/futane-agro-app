@@ -1,0 +1,141 @@
+groups:
+  - name: futane-agro-technical-alerts
+    rules:
+      - alert: ServiceDown
+        expr: up{job="futane-agro-backend"} == 0
+        for: 2m
+        labels:
+          severity: S1
+        annotations:
+          summary: "Futane Agro ERP backend is down"
+          description: "Health/metrics scrape failed for 2 consecutive minutes."
+
+      - alert: HighP95Latency
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le)) > 0.8
+        for: 5m
+        labels:
+          severity: S2
+        annotations:
+          summary: "p95 HTTP latency above 800ms for 5 minutes"
+
+      - alert: High5xxErrorRate
+        expr: (sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 0.001)) > 0.01
+        for: 5m
+        labels:
+          severity: S1
+        annotations:
+          summary: "HTTP 5xx error rate above 1% for 5 minutes"
+
+      - alert: HikariPendingConnections
+        expr: hikaricp_connections_pending > 0
+        for: 1m
+        labels:
+          severity: S2
+        annotations:
+          summary: "HikariCP pending DB connections > 0 for 1 minute"
+
+      - alert: HighDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) > 0.80
+        for: 5m
+        labels:
+          severity: S2
+        annotations:
+          summary: "Disk usage above 80%"
+
+      - alert: HighJvmHeapMemory
+        expr: (sum(jvm_memory_used_bytes{area="heap"}) / sum(jvm_memory_max_bytes{area="heap"})) > 0.85
+        for: 5m
+        labels:
+          severity: S2
+        annotations:
+          summary: "JVM heap memory usage above 85%"
+
+      - alert: BackupStaleOrShrunk
+        expr: (time() - futane_backup_last_success_timestamp_seconds) > 93600 or futane_backup_size_drop_ratio > 0.30
+        for: 5m
+        labels:
+          severity: S1
+        annotations:
+          summary: "Last successful backup older than 26 hours or >30% smaller than previous"
+
+      - alert: TlsCertificateExpiringSoon
+        expr: (probe_ssl_earliest_cert_expiry - time()) < 1209600
+        for: 1h
+        labels:
+          severity: S2
+        annotations:
+          summary: "TLS certificate expires in under 14 days"
+
+      - alert: OutboxDeadLetterOrStale
+        expr: futane_outbox_dlq_count > 0 or futane_outbox_oldest_pending_minutes > 10
+        for: 2m
+        labels:
+          severity: S2
+        annotations:
+          summary: "Outbox DLQ > 0 or oldest pending message older than 10 minutes"
+
+      - alert: FailedLoginSpike
+        expr: increase(futane_security_failed_logins_total[5m]) > 15
+        for: 1m
+        labels:
+          severity: S1
+        annotations:
+          summary: "Failed login spike detected (>15 in 5m)"
+
+      - alert: Repeated403Spike
+        expr: increase(http_server_requests_seconds_count{status="403"}[5m]) > 20
+        for: 2m
+        labels:
+          severity: S2
+        annotations:
+          summary: "Repeated 403 Forbidden responses detected (>20 in 5m)"
+
+  - name: futane-agro-business-alerts
+    rules:
+      - alert: NoBusinessActivityDuringWorkingHours
+        expr: futane_working_hours_inactivity_alert == 1
+        for: 5m
+        labels:
+          severity: S2
+        annotations:
+          summary: "No invoice, sale, or production log created for 3h during working hours"
+
+      - alert: InvoiceNumberGapOrDuplicate
+        expr: futane_invoice_anomaly_count > 0
+        for: 1m
+        labels:
+          severity: S1
+        annotations:
+          summary: "Invoice number gap or duplicate detected"
+
+      - alert: OverAllocatedPayments
+        expr: futane_over_allocated_payments_count > 0
+        for: 1m
+        labels:
+          severity: S1
+        annotations:
+          summary: "Payments allocated exceed invoice/sale total"
+
+      - alert: NegativeStockDetected
+        expr: futane_negative_stock_count > 0
+        for: 1m
+        labels:
+          severity: S2
+        annotations:
+          summary: "Negative inventory/raw-material stock detected"
+
+      - alert: NightlyReconciliationMismatch
+        expr: futane_nightly_reconciliation_discrepancies > 0
+        for: 1m
+        labels:
+          severity: S1
+        annotations:
+          summary: "Nightly sales/collections/bank reconciliation mismatch detected"
+
+      - alert: RazorpayWebhookSignatureFailure
+        expr: increase(futane_razorpay_webhook_sig_failures_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: S1
+        annotations:
+          summary: "Razorpay webhook signature verification failure detected"

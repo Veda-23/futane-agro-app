@@ -85,41 +85,51 @@ public class SecurityConfig {
             .antMatchers("/ws-erp/**", "/ws-erp").permitAll()
             .antMatchers("/api/webhooks/razorpay").permitAll()
             .antMatchers(HttpMethod.GET, "/api/uploads/branding/**").permitAll()
-            .antMatchers(HttpMethod.GET, "/api/uploads/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT", "OPERATOR", "VIEWER")
-            .antMatchers(HttpMethod.POST, "/api/uploads/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT", "OPERATOR")
+            .antMatchers(HttpMethod.GET, "/api/uploads/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
+            .antMatchers(HttpMethod.POST, "/api/uploads/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR")
             .antMatchers("/api/health").permitAll()
             .antMatchers("/api/v1/storefront/**").permitAll()
-            .antMatchers("/api/erp/web-orders/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT", "OPERATOR")
+            .antMatchers("/api/erp/web-orders/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR")
 
             // ── SECURITY: Dev endpoints strictly restricted to SUPER_ADMIN in non-prod environments ──
             .antMatchers("/api/dev/**").hasRole("SUPER_ADMIN")
 
-            // ── SECURITY: Actuator — only health & prometheus are public; rest require SUPER_ADMIN ──
-            .antMatchers("/actuator/health", "/actuator/prometheus").permitAll()
+            // ── SECURITY: Actuator — only health, info & prometheus are public; rest require SUPER_ADMIN ──
+            .antMatchers("/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()
             .antMatchers("/actuator/**").hasRole("SUPER_ADMIN")
 
-            // Administrative Endpoints — Public GET branding & features; read company & custom fields; rest strictly SUPER_ADMIN
-            .antMatchers(HttpMethod.GET, "/api/admin/branding", "/api/admin/features").permitAll()
-            .antMatchers(HttpMethod.GET, "/api/admin/billing/companies", "/api/admin/custom-fields/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT", "OPERATOR", "VIEWER")
+            // Administrative Endpoints — Public GET branding, features & maintenance status; read company & custom fields; rest strictly SUPER_ADMIN
+            .antMatchers(HttpMethod.GET, "/api/admin/branding", "/api/admin/features", "/api/system/maintenance").permitAll()
+            .antMatchers(HttpMethod.GET, "/api/admin/billing/companies", "/api/admin/custom-fields/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
             .antMatchers("/api/admin/**").hasRole("SUPER_ADMIN")
             // Self-service user actions (logout, change password) open to all authenticated roles
             .antMatchers("/api/users/logout", "/api/users/change-password").authenticated()
             .antMatchers("/api/users/**").hasRole("SUPER_ADMIN")
-            .antMatchers(HttpMethod.GET, "/api/settings/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT", "OPERATOR", "VIEWER")
+            .antMatchers(HttpMethod.GET, "/api/settings/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
             .antMatchers("/api/settings/**").hasRole("SUPER_ADMIN")
             .antMatchers("/api/audit-logs/**").hasRole("SUPER_ADMIN")
+            // Problem reporting: any authenticated role can submit; only SUPER_ADMIN can triage/view all
+            .antMatchers(HttpMethod.POST, "/api/feedback").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
+            .antMatchers("/api/feedback/**").hasRole("SUPER_ADMIN")
+            // Privacy-friendly adoption analytics: all roles can post minimal events; only SUPER_ADMIN can view/toggle
+            .antMatchers("/api/adoption/events", "/api/adoption/status").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
+            .antMatchers("/api/admin/adoption/**").hasRole("SUPER_ADMIN")
+
+            // Role-restricted HR & Salary read/write access (OPERATOR & VIEWER denied)
+            .antMatchers("/api/employees/**", "/api/salaries/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT")
+            .antMatchers("/api/admin/privacy/**").hasRole("SUPER_ADMIN")
 
             // Read-only (GET) allowed to all authenticated roles
-            .antMatchers(HttpMethod.GET, "/api/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT", "OPERATOR", "VIEWER")
+            .antMatchers(HttpMethod.GET, "/api/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
 
             // Role-specific write permissions
-            .antMatchers("/api/payments/**", "/api/expenses/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT")
-            .antMatchers("/api/salaries/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT")
-            .antMatchers("/api/sales/**", "/api/parties/**", "/api/invoices/**", "/api/vendors/**", "/api/bank/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT")
-            .antMatchers("/api/ppd/**", "/api/ppm/**", "/api/inventory/**", "/api/raw-materials/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "OPERATOR")
-            .antMatchers("/api/production/**", "/api/machines/**", "/api/dispatch/**", "/api/transports/**", "/api/drivers/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "OPERATOR")
+            .antMatchers("/api/payments/**", "/api/expenses/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT")
+            .antMatchers("/api/salaries/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT")
+            .antMatchers("/api/sales/**", "/api/parties/**", "/api/invoices/**", "/api/vendors/**", "/api/bank/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT")
+            .antMatchers("/api/ppd/**", "/api/ppm/**", "/api/inventory/**", "/api/raw-materials/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "OPERATOR")
+            .antMatchers("/api/production/**", "/api/machines/**", "/api/dispatch/**", "/api/transports/**", "/api/drivers/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "OPERATOR")
             .antMatchers("/api/data-import/**").hasAnyRole("SUPER_ADMIN", "ADMIN")
-            .antMatchers("/api/adk/**", "/api/ai/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "ACCOUNTANT", "OPERATOR", "VIEWER")
+            .antMatchers("/api/adk/**", "/api/ai/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
 
             .anyRequest().hasAnyRole("SUPER_ADMIN", "ADMIN")
             .and()

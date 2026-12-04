@@ -68,6 +68,9 @@ public class SalesController {
     @Autowired
     private com.futaneagro.service.AuditService auditService;
 
+    @Autowired(required = false)
+    private com.futaneagro.service.LockedPeriodService lockedPeriodService;
+
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -166,6 +169,9 @@ public class SalesController {
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR')")
     @Transactional(rollbackFor = Exception.class)
     public Sales createSale(@RequestBody Sales sale) {
+        if (lockedPeriodService != null && sale != null) {
+            lockedPeriodService.assertPeriodOpen("sales", sale.getDate() != null ? sale.getDate() : java.time.LocalDate.now());
+        }
         if (sale == null || sale.getQuantity() <= 0) {
             throw new IllegalArgumentException("Sale quantity must be greater than zero.");
         }
@@ -240,6 +246,9 @@ public class SalesController {
 
         return salesRepository.findById(id).map(sale -> {
             String oldState = toJson(sale);
+            if (lockedPeriodService != null) {
+                lockedPeriodService.assertPeriodOpen("sales", details.getDate() != null ? details.getDate() : sale.getDate());
+            }
 
             // Revert old inventory sold stock
             inventoryRepository.findByCrateTypeAndMaterialType(sale.getCrateType(), sale.getCrateMaterial()).ifPresent(inv -> {
@@ -299,6 +308,9 @@ public class SalesController {
     public void deleteSale(@PathVariable String id) {
         salesRepository.findById(id).ifPresent(sale -> {
             String oldState = toJson(sale);
+            if (lockedPeriodService != null) {
+                lockedPeriodService.assertPeriodOpen("sales", sale.getDate());
+            }
             // Revert inventory sold stock
             inventoryRepository.findByCrateTypeAndMaterialType(sale.getCrateType(), sale.getCrateMaterial()).ifPresent(inv -> {
                 inv.setSoldStock(Math.max(0, inv.getSoldStock() - sale.getQuantity()));

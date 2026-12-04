@@ -48,10 +48,15 @@ export class AnalyticsComponent implements OnInit {
   @Input() computedNetProfit: number = 0;
   @Output() onNavigateTab = new EventEmitter<string>();
 
+  // Canonical Truth Summary & Shared Period Selector
+  truthSummary: any = null;
+  fromDate: string = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+  toDate: string = new Date().toISOString().split('T')[0];
+
   // Slicer State
-  analyticsTimeGrain: string = 'month'; // 'month', 'today', 'quarter', 'year'
-  analyticsShiftFilter: string = 'all'; // 'all', 'Morning Shift', 'Afternoon Shift', 'Night Shift'
-  analyticsModelFilter: string = 'all'; // 'all', 'Apple Crates', 'Mango Crates', 'Tomato Crates', 'Universal Crates'
+  analyticsTimeGrain: string = 'month'; // 'month', 'today', 'quarter', 'year', 'custom'
+  analyticsShiftFilter: string = 'all';
+  analyticsModelFilter: string = 'all';
   powerBiTabMode: 'native' | 'external' = 'native';
 
   // View Mode
@@ -84,9 +89,36 @@ export class AnalyticsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadPowerBiSettings();
+    this.loadTruthSummary();
     if (!this.salesList || this.salesList.length === 0) {
       this.loadAllData();
     }
+  }
+
+  loadTruthSummary(): void {
+    this.apiService.getTruthSummary(this.fromDate, this.toDate).subscribe({
+      next: (truth: any) => { this.truthSummary = truth; },
+      error: () => {}
+    });
+  }
+
+  onPeriodGrainChange(): void {
+    const now = new Date();
+    if (this.analyticsTimeGrain === 'today') {
+      this.fromDate = now.toISOString().split('T')[0];
+      this.toDate = this.fromDate;
+    } else if (this.analyticsTimeGrain === 'month') {
+      this.fromDate = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+      this.toDate = now.toISOString().split('T')[0];
+    } else if (this.analyticsTimeGrain === 'quarter') {
+      const qMonth = Math.floor(now.getMonth() / 3) * 3;
+      this.fromDate = new Date(now.getFullYear(), qMonth, 1).toISOString().split('T')[0];
+      this.toDate = now.toISOString().split('T')[0];
+    } else if (this.analyticsTimeGrain === 'year') {
+      this.fromDate = new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
+      this.toDate = now.toISOString().split('T')[0];
+    }
+    this.loadTruthSummary();
   }
 
   loadAllData(): void {
@@ -94,6 +126,7 @@ export class AnalyticsComponent implements OnInit {
       this.isLoading = true;
     }
     this.hasError = false;
+    this.loadTruthSummary();
 
     forkJoin({
       sales: this.apiService.getSales(),
@@ -116,102 +149,103 @@ export class AnalyticsComponent implements OnInit {
     });
   }
 
-  // --- Telemetry Getters ---
-  get outputTarget(): number {
-    switch (this.analyticsTimeGrain) {
-      case 'today': return 4000;
-      case 'quarter': return 300000;
-      case 'year': return 1200000;
-      default: return 100000;
-    }
+  // --- Telemetry Getters (100% Truth-Driven, Zero Hardcoded Multipliers) ---
+  get periodLabel(): string {
+    return this.truthSummary?.period?.label || `${this.fromDate} - ${this.toDate}`;
   }
 
-  get outputCapacityPct(): number {
+  get outputTarget(): number | null {
+    return this.truthSummary?.targets?.monthlyTargetCrates?.value ?? null;
+  }
+
+  get outputCapacityPct(): number | null {
     const target = this.outputTarget;
-    const output = this.finishedOutputCount;
-    return Math.min(100, Math.round((output / target) * 1000) / 10);
+    if (!target || target <= 0) return null;
+    return Math.min(100, Math.round((this.finishedOutputCount / target) * 1000) / 10);
+  }
+
+  get periodFilteredPpd(): any[] {
+    return (this.ppdList || []).filter(p => {
+      if (!p.date) return false;
+      const d = String(p.date).substring(0, 10);
+      return d >= this.fromDate && d <= this.toDate;
+    });
   }
 
   get finishedOutputCountForPeriod(): number {
-    const baseMonth = Number(this.stats?.monthlyProduction) || 98131;
-    const baseDaily = Number(this.stats?.dailyProduction) || 3845;
-    if (this.analyticsTimeGrain === 'today') {
-      return baseDaily;
-    } else if (this.analyticsTimeGrain === 'quarter') {
-      return Math.round(baseMonth * 2.95);
-    } else if (this.analyticsTimeGrain === 'year') {
-      return Math.round(baseMonth * 11.8);
+    if (this.truthSummary?.production?.goodCrates != null && this.periodFilteredPpd.length === 0) {
+      return Number(this.truthSummary.production.goodCrates);
     }
-    return baseMonth;
+    return this.periodFilteredPpd.reduce((sum, p) => sum + (Number(p.successful) || 0), 0);
   }
 
   get finishedOutputCount(): number {
-    const base = this.finishedOutputCountForPeriod;
-    if (this.analyticsShiftFilter === 'Morning Shift') {
-      return Math.round(base * 0.42);
-    } else if (this.analyticsShiftFilter === 'Afternoon Shift') {
-      return Math.round(base * 0.35);
-    } else if (this.analyticsShiftFilter === 'Night Shift') {
-      return Math.round(base * 0.23);
-    }
-    return base;
+    return this.filteredPpdList.reduce((sum, p) => sum + (Number(p.successful) || 0), 0);
   }
 
   get shiftDistribution(): any[] {
-    const total = this.finishedOutputCountForPeriod;
-    const morning = Math.round(total * 0.42);
-    const afternoon = Math.round(total * 0.35);
-    const night = total - morning - afternoon;
-
-    return [
-      {
-        name: 'Morning Shift',
-        time: '06:00 – 14:00',
-        crates: morning,
-        pct: 42,
-        isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === 'Morning Shift',
-        icon: 'bi-sunrise text-warning',
-        colorClass: 'text-warning',
-        fillClass: 'morning-fill'
-      },
-      {
-        name: 'Afternoon Shift',
-        time: '14:00 – 22:00',
-        crates: afternoon,
-        pct: 35,
-        isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === 'Afternoon Shift',
-        icon: 'bi-sun text-primary',
-        colorClass: 'text-primary',
-        fillClass: 'afternoon-fill'
-      },
-      {
-        name: 'Night Shift',
-        time: '22:00 – 06:00',
-        crates: night,
-        pct: 23,
-        isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === 'Night Shift',
-        icon: 'bi-moon-stars text-indigo',
-        colorClass: 'text-indigo',
-        fillClass: 'night-fill'
-      }
-    ];
+    const source = this.truthSummary?.production?.shiftSplit;
+    if (Array.isArray(source) && source.length > 0 && this.analyticsModelFilter === 'all') {
+      return source.map((s: any, idx: number) => ({
+        name: s.shift,
+        time: '',
+        crates: s.crates,
+        pct: s.sharePct,
+        isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === s.shift,
+        icon: idx === 0 ? 'bi-sunrise text-warning' : (idx === 1 ? 'bi-sun text-primary' : 'bi-moon-stars text-indigo'),
+        fillClass: idx === 0 ? 'morning-fill' : (idx === 1 ? 'afternoon-fill' : 'night-fill')
+      }));
+    }
+    const rows = this.periodFilteredPpd;
+    const total = rows.reduce((sum, p) => sum + (Number(p.successful) || 0), 0);
+    const map = new Map<string, number>();
+    rows.forEach(p => {
+      const key = p.shift || 'Unassigned';
+      map.set(key, (map.get(key) || 0) + (Number(p.successful) || 0));
+    });
+    return Array.from(map.entries()).map(([name, crates], idx) => ({
+      name,
+      time: '',
+      crates,
+      pct: total > 0 ? Math.round((crates / total) * 1000) / 10 : 0,
+      isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === name,
+      icon: idx === 0 ? 'bi-sunrise text-warning' : (idx === 1 ? 'bi-sun text-primary' : 'bi-moon-stars text-indigo'),
+      fillClass: idx === 0 ? 'morning-fill' : (idx === 1 ? 'afternoon-fill' : 'night-fill')
+    }));
   }
 
   get modelShareDistribution(): any[] {
-    const total = this.finishedOutputCount;
-    return [
-      { name: 'Apple Crates', crates: Math.round(total * 0.45), pct: 45, dotClass: 'apple-dot' },
-      { name: 'Mango Crates', crates: Math.round(total * 0.25), pct: 25, dotClass: 'mango-dot' },
-      { name: 'Tomato Crates', crates: Math.round(total * 0.20), pct: 20, dotClass: 'tomato-dot' },
-      { name: 'Universal Crates', crates: Math.round(total * 0.10), pct: 10, dotClass: 'universal-dot' }
-    ];
+    const source = this.truthSummary?.production?.crateSplit;
+    const dots = ['apple-dot', 'mango-dot', 'tomato-dot', 'universal-dot'];
+    if (Array.isArray(source) && source.length > 0 && this.analyticsShiftFilter === 'all') {
+      return source.map((m: any, idx: number) => ({
+        name: m.crateType,
+        crates: m.crates,
+        pct: m.sharePct,
+        dotClass: dots[idx % dots.length]
+      }));
+    }
+    const rows = this.filteredPpdList;
+    const total = rows.reduce((sum, p) => sum + (Number(p.successful) || 0), 0);
+    const map = new Map<string, number>();
+    rows.forEach(p => {
+      const key = p.crateType || 'Unspecified';
+      map.set(key, (map.get(key) || 0) + (Number(p.successful) || 0));
+    });
+    return Array.from(map.entries()).map(([name, crates], idx) => ({
+      name,
+      crates,
+      pct: total > 0 ? Math.round((crates / total) * 1000) / 10 : 0,
+      dotClass: dots[idx % dots.length]
+    }));
   }
 
   get filteredPpdList(): any[] {
-    if (!this.ppdList || this.ppdList.length === 0) return [];
-    if (this.analyticsShiftFilter === 'all') return this.ppdList;
-    const filterKey = this.analyticsShiftFilter.toLowerCase().replace(' shift', '');
-    return this.ppdList.filter(p => (p.shift || '').toLowerCase().includes(filterKey));
+    return this.periodFilteredPpd.filter(p => {
+      const shiftOk = this.analyticsShiftFilter === 'all' || (p.shift || '') === this.analyticsShiftFilter;
+      const modelOk = this.analyticsModelFilter === 'all' || (p.crateType || '') === this.analyticsModelFilter;
+      return shiftOk && modelOk;
+    });
   }
 
   toggleShiftFilter(shiftName: string): void {
@@ -427,36 +461,65 @@ export class AnalyticsComponent implements OnInit {
   }
 
   get totalPendingReceivables(): number {
-    if (this.stats?.pendingAmount != null && this.stats.pendingAmount > 0) {
+    if (this.truthSummary?.financials?.outstandingReceivables != null) {
+      return Number(this.truthSummary.financials.outstandingReceivables);
+    }
+    if (this.stats?.pendingAmount != null) {
       return Number(this.stats.pendingAmount);
     }
-    if (this.salesList && this.salesList.length > 0) {
-      return this.salesList.reduce((sum, s) => sum + (Number(s.remaining) || 0), 0);
-    }
-    return 404388;
+    return (this.salesList || []).reduce((sum, s) => sum + (Number(s.remaining) || 0), 0);
   }
 
   get finishedStockInventory(): number {
-    return Number(this.stats?.inventoryStock) || 65800;
+    return this.truthSummary?.inventory?.totalFinishedCrates ?? Number(this.stats?.inventoryStock || 0);
+  }
+
+  get warehouseCapacityCrates(): number | null {
+    return this.truthSummary?.targets?.warehouseCapacityCrates?.value ?? null;
+  }
+
+  get warehouseUtilizationPct(): number | null {
+    return this.truthSummary?.inventory?.warehouseUtilizationPct ?? null;
   }
 
   get rawPolymerStockKg(): number {
-    return Number(this.stats?.rawMaterialStock) || 32600;
+    return this.truthSummary?.rawMaterials?.totalAvailableKg ?? Number(this.stats?.rawMaterialStock || 0);
+  }
+
+  get safetyStockKg(): number | null {
+    return this.truthSummary?.targets?.safetyStockHdpeKg?.value ?? null;
+  }
+
+  get polymerBufferPct(): number {
+    return this.safetyStockKg ? Math.min(100, Math.round((this.rawPolymerStockKg / this.safetyStockKg) * 100)) : 0;
   }
 
   get activeMachinesCount(): number {
-    if (this.machinesList && this.machinesList.length > 0) {
-      return this.machinesList.filter(m => (m.status || '').toLowerCase() === 'running').length;
+    if (this.truthSummary?.machines?.mouldingOnline != null) {
+      return Number(this.truthSummary.machines.mouldingOnline);
     }
-    return 26;
+    return (this.machinesList || []).filter(m =>
+      (!m.assetType || m.assetType === 'MOULDING_MACHINE') && (m.status || '').toLowerCase() === 'running'
+    ).length;
   }
 
   get totalMachinesCount(): number {
-    return this.machinesList?.length > 0 ? this.machinesList.length : 26;
+    if (this.truthSummary?.machines?.mouldingTotal != null) {
+      return Number(this.truthSummary.machines.mouldingTotal);
+    }
+    return (this.machinesList || []).filter(m => !m.assetType || m.assetType === 'MOULDING_MACHINE').length;
   }
 
-  get plantOeeRate(): number {
-    return 94.8;
+  get plantOeeRate(): number | null {
+    return this.truthSummary?.oee?.computable ? Number(this.truthSummary.oee.oeePct) : null;
+  }
+
+  get oeeStatusMessage(): string {
+    return this.truthSummary?.oee?.message || 'OEE cannot be computed (missing inputs)';
+  }
+
+  get ruleBasedInsights(): any[] {
+    return this.truthSummary?.ruleBasedInsights || [];
   }
 
   get topDebtors(): any[] {
@@ -501,16 +564,9 @@ export class AnalyticsComponent implements OnInit {
   }
 
   get displayMachines(): any[] {
-    if (this.machinesList && this.machinesList.length > 0) {
-      return this.machinesList.slice(0, 12);
-    }
-    return Array.from({ length: 12 }, (_, i) => ({
-      id: i + 1,
-      machineCode: `IMM-${String(i + 1).padStart(3, '0')}`,
-      machineName: `Line #${i + 1} Windsor Sprint`,
-      capacityPerHour: 450 + ((i * 30) % 180),
-      status: 'Running'
-    }));
+    return (this.machinesList || [])
+      .filter(m => !m.assetType || m.assetType === 'MOULDING_MACHINE')
+      .slice(0, 12);
   }
 
   // --- Formatting Helpers ---
@@ -545,32 +601,33 @@ export class AnalyticsComponent implements OnInit {
   }
 
   get allMachines26(): any[] {
-    return Array.from({ length: 26 }, (_, i) => {
-      const id = i + 1;
-      const isMaint = id === 7 || id === 19;
-      return {
-        id,
-        code: `IMM-${String(id).padStart(3, '0')}`,
-        name: `Line #${id} Windsor Sprint ${150 + ((id * 20) % 300)}T`,
-        status: isMaint ? 'Maintenance' : 'Running',
-        statusClass: isMaint ? 'warning' : 'online',
-        cycleTime: (22.5 + ((id * 0.7) % 4)).toFixed(1),
-        barrelTemp: 215 + (id % 12),
-        clampingForce: 150 + ((id * 20) % 300),
-        hydraulicPressure: 138 + (id % 14),
-        oee: (88 + ((id * 1.3) % 11)).toFixed(1),
-        operator: `Operator ${String.fromCharCode(65 + (id % 8))}. ${['Deshmukh', 'Patil', 'Jadhav', 'Shinde', 'Pawar'][id % 5]}`
-      };
-    });
+    return (this.machinesList || []).map((m, i) => ({
+      id: m.id || i + 1,
+      code: m.machineCode || `MAC-${i + 1}`,
+      name: m.machineName,
+      assetType: m.assetType || 'MOULDING_MACHINE',
+      status: m.status || 'Unknown',
+      statusClass: (m.status || '').toLowerCase() === 'running' ? 'online' : 'warning',
+      capacityPerHour: m.capacityPerHour != null ? m.capacityPerHour : 'N/A',
+      oee: this.plantOeeRate != null ? this.plantOeeRate : 'N/A'
+    }));
   }
 
   get siloInventory(): any[] {
-    return [
-      { code: 'SILO-01', material: 'HDPE Injection Grade (Reliance Relene B56003)', capacityKg: 25000, currentKg: 18400, daysBuffer: 7.2, fillPct: 73.6, color: '#059669' },
-      { code: 'SILO-02', material: 'PP Copolymer (IOCL Propylene 1110MAS)', capacityKg: 25000, currentKg: 14200, daysBuffer: 5.5, fillPct: 56.8, color: '#0284c7' },
-      { code: 'SILO-03', material: 'HDPE Regrind / Recycled Polymer Blend', capacityKg: 15000, currentKg: 9800, daysBuffer: 6.0, fillPct: 65.3, color: '#8b5cf6' },
-      { code: 'SILO-04', material: 'Masterbatch Colorants & UV Stabilizers', capacityKg: 5000, currentKg: 2150, daysBuffer: 12.0, fillPct: 43.0, color: '#f59e0b' }
-    ];
+    const mats = this.truthSummary?.rawMaterials?.materials || [];
+    const colors = ['#059669', '#0284c7', '#8b5cf6', '#f59e0b'];
+    return mats.map((m: any, i: number) => ({
+      code: `MAT-${String(i + 1).padStart(2, '0')}`,
+      material: m.materialName,
+      purchasedKg: m.purchasedKg,
+      consumedKg: m.consumedKg,
+      wastedKg: m.wastedKg,
+      currentKg: m.availableKg,
+      burnRateKgPerDay: m.burnRateKgPerDay,
+      depletionLabel: m.depletionLabel,
+      healthStatus: m.healthStatus,
+      color: colors[i % colors.length]
+    }));
   }
 
   get regionalDeliveries(): any[] {

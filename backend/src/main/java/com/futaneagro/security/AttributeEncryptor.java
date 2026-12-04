@@ -157,7 +157,7 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
                 } catch (Exception ignored) {
                 }
             }
-            logger.warn("GCM decryption failed with all configured keys. Returning raw database value.");
+            logger.debug("GCM decryption failed with all configured keys. Returning raw database value.");
             return rawDbData;
         }
     }
@@ -208,7 +208,7 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
                     return new String(cipher.doFinal(cipherBytes), StandardCharsets.UTF_8);
                 } catch (Exception ignored) {}
             }
-            logger.warn("ECB decryption failed with all configured keys. Returning raw database value.");
+            logger.debug("ECB decryption failed with all configured keys. Returning raw database value.");
             return rawDbData;
         }
     }

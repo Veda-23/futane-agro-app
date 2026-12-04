@@ -18,6 +18,7 @@ import {
   saveTenantConfig
 } from '../../../models/enterprise-customizations.data';
 import { TerminologyService } from '../../../services/terminology.service';
+import { AppVersionService } from '../../../services/app-version.service';
 import { TermPipe } from '../../../pipes/term.pipe';
 
 /**
@@ -387,8 +388,19 @@ export class SettingsComponent implements OnInit, OnDestroy {
     shift3_timings: '22:00 - 06:00',
     crate_cycle_time_sec: 24.5,
     power_tariff_per_kwh: 8.50,
-    safety_stock_hdpe_kg: 10000,
-    safety_stock_masterbatch_kg: 500,
+    safety_stock_hdpe_kg: null as number | null,
+    safety_stock_hdpe_kg_unit: 'kg',
+    safety_stock_hdpe_kg_effective_date: '',
+    safety_stock_masterbatch_kg: null as number | null,
+    target_monthly_crates: null as number | null,
+    target_monthly_crates_unit: 'crates',
+    target_monthly_crates_effective_date: '',
+    warehouse_capacity_crates: null as number | null,
+    warehouse_capacity_crates_unit: 'crates',
+    warehouse_capacity_crates_effective_date: '',
+    shift_hours_per_day: null as number | null,
+    shift_hours_per_day_unit: 'hours/day',
+    shift_hours_per_day_effective_date: '',
     credit_days_default: 30
   };
 
@@ -999,8 +1011,29 @@ export class SettingsComponent implements OnInit, OnDestroy {
     private apiService: ApiService,
     private mfaService: MfaService,
     public notificationService: NotificationService,
-    public terminologyService: TerminologyService
+    public terminologyService: TerminologyService,
+    public versionService: AppVersionService
   ) { }
+
+  isTogglingMaintenance = false;
+
+  toggleMaintenanceMode(enable: boolean) {
+    if (!this.isSuperAdmin || this.isTogglingMaintenance) return;
+    this.isTogglingMaintenance = true;
+    this.versionService.setMaintenanceStatus(enable, 'Update in progress, please save your work').subscribe({
+      next: () => {
+        this.isTogglingMaintenance = false;
+        this.notificationService.success(
+          enable ? 'Maintenance Mode Enabled' : 'Maintenance Mode Disabled',
+          enable ? 'Write operations are temporarily blocked for all users.' : 'Normal write operations resumed.'
+        );
+      },
+      error: () => {
+        this.isTogglingMaintenance = false;
+        this.notificationService.error('Error', 'Could not update maintenance mode.');
+      }
+    });
+  }
 
   getActiveSubTabTitle(): string {
     switch (this.activeSubTab) {
@@ -2517,8 +2550,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   getFeatureIcon(flag: any): string {
-    if (flag.icon) {
-      return flag.icon.startsWith('bi-') ? flag.icon : `bi-${flag.icon}`;
+    if (flag?.icon) {
+      const cleaned = String(flag.icon).trim().replace(/^bi\s+/, '');
+      if (/^bi-[a-z0-9-]+$/i.test(cleaned)) {
+        return cleaned;
+      }
     }
     const key = (flag.moduleKey || '').toLowerCase();
     if (key.includes('production')) return 'bi-gear-wide-connected';
@@ -3425,6 +3461,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  extendedHealth: any = null;
+  isRunningReconcile = false;
+
   loadSystemDiagnostics() {
     this.isLoadingDiagnostics = true;
     this.apiService.getSystemDiagnostics().subscribe({
@@ -3435,6 +3474,22 @@ export class SettingsComponent implements OnInit, OnDestroy {
       error: () => {
         this.isLoadingDiagnostics = false;
       }
+    });
+    this.apiService.getExtendedGovernanceHealth().subscribe({
+      next: (ext) => { if (ext) this.extendedHealth = ext; }
+    });
+  }
+
+  runReconciliationNow() {
+    if (!this.isSuperAdmin || this.isRunningReconcile) return;
+    this.isRunningReconcile = true;
+    this.apiService.triggerReconciliationNow().subscribe({
+      next: (res) => {
+        this.isRunningReconcile = false;
+        this.notificationService.success('Reconciliation Complete', `Status: ${res.status} (${res.discrepancyCount} discrepancies)`);
+        this.loadSystemDiagnostics();
+      },
+      error: () => { this.isRunningReconcile = false; }
     });
   }
 
@@ -4083,7 +4138,46 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   openPrintPreview() {
-    window.print();
+    const sheet = document.querySelector('.preview-paper, .a4-paper-sheet, .invoice-paper-sheet') as HTMLElement | null;
+    if (!sheet) {
+      window.print();
+      return;
+    }
+    const existing = document.getElementById('futane-invoice-print-frame');
+    if (existing) existing.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'futane-invoice-print-frame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      window.print();
+      return;
+    }
+    const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map(el => el.outerHTML)
+      .join('\n');
+    doc.open();
+    doc.write(`<!doctype html><html><head><title>Print Preview</title>${styles}
+      <style>
+        @page { size: A4 portrait; margin: 8mm; }
+        body { margin: 0; padding: 0; background: #fff !important; display: flex; justify-content: center; }
+        .preview-paper, .a4-paper-sheet, .invoice-paper-sheet { zoom: 1 !important; transform: none !important; box-shadow: none !important; margin: 0 !important; width: 100% !important; max-width: 210mm !important; }
+      </style></head><body>${sheet.outerHTML}</body></html>`);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => iframe.remove(), 1000);
+    }, 250);
   }
 
   trackById(index: number, item: any): any {

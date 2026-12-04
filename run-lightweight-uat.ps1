@@ -11,7 +11,8 @@ $DIST = Join-Path $FRONTEND 'dist\frontend\browser'
 if (-not (Test-Path (Join-Path $DIST 'index.html'))) {
     $DIST = Join-Path $FRONTEND 'dist\frontend'
 }
-$JAR = Join-Path $BACKEND 'target\futane-agro-app-0.0.1-SNAPSHOT.jar'
+$JAR = (Get-ChildItem (Join-Path $BACKEND 'target\futane-agro-app-*.jar') -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*.original' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+if (-not $JAR) { $JAR = Join-Path $BACKEND 'target\futane-agro-app-6.1.0.jar' }
 
 Write-Host '=================================================================' -ForegroundColor Cyan
 Write-Host '   FUTANE AGRO ERP - LIGHTWEIGHT UAT RUNNER (RAM PRESERVING)' -ForegroundColor Cyan

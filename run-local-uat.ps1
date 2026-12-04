@@ -12,7 +12,8 @@ if (-not (Test-Path $JAVA17)) {
 }
 $BACKEND = "$ROOT\backend"
 $FRONTEND = "$ROOT\frontend"
-$JAR = "$BACKEND\target\futane-agro-app-0.0.1-SNAPSHOT.jar"
+$JAR = (Get-ChildItem "$BACKEND\target\futane-agro-app-*.jar" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*.original' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+if (-not $JAR) { $JAR = "$BACKEND\target\futane-agro-app-6.1.0.jar" }
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  FUTANE AGRO ERP - LOCAL UAT SERVER" -ForegroundColor Cyan

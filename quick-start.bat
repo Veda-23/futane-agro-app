@@ -80,15 +80,23 @@ echo =================================================================
 echo   STARTING FUTANE AGRO ERP LOCALLY (LITE PROFILE)
 echo =================================================================
 
-if exist "backend\target\futane-agro-app-0.0.1-SNAPSHOT.jar" (
+set "BACKEND_JAR="
+for %%F in (backend\target\futane-agro-app-*.jar) do (
+    echo "%%~nxF" | findstr /I /C:".original" >nul || set "BACKEND_JAR=%%F"
+)
+
+if defined BACKEND_JAR (
     echo [1/3] Starting Spring Boot Backend on port 8081 (profile: %SPRING_PROFILES_ACTIVE%)...
-    start "Futane Agro - Backend (Port 8081)" java -Xms128m -Xmx384m -jar backend\target\futane-agro-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=%SPRING_PROFILES_ACTIVE% --server.port=8081
+    start "Futane Agro - Backend (Port 8081)" java -XX:+UseSerialGC -XX:ReservedCodeCacheSize=64m -Djava.awt.headless=true -Xms128m -Xmx384m -jar "!BACKEND_JAR!" --spring.profiles.active=%SPRING_PROFILES_ACTIVE% --server.port=8081
 ) else (
     echo [WARN] Backend JAR not found. Building with Maven...
     cd backend
     call mvn clean package -DskipTests
     cd ..
-    start "Futane Agro - Backend (Port 8081)" java -Xms128m -Xmx384m -jar backend\target\futane-agro-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=%SPRING_PROFILES_ACTIVE% --server.port=8081
+    for %%F in (backend\target\futane-agro-app-*.jar) do (
+        echo "%%~nxF" | findstr /I /C:".original" >nul || set "BACKEND_JAR=%%F"
+    )
+    start "Futane Agro - Backend (Port 8081)" java -XX:+UseSerialGC -XX:ReservedCodeCacheSize=64m -Djava.awt.headless=true -Xms128m -Xmx384m -jar "!BACKEND_JAR!" --spring.profiles.active=%SPRING_PROFILES_ACTIVE% --server.port=8081
 )
 
 echo [2/3] Starting Frontend Server on port 4300...

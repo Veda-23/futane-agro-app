@@ -34,19 +34,17 @@
           <i class="bi bi-patch-check-fill text-success me-1"></i>GSTIN: <strong class="font-mono">27AAACF2920A1ZX</strong>
         </span>
 
-        <!-- Refresh Button -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="loadData(true)" 
-          [disabled]="isLoading" 
-          title="Reload fresh invoices from database"
-          aria-label="Refresh invoices">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
+        <button type="button"
+          class="smart-context-chip"
+          [class.chip-alert]="subtabCountUnpaid > 0"
+          [class.chip-active]="activeSubtab === 'unpaid'"
+          (click)="setSubtab(activeSubtab === 'unpaid' ? 'all' : 'unpaid')"
+          title="Filter Unpaid Invoices">
+          <i class="bi bi-receipt-cutoff"></i>
+          <span>{{ subtabCountUnpaid }} Unpaid</span>
         </button>
 
-        <!-- Consolidated Export Dropdown -->
+<!-- Consolidated Export Dropdown -->
         <div class="export-dropdown-wrapper" (click)="$event.stopPropagation()">
           <button 
             type="button" 
@@ -755,6 +753,9 @@
     <!-- Footer -->
     <div class="invoice-modal-footer no-print">
       <span class="text-muted small me-auto"><i class="bi bi-shield-check text-success me-1"></i>Statutory GST Tax Invoice &bull; Sec 31 CGST Act</span>
+      <button type="button" class="btn btn-secondary" (click)="closeInvoiceModal()">
+        Close
+      </button>
       <button type="button" class="btn btn-secondary" (click)="printCurrentInvoice()">
         <i class="bi bi-printer me-1"></i> Print Invoice
       </button>
@@ -789,7 +790,8 @@
     </div>
 
     <!-- Drawer Form Body -->
-    <form (ngSubmit)="submitCreateInvoice()" class="invoice-drawer-body">
+    <form (ngSubmit)="submitCreateInvoice()" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
+    <div class="invoice-drawer-body">
 
       <!-- Section 1: Customer & Date -->
       <div class="drawer-form-section">
@@ -914,14 +916,18 @@
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Drawer Actions Footer -->
-      <div class="invoice-drawer-footer" style="justify-content: flex-end;">
-        <button type="submit" class="btn btn-primary btn-save-invoice" [disabled]="isSubmitting || !newInvoice.partyId">
-          <i class="bi me-1" [ngClass]="isSubmitting ? 'bi-hourglass-split spin-animate' : 'bi-check2-circle'"></i>
-          <span>{{ isSubmitting ? 'Generating Invoice...' : 'Generate & Save Tax Invoice' }}</span>
-        </button>
-      </div>
+    <!-- Drawer Actions Footer -->
+    <div class="invoice-drawer-footer" style="justify-content: flex-end;">
+      <button type="button" class="btn btn-secondary" (click)="closeCreateDrawer()">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary btn-save-invoice" [disabled]="isSubmitting || !newInvoice.partyId">
+        <i class="bi me-1" [ngClass]="isSubmitting ? 'bi-hourglass-split spin-animate' : 'bi-check2-circle'"></i>
+        <span>{{ isSubmitting ? 'Generating Invoice...' : 'Generate & Save Tax Invoice' }}</span>
+      </button>
+    </div>
 
     </form>
   </div>

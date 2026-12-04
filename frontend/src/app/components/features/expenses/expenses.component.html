@@ -28,18 +28,7 @@
       <!-- Actions Group -->
       <div class="header-actions-group">
         <!-- Refresh Button -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="loadData(true)" 
-          [disabled]="isLoading"
-          title="Reload fresh expense records from database"
-          aria-label="Refresh data">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
-        </button>
-
-        <!-- CSV Export -->
+<!-- CSV Export -->
         <button 
           type="button" 
           class="btn-header-action btn-secondary" 
@@ -562,8 +551,9 @@
     </button>
   </div>
   
+  <form (submit)="saveExpense()" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
   <div class="drawer-scroll-body">
-    <form (submit)="saveExpense()" class="drawer-form-layout">
+    <div class="drawer-form-layout">
       
       <!-- Date -->
       <div class="form-field-group">
@@ -633,19 +623,20 @@
           </select>
         </div>
       </div>
-
-      <!-- Drawer Actions -->
-      <div class="drawer-action-footer">
-        <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
-          Cancel
-        </button>
-        <button type="submit" class="btn-header-action btn-primary flex-2">
-          <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
-          <span>{{ editingId ? 'Update Voucher' : ('btn.save' | translate:currentLang) }}</span>
-        </button>
-      </div>
-    </form>
+    </div>
   </div>
+
+  <!-- Drawer Actions -->
+  <div class="drawer-action-footer">
+    <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
+      Cancel
+    </button>
+    <button type="submit" class="btn-header-action btn-primary flex-2">
+      <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
+      <span>{{ editingId ? 'Update Voucher' : ('btn.save' | translate:currentLang) }}</span>
+    </button>
+  </div>
+  </form>
 </div>
 </div>
 
@@ -780,6 +771,9 @@
       <div class="dossier-footer-bar no-print d-flex align-items-center justify-content-between p-3 border-top bg-light">
         <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Official Cash Disbursement Voucher.</span>
         <div class="d-flex gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="closeVoucherModal()">
+            Close
+          </button>
           <button type="button" class="btn btn-primary btn-sm" (click)="printVoucher()">
             <i class="bi bi-printer me-1"></i>Print Voucher
           </button>

@@ -54,12 +54,27 @@ public class OutboxService {
         }
     }
 
+    private volatile Boolean outboxTableAvailable = null;
+
     /**
      * Periodic outbox worker polling pending events and dispatching them asynchronously.
      */
     @Scheduled(fixedDelayString = "${app.outbox.poll-interval-ms:5000}")
     public void processPendingEvents() {
+        if (Boolean.FALSE.equals(outboxTableAvailable)) {
+            return;
+        }
         try {
+            if (outboxTableAvailable == null) {
+                Integer exists = jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'outbox_events'",
+                        Integer.class);
+                outboxTableAvailable = (exists != null && exists > 0);
+                if (!outboxTableAvailable) {
+                    log.info("[OUTBOX WORKER] outbox_events table not present; polling paused.");
+                    return;
+                }
+            }
             List<Map<String, Object>> pendingEvents = jdbcTemplate.queryForList(
                     "SELECT id, aggregate_type, aggregate_id, event_type, payload, retry_count FROM outbox_events " +
                     "WHERE status = 'PENDING' ORDER BY created_at ASC LIMIT 50");

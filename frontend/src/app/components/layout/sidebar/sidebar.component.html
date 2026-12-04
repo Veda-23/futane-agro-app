@@ -374,6 +374,28 @@
         </span>
         <span class="nav-label" *ngIf="!isCollapsed">{{ 'nav.audit-logs' | translate:currentLang }}</span>
       </li>
+      <li *ngIf="accessibleTabs['feedback-reports']"
+          [attr.data-tab]="'feedback-reports'"
+          [class.active]="activeTab === 'feedback-reports'"
+          (mouseenter)="prefetchTab('feedback-reports')" (click)="switchTab('feedback-reports')"
+          title="Problem Reports"
+          aria-label="Problem Reports">
+        <span class="nav-icon">
+          <i class="bi bi-bug" style="font-size: 16px;"></i>
+        </span>
+        <span class="nav-label" *ngIf="!isCollapsed">Problem Reports</span>
+      </li>
+      <li *ngIf="accessibleTabs['adoption']"
+          [attr.data-tab]="'adoption'"
+          [class.active]="activeTab === 'adoption'"
+          (mouseenter)="prefetchTab('adoption')" (click)="switchTab('adoption')"
+          title="Adoption Analytics"
+          aria-label="Adoption Analytics">
+        <span class="nav-icon">
+          <i class="bi bi-graph-up-arrow" style="font-size: 16px;"></i>
+        </span>
+        <span class="nav-label" *ngIf="!isCollapsed">Adoption</span>
+      </li>
       <li *ngIf="accessibleTabs['settings']"
           [attr.data-tab]="'settings'"
           [class.active]="activeTab === 'settings'"
@@ -394,9 +416,9 @@
 
   <!-- Sidebar Footer with Version & Collapse/Expand Toggle -->
   <div class="sidebar-footer">
-    <div class="footer-tag" *ngIf="!isCollapsed">
+    <div class="footer-tag" *ngIf="!isCollapsed" [title]="'Build: ' + versionService.clientInfo.buildTime">
       <span class="tag-status-dot"></span>
-      <span class="tag-text">Futane Agro v6.0</span>
+      <span class="tag-text">Futane Agro v{{ versionService.clientInfo.version }} ({{ versionService.clientInfo.commit }})</span>
     </div>
     <button type="button" class="sidebar-collapse-toggle-btn" (click)="toggleCollapse()" [title]="isCollapsed ? 'Expand Navigation (240px)' : 'Collapse Navigation (68px)'" [attr.aria-label]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
       <svg *ngIf="!isCollapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

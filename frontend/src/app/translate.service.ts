@@ -542,6 +542,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'bill.goods_received_note': "Goods received in good condition.",
     'bill.total_qty_nos': "Total Qty. (Nos.):",
     'bill.doc_date': "Date:",
+    'p2p.title': "Procure-to-Pay & Traceability Hub",
   },
   mr: {
     // Login & Authentication
@@ -1081,6 +1082,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'bill.goods_received_note': "माल सुस्थितीत प्राप्त झाला.",
     'bill.total_qty_nos': "एकूण संख्या:",
     'bill.doc_date': "तारीख:",
+    'p2p.title': "खरेदी आणि लॉट ट्रेसेबिलिटी केंद्र", // needs native review
   },
   hi: {
     // Login & Authentication
@@ -1620,6 +1622,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'bill.goods_received_note': "सामान अच्छी स्थिति में प्राप्त हुआ।",
     'bill.total_qty_nos': "कुल मात्रा (नग):",
     'bill.doc_date': "तारीख:",
+    'p2p.title': "खरीद और लॉट ट्रेसबिलिटी केंद्र", // needs native review
   },
 };
 

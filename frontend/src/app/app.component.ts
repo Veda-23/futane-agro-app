@@ -18,6 +18,7 @@ import { SalesComponent } from './components/features/sales/sales.component';
 import { PaymentsComponent } from './components/features/payments/payments.component';
 import { RawMaterialsComponent } from './components/features/raw-materials/raw-materials.component';
 import { VendorsComponent } from './components/features/vendors/vendors.component';
+import { P2pTraceabilityComponent } from './components/features/p2p-traceability/p2p-traceability.component';
 import { InventoryComponent } from './components/features/inventory/inventory.component';
 import { EmployeesComponent } from './components/features/employees/employees.component';
 import { SalariesComponent } from './components/features/salaries/salaries.component';
@@ -31,6 +32,9 @@ import { ExpensesComponent } from './components/features/expenses/expenses.compo
 import { BankComponent } from './components/features/bank/bank.component';
 import { AnalyticsComponent } from './components/features/analytics/analytics.component';
 import { AuditLogsComponent } from './components/features/audit-logs/audit-logs.component';
+import { FeedbackReportsComponent } from './components/features/feedback-reports/feedback-reports.component';
+import { AdoptionComponent } from './components/features/adoption/adoption.component';
+import { ReportProblemModalComponent } from './components/shared/report-problem-modal/report-problem-modal.component';
 import { BillingHubComponent } from './components/features/billing-hub/billing-hub.component';
 import { SettingsComponent } from './components/features/settings/settings.component';
 import { HeaderComponent } from './components/layout/header/header.component';
@@ -38,8 +42,11 @@ import { SidebarComponent } from './components/layout/sidebar/sidebar.component'
 import { LoginComponent } from './components/features/auth/login/login.component';
 import { GlobalFilterComponent } from './components/features/global-filter/global-filter.component';
 import { NotificationService } from './services/notification.service';
+import { AppVersionService } from './services/app-version.service';
+import { AdoptionAnalyticsService } from './services/adoption-analytics.service';
 import { AppNotificationService } from './services/app-notification.service';
 import { WebSocketService } from './services/websocket.service';
+import { LiveSyncService } from './services/live-sync.service';
 import { ModalManagerService } from './services/modal-manager.service';
 import { PaymentService } from './services/payment.service';
 
@@ -59,13 +66,14 @@ import { PaymentService } from './services/payment.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, P2pTraceabilityComponent, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, FeedbackReportsComponent, AdoptionComponent, ReportProblemModalComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 
 export class AppComponent implements OnInit, OnDestroy {
   title = 'Futane Agro ERP';
+  showReportProblemModal = false;
 
   // Environment Flags (D-04)
   readonly isUat: boolean = (environment as any).uat === true;
@@ -130,7 +138,11 @@ export class AppComponent implements OnInit, OnDestroy {
         });
       };
       flatten(row);
-      ['version', 'isDeleted', 'isActive', 'deletedBy', 'deletedDate'].forEach(k => delete result[k]);
+      ['version', 'isDeleted', 'isActive', 'deletedBy', 'deletedDate', 'password', 'aadhaarNo', 'bankAccount', 'accountNumber', 'aadhaarCardPath', 'bankPassbookPath'].forEach(k => delete result[k]);
+      const role = (this.loggedInUser?.role || '').toUpperCase();
+      if (!['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'].includes(role)) {
+        delete result['salary'];
+      }
       return result;
     });
 
@@ -141,6 +153,7 @@ export class AppComponent implements OnInit, OnDestroy {
     ws['!cols'] = cols;
     const dateStr = new Date().toISOString().split('T')[0];
     XLSX.writeFile(wb, `${filename}_${dateStr}.xlsx`);
+    this.adoptionAnalytics?.track('export_clicked', this.activeTab);
     this.notificationService.success('Export Complete', `${filename}_${dateStr}.xlsx downloaded successfully.`);
   }
 
@@ -270,6 +283,7 @@ export class AppComponent implements OnInit, OnDestroy {
       'sales': 'Sales Ledger',
       'payments': 'Payment Settlement',
       'raw-materials': 'Raw Material Supplies',
+      'p2p-traceability': 'Procure-to-Pay & Traceability',
       'vendors': 'Vendor Directory',
       'inventory': 'Finished Goods Stock',
       'employees': 'Staff Roster',
@@ -284,12 +298,15 @@ export class AppComponent implements OnInit, OnDestroy {
       'bank': 'Treasury Accounts',
       'billinghub': 'Unified Billing',
       'settings': 'Enterprise Control Center',
-      'audit-logs': 'Security Audit Trail'
+      'audit-logs': 'Security Audit Trail',
+      'feedback-reports': 'Problem Reports & Triage',
+      'adoption': 'Adoption Analytics'
     };
     return map[tab] || (tab.charAt(0).toUpperCase() + tab.slice(1).replace('-', ' '));
   }
 
   refreshCurrentTab() {
+    this.liveSync.triggerActiveTabRefresh();
     this.loadAllData(true);
   }
 
@@ -595,13 +612,16 @@ export class AppComponent implements OnInit, OnDestroy {
     private translateService: TranslateService,
     private sanitizer: DomSanitizer,
     private notificationService: NotificationService,
+    private adoptionAnalytics: AdoptionAnalyticsService,
     private titleService: Title,
     private appNotificationService: AppNotificationService,
     private wsService: WebSocketService,
+    private liveSync: LiveSyncService,
     private paymentService: PaymentService,
     private modalManager: ModalManagerService,
     private ngZone: NgZone,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public versionService: AppVersionService
   ) { }
 
   isTokenExpired(token: string): boolean {
@@ -617,6 +637,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.modalManager.init();
+    this.versionService.startPolling(() => this.isAuthenticated);
     this.titleService.setTitle((environment as any).appTitle || 'Futane Agro ERP');
     this.translateService.init();
     this.currentLang = this.translateService.getCurrentLanguage();
@@ -676,7 +697,7 @@ export class AppComponent implements OnInit, OnDestroy {
             sessionStorage.setItem('user', JSON.stringify(verifiedUser));
             this.loggedInUser = verifiedUser;
             this.isAuthenticated = true;
-            this.loginTime = sessionStorage.getItem('loginTime') || new Date().toString();
+            this.liveSync.setAuthenticated(true);
             this.updateAccessibleTabs();
             const savedTab = sessionStorage.getItem('activeTab');
             if (savedTab && this.accessibleTabs[savedTab]) {
@@ -684,10 +705,9 @@ export class AppComponent implements OnInit, OnDestroy {
               this.renderedTabs[savedTab] = true;
               this.loadedTabsSet.add(savedTab);
             }
+            this.liveSync.setActiveTab(this.activeTab || 'dashboard');
             this.resetIdleTimer();
             this.loadAllData();
-            this.prewarmBackgroundTabs();
-            this.preloadTabsProgressively();
             this.cdr.detectChanges();
           } else {
             this.handleLogout();
@@ -839,7 +859,7 @@ export class AppComponent implements OnInit, OnDestroy {
       'payments', 'raw-materials', 'vendors', 'inventory', 'employees',
       'salaries', 'transports', 'drivers', 'machines', 'dispatch',
       'expenses', 'bank', 'invoices', 'billinghub', 'reports', 'analytics',
-      'settings', 'audit-logs'
+      'settings', 'audit-logs', 'feedback-reports', 'adoption'
     ];
 
     // Clear all
@@ -879,12 +899,14 @@ export class AppComponent implements OnInit, OnDestroy {
         managerTabs.forEach(t => this.accessibleTabs[t] = true);
       } else if (role === 'ACCOUNTANT') {
         const accountantTabs = [
-          'dashboard', 'payments', 'salaries', 'expenses', 'invoices', 'billinghub', 'reports', 'analytics'
+          'dashboard', 'parties', 'vendors', 'sales', 'payments', 'salaries',
+          'expenses', 'bank', 'invoices', 'billinghub', 'reports', 'analytics'
         ];
         accountantTabs.forEach(t => this.accessibleTabs[t] = true);
       } else if (role === 'OPERATOR') {
         const operatorTabs = [
-          'dashboard', 'production', 'monthly-production', 'inventory', 'raw-materials', 'machines'
+          'dashboard', 'production', 'monthly-production', 'inventory',
+          'raw-materials', 'machines', 'dispatch', 'transports', 'drivers'
         ];
         operatorTabs.forEach(t => this.accessibleTabs[t] = true);
       } else if (role === 'VIEWER') {
@@ -912,6 +934,8 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!isSuper) {
       this.accessibleTabs['settings'] = false;
       this.accessibleTabs['audit-logs'] = false;
+      this.accessibleTabs['feedback-reports'] = false;
+      this.accessibleTabs['adoption'] = false;
     }
   }
 
@@ -926,7 +950,7 @@ export class AppComponent implements OnInit, OnDestroy {
           this.updateClock();
           this.cdr.detectChanges();
         }
-      }, 1000);
+      }, 15000);
     });
   }
 
@@ -1049,11 +1073,11 @@ export class AppComponent implements OnInit, OnDestroy {
     this.loginTime = timeStr;
     sessionStorage.setItem('loginTime', timeStr);
     sessionStorage.setItem('activeTab', this.activeTab || 'dashboard');
+    this.liveSync.setAuthenticated(true);
+    this.liveSync.setActiveTab(this.activeTab || 'dashboard');
     this.updateAccessibleTabs();
     this.resetIdleTimer();
     this.loadAllData();
-    this.prewarmBackgroundTabs();
-    this.preloadTabsProgressively();
     this.logAudit("Logged in successfully");
 
     if (res.forcePasswordChange) {
@@ -1064,12 +1088,15 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   handleLogout() {
-    this.apiService.logout().subscribe({
-      next: () => { },
-      error: () => { }
-    });
-    this.logAudit("Logged out");
+    if (this.isAuthenticated) {
+      this.apiService.logout().subscribe({
+        next: () => { },
+        error: () => { }
+      });
+      this.logAudit("Logged out");
+    }
     this.isAuthenticated = false;
+    this.liveSync.setAuthenticated(false);
     this.loggedInUser = null;
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('jwtToken');
@@ -1328,7 +1355,9 @@ export class AppComponent implements OnInit, OnDestroy {
    */
   loadAllData(notify: boolean = false) {
     this.loadDataForTab(this.activeTab, notify);
-    this.pollTelemetryHealth();
+    if (this.isSuperAdmin) {
+      this.pollTelemetryHealth();
+    }
     this.apiService.getStats().subscribe({
       next: (res) => {
         if (res) this.stats = { ...this.stats, ...res };
@@ -1336,7 +1365,7 @@ export class AppComponent implements OnInit, OnDestroy {
       error: () => { }
     });
 
-    // Stagger non-urgent alert checks by 300ms to grant active tab full HikariCP pool bandwidth
+    // Stagger non-urgent alert checks by 2500ms so the active tab gets 100% of HikariCP pool on initial load
     setTimeout(() => {
       if (!this.isAuthenticated) return;
       this.apiService.getMachines().subscribe({
@@ -1359,7 +1388,7 @@ export class AppComponent implements OnInit, OnDestroy {
         },
         error: () => { }
       });
-    }, 300);
+    }, 2500);
   }
 
   /**
@@ -1613,7 +1642,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Load other async ops
     setTimeout(() => {
       this.onBillTypeChange();
-      if (this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
+      if (tab === 'settings' && this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
         this.loadBackups();
       }
     }, 500);
@@ -1689,11 +1718,12 @@ export class AppComponent implements OnInit, OnDestroy {
   prefetchTab(tab: string) {
     if (!this.isAuthenticated || this.renderedTabs[tab]) return;
     this.renderedTabs[tab] = true;
+    this.adoptionAnalytics?.track('screen_opened', tab);
     this.loadDataForTab(tab);
   }
 
   switchTab(tab: string) {
-    if ((tab === 'settings' || tab === 'audit-logs') && !this.isSuperAdmin) {
+    if ((tab === 'settings' || tab === 'audit-logs' || tab === 'feedback-reports' || tab === 'adoption') && !this.isSuperAdmin) {
       this.notificationService.warning(
         'Access Restricted',
         'Super Admin privileges are required to access enterprise governance & configurations.'
@@ -1714,6 +1744,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.dismissPreviousTabState();
 
       this.activeTab = tab;
+      this.liveSync.setActiveTab(tab);
       this.renderedTabs[tab] = true;
       sessionStorage.setItem('activeTab', tab);
       this.currentPage = 1;

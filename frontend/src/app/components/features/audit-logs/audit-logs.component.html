@@ -27,12 +27,7 @@
 
       <!-- Right Header Actions -->
       <div class="header-right-actions">
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="loadData(true)" [disabled]="isLoading" title="Refresh audit records">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
-        </button>
-
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportCSV()" title="Export audit logs to CSV">
+<button type="button" class="btn-header-action btn-header-secondary" (click)="exportCSV()" title="Export audit logs to CSV">
           <i class="bi bi-download"></i>
           <span>CSV</span>
         </button>
@@ -304,8 +299,8 @@
   </div>
 
   <!-- ── 8. FORENSIC DETAILS MODAL ────────────────────────── -->
-  <div class="erp-modal-backdrop" *ngIf="selectedLogForDetail" (click)="closeLogDetail()"></div>
-  <div class="erp-modal" *ngIf="selectedLogForDetail">
+  <div class="erp-modal-backdrop" *ngIf="selectedLogForDetail" (click)="closeLogDetail()">
+    <div class="erp-modal" (click)="$event.stopPropagation()">
     <div class="erp-modal-header">
       <div class="d-flex align-items-center gap-2">
         <div class="header-icon-box" style="width: 36px; height: 36px; font-size: 16px;">
@@ -351,7 +346,10 @@
       </div>
     </div>
 
-    
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeLogDetail()">Close</button>
+    </div>
+  </div>
   </div>
 
 </div>

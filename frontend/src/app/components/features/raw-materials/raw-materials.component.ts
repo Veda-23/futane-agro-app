@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
@@ -58,6 +60,8 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RawMaterialsComponent implements OnInit, OnDestroy {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('raw-materials').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'raw-materials';
   @Input() loggedInUser: any = null;
@@ -180,6 +184,16 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
     });
 
     this.loadData();
+    this.loadReconciliation();
+  }
+
+  reconciliation: any = null;
+
+  loadReconciliation(): void {
+    this.apiService.getRawMaterialReconciliation().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: any) => { this.reconciliation = res; this.cdr.markForCheck(); },
+      error: () => {}
+    });
   }
 
   ngOnDestroy(): void {

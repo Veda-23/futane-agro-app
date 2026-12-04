@@ -94,7 +94,26 @@
 
   <!-- Right Section: Quick Utilities & User Profile -->
   <div class="header-right">
-    
+
+    <!-- Live Auto-Sync Status Pill -->
+    <button
+      type="button"
+      class="live-sync-pill"
+      [class.sync-live]="(liveSync.syncState$ | async) === 'live'"
+      [class.sync-syncing]="(liveSync.syncState$ | async) === 'syncing'"
+      [class.sync-offline]="(liveSync.syncState$ | async) === 'offline'"
+      (click)="triggerDataSync()"
+      [title]="'Auto-Sync Active • Last synced: ' + ((liveSync.lastSyncedAt$ | async) | date:'HH:mm:ss') + ' (Click to sync now)'"
+      aria-label="Live sync status">
+      <span class="live-dot"></span>
+      <span class="live-label">{{ (liveSync.syncState$ | async) === 'syncing' ? 'Syncing' : ((liveSync.syncState$ | async) === 'offline' ? 'Auto' : 'Live') }}</span>
+    </button>
+
+    <!-- Report a Problem (Visible to ALL roles) -->
+    <button type="button" class="header-icon-btn" (click)="openReportModal.emit()" title="Report a Problem" aria-label="Report a problem">
+      <i class="bi bi-bug text-danger"></i>
+    </button>
+
     <!-- Theme Toggle (Light / Dark) -->
     <button class="header-icon-btn" (click)="themeService.toggle()" title="Toggle Theme (Light / Dark)" aria-label="Toggle theme">
       <i class="bi" [ngClass]="themeService.isDark ? 'bi-sun-fill text-warning' : 'bi-moon-stars-fill'"></i>

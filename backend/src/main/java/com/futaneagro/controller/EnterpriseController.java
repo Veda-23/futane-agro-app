@@ -137,6 +137,7 @@ public class EnterpriseController {
         machine.setMachineName(details.getMachineName());
         machine.setMachineCode(details.getMachineCode());
         machine.setCapacityPerHour(details.getCapacityPerHour());
+        machine.setAssetType(details.getAssetType());
         machine.setInstalledDate(details.getInstalledDate());
         machine.setManufacturer(details.getManufacturer());
         machine.setPurchaseDate(details.getPurchaseDate());

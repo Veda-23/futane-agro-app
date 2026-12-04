@@ -30,18 +30,16 @@
 
       <!-- Right Header Actions -->
       <div class="header-right-actions">
-        <button 
-          type="button" 
-          class="btn-header-action btn-header-secondary" 
-          (click)="loadData(true)" 
-          [disabled]="isRefreshing"
-          title="Reload fresh data from database"
-          aria-label="Refresh data">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isRefreshing"></i>
-          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
+        <button type="button"
+          class="smart-context-chip"
+          [class.chip-alert]="getPendingCount() > 0"
+          [class.chip-active]="subTab === 'pending'"
+          (click)="setSubTab(subTab === 'pending' ? 'all' : 'pending')"
+          title="Filter Pending Receivables">
+          <i class="bi bi-clock-history"></i>
+          <span>{{ getPendingCount() }} Pending Due</span>
         </button>
-
-        <button 
+<button 
           type="button" 
           class="btn-header-action btn-header-secondary" 
           (click)="exportToCsv()"
@@ -764,8 +762,8 @@
                 type="button" 
                 class="order-ref-link" 
                 (click)="openDrawer(sale)"
-                title="View order details in drawer">
-                #{{ sale.saleId || sale.id }}
+                [title]="'View order details: #' + (sale.saleId || sale.id)">
+                #ORD-{{ sale.saleId || (sale.id && sale.id.length > 8 ? sale.id.substring(0, 8).toUpperCase() : sale.id) }}
               </button>
             </td>
 
@@ -1666,6 +1664,9 @@
       </div>
 
       <div class="sales-dossier-footer no-print">
+        <button type="button" class="btn btn-secondary" (click)="closeWebOrderDossier()">
+          Close
+        </button>
         <button *ngIf="selectedWebOrder.orderStatus === 'NEW_ORDER'" type="button" class="btn-primary" (click)="approveWebOrder(selectedWebOrder); closeWebOrderDossier()">
           <i class="bi bi-check-circle-fill me-1"></i> Approve &amp; Reserve Stock
         </button>

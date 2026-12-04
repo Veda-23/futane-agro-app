@@ -204,4 +204,27 @@ public class EmailService {
             log.error("Failed to send password reset email: type={} message={}", e.getClass().getSimpleName(), e.getMessage());
         }
     }
+
+    /**
+     * Dispatches a plain-text operational alert or daily digest email (no PII/financial details).
+     */
+    @Async
+    public void sendOperationalEmail(String toEmail, String subject, String body) {
+        if (toEmail == null || toEmail.isBlank() || mailPassword == null || mailPassword.isBlank()) {
+            log.debug("Operational email skipped: recipient or SMTP password not configured.");
+            return;
+        }
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(senderEmail, "Futane Agro ERP Monitor");
+            helper.setTo(toEmail.trim());
+            helper.setSubject(subject);
+            helper.setText(body, false);
+            mailSender.send(message);
+            log.info("Operational monitoring email dispatched: subject={}", subject);
+        } catch (Exception e) {
+            log.error("Failed to send operational email: type={} message={}", e.getClass().getSimpleName(), e.getMessage());
+        }
+    }
 }

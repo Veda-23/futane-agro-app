@@ -239,7 +239,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   getReportCount(type: string): number {
     switch (type) {
       case 'production': return (this.ppdList || []).length;
-      case 'production_monthly': return 12;
+      case 'production_monthly': return (this.monthlyProductionSummary || []).length;
       case 'sales': return (this.salesList || []).length;
       case 'party_ledger': return (this.parties || []).length;
       case 'inventory': return (this.inventoryList || []).length;

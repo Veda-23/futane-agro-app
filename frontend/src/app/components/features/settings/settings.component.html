@@ -12,7 +12,7 @@
 <!-- Master Enterprise Page Header Card (Stable & Fixed Super Admin Center) -->
 <header class="settings-page-header no-print" *ngIf="activeTab === 'settings' && isSuperAdmin">
   <div class="header-main-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 14px;">
-    <div class="header-left-col">
+    <div class="header-left-col" style="flex: 1 1 420px; min-width: 0;">
       <div class="header-icon-box">
         <i class="bi bi-shield-lock-fill"></i>
       </div>
@@ -28,7 +28,7 @@
       </div>
     </div>
 
-    <div class="header-right-col">
+    <div class="header-right-col" style="flex-shrink: 0;">
       <button 
         type="button" 
         class="btn-header-action btn-secondary" 
@@ -90,11 +90,7 @@
           Audit Guard: <strong>IP Logged</strong>
         </span>
       </div>
-      <div>
-        <button class="btn btn-outline-secondary btn-sm hud-sync-btn" (click)="loadAllControlCenterData(true)" title="Reload telemetry metrics" style="font-size: 12px; padding: 4px 10px; border-radius: 6px;">
-          <i class="bi bi-arrow-clockwise" style="font-size: 13px; vertical-align: middle;"></i> Sync Telemetry
-        </button>
-      </div>
+      <div></div>
     </div>
   </div>
 
@@ -343,7 +339,7 @@
                   </div>
                 </div>
                 <span style="font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: rgba(255,255,255,0.15); color: var(--accent, #93c5fd);">
-                  PROD v6.0
+                  v{{ versionService.clientInfo.version }} ({{ versionService.clientInfo.commit }})
                 </span>
               </div>
             </div>
@@ -670,12 +666,12 @@
                 <input type="file" #logoFileInput (change)="onLogoFileSelected($event)" accept="image/*" style="display: none;">
                 
                 <!-- Live Header Dark Preview Bar to fully utilize space -->
-                <div class="logo-live-preview-pill" style="margin-top: 10px; background: var(--bg-card, #0f172a); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border-color, #1e293b);">
+                <div class="logo-live-preview-pill" style="margin-top: 10px; background: #0f172a; border-radius: 9px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #1e293b;">
                   <div style="display: flex; align-items: center; gap: 8px;">
                     <img [src]="branding.brand_logo_url || 'assets/logo.svg'" alt="Logo" style="width: 22px; height: 22px; object-fit: contain;">
-                    <span style="font-size: 12px; font-weight: 700; color: var(--text-inverse, #ffffff);">{{ branding.app_display_name || 'Futane Agro ERP' }}</span>
+                    <span style="font-size: 12.5px; font-weight: 700; color: #ffffff;">{{ branding.app_display_name || 'Futane Agro ERP' }}</span>
                   </div>
-                  <span style="font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 10px; background: rgba(255,255,255,0.15); color: var(--accent, #93c5fd);">HEADER CHIP</span>
+                  <span style="font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.3);">HEADER CHIP</span>
                 </div>
               </div>
 
@@ -697,7 +693,7 @@
               <div class="config-stack">
                 <div class="config-form-group">
                   <label class="config-label">Registered Legal Entity</label>
-                  <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 8px; padding: 8px 12px; min-height: 38px; display: flex; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--text-primary, #0f172a);">
+                  <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 9px; padding: 0 12px; height: 38px; box-sizing: border-box; display: flex; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--text-primary, #0f172a);">
                     <i class="bi bi-building me-2 text-primary"></i>
                     {{ companyProfiles[0]?.companyName || 'Futane Agro Industries Pvt. Ltd.' }}
                   </div>
@@ -705,7 +701,7 @@
                 </div>
                 <div class="config-form-group">
                   <label class="config-label">Statutory GSTIN / PAN</label>
-                  <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 8px; padding: 8px 12px; min-height: 38px; display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 12.5px; font-weight: 700; color: var(--text-primary, #0f172a);">
+                  <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 9px; padding: 0 8px 0 12px; height: 38px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 12.5px; font-weight: 700; color: var(--text-primary, #0f172a);">
                     <span>{{ companyProfiles[0]?.gstin || '27AABCF1234F1Z8' }}</span>
                     <button type="button" class="btn btn-sm btn-action-subtle" (click)="switchSubNav('business-rules')" style="font-size: 11px; padding: 2px 8px; height: 24px;">
                       <i class="bi bi-pencil-square me-1"></i> Edit Entities
@@ -777,7 +773,7 @@
                     <input type="color" #brandColorPicker [value]="branding.brand_primary_color" (input)="onBrandColorChange($any($event.target).value)" style="position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0;">
                     <input type="text" [(ngModel)]="branding.brand_primary_color" (ngModelChange)="onBrandColorChange($event)" class="config-control font-mono" style="width: 110px; text-transform: uppercase;" placeholder="#059669">
                     <div class="compact-presets">
-                      <button *ngFor="let c of presetColors" type="button" class="preset-dot" [style.background-color]="c" [class.active]="branding.brand_primary_color === c" (click)="onBrandColorChange(c)" [title]="c"></button>
+                      <span *ngFor="let c of presetColors" role="button" tabindex="0" class="preset-dot" [style.background]="c" [class.active]="branding.brand_primary_color === c" (click)="onBrandColorChange(c)" (keydown.enter)="onBrandColorChange(c)" [title]="c" style="display: inline-block;"></span>
                     </div>
                   </div>
                   <span class="control-hint">Sets the global brand accent color across navigation, badges, and primary action buttons.</span>
@@ -984,6 +980,8 @@
         <!-- MAIN CONFIGURATION CONTAINER -->
         <div class="config-panel-container">
 
+          <!-- SECTIONS 1 & 2 SIDE-BY-SIDE: ENTITIES + BANKING -->
+          <div class="rules-entities-split">
           <!-- SECTION 1: MULTI-COMPANY ENTITIES -->
           <div class="config-section">
             <div class="config-section-header">
@@ -1156,6 +1154,7 @@
               </button>
             </div>
           </div>
+          </div>
 
           <hr class="config-divider">
 
@@ -1242,11 +1241,44 @@
                 <div class="form-row-grid">
                   <div class="config-form-group">
                     <label class="config-label">HDPE Safety Stock (kg)</label>
-                    <input inputmode="decimal" type="number" [(ngModel)]="businessRules.safety_stock_hdpe_kg" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="10000">
+                    <input inputmode="decimal" type="number" [(ngModel)]="businessRules.safety_stock_hdpe_kg" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="Not set">
                   </div>
                   <div class="config-form-group">
-                    <label class="config-label">Masterbatch Buffer (kg)</label>
-                    <input inputmode="decimal" type="number" [(ngModel)]="businessRules.safety_stock_masterbatch_kg" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="500">
+                    <label class="config-label">Safety Stock Effective Date</label>
+                    <input type="date" [(ngModel)]="businessRules.safety_stock_hdpe_kg_effective_date" (ngModelChange)="hasUnsavedChanges = true" class="config-control">
+                  </div>
+                </div>
+
+                <div class="form-row-grid">
+                  <div class="config-form-group">
+                    <label class="config-label">Monthly Target (crates)</label>
+                    <input inputmode="numeric" type="number" [(ngModel)]="businessRules.target_monthly_crates" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="Not set">
+                  </div>
+                  <div class="config-form-group">
+                    <label class="config-label">Monthly Target Effective Date</label>
+                    <input type="date" [(ngModel)]="businessRules.target_monthly_crates_effective_date" (ngModelChange)="hasUnsavedChanges = true" class="config-control">
+                  </div>
+                </div>
+
+                <div class="form-row-grid">
+                  <div class="config-form-group">
+                    <label class="config-label">Warehouse Capacity (crates)</label>
+                    <input inputmode="numeric" type="number" [(ngModel)]="businessRules.warehouse_capacity_crates" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="Not set">
+                  </div>
+                  <div class="config-form-group">
+                    <label class="config-label">Warehouse Cap Effective Date</label>
+                    <input type="date" [(ngModel)]="businessRules.warehouse_capacity_crates_effective_date" (ngModelChange)="hasUnsavedChanges = true" class="config-control">
+                  </div>
+                </div>
+
+                <div class="form-row-grid">
+                  <div class="config-form-group">
+                    <label class="config-label">Planned Shift Hours / Day (OEE)</label>
+                    <input inputmode="decimal" type="number" step="0.5" [(ngModel)]="businessRules.shift_hours_per_day" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="Not set (e.g. 8 or 24)">
+                  </div>
+                  <div class="config-form-group">
+                    <label class="config-label">Shift Hours Effective Date</label>
+                    <input type="date" [(ngModel)]="businessRules.shift_hours_per_day_effective_date" (ngModelChange)="hasUnsavedChanges = true" class="config-control">
                   </div>
                 </div>
               </div>
@@ -1619,11 +1651,8 @@
               <p class="header-desc">Generate scoped machine-to-machine API keys, configure HMAC-SHA256 signed event webhooks, and explore OpenAPI gateway docs.</p>
             </div>
           </div>
-          <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadApiKeys(); loadWebhooks();" title="Reload API keys and webhooks from backend">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
-            </button>
-            <button type="button" class="btn btn-primary btn-sm" (click)="openCreateApiKeyModal()" *ngIf="devHubSubTab === 'apikeys' || devHubSubTab === 'docs'">
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm" (click)="openCreateApiKeyModal()" *ngIf="devHubSubTab === 'apikeys' || devHubSubTab === 'docs'">
               <i class="bi bi-key-fill me-1"></i> Generate API Key
             </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="openCreateWebhookModal()" *ngIf="devHubSubTab === 'webhooks'">
@@ -2622,10 +2651,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="refreshAllGovernanceData()" [disabled]="isLoadingDiagnostics || isLoadingBackups" title="Probe live telemetry">
-              <i class="bi bi-arrow-clockwise me-1" [class.spin-animate]="isLoadingDiagnostics || isLoadingBackups"></i>
-              <span>Refresh Telemetry</span>
-            </button>
             <button type="button" class="btn btn-secondary btn-sm" (click)="downloadEnterpriseBackupSnapshot()" [disabled]="isExportingBackup" title="Export JSON metadata snapshot">
               <i class="bi bi-file-earmark-arrow-down me-1" [class.spin-animate]="isExportingBackup"></i>
               <span>Export Snapshot</span>
@@ -2634,6 +2659,110 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
               <i class="bi bi-database-add me-1" [class.spin-animate]="isTriggeringBackup"></i>
               <span>+ Create Database Backup</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Release Build & Maintenance Mode Banner Control -->
+        <div class="health-pill-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 18px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted, #64748b); font-weight: 700;">App Version</span>
+              <div class="font-mono fw-bold">v{{ versionService.clientInfo.version }}</div>
+            </div>
+            <div>
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted, #64748b); font-weight: 700;">Git Commit</span>
+              <div class="font-mono fw-bold">{{ versionService.clientInfo.commit }}</div>
+            </div>
+            <div>
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted, #64748b); font-weight: 700;">Build Time (UTC)</span>
+              <div class="font-mono">{{ versionService.clientInfo.buildTime }}</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;" *ngIf="versionService.maintenance$ | async as maint">
+            <span *ngIf="maint.enabled" class="badge bg-warning text-dark">
+              Maintenance Active
+            </span>
+            <button *ngIf="isSuperAdmin" type="button"
+                    class="btn btn-sm"
+                    [ngClass]="maint.enabled ? 'btn-success' : 'btn-warning'"
+                    [disabled]="isTogglingMaintenance"
+                    (click)="toggleMaintenanceMode(!maint.enabled)">
+              <i class="bi bi-tools me-1"></i>
+              <span>{{ maint.enabled ? 'Disable Maintenance Banner' : 'Enable Maintenance Banner' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2b. Extended Operational Health, Backups, ShedLock & Reconciliation (Part 4) -->
+        <div *ngIf="extendedHealth" class="card p-3 mb-3">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <h6 class="mb-0 fw-bold"><i class="bi bi-heart-pulse me-1 text-success"></i> Operational Health &amp; Nightly Reconciliation</h6>
+              <small class="text-muted">Live infrastructure, backup freshness, ShedLock jobs, and financial invariant status</small>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span class="badge" [ngClass]="extendedHealth.reconciliationStatus === 'PASS' ? 'bg-success' : 'bg-warning text-dark'">
+                Reconciliation: {{ extendedHealth.reconciliationStatus }}
+              </span>
+              <button *ngIf="isSuperAdmin" type="button" class="btn btn-outline-primary btn-sm"
+                      [disabled]="isRunningReconcile" (click)="runReconciliationNow()">
+                <i class="bi bi-arrow-repeat me-1"></i> {{ isRunningReconcile ? 'Checking...' : 'Run Reconciliation Now' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-2" style="font-size: 13px;">
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Version &amp; Uptime</div>
+                <div class="font-mono">v{{ extendedHealth.version }} ({{ extendedHealth.commit }}) • {{ extendedHealth.uptimeFormatted }}</div>
+                <small class="text-muted">Measures: RuntimeMXBean JVM uptime &amp; build-info</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Database Latency</div>
+                <div class="font-mono">{{ extendedHealth.dbLatencyMs }} ms</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.dbLatencyMs }}</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Last Backup &amp; Restore Test</div>
+                <div class="font-mono">{{ extendedHealth.lastBackupStatus }} ({{ (extendedHealth.lastBackupSizeBytes / 1024) | number:'1.0-1' }} KB)</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.lastBackupTime }} • Restore: {{ extendedHealth.lastRestoreTest }}</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Outbox Queue &amp; DLQ</div>
+                <div class="font-mono">Pending: {{ extendedHealth.outboxQueueDepth }} • DLQ: {{ extendedHealth.outboxDeadLetterCount }}</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.outboxQueueDepth }}</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">JVM Heap &amp; Disk</div>
+                <div class="font-mono">Heap: {{ extendedHealth.heapUsedMb }}/{{ extendedHealth.heapMaxMb }} MB ({{ extendedHealth.heapUsagePercent }}%) • Disk: {{ extendedHealth.diskUsedPercent }}% used</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.heapUsagePercent }}</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Scheduled Jobs (ShedLock)</div>
+                <div class="font-mono">{{ extendedHealth.scheduledJobs?.length || 0 }} job record(s)</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.scheduledJobs }}</small>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="extendedHealth.activeAlerts?.length" class="mt-2">
+            <div class="fw-semibold text-danger" style="font-size: 12px;">Active Alerts ({{ extendedHealth.activeAlerts.length }}):</div>
+            <ul class="mb-0 small">
+              <li *ngFor="let a of extendedHealth.activeAlerts">
+                <strong>[{{ a.severity }}] {{ a.code }}:</strong> {{ a.message }}
+              </li>
+            </ul>
           </div>
         </div>
 
@@ -2775,14 +2904,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 </div>
               </div>
               <div class="panel-header-right">
-                <button 
-                  type="button" 
-                  class="btn-action-compact btn-secondary-compact" 
-                  (click)="loadCacheStats()" 
-                  title="Refresh cache metrics">
-                  <i class="bi bi-arrow-clockwise"></i>
-                  <span>{{ 'btn.refresh' | translate:currentLang }}</span>
-                </button>
               </div>
             </div>
 
@@ -2990,16 +3111,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                   <i class="bi bi-x"></i>
                 </button>
               </div>
-
-              <button 
-                type="button" 
-                class="btn-action-compact btn-secondary-compact" 
-                (click)="loadBackups()" 
-                [disabled]="isLoadingBackups"
-                title="Reload backup directory">
-                <i class="bi bi-arrow-clockwise" [class.spin-animate]="isLoadingBackups"></i>
-                <span>{{ isLoadingBackups ? 'Scanning...' : 'Refresh' }}</span>
-              </button>
 
               <button 
                 type="button" 
@@ -3215,9 +3326,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTeams()" title="Refresh department records from server">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="openAddTeamModal()">
               <i class="bi bi-plus-circle-fill me-1"></i> Add Department
             </button>
@@ -3419,7 +3527,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                           aria-label="Edit department"
                         >
                           <i class="bi bi-pencil"></i>
-                          <span>Edit</span>
                         </button>
                         <button 
                           type="button" 
@@ -3430,7 +3537,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                           aria-label="Deactivate department"
                         >
                           <i class="bi bi-slash-circle"></i>
-                          <span>Deactivate</span>
                         </button>
                         <button 
                           type="button" 
@@ -3441,7 +3547,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                           aria-label="Reactivate department"
                         >
                           <i class="bi bi-check-lg"></i>
-                          <span>Activate</span>
                         </button>
                         <button 
                           type="button" 
@@ -3451,7 +3556,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                           aria-label="Delete department"
                         >
                           <i class="bi bi-trash"></i>
-                          <span>Delete</span>
                         </button>
                       </div>
                     </td>
@@ -3586,9 +3690,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadCustomFields(selectedEntityForCustomFields)" title="Refresh schema definitions">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="openAddCustomFieldModal()">
               <i class="bi bi-plus-circle-fill me-1"></i> Add Dynamic Field
             </button>
@@ -3841,9 +3942,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadNotificationTemplates()" title="Reload all templates and gateway statuses">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="openAddTemplateModal()" title="Register a new notification template">
               <i class="bi bi-plus-circle-fill me-1"></i> Add Template
             </button>
@@ -4548,9 +4646,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadAdminUsers()" title="Reload user directory and matrix">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-secondary btn-sm" (click)="resetMatrixToDefaults()" *ngIf="userAccessSubTab === 'matrix'">
               <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Defaults
             </button>
@@ -5143,9 +5238,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadFeatureFlags()" title="Reload feature flags and AI status">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-secondary btn-sm" (click)="resetFeatureFilters()" *ngIf="featuresSubTab === 'flags'" title="Reset all search and category filters">
               <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
             </button>
@@ -5330,8 +5422,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                     <td class="col-num"><span class="text-muted font-mono" style="font-size: 11px;">{{ i + 1 }}</span></td>
                     <td class="col-module">
                       <div class="module-cell-wrapper">
-                        <div class="module-icon-box" [style.background]="(f.enabled || f.isEnabled) ? 'rgba(217, 119, 6, 0.1)' : 'rgba(148, 163, 184, 0.12)'" [style.color]="(f.enabled || f.isEnabled) ? '#d97706' : '#64748b'">
-                          <i [class]="getFeatureIcon(f)"></i>
+                        <div class="module-icon-box" [style.background]="(f.enabled || f.isEnabled) ? '#ecfdf5' : '#f1f5f9'" [style.color]="(f.enabled || f.isEnabled) ? '#047857' : '#64748b'" [style.border]="(f.enabled || f.isEnabled) ? '1px solid #a7f3d0' : '1px solid #cbd5e1'">
+                          <i class="bi" [ngClass]="getFeatureIcon(f)"></i>
                         </div>
                         <div class="module-info-col">
                           <strong class="module-name" [title]="f.moduleName">{{ f.moduleName }}</strong>
@@ -5768,9 +5860,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadSystemHealth()" title="Refresh telemetry and connection guard status">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh Security State
-            </button>
             <button type="button" class="btn btn-secondary btn-sm" (click)="downloadEnterpriseBackupSnapshot()" title="Export offline encrypted system configuration snapshot">
               <i class="bi bi-cloud-arrow-down me-1"></i> Export Snapshot
             </button>

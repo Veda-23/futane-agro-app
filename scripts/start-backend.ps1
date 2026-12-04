@@ -17,4 +17,4 @@ if (-not $env:SPRING_PROFILES_ACTIVE) {
 }
 
 Write-Host "Starting Futane Agro Spring Boot Backend on Port 8081 (Profile: $env:SPRING_PROFILES_ACTIVE)..."
-java -Xms128m -Xmx384m -jar (Join-Path $PSScriptRoot "..\backend\target\futane-agro-app-0.0.1-SNAPSHOT.jar") --spring.profiles.active=$env:SPRING_PROFILES_ACTIVE --server.port=8081
+java -Xms128m -Xmx384m -jar (Join-Path $PSScriptRoot "..\backend\target\futane-agro-app-6.1.0.jar") --spring.profiles.active=$env:SPRING_PROFILES_ACTIVE --server.port=8081

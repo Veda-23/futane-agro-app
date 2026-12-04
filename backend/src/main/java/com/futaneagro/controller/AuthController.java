@@ -197,7 +197,7 @@ public class AuthController {
             newUser.setMobileNumber(mobileNumber != null && !mobileNumber.trim().isEmpty() ? mobileNumber.trim() : null);
             newUser.setPassword(passwordEncoder.encode(password));
             newUser.setRole(assignedRole);
-            newUser.setStatus("ACTIVE");
+            newUser.setStatus("PENDING_APPROVAL");
             newUser.setAccountLocked(false);
             newUser.setFailedAttempts(0);
             newUser.setMfaEnabled(false);
@@ -208,7 +208,8 @@ public class AuthController {
 
             Map<String, Object> resp = new HashMap<>();
             resp.put("success", true);
-            resp.put("message", "Account registered successfully! You can now log in.");
+            resp.put("message", "Account registered and awaiting Super Admin approval.");
+            resp.put("status", "PENDING_APPROVAL");
             resp.put("username", sanitizedUsername);
             resp.put("role", assignedRole);
             return ResponseEntity.status(HttpStatus.CREATED).body(resp);
@@ -276,6 +277,16 @@ public class AuthController {
 
             User user = userOpt.get();
 
+        // Check User Lifecycle Status (Approval / Leaver Disablement)
+        if ("PENDING_APPROVAL".equalsIgnoreCase(user.getStatus())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    createErrorResponse("Forbidden", "Account is pending Super Admin approval.", 403));
+        }
+        if ("DISABLED".equalsIgnoreCase(user.getStatus())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    createErrorResponse("Forbidden", "Account has been disabled. Contact Super Admin.", 403));
+        }
+
         // Check Brute Force Lockout
         if (user.getAccountLocked() != null && user.getAccountLocked()) {
             if (user.getLockTime() != null && user.getLockTime().plusMinutes(30).isBefore(LocalDateTime.now())) {
@@ -325,6 +336,8 @@ public class AuthController {
             }
 
             // ── Fast Direct Authentication (when MFA is not enabled on account) ──
+            user.setLastLoginAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+            userRepository.save(user);
             String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
             String refreshToken = java.util.UUID.randomUUID().toString();
             refreshTokenCache.put(refreshToken, new RefreshTokenDetails(user.getUsername(), LocalDateTime.now().plusDays(7)));
@@ -450,7 +463,19 @@ public class AuthController {
             }
             User user = userOpt.get();
 
+        // Check User Lifecycle Status (Approval / Leaver Disablement)
+        if ("PENDING_APPROVAL".equalsIgnoreCase(user.getStatus())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    createErrorResponse("Forbidden", "Account is pending Super Admin approval.", 403));
+        }
+        if ("DISABLED".equalsIgnoreCase(user.getStatus())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    createErrorResponse("Forbidden", "Account has been disabled. Contact Super Admin.", 403));
+        }
+
             // Generate JWT Token
+            user.setLastLoginAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+            userRepository.save(user);
             String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
 
             // Log successful login audit

@@ -65,7 +65,7 @@
         id="btn-view-financial">
         <i class="bi bi-graph-up-arrow me-1"></i>
         <span>Financial &amp; Margin Velocity</span>
-        <span class="tab-badge success">₹58.4L</span>
+        <span class="tab-badge success">{{ formatInr(truthSummary?.financials?.periodSalesTotal || 0) }}</span>
       </button>
 
       <button type="button" 
@@ -75,7 +75,7 @@
         id="btn-view-fleet">
         <i class="bi bi-cpu me-1"></i>
         <span>SCADA Machine Fleet</span>
-        <span class="tab-badge info">26 Units</span>
+        <span class="tab-badge info">{{ totalMachinesCount }} Moulding</span>
       </button>
 
       <button type="button" 
@@ -85,7 +85,7 @@
         id="btn-view-inventory-flow">
         <i class="bi bi-boxes me-1"></i>
         <span>Supply Chain &amp; Silo Flow</span>
-        <span class="tab-badge warning">32.6T</span>
+        <span class="tab-badge warning">{{ (rawPolymerStockKg / 1000) | number:'1.1-1' }}T</span>
       </button>
 
       <button type="button" 
@@ -127,14 +127,19 @@
         <!-- Period Slicer -->
         <div class="slicer-item">
           <label for="analytics-time-slicer" class="slicer-label">
-            <i class="bi bi-calendar-event me-1"></i> PERIOD SLICER
+            <i class="bi bi-calendar-event me-1"></i> PERIOD SLICER ({{ periodLabel }})
           </label>
-          <select [(ngModel)]="analyticsTimeGrain" class="control-select" id="analytics-time-slicer">
-            <option value="month">Aug 2026 (MTD)</option>
-            <option value="today">Today (Live)</option>
-            <option value="quarter">Q3 FY 2026</option>
-            <option value="year">Full Year 2026</option>
-          </select>
+          <div class="d-flex align-items-center gap-2">
+            <select [(ngModel)]="analyticsTimeGrain" (change)="onPeriodGrainChange()" class="control-select" id="analytics-time-slicer">
+              <option value="month">This Month (MTD)</option>
+              <option value="today">Today</option>
+              <option value="quarter">This Quarter</option>
+              <option value="year">This Year</option>
+              <option value="custom">Custom Range</option>
+            </select>
+            <input type="date" [(ngModel)]="fromDate" (change)="analyticsTimeGrain='custom'; loadTruthSummary()" class="control-select" style="width:130px;" aria-label="From date">
+            <input type="date" [(ngModel)]="toDate" (change)="analyticsTimeGrain='custom'; loadTruthSummary()" class="control-select" style="width:130px;" aria-label="To date">
+          </div>
         </div>
 
         <!-- Shift Slicer -->
@@ -186,11 +191,11 @@
         <span class="kpi-unit">crates</span>
       </div>
       <div class="kpi-meta">
-        <span class="kpi-badge positive"><i class="bi bi-arrow-up-short"></i> {{ outputCapacityPct }}% Capacity</span>
-        <span class="kpi-sub">Target: {{ formatIndianNumber(outputTarget) }} crates</span>
+        <span class="kpi-badge neutral"><i class="bi bi-bullseye me-1"></i>{{ outputCapacityPct != null ? (outputCapacityPct + '% Target') : 'Target: Not set' }}</span>
+        <span class="kpi-sub">Target: {{ outputTarget != null ? (formatIndianNumber(outputTarget) + ' crates') : 'Not set' }}</span>
       </div>
       <div class="kpi-progress-bar">
-        <div class="kpi-progress-fill prod-fill" [style.width.%]="outputCapacityPct"></div>
+        <div class="kpi-progress-fill prod-fill" [style.width.%]="outputCapacityPct ?? 0"></div>
       </div>
     </div>
 
@@ -223,11 +228,11 @@
         <span class="kpi-unit">Crates</span>
       </div>
       <div class="kpi-meta">
-        <span class="kpi-badge neutral"><i class="bi bi-tag me-1"></i>Est. ₹55.96L</span>
-        <span class="kpi-sub">Cap: 85,000 crates</span>
+        <span class="kpi-badge neutral"><i class="bi bi-building me-1"></i>{{ warehouseUtilizationPct != null ? (warehouseUtilizationPct + '% Full') : 'Cap: Not set' }}</span>
+        <span class="kpi-sub">Cap: {{ warehouseCapacityCrates != null ? (formatIndianNumber(warehouseCapacityCrates) + ' crates') : 'Not set' }}</span>
       </div>
       <div class="kpi-progress-bar">
-        <div class="kpi-progress-fill stock-fill" style="width: 77.4%;"></div>
+        <div class="kpi-progress-fill stock-fill" [style.width.%]="warehouseUtilizationPct ?? 0"></div>
       </div>
     </div>
 
@@ -242,29 +247,30 @@
         <span class="kpi-unit">kg</span>
       </div>
       <div class="kpi-meta">
-        <span class="kpi-badge positive"><i class="bi bi-check-circle me-1"></i>~16,300 Crates</span>
-        <span class="kpi-sub">Safety Min: 10,000 kg</span>
+        <span class="kpi-badge neutral"><i class="bi bi-hourglass-split me-1"></i>{{ truthSummary?.rawMaterials?.depletionLabel || 'No usage data' }}</span>
+        <span class="kpi-sub">Safety Min: {{ safetyStockKg != null ? (formatIndianNumber(safetyStockKg) + ' kg') : 'Not set' }}</span>
       </div>
       <div class="kpi-progress-bar">
-        <div class="kpi-progress-fill mat-fill" style="width: 81.5%;"></div>
+        <div class="kpi-progress-fill mat-fill" [style.width.%]="polymerBufferPct"></div>
       </div>
     </div>
 
     <!-- KPI 5: Machine OEE -->
-    <div class="powerbi-kpi-card oee-card">
+    <div class="powerbi-kpi-card oee-card" [title]="oeeStatusMessage">
       <div class="kpi-top">
         <span class="kpi-title">PLANT OEE EFFICIENCY</span>
         <span class="kpi-icon-pod oee-pod"><i class="bi bi-lightning-charge-fill"></i></span>
       </div>
       <div class="kpi-value-row">
-        <span class="kpi-value">{{ plantOeeRate }}%</span>
+        <span class="kpi-value" *ngIf="plantOeeRate != null">{{ plantOeeRate }}%</span>
+        <span class="kpi-value" *ngIf="plantOeeRate == null" style="font-size: 16px;">Cannot compute</span>
       </div>
       <div class="kpi-meta">
         <span class="kpi-badge positive"><i class="bi bi-activity me-1"></i>{{ activeMachinesCount }}/{{ totalMachinesCount }} Active</span>
-        <span class="kpi-sub">Downtime: 0.2h</span>
+        <span class="kpi-sub">Downtime: {{ truthSummary?.oee?.downtimeHours ?? 0 }}h</span>
       </div>
       <div class="kpi-progress-bar">
-        <div class="kpi-progress-fill oee-fill" style="width: 94.8%;"></div>
+        <div class="kpi-progress-fill oee-fill" [style.width.%]="plantOeeRate ?? 0"></div>
       </div>
     </div>
   </div>
@@ -319,8 +325,8 @@
           <div class="visual-title-wrap">
             <span class="visual-icon"><i class="bi bi-cpu-fill"></i></span>
             <div>
-              <h4 class="visual-title">Injection Molding Machine Fleet (26 Units)</h4>
-              <span class="visual-sub">Live industrial status, speed rates, and OEE performance</span>
+              <h4 class="visual-title">Moulding Machine Fleet ({{ totalMachinesCount }} Units)</h4>
+              <span class="visual-sub">Live status, hourly capacity, and OEE ({{ periodLabel }})</span>
             </div>
           </div>
           <span class="visual-badge success">{{ activeMachinesCount }}/{{ totalMachinesCount }} Online</span>
@@ -329,16 +335,16 @@
         <div class="machine-fleet-grid">
           <div *ngFor="let m of displayMachines; let i = index; trackBy: trackById" class="machine-unit-card">
             <div class="muc-top">
-              <span class="muc-code">{{ m.machineCode || ('IMM-' + (i < 9 ? '00' + (i+1) : '0' + (i+1))) }}</span>
-              <span class="muc-status-dot online" title="Status: Running"></span>
+              <span class="muc-code">{{ m.machineCode || ('MAC-' + (i+1)) }}</span>
+              <span class="muc-status-dot" [ngClass]="(m.status || '').toLowerCase() === 'running' ? 'online' : 'warning'" [title]="'Status: ' + m.status"></span>
             </div>
-            <div class="muc-name">{{ m.machineName || ('Line #' + (i+1) + ' Windsor Sprint') }}</div>
-            <div class="muc-rate">Capacity: <strong>{{ m.capacityPerHour || 450 }} c/hr</strong></div>
-            <div class="muc-oee-bar"><div class="muc-oee-fill" [style.width.%]="92 + (i % 7)"></div></div>
+            <div class="muc-name">{{ m.machineName }}</div>
+            <div class="muc-rate">Capacity: <strong>{{ m.capacityPerHour != null ? (m.capacityPerHour + ' c/hr') : 'Not set' }}</strong></div>
+            <div class="muc-oee-bar"><div class="muc-oee-fill" [style.width.%]="plantOeeRate ?? 0"></div></div>
           </div>
         </div>
         <div class="fleet-footer-note">
-          <i class="bi bi-info-circle me-1"></i> Displaying top 12 active injection lines. All 26 factory floor units reporting live SCADA telemetry.
+          <i class="bi bi-info-circle me-1"></i> Showing {{ displayMachines.length }} of {{ totalMachinesCount }} moulding machines ({{ truthSummary?.machines?.auxiliaryAssets ?? 0 }} auxiliary assets excluded from production capacity).
         </div>
       </div>
     </div>
@@ -375,43 +381,30 @@
         </div>
       </div>
 
-      <!-- Card 4: AI Executive Operational Insights & Recommendations -->
+      <!-- Card 4: Rule-based Operational Insights (Same Query & Denominator as Cards) -->
       <div class="powerbi-visual-card ai-insights-visual">
         <div class="visual-header">
           <div class="visual-title-wrap">
-            <span class="visual-icon ai-stars-icon"><i class="bi bi-stars"></i></span>
+            <span class="visual-icon ai-stars-icon"><i class="bi bi-sliders2"></i></span>
             <div>
-              <h4 class="visual-title">Executive AI Insights &amp; Operational Directives</h4>
-              <span class="visual-sub">Automated heuristics derived from factory floor &amp; ledger telemetry</span>
+              <h4 class="visual-title">Rule-based Insights &amp; Operational Directives</h4>
+              <span class="visual-sub">Deterministic checks computed from the exact KPI queries ({{ periodLabel }})</span>
             </div>
           </div>
-          <span class="visual-badge ai-badge"><i class="bi bi-cpu me-1"></i>Live Telemetry AI</span>
+          <span class="visual-badge ai-badge"><i class="bi bi-calculator me-1"></i>Rule-based insights</span>
         </div>
 
         <div class="ai-insights-list">
-          <div class="ai-insight-item">
-            <span class="aii-bullet green"><i class="bi bi-bullseye"></i></span>
+          <div *ngFor="let ins of ruleBasedInsights" class="ai-insight-item">
+            <span class="aii-bullet" [ngClass]="ins.severity === 'success' ? 'green' : (ins.severity === 'warning' || ins.severity === 'danger' ? 'yellow' : 'blue')">
+              <i class="bi" [ngClass]="ins.severity === 'success' ? 'bi-check-circle-fill' : (ins.severity === 'danger' || ins.severity === 'warning' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill')"></i>
+            </span>
             <div class="aii-text">
-              <strong>Monthly Production Target on Track:</strong> Plant output is running at <strong>98.1% of target</strong> (98,131 / 100,000 crates). Projected to achieve full monthly quota 2 days ahead of schedule.
+              <strong>{{ ins.title }}:</strong> {{ ins.message }}
             </div>
           </div>
-          <div class="ai-insight-item">
-            <span class="aii-bullet yellow"><i class="bi bi-exclamation-triangle-fill"></i></span>
-            <div class="aii-text">
-              <strong>Receivables Concentration in Top 5 Accounts:</strong> Top 5 debtor accounts represent <strong>{{ formatInr(totalPendingReceivables) }}</strong>. Recommend dispatching automated payment reminders via WhatsApp &amp; SMS.
-            </div>
-          </div>
-          <div class="ai-insight-item">
-            <span class="aii-bullet blue"><i class="bi bi-box-seam"></i></span>
-            <div class="aii-text">
-              <strong>HDPE Polymer Granule Reserves Healthy:</strong> Current inventory of <strong>{{ formatIndianNumber(rawPolymerStockKg) }} kg</strong> is 3.2&times; above the critical safety buffer (10,000 kg), supporting 5+ full manufacturing days.
-            </div>
-          </div>
-          <div class="ai-insight-item">
-            <span class="aii-bullet purple"><i class="bi bi-lightning-charge"></i></span>
-            <div class="aii-text">
-              <strong>Optimal Energy Efficiency in Morning Shift:</strong> Morning shift generates <strong>42% of total daily output</strong> with the lowest kWh energy consumption per crate across all factory lines.
-            </div>
+          <div *ngIf="ruleBasedInsights.length === 0" class="ai-insight-item">
+            <div class="aii-text text-muted">Loading rule-based insights from backend telemetry...</div>
           </div>
         </div>
       </div>
@@ -1140,14 +1133,15 @@
             <span class="kpi-icon-pod oee-pod"><i class="bi bi-lightning-charge-fill"></i></span>
           </div>
           <div class="kpi-value-row">
-            <span class="kpi-value">{{ plantOeeRate }}%</span>
+            <span class="kpi-value" *ngIf="plantOeeRate != null">{{ plantOeeRate }}%</span>
+            <span class="kpi-value" *ngIf="plantOeeRate == null" style="font-size: 15px;">Cannot compute</span>
           </div>
           <div class="kpi-meta">
-            <span class="kpi-badge positive"><i class="bi bi-check-circle me-1"></i>24/26 Lines Active</span>
-            <span class="kpi-sub">Scrap Rate: 0.08%</span>
+            <span class="kpi-badge positive"><i class="bi bi-check-circle me-1"></i>{{ activeMachinesCount }}/{{ totalMachinesCount }} Active</span>
+            <span class="kpi-sub">Downtime: {{ truthSummary?.oee?.downtimeHours ?? 0 }}h</span>
           </div>
           <div class="kpi-progress-bar">
-            <div class="kpi-progress-fill oee-fill" style="width: 94.8%;"></div>
+            <div class="kpi-progress-fill oee-fill" [style.width.%]="plantOeeRate ?? 0"></div>
           </div>
         </div>
 

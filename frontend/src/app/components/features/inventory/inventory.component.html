@@ -26,15 +26,19 @@
         </div>
       </div>
 
-      <!-- Right-side actions: Refresh, CSV, Excel, Quick Adjust, + Log Crate Entry -->
+      <!-- Right-side actions: Smart Context Chip, CSV, Excel, Quick Adjust, + Log Crate Entry -->
       <div class="header-right-actions">
-        <!-- Refresh Button -->
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="loadData(true)" [disabled]="isLoading" title="Refresh inventory records from server">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>{{ 'btn.refresh' | translate:currentLang }}</span>
+        <button type="button"
+          class="smart-context-chip"
+          [class.chip-alert]="lowStockCount > 0"
+          [class.chip-active]="selectedSubtab === 'low'"
+          (click)="setSubtab(selectedSubtab === 'low' ? 'all' : 'low')"
+          title="Filter Low Stock crates">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ lowStockCount }} Low Stock</span>
         </button>
 
-        <!-- CSV Export Button -->
+<!-- CSV Export Button -->
         <button type="button" class="btn-header-action btn-header-secondary" (click)="exportToCSV()" title="Export inventory records to CSV">
           <i class="bi bi-download"></i>
           <span>CSV</span>
@@ -168,15 +172,32 @@
       </div>
       <div class="inv-kpi-body">
         <div class="inv-kpi-label">Warehouse Capacity</div>
-        <div class="inv-kpi-value">{{ warehouseCapacityPct }}%</div>
+        <div class="inv-kpi-value">{{ warehouseCapacityPct != null ? (warehouseCapacityPct + '%') : 'Not set' }}</div>
         <div class="inv-kpi-progress-bar">
           <div class="inv-kpi-progress-fill" 
-               [style.width.%]="warehouseCapacityPct"
-               [class.fill-green]="warehouseCapacityPct < 70"
-               [class.fill-amber]="warehouseCapacityPct >= 70 && warehouseCapacityPct < 90"
-               [class.fill-red]="warehouseCapacityPct >= 90"></div>
+               [style.width.%]="warehouseCapacityPct ?? 0"
+               [class.fill-green]="(warehouseCapacityPct ?? 0) < 70"
+               [class.fill-amber]="(warehouseCapacityPct ?? 0) >= 70 && (warehouseCapacityPct ?? 0) < 90"
+               [class.fill-red]="(warehouseCapacityPct ?? 0) >= 90"></div>
         </div>
-        <div class="inv-kpi-sub">{{ totalAvailableStock | number:'1.0-0' }} / {{ WAREHOUSE_CAPACITY | number:'1.0-0' }} max capacity</div>
+        <div class="inv-kpi-sub">{{ totalAvailableStock | number:'1.0-0' }} / {{ warehouseCapacityCrates != null ? (warehouseCapacityCrates | number:'1.0-0') : 'Not set' }} max capacity</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 2B. UNIFIED POLYMER BURN RATE & STOCK HEALTH FORECAST (30d Window) ── -->
+  <section class="inv-kpi-grid no-print" *ngIf="materialShortfallPredictionList.length > 0" aria-label="Polymer Burn Rate and Stock Health Forecast" style="margin-top: 12px;">
+    <div class="inv-kpi-card" *ngFor="let f of materialShortfallPredictionList" (click)="navigateToRawMaterials()" style="cursor:pointer;">
+      <div class="inv-kpi-icon" [ngClass]="f.riskLevel === 'CRITICAL' || f.riskLevel === 'OUT_OF_STOCK' ? 'kpi-amber' : 'kpi-emerald'">
+        <i class="bi bi-droplet-half"></i>
+      </div>
+      <div class="inv-kpi-body">
+        <div class="inv-kpi-label">{{ f.material }} &bull; {{ f.riskLevel }}</div>
+        <div class="inv-kpi-value font-mono">{{ f.depletionLabel }}</div>
+        <div class="inv-kpi-sub">
+          Avail: {{ f.currentStock | number:'1.0-1' }} kg
+          <span *ngIf="f.burnoutRatePerDay != null"> &bull; Burn: {{ f.burnoutRatePerDay | number:'1.1-2' }} kg/day</span>
+        </div>
       </div>
     </div>
   </section>
