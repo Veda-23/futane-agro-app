@@ -332,7 +332,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'dispatch.driver': 'Driver Name',
     'dispatch.save_btn': 'Create Delivery Challan',
     // Analytics
-    'analytics.title': 'Power BI Analytics',
+    'analytics.title': 'Business Analytics',
     'analytics.simulator': 'Analytics Simulator',
     'analytics.embedUrl': 'Custom Power BI Embed URL',
     'analytics.save': 'Save Embed URL',
@@ -872,7 +872,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'dispatch.driver': 'चालकाचे नाव',
     'dispatch.save_btn': 'डिलिव्हरी चालान तयार करा',
     // Analytics
-    'analytics.title': 'Power BI विश्लेषण',
+    'analytics.title': 'व्यवसाय विश्लेषण', // needs native review
     'analytics.simulator': 'विश्लेषण सिम्युलेटर',
     'analytics.embedUrl': 'सानुकूल Power BI Embed URL',
     'analytics.save': 'Embed URL जतन करा',
@@ -1412,7 +1412,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'dispatch.driver': 'चालक का नाम',
     'dispatch.save_btn': 'डिलिवरी चालान बनाएं',
     // Analytics
-    'analytics.title': 'Power BI विश्लेषण',
+    'analytics.title': 'व्यवसाय विश्लेषण', // needs native review
     'analytics.simulator': 'विश्लेषण सिम्युलेटर',
     'analytics.embedUrl': 'कस्टम Power BI Embed URL',
     'analytics.save': 'Embed URL सहेजें',

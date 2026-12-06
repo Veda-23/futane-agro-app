@@ -728,7 +728,9 @@ public class DataSeederService {
         String[][] gatedFlags = {
             {"p2p_procurement_enabled", "Procure-to-Pay (PO, GRN, 3-Way Match)", "Supply Chain", "shopping_bag", "Full PO, GRN, Vendor Bill, 3-Way Match & Vendor Payments (replaces legacy Raw Material form)"},
             {"traceability_lots_enabled", "Lot & Batch Traceability (QR)", "Manufacturing", "qr_code_2", "Raw material lots, FIFO issue, finished goods batches, QR labels & recall trace"},
-            {"allow_negative_stock", "Allow Negative Raw Material Stock", "Supply Chain", "warning", "Permit production issues even when lot or material balance drops below zero"}
+            {"allow_negative_stock", "Allow Negative Raw Material Stock", "Supply Chain", "warning", "Permit production issues even when lot or material balance drops below zero"},
+            {"bi_analytics_v2_enabled", "Business Intelligence Layer v2", "Finance", "insights", "Canonical MetricsService, reporting schema, 6 persona dashboards, Data Quality Scorecard & scheduled digests"},
+            {"backfill_mode_enabled", "Post-Downtime Backfill Mode", "Administration", "history_edu", "Allows role-restricted late entry of paper forms with duplicate guard & reconciliation"}
         };
         for (String[] f : gatedFlags) {
             if (featureFlagRepo.findByModuleKey(f[0]).isEmpty()) {
@@ -736,7 +738,7 @@ public class DataSeederService {
             }
         }
 
-        String[] p2pModules = {"p2p-po", "p2p-po-approve", "p2p-grn", "p2p-bill-match", "p2p-payment", "inv-stock-adjust", "trace-report"};
+        String[] p2pModules = {"p2p-po", "p2p-po-approve", "p2p-grn", "p2p-bill-match", "p2p-payment", "inv-stock-adjust", "trace-report", "bi-owner", "bi-sales", "bi-production", "bi-inventory", "bi-finance", "bi-hr", "bi-data-quality"};
         for (String mod : p2pModules) {
             String modName = formatModuleName(mod);
             ensureRolePerm("SUPER_ADMIN", mod, modName, true, true, true, true, true);

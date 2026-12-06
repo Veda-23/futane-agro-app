@@ -42,7 +42,8 @@ services:
       - "8080"
       - "8082"
     environment:
-      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod,lite}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - SPRING_LIQUIBASE_ENABLED=${SPRING_LIQUIBASE_ENABLED:-true}
       - DB_HOST=postgres-prod
       - DB_PORT=5432
       - DB_NAME=${DB_NAME:-futane_erp_prod}
@@ -126,8 +127,14 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN:-}
+    entrypoint: ["/bin/sh", "/docker-entrypoint-custom.sh"]
     volumes:
-      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./gateway/nginx.conf:/etc/nginx/nginx-http.conf:ro
+      - ./gateway/nginx-ssl.conf.template:/etc/nginx/nginx-ssl.conf.template:ro
+      - ./gateway/docker-entrypoint.sh:/docker-entrypoint-custom.sh:ro
+      - ./certbot/www:/var/www/certbot:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       frontend-prod:

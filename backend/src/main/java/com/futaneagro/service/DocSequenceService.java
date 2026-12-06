@@ -2,12 +2,13 @@ package com.futaneagro.service;
 
 import com.futaneagro.entity.DocSequence;
 import com.futaneagro.repository.DocSequenceRepository;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 /**
  * Generates concurrency-safe, gap-free Indian Financial Year document numbers
@@ -17,9 +18,11 @@ import java.time.LocalDate;
 public class DocSequenceService {
 
     private final DocSequenceRepository docSequenceRepository;
+    private final JdbcTemplate jdbcTemplate;
 
-    public DocSequenceService(DocSequenceRepository docSequenceRepository) {
+    public DocSequenceService(DocSequenceRepository docSequenceRepository, JdbcTemplate jdbcTemplate) {
         this.docSequenceRepository = docSequenceRepository;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     /** Computes Indian FY code (April-March), e.g., 2026-12-04 -> "26-27", 2026-02-10 -> "25-26". */
@@ -32,20 +35,20 @@ public class DocSequenceService {
     }
 
     /**
-     * Allocates the next sequential number inside the active transaction using pessimistic row locking.
-     * Must be called inside a transaction so rollbacks never leave numbering gaps.
+     * Allocates the next sequential number inside the active transaction using atomic row initialization
+     * + pessimistic {@code SELECT ... FOR UPDATE} locking so rollbacks never leave numbering gaps.
      */
     @Transactional(propagation = Propagation.REQUIRED)
     public String nextNumber(String docType, LocalDate date) {
         String fyCode = computeFyCode(date);
         DocSequence seq = docSequenceRepository.findForUpdate(docType, fyCode).orElse(null);
         if (seq == null) {
-            try {
-                seq = docSequenceRepository.saveAndFlush(new DocSequence(docType, fyCode, 1L));
-            } catch (DataIntegrityViolationException concurrentInsert) {
-                seq = docSequenceRepository.findForUpdate(docType, fyCode)
-                        .orElseThrow(() -> concurrentInsert);
-            }
+            jdbcTemplate.update(
+                    "INSERT INTO t_sys_doc_sequence (id, doc_type, fy_code, next_val, is_active, is_deleted, version, created_at) " +
+                    "VALUES (?, ?, ?, 1, true, false, 0, NOW()) ON CONFLICT (doc_type, fy_code) DO NOTHING",
+                    UUID.randomUUID().toString(), docType, fyCode);
+            seq = docSequenceRepository.findForUpdate(docType, fyCode)
+                    .orElseThrow(() -> new IllegalStateException("Failed to initialize DocSequence for " + docType + "/" + fyCode));
         }
         long assigned = seq.getNextVal();
         seq.setNextVal(assigned + 1L);

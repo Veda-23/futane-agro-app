@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Hand-checkable integration test for P2P & Traceability + concurrency-safe FY numbering.
  */
-@SpringBootTest
+@SpringBootTest(properties = {"razorpay.key-id=rzp_test_dummy", "razorpay.key-secret=dummy_secret"})
 @ActiveProfiles("lite")
 class P2pAndTraceabilityTest {
 

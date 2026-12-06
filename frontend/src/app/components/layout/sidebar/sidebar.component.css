@@ -22,6 +22,9 @@
   display: flex;
   flex-direction: column;
   transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform var(--transition-layout, 0.25s cubic-bezier(0.16, 1, 0.3, 1));
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: width, transform;
   overflow: hidden;
   box-shadow: 4px 0 24px -2px rgba(0, 0, 0, 0.25), 1px 0 3px 0 rgba(0, 0, 0, 0.12);
   user-select: none;
@@ -442,7 +445,8 @@
 /* ── Sidebar Footer (Unified with Header Action Buttons) ── */
 .sidebar-footer {
   height: 48px;
-  padding: 0 14px;
+  padding: 0 12px;
+  gap: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(7, 25, 21, 0.95);
   backdrop-filter: blur(12px);
@@ -452,6 +456,7 @@
   justify-content: space-between;
   flex-shrink: 0;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .sidebar.collapsed .sidebar-footer {
@@ -463,6 +468,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
 }
 
 .tag-status-dot {
@@ -485,9 +493,12 @@
   color: #94a3b8;
   font-weight: 600;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sidebar-collapse-toggle-btn {
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #cbd5e1;

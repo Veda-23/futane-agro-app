@@ -69,7 +69,7 @@ export class AnalyticsComponent implements OnInit {
   // Embed State
   powerBiEmbedUrl: SafeResourceUrl | null = null;
   powerBiUrlInput: string = '';
-  powerBiSimulatorActive: boolean = true;
+  powerBiSimulatorActive: boolean = false;
   isEmbedFullscreen: boolean = false;
   isEmbedRefreshing: boolean = false;
 
@@ -273,190 +273,70 @@ export class AnalyticsComponent implements OnInit {
 
   // --- Executive Power BI Boardroom Real-Time Data Slicers & Getters ---
   get basePeriodRevenue(): number {
-    let base = 5840000;
-    if (this.salesList && this.salesList.length > 0) {
-      const calc = this.salesList.reduce((acc, s) => acc + (Number(s.total) || Number(s.grandTotal) || 0), 0);
-      if (calc > 0) base = calc;
-    }
-    if (this.analyticsTimeGrain === 'today') {
-      return Math.round(base / 30);
-    } else if (this.analyticsTimeGrain === 'quarter') {
-      return Math.round(base * 2.95);
-    } else if (this.analyticsTimeGrain === 'year') {
-      return Math.round(base * 11.8);
-    }
-    return base;
-  }
-
-  get shiftRevenueMultiplier(): number {
-    switch (this.analyticsShiftFilter) {
-      case 'Morning Shift': return 0.42;
-      case 'Afternoon Shift': return 0.35;
-      case 'Night Shift': return 0.23;
-      default: return 1.0;
-    }
-  }
-
-  get modelRevenueMultiplier(): number {
-    switch (this.analyticsModelFilter) {
-      case 'Apple Crates': return 0.45;
-      case 'Mango Crates': return 0.25;
-      case 'Tomato Crates': return 0.18;
-      case 'Universal Crates': return 0.12;
-      default: return 1.0;
-    }
+    return Number(this.truthSummary?.financials?.totalSales) || 0;
   }
 
   get filteredBiRevenue(): number {
-    return Math.round(this.basePeriodRevenue * this.shiftRevenueMultiplier * this.modelRevenueMultiplier);
+    return Math.round(this.basePeriodRevenue);
   }
 
   get filteredBiCrates(): number {
-    const periodShiftCrates = this.finishedOutputCount;
-    if (this.analyticsModelFilter === 'all') return periodShiftCrates;
-    return Math.round(periodShiftCrates * this.modelRevenueMultiplier);
+    return this.finishedOutputCount;
   }
 
   get filteredBiEbitda(): number {
-    return Math.round(this.filteredBiRevenue * 0.218);
+    return Math.round(Number(this.truthSummary?.financials?.netMargin) || 0);
   }
 
   get filteredBiAvgPrice(): number {
     const crates = this.filteredBiCrates;
-    if (crates <= 0) return 59.5;
+    if (crates <= 0) return 0;
     return Math.round((this.filteredBiRevenue / crates) * 10) / 10;
   }
 
   get filteredBiModelMatrix(): any[] {
-    const totalRev = Math.round(this.basePeriodRevenue * this.shiftRevenueMultiplier);
-    const totalCrates = this.finishedOutputCount;
-
-    const models = [
-      {
-        name: 'Apple Crates',
-        spec: '20kg Heavy Duty Cold Chain',
-        sharePct: 45,
-        marginPct: 32.1,
-        color: '#10b981',
-        icon: 'bi-box-seam-fill'
-      },
-      {
-        name: 'Mango Crates',
-        spec: 'Vented Fruit Export Standard',
-        sharePct: 25,
-        marginPct: 28.2,
-        color: '#f59e0b',
-        icon: 'bi-grid-3x3-gap-fill'
-      },
-      {
-        name: 'Tomato Crates',
-        spec: 'Stackable Multi-Vent Market',
-        sharePct: 18,
-        marginPct: 25.2,
-        color: '#ef4444',
-        icon: 'bi-layers-fill'
-      },
-      {
-        name: 'Universal Crates',
-        spec: 'Agro Multipurpose Industrial',
-        sharePct: 12,
-        marginPct: 34.0,
-        color: '#3b82f6',
-        icon: 'bi-archive-fill'
-      }
-    ];
-
-    return models.map(m => {
-      const units = Math.round(totalCrates * (m.sharePct / 100));
-      const rev = Math.round(totalRev * (m.sharePct / 100));
-      const isSelected = this.analyticsModelFilter === 'all' || this.analyticsModelFilter === m.name;
-      return {
-        ...m,
-        units,
-        revenue: rev,
-        isSelected
-      };
-    });
+    const crates = this.truthSummary?.production?.crateSplit || [];
+    const colors = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6'];
+    return crates.map((c: any, idx: number) => ({
+      name: c.crateType,
+      spec: 'Production Log Aggregate',
+      sharePct: c.sharePct || 0,
+      marginPct: 0,
+      color: colors[idx % colors.length],
+      icon: 'bi-box-seam-fill',
+      units: c.totalProduction || 0,
+      revenue: 0,
+      isSelected: this.analyticsModelFilter === 'all' || this.analyticsModelFilter === c.crateType
+    }));
   }
 
   get filteredBiShiftPerformance(): any[] {
-    const totalRev = Math.round(this.basePeriodRevenue * this.modelRevenueMultiplier);
-    const totalCrates = Math.round(this.finishedOutputCountForPeriod * this.modelRevenueMultiplier);
-
-    const shifts = [
-      {
-        name: 'Morning Shift',
-        time: '06:00 – 14:00',
-        sharePct: 42,
-        effPct: 96.2,
-        scrapPct: 0.05,
-        targetVariance: '+2.4%',
-        badgeClass: 'success',
-        icon: 'bi-sunrise text-warning'
-      },
-      {
-        name: 'Afternoon Shift',
-        time: '14:00 – 22:00',
-        sharePct: 35,
-        effPct: 94.8,
-        scrapPct: 0.08,
-        targetVariance: '+1.1%',
-        badgeClass: 'primary',
-        icon: 'bi-sun text-primary'
-      },
-      {
-        name: 'Night Shift',
-        time: '22:00 – 06:00',
-        sharePct: 23,
-        effPct: 91.4,
-        scrapPct: 0.12,
-        targetVariance: '-0.8%',
-        badgeClass: 'warning',
-        icon: 'bi-moon-stars text-indigo'
-      }
-    ];
-
-    return shifts.map(s => {
-      const units = Math.round(totalCrates * (s.sharePct / 100));
-      const rev = Math.round(totalRev * (s.sharePct / 100));
-      const isSelected = this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === s.name;
-      return {
-        ...s,
-        units,
-        revenue: rev,
-        isSelected
-      };
-    });
+    const shifts = this.truthSummary?.production?.shiftSplit || [];
+    return shifts.map((s: any) => ({
+      name: s.shift || 'Unassigned',
+      time: '',
+      sharePct: s.sharePct || 0,
+      effPct: s.qualityPct || 0,
+      scrapPct: s.rejectionPct || 0,
+      targetVariance: '—',
+      badgeClass: 'primary',
+      icon: 'bi-clock text-primary',
+      units: s.totalProduction || 0,
+      revenue: 0,
+      isSelected: this.analyticsShiftFilter === 'all' || this.analyticsShiftFilter === s.shift
+    }));
   }
 
   get filteredBiCustomerLedger(): any[] {
-    const rawBuyers = [
-      { name: 'FreshToHome Cold Chain Logistics', model: 'Apple Crates', crates: 28400, invoiced: 1690000, paid: 1540000, pending: 150000, aging: 'Current (0-15d)', otif: '99.4%' },
-      { name: 'BigBasket Agro Procurement Hub', model: 'Tomato Crates', crates: 22100, invoiced: 1315000, paid: 1215000, pending: 100000, aging: '16-30 Days', otif: '98.8%' },
-      { name: 'Reliance Fresh Rural Aggregation', model: 'Apple Crates', crates: 19800, invoiced: 1180000, paid: 1090000, pending: 90000, aging: 'Current (0-15d)', otif: '99.1%' },
-      { name: 'Sahyadri Farmers Producer Co.', model: 'Mango Crates', crates: 16500, invoiced: 980000, paid: 940000, pending: 40000, aging: 'Current (0-15d)', otif: '97.5%' },
-      { name: 'Zomato Hyperpure Cold Fleet', model: 'Universal Crates', crates: 11331, invoiced: 675000, paid: 658100, pending: 16900, aging: '31-45 Days', otif: '98.2%' }
-    ];
-
-    let filtered = rawBuyers;
-    if (this.analyticsModelFilter !== 'all') {
-      const needle = this.analyticsModelFilter.toLowerCase().replace(' crates', '');
-      filtered = filtered.filter(b => b.model.toLowerCase().includes(needle));
-    }
-
-    let periodMult = 1.0;
-    if (this.analyticsTimeGrain === 'today') periodMult = 0.033;
-    else if (this.analyticsTimeGrain === 'quarter') periodMult = 2.95;
-    else if (this.analyticsTimeGrain === 'year') periodMult = 11.8;
-
-    const shiftMult = this.shiftRevenueMultiplier;
-
-    return filtered.map(b => ({
-      ...b,
-      crates: Math.round(b.crates * periodMult * shiftMult),
-      invoiced: Math.round(b.invoiced * periodMult * shiftMult),
-      paid: Math.round(b.paid * periodMult * shiftMult),
-      pending: Math.round(b.pending * periodMult * shiftMult)
+    return this.topDebtors.map(d => ({
+      name: d.name,
+      model: 'All Crates',
+      crates: 0,
+      invoiced: d.amount,
+      paid: 0,
+      pending: d.amount,
+      aging: 'See Receivables',
+      otif: '—'
     }));
   }
 
@@ -553,14 +433,7 @@ export class AnalyticsComponent implements OnInit {
       }
     }
 
-    // Default enterprise high-profile debtors
-    return [
-      { rank: '#1', name: 'Adani Agri Fresh Logistics', contact: 'Tel: 9820099881 | Invoices: 2', amount: 71136, percent: 100 },
-      { rank: '#2', name: 'Heritage Foods Retail Ltd.', contact: 'Tel: 9848012345 | Invoices: 2', amount: 57024, percent: 80.1 },
-      { rank: '#3', name: 'Gujarat Agro Cold Chain Exporters', contact: 'Tel: 9727054321 | Invoices: 1', amount: 49536, percent: 69.6 },
-      { rank: '#4', name: 'Mahindra Agri Solutions Ltd.', contact: 'Tel: 9822014589 | Invoices: 1', amount: 41040, percent: 57.6 },
-      { rank: '#5', name: 'Reliance Fresh Distribution Hub', contact: 'Tel: 9136098765 | Invoices: 1', amount: 37152, percent: 52.2 }
-    ];
+    return [];
   }
 
   get displayMachines(): any[] {
@@ -583,21 +456,20 @@ export class AnalyticsComponent implements OnInit {
 
   // --- Expanded BI Getters ---
   get modelMargins(): any[] {
-    return [
-      { model: 'Apple Crates (14kg)', units: 44158, avgPrice: 380, cogs: 258, marginPct: 32.1, revenue: 16780040, profit: 5387276, color: '#ef4444' },
-      { model: 'Mango Crates (18kg)', units: 24532, avgPrice: 340, cogs: 244, marginPct: 28.2, revenue: 8340880, profit: 2355072, color: '#f59e0b' },
-      { model: 'Tomato Crates (22kg)', units: 19626, avgPrice: 290, cogs: 217, marginPct: 25.2, revenue: 5691540, profit: 1432698, color: '#10b981' },
-      { model: 'Universal Multi-Use', units: 9815, avgPrice: 420, cogs: 277, marginPct: 34.0, revenue: 4122300, profit: 1403545, color: '#6366f1' }
-    ];
+    return (this.truthSummary?.production?.crateSplit || []).map((c: any) => ({
+      model: c.crateType,
+      units: c.totalProduction || 0,
+      avgPrice: 0,
+      cogs: 0,
+      marginPct: 0,
+      revenue: 0,
+      profit: 0,
+      color: '#d97706'
+    }));
   }
 
   get agingBuckets(): any[] {
-    return [
-      { label: '0 – 30 Days', range: 'Current / Due Soon', amount: 215400, percent: 54.3, badgeClass: 'positive', status: 'Healthy Flow' },
-      { label: '31 – 60 Days', range: 'Follow-Up Interval', amount: 112000, percent: 28.2, badgeClass: 'neutral', status: 'Routine Reminder' },
-      { label: '61 – 90 Days', range: 'Extended Credit', amount: 48500, percent: 12.2, badgeClass: 'warning', status: 'Escalation Notice' },
-      { label: '90+ Days', range: 'Critical Overdue', amount: 21000, percent: 5.3, badgeClass: 'danger', status: 'Director Intervention' }
-    ];
+    return this.truthSummary?.financials?.agingBuckets || [];
   }
 
   get allMachines26(): any[] {
@@ -631,11 +503,7 @@ export class AnalyticsComponent implements OnInit {
   }
 
   get regionalDeliveries(): any[] {
-    return [
-      { region: 'Western Maharashtra (Pune, Baramati, Nashik)', share: 62, cratesDispatched: 58900, leadTimeHours: 3.2, otifPct: 99.1 },
-      { region: 'Gujarat Agro Corridor (Surat, Anand, Rajkot)', share: 24, cratesDispatched: 22800, leadTimeHours: 6.8, otifPct: 98.2 },
-      { region: 'Southern AP & Telangana (Hyderabad, Vijayawada)', share: 14, cratesDispatched: 13300, leadTimeHours: 11.4, otifPct: 97.5 }
-    ];
+    return [];
   }
 
   // --- View Mode Controls ---

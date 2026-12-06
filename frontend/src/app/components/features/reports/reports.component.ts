@@ -457,8 +457,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   get totalOutstanding(): number {
-    const paid = (this.paymentsList || []).reduce((s, p) => s + (p.amountReceived || 0), 0);
-    return Math.max(0, this.totalRevenue - paid);
+    return (this.salesList || []).reduce((s, r) => s + (Number(r.remaining) || 0), 0);
   }
 
   get monthlyProductionTotal(): number {

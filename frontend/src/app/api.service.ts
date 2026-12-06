@@ -1236,5 +1236,34 @@ export class ApiService {
   backfillLegacyLots(): Observable<any> {
     return this.http.post(`${this.baseUrl}/traceability/backfill-legacy-lots`, {});
   }
+
+  // ─── Business Intelligence v2 (Feature Flag: bi_analytics_v2_enabled) ──────
+  getBiOwnerDashboard(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/owner`, { params: params as any });
+  }
+  getBiSalesCollections(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/sales-collections`, { params: params as any });
+  }
+  getBiProduction(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/production`, { params: params as any });
+  }
+  getBiInventory(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/inventory`, { params: params as any });
+  }
+  getBiFinance(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/finance`, { params: params as any });
+  }
+  getBiHr(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/hr`);
+  }
+  getBiDrillDown(metricKey: string, params: { fy?: string; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/drill-down`, { params: { metricKey, ...params } as any });
+  }
+  getBiDataQuality(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/data-quality`);
+  }
+  refreshBiNow(): Observable<any> {
+    return this.http.post(`${this.baseUrl}/bi/refresh-now`, {});
+  }
 }
 

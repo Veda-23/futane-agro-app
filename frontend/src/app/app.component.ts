@@ -19,6 +19,7 @@ import { PaymentsComponent } from './components/features/payments/payments.compo
 import { RawMaterialsComponent } from './components/features/raw-materials/raw-materials.component';
 import { VendorsComponent } from './components/features/vendors/vendors.component';
 import { P2pTraceabilityComponent } from './components/features/p2p-traceability/p2p-traceability.component';
+import { BiAnalyticsV2Component } from './components/features/bi-analytics-v2/bi-analytics-v2.component';
 import { InventoryComponent } from './components/features/inventory/inventory.component';
 import { EmployeesComponent } from './components/features/employees/employees.component';
 import { SalariesComponent } from './components/features/salaries/salaries.component';
@@ -66,7 +67,7 @@ import { PaymentService } from './services/payment.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, P2pTraceabilityComponent, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, FeedbackReportsComponent, AdoptionComponent, ReportProblemModalComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, P2pTraceabilityComponent, BiAnalyticsV2Component, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, FeedbackReportsComponent, AdoptionComponent, ReportProblemModalComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -284,6 +285,7 @@ export class AppComponent implements OnInit, OnDestroy {
       'payments': 'Payment Settlement',
       'raw-materials': 'Raw Material Supplies',
       'p2p-traceability': 'Procure-to-Pay & Traceability',
+      'bi-v2': 'Business Analytics',
       'vendors': 'Vendor Directory',
       'inventory': 'Finished Goods Stock',
       'employees': 'Staff Roster',

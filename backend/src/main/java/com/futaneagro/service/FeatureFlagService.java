@@ -17,6 +17,8 @@ public class FeatureFlagService {
     public static final String P2P_PROCUREMENT = "p2p_procurement_enabled";
     public static final String TRACEABILITY_LOTS = "traceability_lots_enabled";
     public static final String ALLOW_NEGATIVE_STOCK = "allow_negative_stock";
+    public static final String BI_ANALYTICS_V2 = "bi_analytics_v2_enabled";
+    public static final String BACKFILL_MODE = "backfill_mode_enabled";
 
     private final FeatureFlagRepository featureFlagRepository;
 

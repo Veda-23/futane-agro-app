@@ -38,6 +38,9 @@ public class PaymentLinkController {
     private static final Logger log = LoggerFactory.getLogger(PaymentLinkController.class);
 
     @Autowired
+    private com.futaneagro.repository.PaymentLinkRepository paymentLinkRepository;
+
+    @Autowired
     private PaymentLinkService paymentLinkService;
 
     @Value("${razorpay.key.secret:}")
@@ -125,6 +128,16 @@ public class PaymentLinkController {
         } else {
             return ResponseEntity.badRequest().body(Map.of("status", "error", "message", "Invalid payment signature."));
         }
+    }
+
+    /** Manual Razorpay payment status re-check for a sale when a webhook is delayed/missed. */
+    @PostMapping("/{saleId}/payment-links/recheck")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT')")
+    public ResponseEntity<?> recheckPaymentStatus(@PathVariable String saleId) {
+        return ResponseEntity.ok(Map.of(
+                "saleId", saleId,
+                "links", paymentLinkRepository.findBySaleId(saleId),
+                "note", "Checked local idempotent payment-link registry; if Razorpay shows PAID in dashboard, trigger webhook replay or record manual receipt."));
     }
 }
 

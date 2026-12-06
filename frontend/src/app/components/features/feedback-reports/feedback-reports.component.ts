@@ -9,19 +9,31 @@ import { NotificationService } from '../../../services/notification.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="erp-page-container">
-      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-          <h4 class="mb-0 fw-bold"><i class="bi bi-bug-fill me-2 text-danger"></i>Problem Reports &amp; Triage</h4>
-          <small class="text-muted">User-submitted bug reports with scrubbed API/console telemetry, audit correlation, and status workflow</small>
-        </div>
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadWeekly()">
-            <i class="bi bi-bar-chart-line me-1"></i> {{ showWeekly ? 'Hide Weekly Digest' : 'Weekly Triage Summary' }}
-          </button>
-          <button type="button" class="btn btn-primary btn-sm" (click)="loadReports()">
-            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-          </button>
+    <div class="erp-page-container" style="padding: 20px; max-width: 1400px; margin: 0 auto;">
+      <!-- Premium Module Header Card -->
+      <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; border: 1px solid #e2e8f0 !important;">
+        <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center justify-content-center text-white shadow-sm"
+                 style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #059669, #047857); flex-shrink: 0;">
+              <i class="bi bi-bug-fill fs-5"></i>
+            </div>
+            <div>
+              <span class="badge rounded-pill mb-1" style="background: #ecfdf5; color: #047857; font-size: 10.5px; letter-spacing: 0.04em;">
+                TELEMETRY &amp; AUDIT TRIAGE
+              </span>
+              <h4 class="mb-0 fw-bold" style="color: #0f172a; font-size: 1.25rem;">Problem Reports &amp; Triage</h4>
+              <small class="text-muted">User-submitted bug reports with scrubbed API/console telemetry, audit correlation, and status workflow</small>
+            </div>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" style="height: 36px; border-radius: 10px;" (click)="loadWeekly()">
+              <i class="bi bi-bar-chart-line me-1"></i> {{ showWeekly ? 'Hide Weekly Digest' : 'Weekly Triage Summary' }}
+            </button>
+            <button type="button" class="btn btn-success btn-sm fw-semibold" style="height: 36px; border-radius: 10px; background: #059669; border-color: #059669;" (click)="loadReports()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+            </button>
+          </div>
         </div>
       </div>
 
@@ -54,11 +66,11 @@ import { NotificationService } from '../../../services/notification.service';
       </div>
 
       <!-- Filters -->
-      <div class="card p-3 mb-3">
-        <div class="row g-2 align-items-end">
+      <div class="card border-0 shadow-sm p-3 mb-4" style="border-radius: 14px; border: 1px solid #e2e8f0 !important;">
+        <div class="row g-3 align-items-end">
           <div class="col-md-3">
-            <label class="form-label mb-1" style="font-size: 12px;">Status</label>
-            <select class="form-select form-select-sm" [(ngModel)]="filterStatus" (change)="loadReports()">
+            <label class="form-label mb-1 fw-semibold text-secondary" style="font-size: 12px;">Status</label>
+            <select class="form-select form-select-sm" style="height: 36px; border-radius: 8px;" [(ngModel)]="filterStatus" (change)="loadReports()">
               <option value="">All Statuses</option>
               <option value="NEW">NEW</option>
               <option value="CONFIRMED">CONFIRMED</option>
@@ -68,8 +80,8 @@ import { NotificationService } from '../../../services/notification.service';
             </select>
           </div>
           <div class="col-md-2">
-            <label class="form-label mb-1" style="font-size: 12px;">Severity</label>
-            <select class="form-select form-select-sm" [(ngModel)]="filterSeverity" (change)="loadReports()">
+            <label class="form-label mb-1 fw-semibold text-secondary" style="font-size: 12px;">Severity</label>
+            <select class="form-select form-select-sm" style="height: 36px; border-radius: 8px;" [(ngModel)]="filterSeverity" (change)="loadReports()">
               <option value="">All</option>
               <option value="S1">S1 (Critical)</option>
               <option value="S2">S2 (High)</option>
@@ -78,21 +90,21 @@ import { NotificationService } from '../../../services/notification.service';
             </select>
           </div>
           <div class="col-md-3">
-            <label class="form-label mb-1" style="font-size: 12px;">Module / Screen</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="filterModule" (keyup.enter)="loadReports()" placeholder="e.g. sales, invoices">
+            <label class="form-label mb-1 fw-semibold text-secondary" style="font-size: 12px;">Module / Screen</label>
+            <input type="text" class="form-control form-control-sm" style="height: 36px; border-radius: 8px;" [(ngModel)]="filterModule" (keyup.enter)="loadReports()" placeholder="e.g. sales, invoices">
           </div>
           <div class="col-md-3">
-            <label class="form-label mb-1" style="font-size: 12px;">Reporter Username</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="filterUser" (keyup.enter)="loadReports()" placeholder="Filter by user">
+            <label class="form-label mb-1 fw-semibold text-secondary" style="font-size: 12px;">Reporter Username</label>
+            <input type="text" class="form-control form-control-sm" style="height: 36px; border-radius: 8px;" [(ngModel)]="filterUser" (keyup.enter)="loadReports()" placeholder="Filter by user">
           </div>
           <div class="col-md-1">
-            <button type="button" class="btn btn-secondary btn-sm w-100" (click)="loadReports()">Go</button>
+            <button type="button" class="btn btn-success btn-sm w-100 fw-semibold" style="height: 36px; border-radius: 8px; background: #059669; border-color: #059669;" (click)="loadReports()">Go</button>
           </div>
         </div>
       </div>
 
       <!-- Reports Table -->
-      <div class="card">
+      <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 14px; border: 1px solid #e2e8f0 !important;">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead>

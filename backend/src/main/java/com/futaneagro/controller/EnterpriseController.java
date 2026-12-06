@@ -74,6 +74,12 @@ public class EnterpriseController {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private com.futaneagro.service.ScheduledBackupService scheduledBackupService;
+
+    @Autowired
+    private com.futaneagro.service.EmergencyModeService emergencyModeService;
+
     private String getCurrentUser() {
         return auditService.getCurrentUser();
     }
@@ -520,7 +526,7 @@ public class EnterpriseController {
         if (!folder.exists() || !folder.isDirectory()) {
             return ResponseEntity.ok(Collections.emptyList());
         }
-        File[] files = folder.listFiles((dir, name) -> name.endsWith(".sql"));
+        File[] files = folder.listFiles((dir, name) -> name.endsWith(".sql") || name.endsWith(".dump") || name.endsWith(".zip") || name.endsWith(".zip.enc"));
         List<Map<String, Object>> list = new ArrayList<>();
         if (files != null) {
             for (File f : files) {
@@ -547,7 +553,7 @@ public class EnterpriseController {
             String activeProfile = System.getProperty("spring.profiles.active", "uat");
             String dbName = "futane_erp_" + activeProfile;
             String timestamp = new java.text.SimpleDateFormat("yyyyMMdd_HHmmss").format(new java.util.Date());
-            String safeBasename = dbName + "_backup_" + timestamp + ".sql";
+            String safeBasename = scheduledBackupService.parseDbTarget().dbName() + "_backup_" + timestamp + ".sql";
             
             File backupFolder = new File("backups");
             if (!backupFolder.exists()) {
@@ -556,7 +562,7 @@ public class EnterpriseController {
             File backupFile = new File(backupFolder, safeBasename);
 
             // Execute pg_dump securely using discrete arguments and PGPASSWORD environment variable
-            ProcessBuilder pb = new ProcessBuilder("pg_dump", "-U", dbUsername, "-d", dbName, "-f", backupFile.getAbsolutePath(), "--no-owner", "--no-acl");
+            ProcessBuilder pb = new ProcessBuilder("pg_dump", "-h", scheduledBackupService.parseDbTarget().host(), "-p", scheduledBackupService.parseDbTarget().port(), "-U", dbUsername, "-d", scheduledBackupService.parseDbTarget().dbName(), "-f", backupFile.getAbsolutePath(), "--no-owner", "--no-acl");
             if (dbPassword != null && !dbPassword.isEmpty()) {
                 pb.environment().put("PGPASSWORD", dbPassword);
             }
@@ -599,8 +605,8 @@ public class EnterpriseController {
         try {
             // Strict filename-only validation: reject any path separators or traversal sequences
             String trimmed = filename.trim();
-            if (trimmed.contains("/") || trimmed.contains("\\") || trimmed.contains("..") || !trimmed.matches("^[a-zA-Z0-9_\\-\\.]+\\.sql$")) {
-                return ResponseEntity.badRequest().body("Invalid backup file name. Only plain .sql filenames from the backup folder are allowed.");
+            if (trimmed.contains("/") || trimmed.contains("\\") || trimmed.contains("..") || !trimmed.matches("^[a-zA-Z0-9_\\-\\.]+\\.(sql|dump)$")) {
+                return ResponseEntity.badRequest().body("Invalid backup file name. Only plain .sql or .dump filenames from the backup folder are allowed.");
             }
             
             File backupFolder = new File("backups").getCanonicalFile();
@@ -616,22 +622,29 @@ public class EnterpriseController {
             String dbName = "futane_erp_" + activeProfile;
             
             // Execute psql securely using discrete arguments and PGPASSWORD environment variable
-            ProcessBuilder pb = new ProcessBuilder("psql", "-U", dbUsername, "-d", dbName, "-f", backupFile.getAbsolutePath());
-            if (dbPassword != null && !dbPassword.isEmpty()) {
-                pb.environment().put("PGPASSWORD", dbPassword);
-            }
-            pb.redirectErrorStream(true);
-            Process process = pb.start();
-            int exitCode = process.waitFor();
-            
-            if (exitCode == 0) {
-                saveAuditLog("Restored database from backup: " + trimmed, "Settings", null, null);
-                Map<String, String> res = new HashMap<>();
-                res.put("status", "success");
-                res.put("message", "Database restored successfully from: " + trimmed);
-                return ResponseEntity.ok(res);
-            } else {
-                return ResponseEntity.status(500).body("Restore failed with exit code: " + exitCode);
+            com.futaneagro.service.ScheduledBackupService.DbTarget target = scheduledBackupService.parseDbTarget();
+            emergencyModeService.setRestoreInProgress(true);
+            try {
+                ProcessBuilder pb = trimmed.endsWith(".dump")
+                        ? new ProcessBuilder("pg_restore", "-h", target.host(), "-p", target.port(), "-U", dbUsername, "-d", target.dbName(), "--clean", "--if-exists", "--no-owner", "--no-acl", backupFile.getAbsolutePath())
+                        : new ProcessBuilder("psql", "-h", target.host(), "-p", target.port(), "-U", dbUsername, "-d", target.dbName(), "-f", backupFile.getAbsolutePath());
+                if (dbPassword != null && !dbPassword.isEmpty()) {
+                    pb.environment().put("PGPASSWORD", dbPassword);
+                }
+                pb.redirectErrorStream(true);
+                Process process = pb.start();
+                int exitCode = process.waitFor();
+                if (exitCode == 0) {
+                    saveAuditLog("Restored database from backup: " + trimmed, "Settings", null, null);
+                    Map<String, String> res = new HashMap<>();
+                    res.put("status", "success");
+                    res.put("message", "Database restored successfully from: " + trimmed);
+                    return ResponseEntity.ok(res);
+                } else {
+                    return ResponseEntity.status(500).body("Restore failed with exit code: " + exitCode);
+                }
+            } finally {
+                emergencyModeService.setRestoreInProgress(false);
             }
         } catch (Exception e) {
             log.error("Database restore failed: type={} message={}", e.getClass().getSimpleName(), e.getMessage());

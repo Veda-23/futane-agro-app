@@ -379,7 +379,11 @@ public class TraceabilityService {
                         ? (BigDecimal) mat.get("availableKg")
                         : BigDecimal.valueOf(((Number) mat.get("availableKg")).doubleValue());
 
-                String legacyCode = "LEGACY-" + name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "-");
+                String sanitized = name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "-").replaceAll("^-|-$", "");
+                String legacyCode = "LEGACY-" + sanitized;
+                if (legacyCode.length() > 40) {
+                    legacyCode = legacyCode.substring(0, 40);
+                }
                 if (lotRepository.findByLotNumber(legacyCode).isEmpty() && available.signum() > 0) {
                     RawMaterialLot lot = new RawMaterialLot();
                     lot.setLotNumber(legacyCode);
