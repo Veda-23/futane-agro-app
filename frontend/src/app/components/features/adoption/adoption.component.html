@@ -1,0 +1,261 @@
+<div class="adoption-hub-container">
+  <!-- 1. Unified Breadcrumb -->
+  <div class="module-hub-breadcrumb no-print">
+    <i class="bi bi-house"></i>
+    <span class="crumb-text">Futane Agro ERP</span>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-text">Administration &amp; Compliance</span>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-active">Adoption Analytics</span>
+  </div>
+
+  <!-- 2. Canonical Module Header Card -->
+  <header class="module-hub-header no-print">
+    <div class="header-left">
+      <div class="header-icon adoption-icon-grad">
+        <i class="bi bi-graph-up-arrow"></i>
+      </div>
+      <div class="header-text">
+        <div class="header-title-row">
+          <h1 class="header-title">Adoption Analytics</h1>
+          <span class="header-count-badge" *ngIf="summary">
+            <span class="status-dot" [class.dot-active]="summary.enabled" [class.dot-paused]="!summary.enabled"></span>
+            {{ summary.enabled ? 'Tracking Active' : 'Paused' }} &bull; {{ summary.windowDays || 7 }}d
+          </span>
+        </div>
+        <p class="header-subtitle">
+          Privacy-friendly role usage, screen latency, completed tasks &amp; pilot adoption vs old system &bull; Zero individual tracking
+        </p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button"
+              class="btn-erp-action"
+              [class.btn-erp-warning]="summary?.enabled"
+              [class.btn-erp-outline-success]="!summary?.enabled"
+              [disabled]="loading || toggling"
+              (click)="toggleTracking()">
+        <i class="bi" [ngClass]="summary?.enabled ? 'bi-pause-circle' : 'bi-play-circle'"></i>
+        <span>{{ summary?.enabled ? 'Switch Analytics Off' : 'Switch Analytics On' }}</span>
+      </button>
+
+      <button type="button"
+              class="btn-erp-action btn-erp-secondary"
+              [disabled]="!summary || loading"
+              (click)="exportWeeklyCsv()">
+        <i class="bi bi-download"></i>
+        <span>Weekly CSV</span>
+      </button>
+
+      <button type="button"
+              class="btn-erp-action btn-erp-primary"
+              [disabled]="loading"
+              (click)="load()">
+        <i class="bi bi-arrow-clockwise" [class.spin-icon]="loading"></i>
+        <span>{{ loading ? 'Refreshing...' : 'Refresh' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3. KPI Telemetry Strip (4-column canonical grid) -->
+  <section class="module-hub-kpis" *ngIf="summary">
+    <div class="hub-kpi-card">
+      <div class="hub-kpi-icon kpi-green"><i class="bi bi-activity"></i></div>
+      <div class="hub-kpi-body">
+        <span class="hub-kpi-label">7-Day Usage Events</span>
+        <span class="hub-kpi-value">{{ totalEventsWeek }}</span>
+        <span class="hub-kpi-sub">{{ objectEntries(summary.eventsByRoleWeek).length }} active roles</span>
+      </div>
+    </div>
+
+    <div class="hub-kpi-card">
+      <div class="hub-kpi-icon kpi-blue"><i class="bi bi-check2-circle"></i></div>
+      <div class="hub-kpi-body">
+        <span class="hub-kpi-label">Tasks Completed</span>
+        <span class="hub-kpi-value">{{ totalTasksCompleted }}</span>
+        <span class="hub-kpi-sub">Submitted forms ({{ summary.windowDays || 7 }}d)</span>
+      </div>
+    </div>
+
+    <div class="hub-kpi-card">
+      <div class="hub-kpi-icon kpi-amber"><i class="bi bi-stopwatch"></i></div>
+      <div class="hub-kpi-body">
+        <span class="hub-kpi-label">Avg Screen Latency</span>
+        <span class="hub-kpi-value">{{ avgScreenLatencyMs !== null ? (avgScreenLatencyMs + ' ms') : 'No samples' }}</span>
+        <span class="hub-kpi-sub">{{ (summary.slowestScreens || []).length }} timed screens</span>
+      </div>
+    </div>
+
+    <div class="hub-kpi-card" [class.kpi-card--alert]="(summary.unusedFeatures || []).length > 0">
+      <div class="hub-kpi-icon" [ngClass]="(summary.unusedFeatures || []).length > 0 ? 'kpi-purple' : 'kpi-green'">
+        <i class="bi bi-layers"></i>
+      </div>
+      <div class="hub-kpi-body">
+        <span class="hub-kpi-label">Unused Modules</span>
+        <span class="hub-kpi-value">{{ (summary.unusedFeatures || []).length }}</span>
+        <span class="hub-kpi-sub">Out of 21 ERP screens</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Error State Banner -->
+  <div *ngIf="errorMsg" class="erp-alert-banner erp-alert-danger mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-exclamation-octagon-fill"></i>
+      <span>{{ errorMsg }}</span>
+    </div>
+    <button type="button" class="btn-erp-action btn-erp-secondary btn-xs" (click)="load()">Retry</button>
+  </div>
+
+  <!-- Loading Skeleton -->
+  <div *ngIf="loading && !summary" class="erp-surface-card p-4 text-center">
+    <div class="spinner-border text-success spinner-border-sm me-2" role="status"></div>
+    <span class="text-muted fw-medium">Loading Adoption Analytics telemetry...</span>
+  </div>
+
+  <!-- Paused Notice Banner -->
+  <div *ngIf="summary && !summary.enabled" class="erp-alert-banner erp-alert-warning mb-3">
+    <div class="d-flex align-items-center gap-3">
+      <i class="bi bi-shield-exclamation fs-5"></i>
+      <div>
+        <div class="fw-bold">Adoption Telemetry is Currently Paused</div>
+        <div class="small opacity-75">Switch Analytics On to collect anonymous role-level screen timings and pilot adoption counts.</div>
+      </div>
+    </div>
+    <button type="button" class="btn-erp-action btn-erp-primary" [disabled]="toggling" (click)="toggleTracking()">
+      <i class="bi bi-play-circle"></i>
+      <span>Enable Now</span>
+    </button>
+  </div>
+
+  <!-- 4. Telemetry Breakdown Grid -->
+  <div class="adoption-grid-3 mb-3" *ngIf="summary">
+    <!-- Active Usage by Role -->
+    <div class="erp-surface-card">
+      <div class="erp-card-head">
+        <h6><i class="bi bi-people text-success me-2"></i>Active Usage by Role (7 Days)</h6>
+        <span class="erp-mini-pill">{{ objectEntries(summary.eventsByRoleWeek).length }} roles</span>
+      </div>
+      <div class="erp-card-body">
+        <div *ngFor="let r of objectEntries(summary.eventsByRoleWeek)" class="erp-metric-row">
+          <span class="erp-role-badge">{{ r[0] }}</span>
+          <div class="text-end">
+            <strong class="erp-num">{{ r[1] }}</strong>
+            <small class="erp-muted ms-1">events (today: {{ summary.eventsByRoleToday?.[r[0]] || 0 }})</small>
+          </div>
+        </div>
+        <div *ngIf="!objectEntries(summary.eventsByRoleWeek).length" class="erp-empty-inline">
+          <i class="bi bi-inbox"></i>
+          <span>No role events recorded in this window.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks Completed & Slowest Screens -->
+    <div class="erp-surface-card">
+      <div class="erp-card-head">
+        <h6><i class="bi bi-stopwatch text-primary me-2"></i>Tasks &amp; Slowest Screens</h6>
+        <span class="erp-mini-pill">avg ms</span>
+      </div>
+      <div class="erp-card-body">
+        <div class="erp-sub-label">Completed Tasks</div>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          <span *ngFor="let t of summary.tasksCompletedByScreen" class="erp-tag-pill">
+            {{ t.screen }} <strong>({{ t.count }})</strong>
+          </span>
+          <span *ngIf="!summary.tasksCompletedByScreen?.length" class="erp-muted small">None yet</span>
+        </div>
+
+        <div class="erp-sub-label">Slowest Screens</div>
+        <div *ngFor="let s of summary.slowestScreens" class="erp-metric-row">
+          <span class="text-capitalize fw-medium">{{ s.screen }}</span>
+          <span class="erp-latency-pill" [class.latency-warn]="s.avgDurationMs > 500">{{ s.avgDurationMs }} ms</span>
+        </div>
+        <div *ngIf="!summary.slowestScreens?.length" class="erp-empty-inline">
+          <i class="bi bi-speedometer2"></i>
+          <span>No screen timing samples yet.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation Failures & Errors -->
+    <div class="erp-surface-card">
+      <div class="erp-card-head">
+        <h6><i class="bi bi-exclamation-triangle text-warning me-2"></i>Friction &amp; Error Signals</h6>
+        <span class="erp-mini-pill">{{ (summary.errorsByScreen || []).length }} screens</span>
+      </div>
+      <div class="erp-card-body">
+        <div class="erp-sub-label">Validation Failures by Field</div>
+        <div *ngFor="let v of summary.validationFailuresByField" class="erp-metric-row">
+          <span class="font-mono small">{{ v.field }}</span>
+          <strong class="erp-num text-warning">{{ v.count }}</strong>
+        </div>
+        <div *ngIf="!summary.validationFailuresByField?.length" class="erp-muted small mb-3">No validation friction recorded.</div>
+
+        <div class="erp-sub-label mt-2">Errors per Screen</div>
+        <div *ngFor="let e of summary.errorsByScreen" class="erp-metric-row">
+          <span class="text-capitalize">{{ e.screen }}</span>
+          <strong class="erp-num text-danger">{{ e.count }}</strong>
+        </div>
+        <div *ngIf="!summary.errorsByScreen?.length" class="erp-muted small">Zero screen errors recorded.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Pilot Baseline Comparison & Unused Modules -->
+  <div class="adoption-grid-2" *ngIf="summary">
+    <div class="erp-surface-card overflow-hidden">
+      <div class="erp-card-head">
+        <h6><i class="bi bi-table text-success me-2"></i>Today's Module Volume vs Old System Baseline</h6>
+        <span class="erp-mini-pill">Pilot</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table erp-clean-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>New ERP (Today)</th>
+              <th>Old System Baseline</th>
+              <th>Delta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of objectEntries(summary.dailyModuleCounts)">
+              <td class="text-capitalize fw-semibold">{{ m[0] }}</td>
+              <td class="erp-num fw-semibold">{{ m[1] }}</td>
+              <td style="max-width: 120px;">
+                <input type="number" min="0" class="form-control form-control-sm erp-baseline-input" [(ngModel)]="oldBaselines[m[0]]">
+              </td>
+              <td>
+                <span class="erp-delta-pill"
+                      [class.delta-pos]="(+m[1]) - (oldBaselines[m[0]] || 0) >= 0"
+                      [class.delta-neg]="(+m[1]) - (oldBaselines[m[0]] || 0) < 0">
+                  {{ ((+m[1]) - (oldBaselines[m[0]] || 0)) >= 0 ? '+' : '' }}{{ (+m[1]) - (oldBaselines[m[0]] || 0) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="erp-surface-card">
+      <div class="erp-card-head">
+        <h6><i class="bi bi-compass text-info me-2"></i>Features Never Used ({{ summary.windowDays || 7 }}d)</h6>
+        <span class="erp-mini-pill">{{ (summary.unusedFeatures || []).length }} idle</span>
+      </div>
+      <div class="erp-card-body">
+        <p class="erp-muted small mb-3">
+          Modules with zero recorded visits in the last {{ summary.windowDays || 7 }} days — candidates for staff training or feature-flag simplification.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <span *ngFor="let u of summary.unusedFeatures" class="erp-tag-pill text-capitalize">{{ u }}</span>
+          <span *ngIf="!summary.unusedFeatures?.length" class="text-success small fw-semibold">
+            <i class="bi bi-check-circle-fill me-1"></i>All ERP modules are actively used!
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

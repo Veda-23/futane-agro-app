@@ -114,7 +114,7 @@ public class HRController {
      */
     @GetMapping("/employees")
     @Transactional(readOnly = true)
-
+    @Cacheable(value = "employees", key = "'masked'", condition = "!#unmask")
     public List<Employee> getAllEmployees(
             @RequestParam(value = "unmask", defaultValue = "false") boolean unmask,
             HttpServletRequest request) {

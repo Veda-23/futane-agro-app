@@ -54,4 +54,10 @@ public interface SalesRepository extends JpaRepository<Sales, String> {
 
     @Query("SELECT COALESCE(SUM(s.remaining), 0) FROM Sales s")
     BigDecimal sumRemainingAmount();
+
+    @Query("SELECT s.date, COALESCE(SUM(s.totalAmount), 0) FROM Sales s WHERE s.date IS NOT NULL GROUP BY s.date ORDER BY s.date ASC")
+    List<Object[]> sumTotalAmountGroupedByDate();
+
+    @Query("SELECT s.party.partyName, COALESCE(SUM(s.totalAmount), 0) FROM Sales s WHERE s.party IS NOT NULL GROUP BY s.party.partyName ORDER BY SUM(s.totalAmount) DESC")
+    List<Object[]> sumTotalAmountGroupedByParty(Pageable pageable);
 }

@@ -63,7 +63,10 @@ public class RequestTimingFilter extends OncePerRequestFilter {
 
             int status = response.getStatus();
 
-            if (duration > SLOW_HTTP_THRESHOLD_MS) {
+            if (status >= 500) {
+                log.error("[HTTP 5XX] [{}] {} {} -> {} in {} ms",
+                        correlationId, method, uri, status, duration);
+            } else if (duration > SLOW_HTTP_THRESHOLD_MS) {
                 log.warn("[SLOW HTTP] [{}] {} {} -> {} took {} ms (exceeds {}ms threshold)",
                         correlationId, method, uri, status, duration, SLOW_HTTP_THRESHOLD_MS);
             } else if (log.isDebugEnabled()) {

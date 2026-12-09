@@ -82,12 +82,31 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
       } else if (error.status === 403) {
         // 403 = authenticated but insufficient role — log for visibility
         console.warn('[SECURITY] Access denied (403) for:', req.url);
-      } else if ((error.status >= 500 || error.status === 0) && !req.url.includes('/api/feedback')) {
+      } else if (error.status === 503 && error.error?.error === 'SYSTEM_READ_ONLY') {
+        const now = Date.now();
+        const lastToast = (window as any).__lastErrToastAt || 0;
+        if (now - lastToast > 8000) {
+          (window as any).__lastErrToastAt = now;
+          notifications.warning(
+            'Read-Only Emergency Mode',
+            error.error.message || 'System is in Read-Only Emergency Mode. Viewing and exports remain available.'
+          );
+        }
+      } else if ((error.status >= 500 || error.status === 0)
+                 && !req.url.includes('/api/feedback')
+                 && !req.url.includes('/api/admin/adoption/')
+                 && !req.url.includes('/api/system/emergency-status')) {
         const ref = corrId || `HTTP-${error.status || 'NET'}`;
-        notifications.error(
-          'Request Failed',
-          `Something went wrong. Reference: ${ref}. Please press Report a problem.`
-        );
+        console.error('[HTTP_ERR]', req.method, req.url, error.status, ref);
+        const now = Date.now();
+        const lastToast = (window as any).__lastErrToastAt || 0;
+        if (now - lastToast > 8000) {
+          (window as any).__lastErrToastAt = now;
+          notifications.error(
+            'Request Failed',
+            `Something went wrong. Reference: ${ref}. Please press Report a problem.`
+          );
+        }
       }
       return throwError(() => error);
     })

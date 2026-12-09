@@ -777,6 +777,8 @@ export class ProductionComponent implements OnInit, AfterViewInit, OnDestroy, On
 
     const { Chart, registerables } = await import('chart.js');
     Chart.register(...registerables);
+    Chart.defaults.devicePixelRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+    Chart.defaults.animation = { duration: 250 };
     this.ppmChart = new Chart(canvas, chartConfig);
   }
 

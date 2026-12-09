@@ -1159,7 +1159,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (notify) {
       this.notificationService.showDataRefreshed('Enterprise Control Center', 10);
     }
-    // Load Branding
+    // Load Branding & Core Customizations Hub only on initial mount; sub-tabs lazy-load on switch
     this.apiService.getAdminBranding().subscribe({
       next: (b) => {
         if (b) {
@@ -1170,36 +1170,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
       error: () => console.warn('Could not load branding settings')
     });
 
-    // Load Teams
-    this.loadTeams();
-
-    // Load Admin Users
-    this.loadAdminUsers();
-
-    // Load Permissions
-    this.loadRolePermissions();
-
-    // Load Feature Flags
     this.loadFeatureFlags();
-
-    // Load Custom Fields
-    this.loadCustomFields(this.selectedEntityForCustomFields);
-
-    // Load Developer Hub Data
-    this.loadApiKeys();
-    this.loadWebhooks();
-    this.loadCacheStats();
-
-    // Load Multi-Company & Banking & Invoice Template & Notifications
-    this.loadCompanyProfiles();
-    this.loadBankProfiles();
-    this.loadInvoiceTemplate();
-    this.loadNotificationTemplates();
     this.loadBusinessRules();
-    this.loadCopilotConfig();
-    this.loadSystemDiagnostics();
-    this.loadSystemHealth();
-    this.loadBackups();
     this.applyThemePropertiesToDOM();
 
     // Start 30s health poll
@@ -1253,25 +1225,44 @@ export class SettingsComponent implements OnInit, OnDestroy {
           this.hasUnsavedChanges = false;
           this.activeSubTab = tabKey;
           this.scrollTabIntoView(tabKey);
-          if (tabKey === 'notifications') {
-            this.loadNotificationTemplates();
-          } else if (tabKey === 'governance') {
-            this.refreshAllGovernanceData();
-          } else if (tabKey === 'password') {
-            this.loadMfaStatus();
-          }
+          this.loadSubTabData(tabKey);
         }
       });
     } else {
       this.activeSubTab = tabKey;
       this.scrollTabIntoView(tabKey);
-      if (tabKey === 'notifications') {
-        this.loadNotificationTemplates();
-      } else if (tabKey === 'governance') {
-        this.refreshAllGovernanceData();
-      } else if (tabKey === 'password') {
-        this.loadMfaStatus();
-      }
+      this.loadSubTabData(tabKey);
+    }
+  }
+
+  private loadSubTabData(tabKey: string) {
+    if (tabKey === 'teams') {
+      this.loadTeams();
+    } else if (tabKey === 'users') {
+      this.loadAdminUsers();
+      this.loadRolePermissions();
+      this.loadTeams();
+    } else if (tabKey === 'custom_fields') {
+      this.loadCustomFields(this.selectedEntityForCustomFields);
+    } else if (tabKey === 'business-rules') {
+      this.loadCompanyProfiles();
+      this.loadBankProfiles();
+      this.loadInvoiceTemplate();
+      this.loadBusinessRules();
+    } else if (tabKey === 'developer') {
+      this.loadApiKeys();
+      this.loadWebhooks();
+      this.loadCacheStats();
+    } else if (tabKey === 'notifications') {
+      this.loadNotificationTemplates();
+    } else if (tabKey === 'governance') {
+      this.refreshAllGovernanceData();
+      this.loadBackups();
+    } else if (tabKey === 'password') {
+      this.loadMfaStatus();
+    } else if (tabKey === 'features') {
+      this.loadFeatureFlags();
+      this.loadCopilotConfig();
     }
   }
 

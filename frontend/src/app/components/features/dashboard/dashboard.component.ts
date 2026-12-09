@@ -18,6 +18,8 @@ import { UniversalImporterComponent } from '../../shared/universal-importer/univ
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
+Chart.defaults.devicePixelRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+Chart.defaults.animation = { duration: 250 };
 
 
 /**

@@ -12,6 +12,8 @@ import { ResizableTableDirective } from '../../../directives/resizable-table.dir
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
+Chart.defaults.devicePixelRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+Chart.defaults.animation = { duration: 250 };
 import { forkJoin, Subscription } from 'rxjs';
 
 import { SearchableSelectComponent } from '../../shared/searchable-select/searchable-select.component';

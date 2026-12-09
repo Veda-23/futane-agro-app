@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.ConstraintViolationException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -103,9 +104,21 @@ public class GlobalExceptionHandler {
                         localizedConstraintError(resolveLang(request), correlationId), correlationId));
     }
 
+    private boolean isStreamingOrCommitted(HttpServletRequest request, HttpServletResponse response) {
+        if (response != null && response.isCommitted()) return true;
+        String ct = response != null ? response.getContentType() : null;
+        if (ct != null && ct.toLowerCase(Locale.ROOT).contains("text/event-stream")) return true;
+        String uri = request != null ? request.getRequestURI() : "";
+        return uri.startsWith("/ws-erp");
+    }
+
     @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<Map<String, Object>> handleRuntime(RuntimeException ex, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> handleRuntime(RuntimeException ex, HttpServletRequest request, HttpServletResponse response) {
         String correlationId = resolveCorrelationId();
+        if (isStreamingOrCommitted(request, response)) {
+            log.debug("STREAM_ABORT correlationId={} uri={} msg={}", correlationId, request != null ? request.getRequestURI() : "", ex.getMessage());
+            return null;
+        }
         log.error("RUNTIME_ERROR correlationId={}", correlationId, ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(buildError(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Internal Server Error",
@@ -113,8 +126,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGeneral(Exception ex, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> handleGeneral(Exception ex, HttpServletRequest request, HttpServletResponse response) {
         String correlationId = resolveCorrelationId();
+        if (isStreamingOrCommitted(request, response)) {
+            log.debug("STREAM_ABORT correlationId={} uri={} msg={}", correlationId, request != null ? request.getRequestURI() : "", ex.getMessage());
+            return null;
+        }
         log.error("UNEXPECTED_ERROR correlationId={}", correlationId, ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(buildError(HttpStatus.INTERNAL_SERVER_ERROR, "UNEXPECTED_ERROR", "Unexpected Error",

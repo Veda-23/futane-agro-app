@@ -87,16 +87,20 @@ for %%F in (backend\target\futane-agro-app-*.jar) do (
 
 if defined BACKEND_JAR (
     echo [1/3] Starting Spring Boot Backend on port 8081 (profile: %SPRING_PROFILES_ACTIVE%)...
-    start "Futane Agro - Backend (Port 8081)" java -XX:+UseSerialGC -XX:ReservedCodeCacheSize=64m -Djava.awt.headless=true -Xms128m -Xmx384m -jar "!BACKEND_JAR!" --spring.profiles.active=%SPRING_PROFILES_ACTIVE% --server.port=8081
+    start "Futane Agro - Backend (Port 8081)" /min /belownormal java -XX:+UseSerialGC -XX:MaxMetaspaceSize=160m -Xss256k -XX:+TieredCompilation -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=64m -Djava.awt.headless=true -Xms128m -Xmx384m -jar "!BACKEND_JAR!" --spring.profiles.active=%SPRING_PROFILES_ACTIVE% --server.port=8081
 ) else (
     echo [WARN] Backend JAR not found. Building with Maven...
     cd backend
-    call mvn clean package -DskipTests
+    if exist "mvnw.cmd" (
+        call mvnw.cmd clean package -DskipTests
+    ) else (
+        call mvn clean package -DskipTests
+    )
     cd ..
     for %%F in (backend\target\futane-agro-app-*.jar) do (
         echo "%%~nxF" | findstr /I /C:".original" >nul || set "BACKEND_JAR=%%F"
     )
-    start "Futane Agro - Backend (Port 8081)" java -XX:+UseSerialGC -XX:ReservedCodeCacheSize=64m -Djava.awt.headless=true -Xms128m -Xmx384m -jar "!BACKEND_JAR!" --spring.profiles.active=%SPRING_PROFILES_ACTIVE% --server.port=8081
+    start "Futane Agro - Backend (Port 8081)" /min /belownormal java -XX:+UseSerialGC -XX:MaxMetaspaceSize=160m -Xss256k -XX:+TieredCompilation -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=64m -Djava.awt.headless=true -Xms128m -Xmx384m -jar "!BACKEND_JAR!" --spring.profiles.active=%SPRING_PROFILES_ACTIVE% --server.port=8081
 )
 
 echo [2/3] Starting Frontend Server on port 4300...
@@ -108,21 +112,19 @@ if not exist "frontend\dist" (
     cd ..
 )
 
-start "Futane Agro - Frontend (Port 4300)" node scripts\lightweight-server.js 4300
-start "Futane Agro - Database UI (Port 5433)" /B node scripts\postgres-ui-server.mjs
+start "Futane Agro - Frontend (Port 4300)" /min /belownormal node --max-old-space-size=128 scripts\lightweight-server.js 4300
 
 echo [3/3] Waiting 10 seconds for services to settle...
 timeout /t 10 /nobreak >nul
 
 start http://localhost:4300
-start http://localhost:5433
 
 echo.
 echo =================================================================
 echo   LAUNCH COMPLETE! (Profile: %SPRING_PROFILES_ACTIVE%)
 echo   - Frontend UI:     http://localhost:4300
 echo   - Backend API:     http://localhost:8081
-echo   - Database Studio: http://localhost:5433
+echo   - Database Studio: Run open-database-ui.bat if needed (saves RAM)
 echo   Note: Check Backend window for one-time initial SUPER_ADMIN password on first install.
 echo =================================================================
 echo.

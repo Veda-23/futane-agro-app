@@ -46,7 +46,8 @@ public class EmergencyReadOnlyFilter extends OncePerRequestFilter {
                 || HttpMethod.PATCH.matches(method)
                 || HttpMethod.DELETE.matches(method);
 
-        if (isWrite && !ALLOWED_WRITE_PATHS.contains(request.getRequestURI())) {
+        String uri = request.getRequestURI();
+        if (isWrite && !ALLOWED_WRITE_PATHS.contains(uri) && !uri.startsWith("/ws-erp")) {
             Map<String, Object> status = emergencyModeService.getStatus();
             if (Boolean.TRUE.equals(status.get("readOnly"))) {
                 response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);

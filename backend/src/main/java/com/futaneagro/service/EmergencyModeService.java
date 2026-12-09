@@ -41,7 +41,6 @@ public class EmergencyModeService {
         return restoreInProgress.get();
     }
 
-    @Transactional(readOnly = true)
     public Map<String, Object> getStatus() {
         boolean manual = settingsRepository.findByConfigKey(SETTING_KEY)
                 .map(s -> "true".equalsIgnoreCase(s.getConfigValue()))
@@ -50,7 +49,7 @@ public class EmergencyModeService {
         boolean dbReadOnly = false;
         try {
             Boolean inRecovery = jdbcTemplate.queryForObject("SELECT pg_is_in_recovery()", Boolean.class);
-            String txReadOnly = jdbcTemplate.queryForObject("SHOW transaction_read_only", String.class);
+            String txReadOnly = jdbcTemplate.queryForObject("SHOW default_transaction_read_only", String.class);
             dbReadOnly = Boolean.TRUE.equals(inRecovery) || "on".equalsIgnoreCase(txReadOnly);
         } catch (Exception ignored) {}
 

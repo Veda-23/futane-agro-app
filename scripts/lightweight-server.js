@@ -1,4 +1,5 @@
 const http = require('http');
+const net = require('net');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -311,6 +312,25 @@ const proxyAgent = new http.Agent({
 const gatewayCache = new Map();
 const GATEWAY_TTL_MS = 3000;
 
+function pruneGatewayMaps() {
+  const now = Date.now();
+  for (const [k, v] of gatewayCache.entries()) {
+    if (now - v.timestamp >= GATEWAY_TTL_MS) gatewayCache.delete(k);
+  }
+  if (gatewayCache.size > 60) {
+    const excess = gatewayCache.size - 60;
+    let i = 0;
+    for (const k of gatewayCache.keys()) {
+      gatewayCache.delete(k);
+      if (++i >= excess) break;
+    }
+  }
+  for (const [k, v] of idempotencyStore.entries()) {
+    if (now - v.timestamp >= IDEMPOTENCY_TTL_MS) idempotencyStore.delete(k);
+  }
+}
+setInterval(pruneGatewayMaps, 15000);
+
 function invalidateGatewayCache(pathFragment) {
   for (const key of gatewayCache.keys()) {
     if (key.includes(pathFragment)) {
@@ -404,9 +424,12 @@ const server = http.createServer((req, res) => {
       }
     }
 
+    // Never micro-cache or buffer WebSocket/SockJS or Server-Sent Events streams
+    const isStream = req.url.startsWith('/ws-erp') || (req.headers['accept'] || '').includes('text/event-stream');
+
     // Serve from Gateway Micro-Cache if available (sub-millisecond read latency)
     const cacheKey = `${req.headers['authorization'] || 'anon'}:${req.url}`;
-    if (req.method === 'GET' && !isAuth) {
+    if (req.method === 'GET' && !isAuth && !isStream) {
       const cached = gatewayCache.get(cacheKey);
       if (cached && (Date.now() - cached.timestamp < GATEWAY_TTL_MS)) {
         const diff = process.hrtime(requestStart);
@@ -448,7 +471,9 @@ const server = http.createServer((req, res) => {
         if (!res.writableEnded) res.end();
       });
 
-      if (req.method === 'GET' && proxyRes.statusCode === 200 && !isAuth) {
+      const respContentType = (proxyRes.headers['content-type'] || '').toLowerCase();
+      const isStreamResp = isStream || respContentType.includes('text/event-stream');
+      if (req.method === 'GET' && proxyRes.statusCode === 200 && !isAuth && !isStreamResp) {
         const chunks = [];
         proxyRes.on('data', chunk => chunks.push(chunk));
         proxyRes.on('end', () => {
@@ -706,6 +731,29 @@ server.on('error', (err) => {
   } else {
     console.error('Server error:', err);
   }
+});
+
+// Native WebSocket upgrade tunnel to Spring Boot (eliminates SockJS long-polling overhead)
+server.on('upgrade', (req, socket, head) => {
+  const upstream = net.connect(8081, '127.0.0.1', () => {
+    let rawReq = `${req.method} ${req.url} HTTP/${req.httpVersion}\r\n`;
+    for (let i = 0; i < req.rawHeaders.length; i += 2) {
+      const k = req.rawHeaders[i];
+      const v = k.toLowerCase() === 'host' ? '127.0.0.1:8081' : req.rawHeaders[i + 1];
+      rawReq += `${k}: ${v}\r\n`;
+    }
+    rawReq += '\r\n';
+    upstream.write(rawReq);
+    if (head && head.length) upstream.write(head);
+    socket.pipe(upstream);
+    upstream.pipe(socket);
+  });
+  upstream.on('error', () => {
+    try { socket.destroy(); } catch (e) {}
+  });
+  socket.on('error', () => {
+    try { upstream.destroy(); } catch (e) {}
+  });
 });
 
 server.listen({ port: PORT, host: '0.0.0.0', exclusive: false }, () => {
