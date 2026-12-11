@@ -184,7 +184,7 @@ public class SalesController {
         Sales savedSale = salesRepository.save(sale);
 
         // Update Inventory: Sold Stock Increase
-        Optional<Inventory> invOpt = inventoryRepository.findByCrateTypeAndMaterialType(sale.getCrateType(), sale.getCrateMaterial());
+        Optional<Inventory> invOpt = inventoryRepository.findForUpdateByCrateTypeAndMaterialType(sale.getCrateType(), sale.getCrateMaterial());
         Inventory inv;
         if (invOpt.isPresent()) {
             inv = invOpt.get();

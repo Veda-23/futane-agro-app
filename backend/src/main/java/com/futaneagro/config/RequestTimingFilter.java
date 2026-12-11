@@ -32,7 +32,8 @@ import java.util.UUID;
 public class RequestTimingFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RequestTimingFilter.class);
-    private static final long SLOW_HTTP_THRESHOLD_MS = 500;
+    @org.springframework.beans.factory.annotation.Value("${app.timing.slow-threshold-ms:200}")
+    private long slowHttpThresholdMs;
     public static final String CORRELATION_ID_HEADER = "X-Correlation-ID";
 
     @Override
@@ -66,9 +67,9 @@ public class RequestTimingFilter extends OncePerRequestFilter {
             if (status >= 500) {
                 log.error("[HTTP 5XX] [{}] {} {} -> {} in {} ms",
                         correlationId, method, uri, status, duration);
-            } else if (duration > SLOW_HTTP_THRESHOLD_MS) {
+            } else if (duration > slowHttpThresholdMs) {
                 log.warn("[SLOW HTTP] [{}] {} {} -> {} took {} ms (exceeds {}ms threshold)",
-                        correlationId, method, uri, status, duration, SLOW_HTTP_THRESHOLD_MS);
+                        correlationId, method, uri, status, duration, slowHttpThresholdMs);
             } else if (log.isDebugEnabled()) {
                 log.debug("[HTTP METRIC] [{}] {} {} -> {} in {} ms", correlationId, method, uri, status, duration);
             }

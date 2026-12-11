@@ -991,10 +991,13 @@ public class AdminControlCenterController {
         String name = payload.getOrDefault("name", "External Integration Key");
         String scopes = payload.getOrDefault("scopes", "read:sales,write:production");
 
-        String rawToken = "fa_live_" + UUID.randomUUID().toString().replace("-", "") + Long.toHexString(System.currentTimeMillis());
+        byte[] randomBytes = new byte[24];
+        new java.security.SecureRandom().nextBytes(randomBytes);
+        String rawToken = "fa_live_" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
         String prefix = rawToken.substring(0, 10) + "...";
+        String hashedToken = sha256Hex(rawToken);
 
-        ApiKey key = new ApiKey(name, rawToken, prefix, scopes, null);
+        ApiKey key = new ApiKey(name, hashedToken, prefix, scopes, null);
         key.setCreatedBy(getCurrentUser());
         apiKeyRepo.save(key);
 
@@ -1057,6 +1060,38 @@ public class AdminControlCenterController {
      *                and optional {@code secretToken} for HMAC-SHA256 signature verification.
      * @return 200 OK with saved {@link WebhookConfig}, 400 if URL blank, or 403 Forbidden.
      */
+
+    private boolean isSafeExternalWebhookUrl(String rawUrl) {
+        try {
+            java.net.URI uri = new java.net.URI(rawUrl.trim());
+            String scheme = uri.getScheme();
+            if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
+                return false;
+            }
+            String host = uri.getHost();
+            if (host == null || host.isBlank()) {
+                return false;
+            }
+            String lowerHost = host.toLowerCase();
+            if (lowerHost.equals("localhost") || lowerHost.endsWith(".local") || lowerHost.endsWith(".internal")) {
+                return false;
+            }
+            java.net.InetAddress[] addresses = java.net.InetAddress.getAllByName(host);
+            for (java.net.InetAddress addr : addresses) {
+                if (addr.isAnyLocalAddress()
+                        || addr.isLoopbackAddress()
+                        || addr.isLinkLocalAddress()
+                        || addr.isSiteLocalAddress()
+                        || addr.isMulticastAddress()) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     @PostMapping("/webhooks")
     public ResponseEntity<?> createWebhook(@RequestBody Map<String, String> payload) {
         if (!isSuperAdmin()) {
@@ -1071,6 +1106,9 @@ public class AdminControlCenterController {
             return ResponseEntity.badRequest().body(Map.of("message", "Endpoint URL is required"));
         }
 
+        if (!isSafeExternalWebhookUrl(url)) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Invalid or unsafe webhook URL. Only public HTTPS/HTTP endpoints are allowed."));
+        }
         WebhookConfig wh = new WebhookConfig(name, url, eventType, secret);
         webhookRepo.save(wh);
 
@@ -1732,5 +1770,19 @@ public class AdminControlCenterController {
         auditService.log("FORCE_LOGOUT_ALL", "SecurityGovernance", getCurrentUser(), "Super Admin triggered emergency session invalidation");
         notificationBroadcastService.broadcastUpdate("SYSTEM", "FORCE_LOGOUT", "Emergency session invalidation by Super Admin.");
         return ResponseEntity.ok(Map.of("message", "All active user sessions invalidated"));
+    }
+
+    private static String sha256Hex(String input) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 }

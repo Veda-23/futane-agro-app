@@ -37,7 +37,9 @@ public class RateLimitingService {
         WEBHOOK(60, 60_000L),          // 60 requests / 1 min
         UPLOAD(20, 60_000L),           // 20 uploads / 1 min
         DATA_IMPORT(10, 60_000L),      // 10 imports / 1 min
-        EXPORT(15, 60_000L);           // 15 report/PDF/Excel exports / 1 min
+        EXPORT(15, 60_000L),           // 15 report/PDF/Excel exports / 1 min
+        STOREFRONT_ORDER(10, 60_000L), // 10 public orders / 1 min
+        STOREFRONT_TRACK(30, 60_000L); // 30 order tracking lookups / 1 min
 
         public final int maxAttempts;
         public final long windowMs;
@@ -121,17 +123,8 @@ public class RateLimitingService {
     public String getClientIp(HttpServletRequest request) {
         if (request == null) return "unknown";
 
-        // If ForwardedHeaderFilter is active, getRemoteAddr() is the forwarded IP.
-        // As a secondary check, inspect X-Forwarded-For if present:
-        String xf = request.getHeader("X-Forwarded-For");
-        if (xf != null && !xf.isBlank()) {
-            String clientIp = xf.split(",")[0].trim();
-            // Sanitize against header injection
-            if (clientIp.matches("^[0-9a-fA-F.:]+$")) {
-                return clientIp;
-            }
-        }
-
+        // Rely on request.getRemoteAddr() (resolved by Spring's ForwardedHeaderFilter when behind a trusted proxy)
+        // rather than blindly trusting client-spoofable X-Forwarded-For headers.
         String remote = request.getRemoteAddr();
         return (remote != null && !remote.isBlank()) ? remote : "unknown";
     }

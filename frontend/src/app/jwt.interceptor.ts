@@ -3,6 +3,7 @@ import { HttpInterceptorFn, HttpErrorResponse, HttpRequest, HttpHandlerFn, HttpR
 import { catchError, tap, throwError } from 'rxjs';
 import { DiagnosticsService } from './services/diagnostics.service';
 import { NotificationService } from './services/notification.service';
+import { environment } from '../environments/environment';
 
 /**
  * JWT Authentication Interceptor — SECURITY HARDENED
@@ -15,8 +16,12 @@ import { NotificationService } from './services/notification.service';
  * 4. Does NOT attach token to non-API requests (prevents token leakage to CDN/third-party).
  */
 export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
-  // Only inject JWT on API calls, not on third-party resources
-  const isApiCall = req.url.includes('/api/') || req.url.includes(':8080') || req.url.includes(':8081');
+  // Only inject JWT on trusted first-party API calls, never on third-party origins
+  const apiBase = environment.apiUrl || '/api';
+  const isApiCall =
+    req.url.startsWith('/api/') ||
+    req.url.startsWith(apiBase) ||
+    (typeof window !== 'undefined' && req.url.startsWith(`${window.location.origin}/api/`));
 
   // Read from sessionStorage only (closed-tab auto-expiry) with localStorage fallback for refresh
   const token = sessionStorage.getItem('jwtToken') ?? localStorage.getItem('jwtToken');
@@ -120,8 +125,8 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
 function performSecureLogout(token: string | null): void {
   // Call backend to blacklist the JWT server-side (prevents reuse even if intercepted)
   if (token) {
-    const backendUrl = localStorage.getItem('backend_url') || '';
-    fetch(`${backendUrl}/api/users/logout`, {
+    const logoutUrl = environment.apiUrl ? `${environment.apiUrl.replace(/\/$/, '')}/users/logout` : '/api/users/logout';
+    fetch(logoutUrl, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,

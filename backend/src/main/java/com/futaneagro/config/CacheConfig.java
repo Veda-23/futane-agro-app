@@ -12,6 +12,8 @@ import java.util.concurrent.TimeUnit;
 
 @Configuration
 @EnableCaching
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+        name = "spring.cache.type", havingValue = "caffeine", matchIfMissing = true)
 public class CacheConfig {
 
     /**

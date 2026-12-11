@@ -22,6 +22,12 @@ import java.util.Optional;
 public interface InventoryRepository extends JpaRepository<Inventory, String> {
     Optional<Inventory> findByCrateTypeAndMaterialType(String crateType, String materialType);
 
+    @org.springframework.data.jpa.repository.Lock(javax.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT i FROM Inventory i WHERE i.crateType = :crateType AND i.materialType = :materialType")
+    Optional<Inventory> findForUpdateByCrateTypeAndMaterialType(
+            @org.springframework.data.repository.query.Param("crateType") String crateType,
+            @org.springframework.data.repository.query.Param("materialType") String materialType);
+
     @Query("SELECT COALESCE(SUM(i.currentStock), 0) FROM Inventory i")
     Integer sumCurrentStock();
 }

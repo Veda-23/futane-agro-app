@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdoptionAnalyticsService } from '../../../services/adoption-analytics.service';
@@ -9,10 +9,13 @@ import { NotificationService } from '../../../services/notification.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './adoption.component.html',
-  styleUrls: ['./adoption.component.css']
+  styleUrls: ['./adoption.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdoptionComponent implements OnInit {
   summary: any = null;
+  roleWeekEntries: [string, any][] = [];
+  dailyModuleEntries: [string, any][] = [];
   loading = false;
   toggling = false;
   errorMsg = '';
@@ -26,7 +29,11 @@ export class AdoptionComponent implements OnInit {
     dispatches: 0
   };
 
-  constructor(private adoption: AdoptionAnalyticsService, private notifications: NotificationService) {}
+  constructor(
+    private adoption: AdoptionAnalyticsService,
+    private notifications: NotificationService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -38,11 +45,15 @@ export class AdoptionComponent implements OnInit {
     this.adoption.getSummary(7).subscribe({
       next: (res) => {
         this.summary = res;
+        this.roleWeekEntries = res?.eventsByRoleWeek ? Object.entries(res.eventsByRoleWeek) : [];
+        this.dailyModuleEntries = res?.dailyModuleCounts ? Object.entries(res.dailyModuleCounts) : [];
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.loading = false;
         this.errorMsg = err?.error?.message || 'Unable to load Adoption Analytics. Please verify Super Admin session and backend connection.';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -97,5 +108,9 @@ export class AdoptionComponent implements OnInit {
 
   objectEntries(obj: Record<string, any> | null | undefined): [string, any][] {
     return obj ? Object.entries(obj) : [];
+  }
+
+  trackByKey(index: number, item: [string, any]): string {
+    return item?.[0] ?? String(index);
   }
 }

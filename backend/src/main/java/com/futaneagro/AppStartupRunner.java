@@ -91,7 +91,8 @@ public class AppStartupRunner implements CommandLineRunner {
     @Autowired
     private Environment env;
 
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     private static final Logger log = LoggerFactory.getLogger(AppStartupRunner.class);
 

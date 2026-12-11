@@ -40,6 +40,13 @@ public class JwtUtils {
     @Value("${jwt.expiration}")
     private Long expiration;
 
+    @javax.annotation.PostConstruct
+    public void validateSecretStrength() {
+        if (secret == null || secret.getBytes(java.nio.charset.StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT secret must be at least 32 bytes (256 bits) for HS256 security.");
+        }
+    }
+
     /**
      * Extracts the primary username subject from a signed JWT string.
      *

@@ -113,6 +113,7 @@ public class PaymentLinkController {
      * @return 200 OK on successful verification, or 400 Bad Request on invalid signature or missing parameters
      */
     @PostMapping("/checkout/verify")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT')")
     public ResponseEntity<?> verifyCheckoutSignature(HttpServletRequest request) {
         String orderId = request.getParameter("razorpay_order_id");
         String paymentId = request.getParameter("razorpay_payment_id");

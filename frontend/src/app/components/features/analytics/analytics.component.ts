@@ -520,7 +520,9 @@ export class AnalyticsComponent implements OnInit {
     if (!url) return false;
     try {
       const parsed = new URL(url);
-      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      if (parsed.protocol !== 'https:') return false;
+      const host = parsed.hostname.toLowerCase();
+      return host === 'app.powerbi.com' || host.endsWith('.powerbi.com');
     } catch {
       return false;
     }

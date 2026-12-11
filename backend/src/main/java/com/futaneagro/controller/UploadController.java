@@ -245,12 +245,16 @@ public class UploadController {
             else if (ext.equals(".svg")) mediaType = MediaType.parseMediaType("image/svg+xml");
             else mediaType = MediaType.APPLICATION_OCTET_STREAM;
 
-            return ResponseEntity.ok()
+            ResponseEntity.BodyBuilder builder = ResponseEntity.ok()
                     .contentType(mediaType)
                     .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
                     .header("X-Content-Type-Options", "nosniff")
-                    .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
-                    .body(resource);
+                    .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic());
+            if (ext.equals(".svg")) {
+                // Sandbox inline SVGs so embedded scripts cannot execute in the app origin
+                builder.header("Content-Security-Policy", "sandbox");
+            }
+            return builder.body(resource);
 
         } catch (MalformedURLException e) {
             return ResponseEntity.badRequest().build();

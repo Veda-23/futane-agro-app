@@ -45,6 +45,7 @@ public class FeedbackReportController {
     }
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<List<FeedbackReport>> list(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String severity,
@@ -54,16 +55,19 @@ public class FeedbackReportController {
     }
 
     @PatchMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<FeedbackReport> update(@PathVariable Long id, @RequestBody Map<String, Object> body) {
         return ResponseEntity.ok(service.updateReport(id, body));
     }
 
     @GetMapping("/{id}/audit-context")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<Map<String, Object>> auditContext(@PathVariable Long id) {
         return ResponseEntity.ok(service.getAuditContext(id));
     }
 
     @GetMapping("/weekly-report")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<Map<String, Object>> weeklyReport(@RequestParam(defaultValue = "7") int days) {
         return ResponseEntity.ok(service.getWeeklyReport(days));
     }

@@ -160,7 +160,7 @@ public class DashboardController {
      * shared across Dashboard, Analytics/BI, Reports, Inventory Forecast, Raw Materials, and Machines.
      */
     @GetMapping("/truth-summary")
-    @Cacheable(value = "dashboard_stats", key = "'truth_' + (#fromDate ?: 'mtd') + '_' + (#toDate ?: 'today')")
+    @Cacheable(value = "dashboard_stats", key = "(T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon') + '_truth_' + (#fromDate ?: 'mtd') + '_' + (#toDate ?: 'today')")
     public ResponseEntity<Map<String, Object>> getTruthSummary(
             @RequestParam(required = false) String fromDate,
             @RequestParam(required = false) String toDate) {

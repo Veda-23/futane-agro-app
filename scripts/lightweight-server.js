@@ -72,7 +72,7 @@ function cacheFile(fullPath, urlPath, existingStat) {
     const isImmutable = /chunk-|styles-|polyfills-|main-|scripts-/.test(path.basename(fullPath)) || /\.(woff2?|png|jpg|webp|svg)$/.test(ext);
     const cacheControl = isImmutable
       ? 'public, max-age=31536000, immutable'
-      : (ext === '.html' ? 'no-cache, must-revalidate' : 'public, max-age=3600');
+      : 'no-cache, must-revalidate';
 
     const entry = {
       raw,

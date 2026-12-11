@@ -41,6 +41,7 @@ class BusinessReconciliationAuditTest {
     @Autowired private InventoryRepository inventoryRepository;
     @Autowired private BankTransactionRepository bankRepository;
     @Autowired private TallyExportService tallyExportService;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     @Test
     @Transactional
@@ -212,12 +213,10 @@ class BusinessReconciliationAuditTest {
 
         // Cleanup test records
         for (String saleId : createdSaleIds) {
-            String expectedInvNo = "INV-" + LocalDate.now().toString().replace("-", "") + "-" + saleId;
-            invoiceRepository.findByInvoiceNo(expectedInvNo).ifPresent(inv -> invoiceRepository.delete(inv));
-            salesRepository.findById(saleId).ifPresent(s -> salesRepository.delete(s));
+            jdbcTemplate.update("DELETE FROM t_fin_invoice WHERE sale_id = ?", saleId);
+            jdbcTemplate.update("DELETE FROM t_sal_sales WHERE id = ?", saleId);
         }
-        inventoryRepository.findByCrateTypeAndMaterialType(concCrateType, "Virgin HDPE")
-                .ifPresent(inv -> inventoryRepository.delete(inv));
-        partyRepository.deleteById(savedConcParty.getId());
+        jdbcTemplate.update("DELETE FROM t_inv_inventory WHERE crate_type = ? AND material_type = ?", concCrateType, "Virgin HDPE");
+        jdbcTemplate.update("DELETE FROM t_crm_party WHERE id = ?", savedConcParty.getId());
     }
 }

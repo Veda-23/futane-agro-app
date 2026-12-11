@@ -40,6 +40,9 @@ public class UserLifecycleController {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "User not found"));
         }
+        if (actor.equalsIgnoreCase(user.getUsername())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Cannot disable your own active Super Admin account"));
+        }
         user.setStatus("ACTIVE");
         user.setApprovedBy(actor);
         user.setApprovedAt(OffsetDateTime.now(ZoneOffset.UTC));
@@ -54,6 +57,9 @@ public class UserLifecycleController {
         User user = userRepo.findByUsernameIgnoreCase(username).orElse(null);
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "User not found"));
+        }
+        if (actor.equalsIgnoreCase(user.getUsername())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Cannot disable your own active Super Admin account"));
         }
         user.setStatus("DISABLED");
         user.setAccountLocked(true);

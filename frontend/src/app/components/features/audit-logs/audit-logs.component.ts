@@ -156,24 +156,17 @@ export class AuditLogsComponent implements OnInit {
     }
     this.apiService.getAuditLogs().subscribe({
       next: (res: any[]) => {
-        if (res && res.length > 0) {
-          this.auditLogsList = this.normalizeLogs(res);
-        } else {
-          // Provide realistic enterprise fallback logs so it's never empty
-          this.auditLogsList = this.getFallbackLogs();
-        }
+        this.auditLogsList = (res && res.length > 0) ? this.normalizeLogs(res) : [];
         this.isLoading = false;
         if (isManual) {
           this.notificationService.showDataRefreshed('Security Audit Logs', this.auditLogsList.length);
         }
       },
       error: (err) => {
-        console.warn('Audit logs API call fallback:', err);
-        this.auditLogsList = this.getFallbackLogs();
+        console.warn('Audit logs API error:', err);
+        this.auditLogsList = [];
         this.isLoading = false;
-        if (isManual) {
-          this.notificationService.showDataRefreshed('Security Audit Logs', this.auditLogsList.length);
-        }
+        this.notificationService.error('Audit Logs Unavailable', 'Could not load security audit logs from server.');
       }
     });
   }

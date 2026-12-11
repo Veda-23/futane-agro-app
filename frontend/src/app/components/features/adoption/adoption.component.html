@@ -65,7 +65,7 @@
       <div class="hub-kpi-body">
         <span class="hub-kpi-label">7-Day Usage Events</span>
         <span class="hub-kpi-value">{{ totalEventsWeek }}</span>
-        <span class="hub-kpi-sub">{{ objectEntries(summary.eventsByRoleWeek).length }} active roles</span>
+        <span class="hub-kpi-sub">{{ roleWeekEntries.length }} active roles</span>
       </div>
     </div>
 
@@ -135,17 +135,17 @@
     <div class="erp-surface-card">
       <div class="erp-card-head">
         <h6><i class="bi bi-people text-success me-2"></i>Active Usage by Role (7 Days)</h6>
-        <span class="erp-mini-pill">{{ objectEntries(summary.eventsByRoleWeek).length }} roles</span>
+        <span class="erp-mini-pill">{{ roleWeekEntries.length }} roles</span>
       </div>
       <div class="erp-card-body">
-        <div *ngFor="let r of objectEntries(summary.eventsByRoleWeek)" class="erp-metric-row">
+        <div *ngFor="let r of roleWeekEntries; trackBy: trackByKey" class="erp-metric-row">
           <span class="erp-role-badge">{{ r[0] }}</span>
           <div class="text-end">
             <strong class="erp-num">{{ r[1] }}</strong>
             <small class="erp-muted ms-1">events (today: {{ summary.eventsByRoleToday?.[r[0]] || 0 }})</small>
           </div>
         </div>
-        <div *ngIf="!objectEntries(summary.eventsByRoleWeek).length" class="erp-empty-inline">
+        <div *ngIf="!roleWeekEntries.length" class="erp-empty-inline">
           <i class="bi bi-inbox"></i>
           <span>No role events recorded in this window.</span>
         </div>
@@ -214,14 +214,14 @@
         <table class="table erp-clean-table align-middle mb-0">
           <thead>
             <tr>
-              <th>Module</th>
-              <th>New ERP (Today)</th>
-              <th>Old System Baseline</th>
-              <th>Delta</th>
+              <th style="width: 34%;">Module</th>
+              <th style="width: 22%;">New ERP</th>
+              <th style="width: 26%;">Baseline</th>
+              <th style="width: 18%;">Delta</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let m of objectEntries(summary.dailyModuleCounts)">
+            <tr *ngFor="let m of dailyModuleEntries; trackBy: trackByKey">
               <td class="text-capitalize fw-semibold">{{ m[0] }}</td>
               <td class="erp-num fw-semibold">{{ m[1] }}</td>
               <td style="max-width: 120px;">

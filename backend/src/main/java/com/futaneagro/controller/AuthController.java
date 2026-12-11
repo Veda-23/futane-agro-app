@@ -217,7 +217,7 @@ public class AuthController {
         } catch (Exception e) {
             logger.error("Failed to register user: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    createErrorResponse("Internal Server Error", "Registration failed: " + e.getMessage(), 500));
+                    createErrorResponse("Internal Server Error", "Registration failed. Please try again later.", 500));
         }
     }
 
@@ -548,9 +548,11 @@ public class AuthController {
                 resp.put("role", role != null ? role : (uOpt.isPresent() ? uOpt.get().getRole() : "VIEWER"));
                 if (uOpt.isPresent()) {
                     User u = uOpt.get();
-                    if (Boolean.TRUE.equals(u.getAccountLocked())) {
+                    if (Boolean.TRUE.equals(u.getAccountLocked())
+                            || "DISABLED".equalsIgnoreCase(u.getStatus())
+                            || "PENDING_APPROVAL".equalsIgnoreCase(u.getStatus())) {
                         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                                createErrorResponse("Forbidden", "Account is locked due to security policy.", 403));
+                                createErrorResponse("Forbidden", "Account is locked or disabled due to security policy.", 403));
                     }
                     Map<String, Object> uData = new HashMap<>();
                     uData.put("id", u.getId());
@@ -586,17 +588,23 @@ public class AuthController {
     }
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public User createUser(@RequestBody User user) {
+        if (user.getPassword() == null || user.getPassword().length() < 8) {
+            throw new IllegalArgumentException("Password must be at least 8 characters long.");
+        }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
 
     @PutMapping("/{username}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<?> updateUser(@PathVariable("username") String username, @RequestBody Map<String, Object> updates) {
         Optional<User> userOpt = userRepository.findById(username);
         if (!userOpt.isPresent()) {
@@ -630,6 +638,7 @@ public class AuthController {
     }
 
     @DeleteMapping("/{username}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<?> deleteUser(@PathVariable("username") String username) {
         if (!userRepository.existsById(username)) {
             return ResponseEntity.notFound().build();
@@ -670,7 +679,10 @@ public class AuthController {
         refreshTokenCache.remove(refreshToken);
 
         Optional<User> userOpt = userRepository.findByUsernameIgnoreCase(details.username);
-        if (!userOpt.isPresent() || Boolean.TRUE.equals(userOpt.get().getAccountLocked())) {
+        if (!userOpt.isPresent()
+                || Boolean.TRUE.equals(userOpt.get().getAccountLocked())
+                || "DISABLED".equalsIgnoreCase(userOpt.get().getStatus())
+                || "PENDING_APPROVAL".equalsIgnoreCase(userOpt.get().getStatus())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(createErrorResponse("Unauthorized", "User account inactive or locked.", 401));
         }
 
@@ -804,8 +816,8 @@ public class AuthController {
                     refreshTokenCache.entrySet().removeIf(e -> e.getValue().username.equalsIgnoreCase(u));
                 }
             } catch (Exception e) {
-                // Token may already be expired — blacklist anyway with 24h TTL
-                tokenBlacklistService.blacklistToken(authHeader);
+                // Token may already be expired — blacklist raw JWT anyway with 24h TTL
+                tokenBlacklistService.blacklistToken(token);
                 logger.warn("Logout: could not extract token claims (token may be expired): {}", e.getMessage());
             }
         }

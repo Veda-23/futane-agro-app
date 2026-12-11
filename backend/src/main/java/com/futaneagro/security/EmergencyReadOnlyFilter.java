@@ -25,7 +25,7 @@ public class EmergencyReadOnlyFilter extends OncePerRequestFilter {
     private static final Set<String> ALLOWED_WRITE_PATHS = Set.of(
             "/api/users/login",
             "/api/users/logout",
-            "/api/users/refresh",
+            "/api/users/refresh-token",
             "/api/admin/emergency-readonly",
             "/api/settings/restore"
     );

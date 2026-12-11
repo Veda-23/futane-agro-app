@@ -3437,14 +3437,14 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             <table class="table enterprise-table dept-table">
               <thead>
                 <tr>
-                  <th style="width: 44px; text-align: center;">#</th>
-                  <th style="min-width: 175px;">DEPARTMENT / TEAM</th>
-                  <th style="width: 80px;">CODE</th>
-                  <th style="min-width: 155px;">DEPARTMENT LEAD</th>
-                  <th style="width: 125px;">STAFF ALLOCATION</th>
-                  <th style="min-width: 190px;">OPERATIONAL MANDATE</th>
-                  <th style="width: 95px;">{{ 'col.status' | translate:currentLang }}</th>
-                  <th class="col-actions" style="width: 200px; text-align: right;">{{ 'col.actions' | translate:currentLang }}</th>
+                  <th style="width: 40px; text-align: center;">#</th>
+                  <th style="min-width: 145px;">DEPARTMENT / TEAM</th>
+                  <th style="min-width: 85px;">CODE</th>
+                  <th style="min-width: 135px;">DEPARTMENT LEAD</th>
+                  <th style="min-width: 132px;">STAFF ALLOCATION</th>
+                  <th style="min-width: 140px;">OPERATIONAL MANDATE</th>
+                  <th style="min-width: 85px;">{{ 'col.status' | translate:currentLang }}</th>
+                  <th class="col-actions" style="min-width: 165px; text-align: right;">{{ 'col.actions' | translate:currentLang }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -4884,21 +4884,11 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                             <i class="bi bi-three-dots-vertical" style="font-size: 14px;"></i>
                           </button>
                           <div class="kebab-dropdown-menu glass-dropdown" [class.kebab-dropup]="i >= filteredAdminUsers.length - 2 && filteredAdminUsers.length > 3" *ngIf="openKebabUserId && (openKebabUserId === u.username || openKebabUserId === u.id)" (click)="$event.stopPropagation()">
-                            <button type="button" class="kebab-item" (click)="openEditUserModal(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--text-primary); cursor: pointer; text-align: left;">
-                              <i class="bi bi-pencil" style="font-size: 15px; color: var(--color-info, #0284c7);"></i> Edit Profile
-                            </button>
                             <button type="button" class="kebab-item" (click)="forceResetPassword(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--text-primary); cursor: pointer; text-align: left;">
                               <i class="bi bi-key" style="font-size: 15px; color: var(--color-danger, #dc2626);"></i> Reset Password
                             </button>
-                            <button type="button" class="kebab-item" (click)="openChangeRoleModal(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--text-primary); cursor: pointer; text-align: left;">
-                              <i class="bi bi-person-badge" style="font-size: 15px; color: var(--color-warning, #d97706);"></i> Change Role
-                            </button>
                             <button type="button" class="kebab-item text-danger" (click)="toggleLockUser(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--color-danger, #dc2626); cursor: pointer; text-align: left;">
                               <i [class]="u.accountLocked ? 'bi bi-unlock' : 'bi bi-slash-circle'" style="font-size: 15px;"></i> {{ u.accountLocked ? 'Unlock Account' : 'Deactivate User' }}
-                            </button>
-                            <div style="border-top: 1px solid var(--border-color); margin: 4px 0;"></div>
-                            <button type="button" class="kebab-item text-danger" *ngIf="u.username !== 'SUPER_ADMIN'" (click)="deleteUser(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--color-danger, #dc2626); cursor: pointer; text-align: left;">
-                              <i class="bi bi-trash" style="font-size: 15px; color: var(--color-danger, #dc2626);"></i> Delete User Account
                             </button>
                             <button type="button" class="kebab-item" (click)="viewUserAudit(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--text-primary); cursor: pointer; text-align: left;">
                               <i class="bi bi-clock-history" style="font-size: 15px; color: var(--text-secondary);"></i> View Audit History
@@ -5395,8 +5385,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 </button>
               </div>
 
-              <span class="users-count-tag">
-                Showing <strong>{{ filteredFeatureFlags.length }}</strong> of {{ featureFlags.length }} Subsystems
+              <span class="users-count-tag" title="Visible subsystems">
+                <strong>{{ filteredFeatureFlags.length }}</strong> / {{ featureFlags.length }} Flags
               </span>
             </div>
           </div>
@@ -5459,7 +5449,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                     </td>
                     <td class="col-actions">
                       <div style="display: inline-flex; align-items: center; gap: 4px;">
-                        <button type="button" class="btn btn-outline-primary btn-xs btn-action-subtle" (click)="openEditFeatureFlagModal(f)" title="Edit Subsystem Details">
+                        <button type="button" class="btn btn-xs btn-action-subtle" (click)="openEditFeatureFlagModal(f)" title="Edit Subsystem Details">
                           <i class="bi bi-pencil"></i> Edit
                         </button>
                         <button type="button" class="btn btn-outline-secondary btn-xs btn-action-subtle" (click)="openFlagDetailModal(f)" title="Inspect flag metadata &amp; scoping">
@@ -5570,8 +5560,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             <!-- Left Column: Grounding & Engine Configuration -->
             <div class="glass-card settings-card" style="padding: 20px; border-radius: 12px;">
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                <div class="telemetry-icon-box" style="width: 32px; height: 32px; font-size: 15px; background: rgba(37, 99, 235, 0.1); color: var(--primary, #2563eb); border: none;">
-                  <i class="bi bi-sliders"></i>
+                <div class="telemetry-icon-box" style="width: 34px; height: 34px; font-size: 16px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #ffffff; border: none; border-radius: 9px; box-shadow: 0 3px 10px rgba(6, 95, 70, 0.22);">
+                  <i class="bi bi-sliders" style="color: #ffffff;"></i>
                 </div>
                 <div>
                   <h4 style="margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text-primary);">Grounding &amp; Context Pipeline</h4>
@@ -5686,8 +5676,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             <div class="glass-card settings-card" style="padding: 20px; border-radius: 12px;">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                  <div class="telemetry-icon-box" style="width: 32px; height: 32px; font-size: 15px; background: rgba(16, 185, 129, 0.1); color: var(--color-success, #059669); border: none;">
-                    <i class="bi bi-terminal"></i>
+                  <div class="telemetry-icon-box" style="width: 34px; height: 34px; font-size: 16px; background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: #ffffff; border: none; border-radius: 9px; box-shadow: 0 3px 10px rgba(13, 148, 136, 0.22);">
+                    <i class="bi bi-terminal" style="color: #ffffff;"></i>
                   </div>
                   <div>
                     <h4 style="margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text-primary);">ADK Agent Diagnostic Probe</h4>
@@ -5726,8 +5716,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
               </div>
 
               <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px;">
-                <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="resetCopilotSessionContext()" title="Evict session cache and reset conversation state">
-                  <i class="bi bi-arrow-counterclockwise"></i> Evict Session Context
+                <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="resetCopilotSessionContext()" title="Evict session cache and reset conversation state" style="color: #334155; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600;">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> Evict Session Context
                 </button>
                 <button type="button" class="btn btn-primary btn-sm notif-btn-action" (click)="executeCopilotDiagnostic()" [disabled]="isTestingCopilot || !copilotTestQuery.trim()">
                   <span *ngIf="isTestingCopilot" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>

@@ -706,6 +706,13 @@ export class TransportsComponent implements OnInit, OnDestroy {
     }
   }
 
+  resetColumns(table: string) {
+    this.columnsVisibility[table] = {};
+    this.defaultColumns.forEach(col => {
+      this.columnsVisibility[table][col] = true;
+    });
+  }
+
   setSort(field: string) {
     if (this.sortField === field) {
       this.sortAsc = !this.sortAsc;

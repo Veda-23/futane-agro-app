@@ -137,6 +137,7 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
       this.renderer.setStyle(table, 'width', 'max-content', RendererStyleFlags2.Important);
     } else {
       this.renderer.setStyle(table, 'width', '100%', RendererStyleFlags2.Important);
+      this.renderer.setStyle(table, 'table-layout', 'auto', RendererStyleFlags2.Important);
     }
     this.renderer.setStyle(table, 'min-width', '100%', RendererStyleFlags2.Important);
 
@@ -145,6 +146,9 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     }
 
     const headers = table.querySelectorAll('th');
+    if (!hasCustomWidths && headers.length > 0) {
+      this.autoFitColumnsOnFirstView(table, headers);
+    }
     headers.forEach((th: HTMLElement, index: number) => {
       // Re-apply saved width so widths survive DOM re-renders
       if (savedWidths[index]) {
@@ -194,6 +198,45 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
       });
 
       this.renderer.appendChild(th, resizer);
+    });
+  }
+
+  private autoFitColumnsOnFirstView(table: HTMLTableElement, headers: NodeListOf<HTMLElement>) {
+    const rows = table.querySelectorAll('tbody tr, tfoot tr');
+    const sampleLimit = Math.min(rows.length, 30);
+
+    headers.forEach((th: HTMLElement, colIndex: number) => {
+      const isCheckbox = th.classList.contains('col-th-checkbox') ||
+                         th.classList.contains('th-checkbox') ||
+                         th.classList.contains('col-checkbox') ||
+                         !!th.querySelector('input[type="checkbox"]');
+      if (isCheckbox) return;
+
+      const isAction = th.classList.contains('th-actions') ||
+                       th.classList.contains('col-actions') ||
+                       th.classList.contains('table-action-col') ||
+                       (th.innerText || '').trim().toUpperCase() === 'ACTIONS';
+      if (isAction) {
+        this.renderer.setStyle(th, 'min-width', '96px', RendererStyleFlags2.Important);
+        return;
+      }
+
+      const thText = (th.innerText || '').trim();
+      let maxWidth = Math.max(85, thText.length * 8.5 + 44);
+
+      for (let r = 0; r < sampleLimit; r++) {
+        const cell = rows[r].children[colIndex] as HTMLElement;
+        if (cell) {
+          const textLen = (cell.innerText || '').trim().length;
+          const estimated = textLen * 8.0 + 32;
+          if (estimated > maxWidth) {
+            maxWidth = estimated;
+          }
+        }
+      }
+
+      const idealMinWidth = Math.min(420, Math.max(85, Math.round(maxWidth)));
+      this.renderer.setStyle(th, 'min-width', `${idealMinWidth}px`, RendererStyleFlags2.Important);
     });
   }
 

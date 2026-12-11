@@ -180,7 +180,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.recentActivities = [];
       return;
     }
-    this.apiService.getAuditLogs().pipe(takeUntil(this.destroy$)).subscribe({
+    this.apiService.getAuditLogs({ page: 0, size: 8 }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (logs: any[]) => {
         if (logs && Array.isArray(logs)) {
           this.recentActivities = logs.slice(0, 8);
