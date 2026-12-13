@@ -701,6 +701,7 @@ export class AppComponent implements OnInit, OnDestroy {
             this.loggedInUser = verifiedUser;
             this.isAuthenticated = true;
             this.liveSync.setAuthenticated(true);
+            this.wsService.connect();
             this.updateAccessibleTabs();
             const savedTab = sessionStorage.getItem('activeTab');
             if (savedTab && this.accessibleTabs[savedTab]) {
@@ -1070,13 +1071,15 @@ export class AppComponent implements OnInit, OnDestroy {
     if (res.token) {
       sessionStorage.setItem('jwtToken', res.token);
       localStorage.setItem('jwtToken', res.token);
-      document.cookie = `erp_session_cookie=${res.token}; path=/; SameSite=Strict`;
+      const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
+      document.cookie = `erp_session_cookie=${res.token}; path=/; SameSite=Strict${isHttps ? '; Secure' : ''}`;
     }
     const timeStr = new Date().toString();
     this.loginTime = timeStr;
     sessionStorage.setItem('loginTime', timeStr);
     sessionStorage.setItem('activeTab', this.activeTab || 'dashboard');
     this.liveSync.setAuthenticated(true);
+    this.wsService.connect();
     this.liveSync.setActiveTab(this.activeTab || 'dashboard');
     this.updateAccessibleTabs();
     this.resetIdleTimer();
@@ -1091,6 +1094,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   handleLogout() {
+    this.wsService.disconnect();
     if (this.isAuthenticated) {
       this.apiService.logout().subscribe({
         next: () => { },
