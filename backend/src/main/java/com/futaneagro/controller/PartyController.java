@@ -14,6 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.Map;
 import java.util.List;
 
 /**
@@ -58,6 +62,12 @@ public class PartyController {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private com.futaneagro.service.VendorCleanupService vendorCleanupService;
+
+    @Autowired
+    private com.futaneagro.service.FeatureFlagService featureFlagService;
+
     /**
      * Resolves the current authenticated user's principal name from Spring Security.
      *
@@ -101,6 +111,12 @@ public class PartyController {
      *
      * @return List of all registered {@link Party} entities.
      */
+        @GetMapping("/parties/search")
+    @Transactional(readOnly = true)
+    public List<Party> searchParties(@RequestParam String query) {
+        return partyRepository.searchByName(query, org.springframework.data.domain.PageRequest.of(0, 50));
+    }
+
     @GetMapping("/parties")
     @Transactional(readOnly = true)
     @Cacheable(value = "parties")
@@ -205,6 +221,7 @@ public class PartyController {
     @Transactional
     @CacheEvict(value = "vendors", allEntries = true)
     public Vendor createVendor(@Valid @RequestBody Vendor vendor) {
+        prepareAndValidateVendor(vendor);
         Vendor saved = vendorRepository.save(vendor);
         saveAuditLog("Created vendor: " + saved.getVendorName(), "Vendor", null, toJson(saved));
         return saved;
@@ -228,8 +245,15 @@ public class PartyController {
             vendor.setMobile(details.getMobile());
             vendor.setAddress(details.getAddress());
             vendor.setGstNumber(details.getGstNumber());
+            vendor.setPaymentTermsDays(details.getPaymentTermsDays());
+            if (details.getStatus() != null) {
+                vendor.setStatus(details.getStatus());
+            }
+            vendor.setPreferredMaterials(details.getPreferredMaterials());
+            prepareAndValidateVendor(vendor);
 
-            Vendor saved = vendorRepository.save(vendor);
+            prepareAndValidateVendor(vendor);
+        Vendor saved = vendorRepository.save(vendor);
             saveAuditLog("Updated vendor: " + saved.getVendorName(), "Vendor", oldState, toJson(saved));
             return ResponseEntity.ok(saved);
         }).orElse(ResponseEntity.notFound().build());
@@ -254,6 +278,62 @@ public class PartyController {
             vendorRepository.save(vendor);
             saveAuditLog("DELETED vendor: " + vendor.getVendorName(), "Vendor", oldState, null);
             return ResponseEntity.noContent().<Void>build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    private void prepareAndValidateVendor(Vendor vendor) {
+        String normGst = com.futaneagro.util.GstValidationUtil.normalize(vendor.getGstNumber());
+        vendor.setGstNumber(normGst);
+        vendor.setGstHash(com.futaneagro.util.GstValidationUtil.computeBlindIndex(normGst));
+        if (normGst != null && featureFlagService.isEnabled(com.futaneagro.service.FeatureFlagService.P2P_PROCUREMENT)
+                && !com.futaneagro.util.GstValidationUtil.isValidGstin(normGst)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Invalid 15-character GSTIN format or check digit.");
+        }
+        if (vendor.getStatus() == null || vendor.getStatus().isBlank()) {
+            vendor.setStatus("ACTIVE");
+        }
+    }
+
+    @GetMapping("/vendors/data-quality")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN','MANAGER')")
+    public Map<String, Object> auditVendorDataQuality() {
+        return vendorCleanupService.auditDataQuality();
+    }
+
+    @PostMapping("/vendors/backfill-gst-hash")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN')")
+    @CacheEvict(value = "vendors", allEntries = true)
+    public Map<String, Object> backfillVendorGstHashes() {
+        int updated = vendorCleanupService.backfillGstHashes();
+        return Map.of("updatedCount", updated);
+    }
+
+    @PostMapping("/vendors/merge")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN')")
+    @CacheEvict(value = "vendors", allEntries = true)
+    public Map<String, Object> mergeVendors(@RequestBody Map<String, Object> body) {
+        String survivorId = (String) body.get("survivorId");
+        @SuppressWarnings("unchecked")
+        List<String> duplicateIds = (List<String>) body.get("duplicateIds");
+        return vendorCleanupService.mergeVendors(survivorId, duplicateIds);
+    }
+
+    @PatchMapping("/vendors/{id}/status")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN','MANAGER')")
+    @Transactional
+    @CacheEvict(value = "vendors", allEntries = true)
+    public ResponseEntity<Vendor> updateVendorStatus(@PathVariable String id, @RequestBody Map<String, String> body) {
+        String status = body.getOrDefault("status", "ACTIVE").toUpperCase();
+        if (!status.equals("ACTIVE") && !status.equals("BLOCKED")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "status must be ACTIVE or BLOCKED");
+        }
+        return vendorRepository.findById(id).map(v -> {
+            String oldState = toJson(v);
+            v.setStatus(status);
+            Vendor saved = vendorRepository.save(v);
+            saveAuditLog("Vendor status changed to " + status + ": " + v.getVendorName(), "Vendor", oldState, toJson(saved));
+            return ResponseEntity.ok(saved);
         }).orElse(ResponseEntity.notFound().build());
     }
 

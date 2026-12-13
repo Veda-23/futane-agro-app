@@ -20,7 +20,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Logistics &amp; Dispatch Registry</h1>
+            <h1 class="header-main-title">{{ 'dispatch.title' | translate }}</h1>
             <span class="header-count-pill">{{ totalDispatchesCount }} Manifests</span>
           </div>
         </div>
@@ -28,33 +28,28 @@
 
       <!-- Right-side actions -->
       <div class="header-right-actions">
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="openScanner()" title="Scan QR Code / Barcode">
+        <button type="button" class="btn-header-action btn-header-secondary" (click)="openScanner()"
+          title="Scan QR Code / Barcode">
           <i class="bi bi-qr-code-scan"></i>
           <span>Scan QR</span>
         </button>
 
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="loadData()" [disabled]="isLoading" title="Refresh dispatch records">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
-        </button>
-
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('csv')" title="Export manifests to CSV">
+<button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('csv')"
+          title="Export manifests to CSV">
           <i class="bi bi-download"></i>
           <span>CSV</span>
         </button>
 
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('excel')" title="Export manifests for Microsoft Excel">
+        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('excel')"
+          title="Export manifests for Microsoft Excel">
           <i class="bi bi-file-earmark-excel"></i>
           <span>Excel</span>
         </button>
 
-        <button type="button" 
-                class="btn-header-action btn-primary btn-header-primary" 
-                *ngIf="!isViewer()"
-                (click)="toggleForm()" 
-                [title]="isFormOpen ? 'Close form' : 'Create new dispatch manifest'">
+        <button type="button" class="btn-header-action btn-primary btn-header-primary" *ngIf="!isViewer()"
+          (click)="toggleForm()" [title]="isFormOpen ? 'Close form' : 'Create new dispatch manifest'">
           <i class="bi" [ngClass]="isFormOpen ? 'bi-x-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isFormOpen ? 'Close Form' : '+ Create Manifest' }}</span>
+          <span>{{ isFormOpen ? 'Close Form' : 'Create Manifest' }}</span>
         </button>
       </div>
     </div>
@@ -64,7 +59,8 @@
       <p class="header-subtitle">
         Outbound finished goods consignments, delivery tracking, vehicle manifests, and gate verification
       </p>
-      <span class="header-formula-badge" title="Stock Reconciliation: Total Dispatched - In Transit = Delivered Goods Reconciled">
+      <span class="header-formula-badge"
+        title="Stock Reconciliation: Total Dispatched - In Transit = Delivered Goods Reconciled">
         <i class="bi bi-calculator me-1"></i>
         <span>Dispatched &minus; In Transit = Delivered</span>
       </span>
@@ -74,22 +70,26 @@
   <!-- ── 3. PILL SUBTABS NAVIGATION BAR ── -->
   <div class="dispatch-subnav-bar no-print">
     <div class="subnav-tabs-group" role="tablist">
-      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="statusFilter === 'ALL'" (click)="setStatusFilter('ALL')">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="statusFilter === 'ALL'"
+        (click)="setStatusFilter('ALL')">
         <i class="bi bi-grid-fill"></i>
         <span>All Manifests</span>
         <span class="tab-badge-pill">{{ totalDispatchesCount }}</span>
       </button>
-      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="statusFilter === 'In Transit'" (click)="setStatusFilter('In Transit')">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="statusFilter === 'In Transit'"
+        (click)="setStatusFilter('In Transit')">
         <i class="bi bi-truck text-info"></i>
         <span>In Transit</span>
         <span class="tab-badge-pill info">{{ inTransitDispatchesCount }}</span>
       </button>
-      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="statusFilter === 'Delivered'" (click)="setStatusFilter('Delivered')">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="statusFilter === 'Delivered'"
+        (click)="setStatusFilter('Delivered')">
         <i class="bi bi-check2-circle text-success"></i>
         <span>Delivered</span>
         <span class="tab-badge-pill success">{{ deliveredDispatchesCount }}</span>
       </button>
-      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="statusFilter === 'Pending'" (click)="setStatusFilter('Pending')">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="statusFilter === 'Pending'"
+        (click)="setStatusFilter('Pending')">
         <i class="bi bi-clock-history text-warning"></i>
         <span>Pending Clearance</span>
         <span class="tab-badge-pill warning">{{ pendingDispatchesCount }}</span>
@@ -136,14 +136,18 @@
     </div>
 
     <!-- Card 4: Pending Clearance -->
-    <div class="dispatch-kpi-card" [class.kpi-card--alert]="pendingDispatchesCount > 0" (click)="setStatusFilter('Pending')">
-      <div class="dispatch-kpi-icon" [class.kpi-red]="pendingDispatchesCount > 0" [class.kpi-slate]="pendingDispatchesCount === 0">
+    <div class="dispatch-kpi-card" [class.kpi-card--alert]="pendingDispatchesCount > 0"
+      (click)="setStatusFilter('Pending')">
+      <div class="dispatch-kpi-icon" [class.kpi-red]="pendingDispatchesCount > 0"
+        [class.kpi-slate]="pendingDispatchesCount === 0">
         <i class="bi" [ngClass]="pendingDispatchesCount > 0 ? 'bi-exclamation-triangle-fill' : 'bi-shield-check'"></i>
       </div>
       <div class="dispatch-kpi-body">
         <div class="dispatch-kpi-label">PENDING CLEARANCE</div>
-        <div class="dispatch-kpi-value" [class.text-danger]="pendingDispatchesCount > 0">{{ pendingDispatchesCount }}</div>
-        <div class="dispatch-kpi-sub">{{ pendingDispatchesCount > 0 ? 'Dock loading required' : 'All manifests clear' }}</div>
+        <div class="dispatch-kpi-value" [class.text-danger]="pendingDispatchesCount > 0">{{ pendingDispatchesCount }}
+        </div>
+        <div class="dispatch-kpi-sub">{{ pendingDispatchesCount > 0 ? 'Dock loading required' : 'All manifests clear' }}
+        </div>
       </div>
     </div>
 
@@ -154,10 +158,12 @@
       </div>
       <div class="dispatch-kpi-body">
         <div class="dispatch-kpi-label">FULFILLMENT RATE</div>
-        <div class="dispatch-kpi-value">{{ totalDispatchesCount > 0 ? (deliveredDispatchesCount / totalDispatchesCount * 100 | number:'1.0-0') : 100 }}%</div>
+        <div class="dispatch-kpi-value">{{ totalDispatchesCount > 0 ? (deliveredDispatchesCount / totalDispatchesCount *
+          100 | number:'1.0-0') : 100 }}%</div>
         <div class="dispatch-kpi-progress-bar">
-          <div class="dispatch-kpi-progress-fill" 
-               [style.width.%]="totalDispatchesCount > 0 ? (deliveredDispatchesCount / totalDispatchesCount * 100) : 100"></div>
+          <div class="dispatch-kpi-progress-fill"
+            [style.width.%]="totalDispatchesCount > 0 ? (deliveredDispatchesCount / totalDispatchesCount * 100) : 100">
+          </div>
         </div>
         <div class="dispatch-kpi-sub">{{ totalCratesDispatched | number }} crates transported</div>
       </div>
@@ -166,33 +172,66 @@
 
   <!-- 4. Unified Control & Filter Bar -->
   <section class="erp-control-bar no-print">
-    <div class="erp-control-left">
+    <div class="erp-control-left toolbar-left-group">
       <!-- Live Search -->
-      <div class="erp-search-group">
-        <i class="bi bi-search erp-search-icon"></i>
-        <input
-          type="text"
-          class="erp-input erp-search-input"
-          [(ngModel)]="searchQuery"
-          (input)="currentPage = 1"
-          placeholder="Search by vehicle, driver, customer, manifest ID..."
-        />
-        <button *ngIf="searchQuery" class="erp-clear-search" (click)="searchQuery = ''; currentPage = 1" title="Clear search">
+      <div class="erp-search-group toolbar-search-box">
+        <i class="bi bi-search erp-search-icon search-icon"></i>
+        <input type="text" class="erp-input erp-search-input search-input" [(ngModel)]="searchQuery"
+          (input)="currentPage = 1" placeholder="Search by vehicle, driver, customer, manifest ID..." />
+        <button *ngIf="searchQuery" class="erp-clear-search clear-search-btn"
+          (click)="searchQuery = ''; currentPage = 1" title="Clear search">
           <i class="bi bi-x-circle-fill"></i>
         </button>
       </div>
-    </div>
 
+      <!-- Advanced Filters Trigger & Popover -->
+      <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
+        <button type="button" class="btn btn-secondary filter-trigger-btn"
+          [class.active-filters]="activeFilterCount > 0" (click)="showFilterPopover = !showFilterPopover"
+          title="Filter manifests">
+          <i class="bi bi-funnel me-1"></i>
+          <span>Filters</span>
+          <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+        </button>
+
+        <!-- Filter Popover Panel -->
+        <div class="filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
+          <div class="popover-title-row">
+            <strong><i class="bi bi-sliders me-1"></i> Filter Manifests</strong>
+            <button type="button" class="btn-text" (click)="resetFilters()">Reset All</button>
+          </div>
+          <div class="popover-content-body">
+            <div class="filter-field-group">
+              <label>Delivery Status</label>
+              <select [(ngModel)]="statusFilter" (ngModelChange)="currentPage = 1" class="filter-select">
+                <option value="ALL">All Delivery Statuses</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Pending">Pending Clearance</option>
+              </select>
+            </div>
+          </div>
+          <div class="popover-footer-row">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">Close</button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false">Apply
+              Filters</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="erp-control-right">
       <!-- Density Toggle -->
       <div class="density-group" role="group" aria-label="Table row density">
-        <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'" (click)="setDensity('compact')" title="Compact Density">
+        <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'"
+          (click)="setDensity('compact')" title="Compact Density">
           <i class="bi bi-view-list"></i>
         </button>
-        <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'" (click)="setDensity('comfortable')" title="Normal Density">
+        <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'"
+          (click)="setDensity('comfortable')" title="Normal Density">
           <i class="bi bi-distribute-vertical"></i>
         </button>
-        <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'" (click)="setDensity('spacious')" title="Spacious Density">
+        <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'"
+          (click)="setDensity('spacious')" title="Spacious Density">
           <i class="bi bi-arrows-expand"></i>
         </button>
       </div>
@@ -201,7 +240,7 @@
       <!-- Column Visibility Dropdown -->
       <div class="erp-dropdown">
         <button type="button" class="btn btn-secondary btn-sm" (click)="toggleColDropdown(); $event.stopPropagation()">
-          <i class="bi bi-layout-three-columns me-1"></i> Columns
+          <i class="bi bi-layout-three-columns me-1"></i><span>Columns ({{ visibleColumnsCount }})</span>
         </button>
         <div class="erp-dropdown-menu" *ngIf="showColDropdown" (click)="$event.stopPropagation()">
           <div class="erp-dropdown-header">
@@ -211,7 +250,8 @@
           <div class="erp-dropdown-body">
             <div class="erp-checkbox-group" *ngFor="let col of defaultCols">
               <label class="erp-checkbox-label">
-                <input type="checkbox" class="erp-checkbox" [checked]="isColumnVisible(col)" (change)="toggleColumn(col)" />
+                <input type="checkbox" class="erp-checkbox" [checked]="isColumnVisible(col)"
+                  (change)="toggleColumn(col)" />
                 <span>{{ col }}</span>
               </label>
             </div>
@@ -219,20 +259,7 @@
         </div>
       </div>
 
-      <!-- Consolidated Export Dropdown -->
-      <div class="erp-dropdown">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="toggleExportMenu(); $event.stopPropagation()" title="Export registry">
-          <i class="bi bi-download me-1"></i> Export &#x25BE;
-        </button>
-        <div class="erp-dropdown-menu" *ngIf="showExportMenu" (click)="$event.stopPropagation()">
-          <button type="button" class="erp-dropdown-item" (click)="exportData('csv')">
-            <i class="bi bi-filetype-csv me-2 text-primary"></i> Export CSV (.csv)
-          </button>
-          <button type="button" class="erp-dropdown-item" (click)="exportData('excel')">
-            <i class="bi bi-file-earmark-excel me-2 text-success"></i> Export Excel (.csv)
-          </button>
-        </div>
-      </div>
+
     </div>
   </section>
 
@@ -244,8 +271,11 @@
           <span class="erp-panel-icon"><i class="bi bi-truck-flatbed"></i></span>
           <div>
             <div class="d-flex align-items-center gap-2">
-              <h3 class="erp-panel-title">{{ editingDispatchId ? 'Edit Dispatch Manifest' : 'Create Dispatch Manifest' }}</h3>
-              <span *ngIf="editingDispatchId" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle font-mono fw-semibold px-2">{{ formatManifestId(editingDispatchId) }}</span>
+              <h3 class="erp-panel-title">{{ editingDispatchId ? 'Edit Dispatch Manifest' : 'Create Dispatch Manifest'
+                }}</h3>
+              <span *ngIf="editingDispatchId"
+                class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle font-mono fw-semibold px-2">{{
+                formatManifestId(editingDispatchId) }}</span>
             </div>
             <p class="erp-panel-subtitle">Vehicle registration, driver assignment &amp; consignment notes</p>
           </div>
@@ -258,26 +288,21 @@
       </div>
 
       <form (ngSubmit)="saveDispatch()" class="erp-form-grid">
+        <div class="erp-drawer-body">
         <!-- Select Sale Order -->
         <div class="erp-form-group">
           <div class="d-flex justify-content-between align-items-center">
             <label class="erp-label">
               Customer Sales Order <span class="text-danger">*</span>
             </label>
-            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" (click)="openScanner()" title="Scan QR Code to identify sale">
+            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" (click)="openScanner()"
+              title="Scan QR Code to identify sale">
               <i class="bi bi-qr-code me-1"></i>Scan QR
             </button>
           </div>
-          <app-searchable-select
-            [items]="selectableSales"
-            bindLabel="label"
-            bindValue="id"
-            subLabelKey="subLabel"
-            [(ngModel)]="dispatchForm.saleId"
-            name="dSale"
-            (ngModelChange)="onSaleSelected()"
-            placeholder="-- Select Sales Order --"
-            searchPlaceholder="Type customer name or crate type..."
+          <app-searchable-select [items]="selectableSales" bindLabel="label" bindValue="id" subLabelKey="subLabel"
+            [(ngModel)]="dispatchForm.saleId" name="dSale" (ngModelChange)="onSaleSelected()"
+            placeholder="-- Select Sales Order --" searchPlaceholder="Type customer name or crate type..."
             [allowClear]="true">
           </app-searchable-select>
           <small *ngIf="availableSales.length === 0 && !editingDispatchId" class="text-warning small mt-1">
@@ -291,13 +316,7 @@
             <label class="erp-label">Dispatch Date <span class="text-danger">*</span></label>
             <div class="erp-input-group">
               <i class="bi bi-calendar3 erp-input-icon"></i>
-              <input
-                type="date"
-                class="erp-input"
-                [(ngModel)]="dispatchForm.dispatchDate"
-                name="dDate"
-                required
-              />
+              <input type="date" class="erp-input" [(ngModel)]="dispatchForm.dispatchDate" name="dDate" required />
             </div>
           </div>
 
@@ -306,15 +325,8 @@
             <label class="erp-label">Vehicle Registration <span class="text-danger">*</span></label>
             <div class="erp-input-group">
               <i class="bi bi-truck erp-input-icon"></i>
-              <input
-                appAutoSelect
-                type="text"
-                class="erp-input text-uppercase"
-                [(ngModel)]="dispatchForm.vehicleNumber"
-                name="dVehicle"
-                required
-                placeholder="MH-12-RN-4819"
-              />
+              <input appAutoSelect type="text" class="erp-input text-uppercase" [(ngModel)]="dispatchForm.vehicleNumber"
+                name="dVehicle" required placeholder="MH-12-RN-4819" />
             </div>
           </div>
         </div>
@@ -324,30 +336,16 @@
           <label class="erp-label">Assigned Driver <span class="text-danger">*</span></label>
           <div class="erp-input-group">
             <i class="bi bi-person-badge erp-input-icon"></i>
-            <input
-              appAutoSelect
-              type="text"
-              class="erp-input"
-              [(ngModel)]="dispatchForm.driverName"
-              name="dDriver"
-              required
-              placeholder="Driver full name"
-            />
+            <input appAutoSelect type="text" class="erp-input" [(ngModel)]="dispatchForm.driverName" name="dDriver"
+              required placeholder="Driver full name" />
           </div>
         </div>
 
         <!-- Destination Address -->
         <div class="erp-form-group">
           <label class="erp-label">Delivery Destination <span class="text-danger">*</span></label>
-          <textarea
-            appAutoSelect
-            class="erp-textarea"
-            [(ngModel)]="dispatchForm.deliveryAddress"
-            name="dAddress"
-            rows="2"
-            required
-            placeholder="Consignee destination address & depot"
-          ></textarea>
+          <textarea appAutoSelect class="erp-textarea" [(ngModel)]="dispatchForm.deliveryAddress" name="dAddress"
+            rows="2" required placeholder="Consignee destination address & depot"></textarea>
         </div>
 
         <!-- Status -->
@@ -369,17 +367,20 @@
             </strong>
           </div>
           <div class="small text-muted">
-            Party: <strong>{{ selectedSaleDetails.party?.partyName || 'Customer' }}</strong> &bull; {{ selectedSaleDetails.crateType }}
+            Party: <strong>{{ selectedSaleDetails.party?.partyName || 'Customer' }}</strong> &bull; {{
+            selectedSaleDetails.crateType }}
           </div>
         </div>
+        </div>
 
-        <div class="erp-form-actions mt-3">
-          <button type="submit" class="btn btn-primary w-100">
-            <i class="bi bi-check2-circle me-1"></i>
-            {{ editingDispatchId ? 'Update Manifest Record' : 'Create Dispatch Manifest' }}
+        <div class="erp-drawer-footer">
+          <button type="button" class="btn btn-secondary"
+            (click)="editingDispatchId ? cancelEditDispatch() : toggleForm()">
+            Cancel
           </button>
-          <button *ngIf="editingDispatchId" type="button" class="btn btn-secondary w-100 mt-2" (click)="cancelEditDispatch()">
-            <i class="bi bi-x-lg me-1"></i> Cancel Edit
+          <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+            <i class="bi bi-check2-circle me-1"></i>
+            {{ isSaving ? ('btn.saving' | translate:currentLang) : (editingDispatchId ? 'Update Manifest Record' : 'Create Dispatch Manifest') }}
           </button>
         </div>
       </form>
@@ -388,180 +389,191 @@
 
   <!-- 5. MAIN DATA LEDGER TABLE CARD (Always Full Width, Zero-Squish) -->
   <main class="erp-table-panel full-width">
-      <!-- Bulk Action Bar -->
-      <div *ngIf="selectedRowIds.size > 0" class="erp-bulk-actions no-print">
-        <span class="bulk-count-pill">
-          <i class="bi bi-check-circle-fill me-1"></i>
-          {{ selectedRowIds.size }} manifest(s) selected
-        </span>
-        <div class="bulk-actions-group">
-          <button type="button" class="btn btn-primary btn-sm" (click)="exportData('csv')">
-            <i class="bi bi-download me-1"></i> Export Selected
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm" (click)="clearSelection()">
-            <i class="bi bi-x-lg me-1"></i> Clear
-          </button>
-        </div>
+    <!-- Bulk Action Bar -->
+    <div *ngIf="selectedRowIds.size > 0" class="erp-bulk-actions no-print">
+      <span class="bulk-count-pill">
+        <i class="bi bi-check-circle-fill me-1"></i>
+        {{ selectedRowIds.size }} manifest(s) selected
+      </span>
+      <div class="bulk-actions-group">
+        <button type="button" class="btn btn-primary btn-sm" (click)="exportData('csv')">
+          <i class="bi bi-download me-1"></i> Export Selected
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="clearSelection()">
+          <i class="bi bi-x-lg me-1"></i> Clear
+        </button>
+      </div>
+    </div>
+
+    <div class="table-content-wrap">
+      <div class="erp-table-responsive table-container" [class.print-hidden-on-modal]="showDispatchDossierModal"
+        [class.table-compact]="tableDensity === 'compact'" [class.table-spacious]="tableDensity === 'spacious'">
+        <table class="erp-table enterprise-dispatch-table" appResizableTable [tableId]="'dispatch_table'"
+          aria-label="Logistics & Dispatch Registry">
+          <thead>
+            <tr>
+              <th class="th-checkbox">
+                <input type="checkbox" class="enterprise-row-checkbox" [checked]="isAllSelected"
+                  (change)="toggleSelectAll($any($event.target).checked)" title="Select all manifests" />
+              </th>
+              <th *ngIf="isColumnVisible('Manifest ID')" (click)="setSort('id')" class="th-manifest sortable-th">
+                Manifest # <span *ngIf="sortField === 'id'">{{ sortAsc ? '↑' : '↓' }}</span>
+              </th>
+              <th *ngIf="isColumnVisible('Consignee & Order')" (click)="setSort('sale.party.partyName')"
+                class="th-consignee sortable-th">
+                Consignee &amp; Order <span *ngIf="sortField === 'sale.party.partyName'">{{ sortAsc ? '↑' : '↓'
+                  }}</span>
+              </th>
+              <th *ngIf="isColumnVisible('Date')" (click)="setSort('dispatchDate')"
+                class="th-date sortable-th text-center">
+                Date <span *ngIf="sortField === 'dispatchDate'">{{ sortAsc ? '↑' : '↓' }}</span>
+              </th>
+              <th *ngIf="isColumnVisible('Vehicle')" (click)="setSort('vehicleNumber')"
+                class="th-vehicle sortable-th text-center">
+                Vehicle # <span *ngIf="sortField === 'vehicleNumber'">{{ sortAsc ? '↑' : '↓' }}</span>
+              </th>
+              <th *ngIf="isColumnVisible('Driver')" (click)="setSort('driverName')" class="th-driver sortable-th">
+                Assigned Driver <span *ngIf="sortField === 'driverName'">{{ sortAsc ? '↑' : '↓' }}</span>
+              </th>
+              <th *ngIf="isColumnVisible('Destination')" class="th-destination">
+                Destination
+              </th>
+              <th *ngIf="isColumnVisible('Status')" (click)="setSort('dispatchStatus')"
+                class="th-status sortable-th text-center">
+                Status <span *ngIf="sortField === 'dispatchStatus'">{{ sortAsc ? '↑' : '↓' }}</span>
+              </th>
+              <th *ngIf="isColumnVisible('Actions')" class="th-actions table-action-col text-center">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of paginatedDispatches; trackBy: trackById" [class.row-selected]="isRowSelected(d.id)">
+              <td class="td-checkbox text-center">
+                <input type="checkbox" class="enterprise-row-checkbox" [checked]="isRowSelected(d.id)"
+                  (change)="toggleSelectRow(d.id, $any($event.target).checked)" />
+              </td>
+              <td *ngIf="isColumnVisible('Manifest ID')" class="td-manifest id-col-cell">
+                <span class="manifest-badge font-mono" [title]="'Full ID: ' + d.id">
+                  {{ formatManifestId(d.id) }}
+                </span>
+              </td>
+              <td *ngIf="isColumnVisible('Consignee & Order')" class="td-consignee">
+                <div class="entity-name-cell">
+                  <span class="entity-primary">{{ d.sale?.party?.partyName || d.sale?.partyName || 'Customer #' +
+                    (d.sale?.id || d.saleId || '—') }}</span>
+                  <span class="entity-secondary font-mono">{{ d.sale?.crateType || 'Standard Crate' }}</span>
+                </div>
+              </td>
+              <td *ngIf="isColumnVisible('Date')" class="td-date date-cell font-mono text-center">
+                {{ (d.dispatchDate || d.date) ? ((d.dispatchDate || d.date) | indianDate) : '—' }}
+              </td>
+              <td *ngIf="isColumnVisible('Vehicle')" class="td-vehicle text-center">
+                <span class="vehicle-plate-badge font-mono">{{ d.vehicleNumber || '—' }}</span>
+              </td>
+              <td *ngIf="isColumnVisible('Driver')" class="td-driver">
+                <div class="driver-cell">
+                  <i class="bi bi-person-fill text-muted me-1"></i>
+                  <span>{{ d.driverName || '—' }}</span>
+                </div>
+              </td>
+              <td *ngIf="isColumnVisible('Destination')" class="td-destination cell-truncate"
+                [title]="d.deliveryAddress">
+                <span class="desc-text">{{ d.deliveryAddress || '—' }}</span>
+              </td>
+              <td *ngIf="isColumnVisible('Status')" class="td-status text-center">
+                <span class="erp-badge status-pill"
+                  [class.erp-badge-success]="(d.dispatchStatus || d.status || '').toLowerCase() === 'delivered'"
+                  [class.erp-badge-info]="(d.dispatchStatus || d.status || '').toLowerCase() === 'in transit'"
+                  [class.erp-badge-warning]="!(d.dispatchStatus || d.status) || (d.dispatchStatus || d.status || '').toLowerCase() === 'pending'">
+                  <i class="bi bi-truck me-1"
+                    *ngIf="(d.dispatchStatus || d.status || '').toLowerCase() === 'in transit'"></i>
+                  <i class="bi bi-check2-circle me-1"
+                    *ngIf="(d.dispatchStatus || d.status || '').toLowerCase() === 'delivered'"></i>
+                  <i class="bi bi-clock-history me-1"
+                    *ngIf="!(d.dispatchStatus || d.status) || (d.dispatchStatus || d.status || '').toLowerCase() === 'pending'"></i>
+                  {{ d.dispatchStatus || d.status || 'Pending' }}
+                </span>
+              </td>
+              <td *ngIf="isColumnVisible('Actions')" class="td-actions table-action-col text-center">
+                <div class="row-actions-group">
+                  <button type="button" class="btn-row-action btn-view" (click)="openDispatchDossier(d)"
+                    title="View Delivery Challan & Dispatch Dossier" aria-label="View dossier">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button *ngIf="!isViewer()" type="button" class="btn-row-action btn-edit" (click)="editDispatch(d)"
+                    title="Edit dispatch manifest" aria-label="Edit manifest">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                  <button *ngIf="canDelete()" type="button" class="btn-row-action btn-delete"
+                    (click)="deleteDispatch(d.id)" title="Delete manifest" aria-label="Delete manifest">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="table-summary-tfoot" *ngIf="paginatedDispatches.length > 0">
+            <tr>
+              <td class="td-checkbox"></td>
+              <td *ngIf="isColumnVisible('Manifest ID')" class="tfoot-label"><strong>TOTALS</strong></td>
+              <td *ngIf="isColumnVisible('Consignee & Order')"><strong>{{ filteredDispatches.length }} manifests ({{
+                  filteredCratesTotal | number }} crates)</strong></td>
+              <td *ngIf="isColumnVisible('Date')"></td>
+              <td *ngIf="isColumnVisible('Vehicle')"></td>
+              <td *ngIf="isColumnVisible('Driver')"></td>
+              <td *ngIf="isColumnVisible('Destination')"></td>
+              <td *ngIf="isColumnVisible('Status')"></td>
+              <td *ngIf="isColumnVisible('Actions')"></td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
 
-      <div class="table-content-wrap">
-        <div class="erp-table-responsive" [class.table-compact]="tableDensity === 'compact'" [class.table-spacious]="tableDensity === 'spacious'">
-          <table class="erp-table enterprise-dispatch-table" appResizableTable [tableId]="'dispatch_table'" aria-label="Logistics & Dispatch Registry">
-            <thead>
-              <tr>
-                <th class="th-checkbox">
-                  <input
-                    type="checkbox"
-                    class="enterprise-row-checkbox"
-                    [checked]="isAllSelected"
-                    (change)="toggleSelectAll($any($event.target).checked)"
-                    title="Select all manifests"
-                  />
-                </th>
-                <th *ngIf="isColumnVisible('Manifest ID')" (click)="setSort('id')" class="th-manifest sortable-th">
-                  Manifest # <span *ngIf="sortField === 'id'">{{ sortAsc ? '↑' : '↓' }}</span>
-                </th>
-                <th *ngIf="isColumnVisible('Consignee & Order')" (click)="setSort('sale.party.partyName')" class="th-consignee sortable-th">
-                  Consignee &amp; Order <span *ngIf="sortField === 'sale.party.partyName'">{{ sortAsc ? '↑' : '↓' }}</span>
-                </th>
-                <th *ngIf="isColumnVisible('Date')" (click)="setSort('dispatchDate')" class="th-date sortable-th text-center">
-                  Date <span *ngIf="sortField === 'dispatchDate'">{{ sortAsc ? '↑' : '↓' }}</span>
-                </th>
-                <th *ngIf="isColumnVisible('Vehicle')" (click)="setSort('vehicleNumber')" class="th-vehicle sortable-th text-center">
-                  Vehicle # <span *ngIf="sortField === 'vehicleNumber'">{{ sortAsc ? '↑' : '↓' }}</span>
-                </th>
-                <th *ngIf="isColumnVisible('Driver')" (click)="setSort('driverName')" class="th-driver sortable-th">
-                  Assigned Driver <span *ngIf="sortField === 'driverName'">{{ sortAsc ? '↑' : '↓' }}</span>
-                </th>
-                <th *ngIf="isColumnVisible('Destination')" class="th-destination">
-                  Destination
-                </th>
-                <th *ngIf="isColumnVisible('Status')" (click)="setSort('dispatchStatus')" class="th-status sortable-th text-center">
-                  Status <span *ngIf="sortField === 'dispatchStatus'">{{ sortAsc ? '↑' : '↓' }}</span>
-                </th>
-                <th *ngIf="isColumnVisible('Actions')" class="th-actions table-action-col text-end">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let d of paginatedDispatches; trackBy: trackById" [class.row-selected]="isRowSelected(d.id)">
-                <td class="td-checkbox text-center">
-                  <input
-                    type="checkbox"
-                    class="enterprise-row-checkbox"
-                    [checked]="isRowSelected(d.id)"
-                    (change)="toggleSelectRow(d.id, $any($event.target).checked)"
-                  />
-                </td>
-                <td *ngIf="isColumnVisible('Manifest ID')" class="td-manifest id-col-cell">
-                  <span class="manifest-badge font-mono" [title]="'Full ID: ' + d.id">
-                    {{ formatManifestId(d.id) }}
-                  </span>
-                </td>
-                <td *ngIf="isColumnVisible('Consignee & Order')" class="td-consignee">
-                  <div class="entity-name-cell">
-                    <span class="entity-primary">{{ d.sale?.party?.partyName || d.sale?.partyName || 'Customer #' + (d.sale?.id || d.saleId || '—') }}</span>
-                    <span class="entity-secondary font-mono">{{ d.sale?.crateType || 'Standard Crate' }}</span>
-                  </div>
-                </td>
-                <td *ngIf="isColumnVisible('Date')" class="td-date date-cell font-mono text-center">
-                  {{ (d.dispatchDate || d.date) ? ((d.dispatchDate || d.date) | indianDate) : '—' }}
-                </td>
-                <td *ngIf="isColumnVisible('Vehicle')" class="td-vehicle text-center">
-                  <span class="vehicle-plate-badge font-mono">{{ d.vehicleNumber || '—' }}</span>
-                </td>
-                <td *ngIf="isColumnVisible('Driver')" class="td-driver">
-                  <div class="driver-cell">
-                    <i class="bi bi-person-fill text-muted me-1"></i>
-                    <span>{{ d.driverName || '—' }}</span>
-                  </div>
-                </td>
-                <td *ngIf="isColumnVisible('Destination')" class="td-destination cell-truncate" [title]="d.deliveryAddress">
-                  <span class="desc-text">{{ d.deliveryAddress || '—' }}</span>
-                </td>
-                <td *ngIf="isColumnVisible('Status')" class="td-status text-center">
-                  <span class="erp-badge status-pill"
-                    [class.erp-badge-success]="(d.dispatchStatus || d.status || '').toLowerCase() === 'delivered'"
-                    [class.erp-badge-info]="(d.dispatchStatus || d.status || '').toLowerCase() === 'in transit'"
-                    [class.erp-badge-warning]="!(d.dispatchStatus || d.status) || (d.dispatchStatus || d.status || '').toLowerCase() === 'pending'">
-                    <i class="bi bi-truck me-1" *ngIf="(d.dispatchStatus || d.status || '').toLowerCase() === 'in transit'"></i>
-                    <i class="bi bi-check2-circle me-1" *ngIf="(d.dispatchStatus || d.status || '').toLowerCase() === 'delivered'"></i>
-                    <i class="bi bi-clock-history me-1" *ngIf="!(d.dispatchStatus || d.status) || (d.dispatchStatus || d.status || '').toLowerCase() === 'pending'"></i>
-                    {{ d.dispatchStatus || d.status || 'Pending' }}
-                  </span>
-                </td>
-                <td *ngIf="isColumnVisible('Actions')" class="td-actions table-action-col text-end">
-                  <div class="row-actions-group">
-                    <button type="button" class="btn-row-action btn-view" (click)="openDispatchDossier(d)" title="View Delivery Challan & Dispatch Dossier" aria-label="View dossier">
-                      <i class="bi bi-eye"></i>
-                    </button>
-                    <button *ngIf="!isViewer()" type="button" class="btn-row-action btn-edit" (click)="editDispatch(d)" title="Edit dispatch manifest" aria-label="Edit manifest">
-                      <i class="bi bi-pencil-square"></i>
-                    </button>
-                    <button *ngIf="canDelete()" type="button" class="btn-row-action btn-delete" (click)="deleteDispatch(d.id)" title="Delete manifest" aria-label="Delete manifest">
-                      <i class="bi bi-trash3"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot class="table-summary-tfoot" *ngIf="paginatedDispatches.length > 0">
-              <tr>
-                <td class="td-checkbox"></td>
-                <td *ngIf="isColumnVisible('Manifest ID')" class="tfoot-label"><strong>TOTALS</strong></td>
-                <td *ngIf="isColumnVisible('Consignee & Order')"><strong>{{ filteredDispatches.length }} manifests ({{ filteredCratesTotal | number }} crates)</strong></td>
-                <td *ngIf="isColumnVisible('Date')"></td>
-                <td *ngIf="isColumnVisible('Vehicle')"></td>
-                <td *ngIf="isColumnVisible('Driver')"></td>
-                <td *ngIf="isColumnVisible('Destination')"></td>
-                <td *ngIf="isColumnVisible('Status')"></td>
-                <td *ngIf="isColumnVisible('Actions')"></td>
-              </tr>
-            </tfoot>
-          </table>
+      <!-- Empty State for Dispatches -->
+      <app-empty-state *ngIf="paginatedDispatches.length === 0" icon="bi-truck"
+        [title]="searchQuery || statusFilter !== 'ALL' ? 'No Manifests Matched Search' : 'No Dispatch Manifests Registered'"
+        [description]="searchQuery || statusFilter !== 'ALL' ? 'No shipment records matched your active query. Reset filters to view all manifests.' : 'Create your first delivery manifest to track outbound finished goods shipments.'"
+        [actionButtonLabel]="searchQuery || statusFilter !== 'ALL' ? 'Clear Filters' : ''"
+        (actionClick)="searchQuery = ''; statusFilter = 'ALL'; currentPage = 1">
+      </app-empty-state>
+
+      <!-- ── STANDARD PAGINATION FOOTER ── -->
+      <div class="erp-table-footer no-print" [class.print-hidden-on-modal]="showDispatchDossierModal"
+        *ngIf="filteredDispatches.length > 0">
+        <div class="erp-footer-info">
+          Showing <strong>{{ filteredDispatches.length === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</strong> to
+          <strong>{{ Math.min(currentPage * pageSize, filteredDispatches.length) }}</strong> of
+          <strong>{{ filteredDispatches.length }}</strong> dispatch entries
         </div>
-
-        <!-- Empty State for Dispatches -->
-        <app-empty-state
-          *ngIf="paginatedDispatches.length === 0"
-          icon="bi-truck"
-          [title]="searchQuery || statusFilter !== 'ALL' ? 'No Manifests Matched Search' : 'No Dispatch Manifests Registered'"
-          [description]="searchQuery || statusFilter !== 'ALL' ? 'No shipment records matched your active query. Reset filters to view all manifests.' : 'Create your first delivery manifest to track outbound finished goods shipments.'"
-          [actionButtonLabel]="searchQuery || statusFilter !== 'ALL' ? 'Clear Filters' : ''"
-          (actionClick)="searchQuery = ''; statusFilter = 'ALL'; currentPage = 1">
-        </app-empty-state>
-
-        <!-- ── STANDARD PAGINATION FOOTER ── -->
-        <div class="erp-table-footer no-print" *ngIf="filteredDispatches.length > 0">
-          <div class="erp-footer-info">
-            Showing <strong>{{ filteredDispatches.length === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</strong> to
-            <strong>{{ Math.min(currentPage * pageSize, filteredDispatches.length) }}</strong> of
-            <strong>{{ filteredDispatches.length }}</strong> dispatch entries
+        <div class="erp-footer-controls">
+          <div class="erp-rows-selector">
+            <span>Rows:</span>
+            <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select">
+              <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
+            </select>
           </div>
-          <div class="erp-footer-controls">
-            <div class="erp-rows-selector">
-              <span>Rows:</span>
-              <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select">
-                <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
-              </select>
-            </div>
-            <div class="erp-page-buttons">
-              <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1" (click)="setPage(currentPage - 1)">
-                <i class="bi bi-chevron-left"></i> Prev
-              </button>
-              <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
-              <button type="button" class="erp-page-nav-btn" [disabled]="currentPage >= totalPages || filteredDispatches.length === 0" (click)="setPage(currentPage + 1)">
-                Next <i class="bi bi-chevron-right"></i>
-              </button>
-            </div>
+          <div class="erp-page-buttons">
+            <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1"
+              (click)="setPage(currentPage - 1)">
+              <i class="bi bi-chevron-left"></i> Prev
+            </button>
+            <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages
+                }}</strong></span>
+            <button type="button" class="erp-page-nav-btn"
+              [disabled]="currentPage >= totalPages || filteredDispatches.length === 0"
+              (click)="setPage(currentPage + 1)">
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
           </div>
         </div>
       </div>
-    </main>
+    </div>
+  </main>
 
   <!-- 6. OFFICIAL PRINTABLE DELIVERY CHALLAN & DISPATCH DOSSIER MODAL -->
-  <div class="dispatch-dossier-overlay no-print-backdrop" *ngIf="showDispatchDossierModal && selectedDispatchForDossier" (click)="closeDispatchDossier()">
+  <div class="dispatch-dossier-overlay" *ngIf="showDispatchDossierModal && selectedDispatchForDossier"
+    (click)="closeDispatchDossier()">
     <div class="dispatch-dossier-dialog animate-scale-up" (click)="$event.stopPropagation()">
       <!-- Dossier Header Bar -->
       <div class="dossier-top-bar no-print">
@@ -570,18 +582,18 @@
             <i class="bi bi-truck"></i>
           </div>
           <div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
               <h3 class="dossier-heading">Consignment Outward &amp; Delivery Challan</h3>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono fw-semibold px-2">{{ formatManifestId(selectedDispatchForDossier.id) }}</span>
+              <span class="badge-code-pill font-mono">{{ formatManifestId(selectedDispatchForDossier.id) }}</span>
             </div>
-            <span class="dossier-subheading">Official Rule 55 CGST Outward Transport Document &bull; Gate Pass Certified</span>
+            <span class="dossier-subheading">Official Rule 55 CGST Outward Transport Document &bull; Gate Pass
+              Certified</span>
           </div>
         </div>
         <div class="dossier-top-actions">
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 fw-semibold" (click)="printDispatchDossier()">
-            <i class="bi bi-printer"></i> Print Challan
-          </button>
-          <button type="button" class="btn-close-modal ms-2" (click)="closeDispatchDossier()" title="Close Challan" aria-label="Close">
+
+          <button type="button" class="btn-close-modal ms-2" (click)="closeDispatchDossier()" title="Close Challan"
+            aria-label="Close">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
@@ -589,14 +601,17 @@
 
       <!-- Printable Challan Sheet -->
       <div class="dispatch-printable-sheet">
-        <!-- Letterhead -->
-        <div class="letterhead-header">
+        <!-- Letterhead (Print Only) -->
+        <div class="print-official-letterhead">
           <div class="letterhead-brand">
-            <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="48" style="height: 48px !important; width: auto !important; max-height: 48px !important; max-width: 160px !important; object-fit: contain !important; display: block !important;" (error)="$any($event.target).style.display='none'">
+            <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="48"
+              style="height: 48px !important; width: auto !important; max-height: 48px !important; max-width: 160px !important; object-fit: contain !important; display: block !important;"
+              (error)="$any($event.target).style.display='none'">
             <div>
               <h2 class="company-name">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
               <p class="company-sub">Industrial Packaging &amp; Agricultural Crates Manufacturing Division</p>
-              <p class="company-tax">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX | State: 27 (Maharashtra)</p>
+              <p class="company-tax">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX |
+                State: 27 (Maharashtra)</p>
             </div>
           </div>
           <div class="letterhead-badge">
@@ -606,13 +621,14 @@
           </div>
         </div>
 
-        <div class="dossier-divider"></div>
+        <div class="dossier-divider print-only-divider"></div>
 
         <!-- Telemetry Metadata Grid -->
         <div class="dossier-meta-grid">
           <div class="meta-card">
             <span class="meta-label">DISPATCH DATE</span>
-            <span class="meta-value font-mono">{{ (selectedDispatchForDossier.dispatchDate || selectedDispatchForDossier.date) | indianDate }}</span>
+            <span class="meta-value font-mono">{{ (selectedDispatchForDossier.dispatchDate ||
+              selectedDispatchForDossier.date) | indianDate }}</span>
           </div>
           <div class="meta-card">
             <span class="meta-label">VEHICLE NUMBER</span>
@@ -624,7 +640,8 @@
           </div>
           <div class="meta-card">
             <span class="meta-label">CONSIGNMENT STATUS</span>
-            <span class="meta-value text-primary fw-bold">{{ selectedDispatchForDossier.dispatchStatus || 'Dispatched' }}</span>
+            <span class="meta-value text-primary fw-bold">{{ selectedDispatchForDossier.dispatchStatus || 'Dispatched'
+              }}</span>
           </div>
         </div>
 
@@ -632,13 +649,17 @@
         <div class="consignee-info-card">
           <div class="info-block">
             <span class="block-title"><i class="bi bi-person-fill me-1"></i>CONSIGNEE (DELIVER TO)</span>
-            <h4 class="consignee-name">{{ selectedDispatchForDossier.sale?.party?.partyName || selectedDispatchForDossier.sale?.partyName || 'Customer Consignee' }}</h4>
-            <p class="consignee-address">{{ selectedDispatchForDossier.deliveryAddress || 'Warehouse delivery destination' }}</p>
+            <h4 class="consignee-name">{{ selectedDispatchForDossier.sale?.party?.partyName ||
+              selectedDispatchForDossier.sale?.partyName || 'Customer Consignee' }}</h4>
+            <p class="consignee-address">{{ selectedDispatchForDossier.deliveryAddress || 'Warehouse delivery
+              destination' }}</p>
           </div>
           <div class="info-block text-end">
             <span class="block-title"><i class="bi bi-receipt me-1"></i>SALES ORDER REFERENCE</span>
-            <h4 class="order-ref font-mono">{{ formatOrderId(selectedDispatchForDossier.sale?.id || selectedDispatchForDossier.saleId) }}</h4>
-            <p class="order-date">Sales Date: {{ selectedDispatchForDossier.sale?.date ? (selectedDispatchForDossier.sale?.date | indianDate) : 'On Record' }}</p>
+            <h4 class="order-ref font-mono">{{ formatOrderId(selectedDispatchForDossier.sale?.id ||
+              selectedDispatchForDossier.saleId) }}</h4>
+            <p class="order-date">Sales Date: {{ selectedDispatchForDossier.sale?.date ?
+              (selectedDispatchForDossier.sale?.date | indianDate) : 'On Record' }}</p>
           </div>
         </div>
 
@@ -657,13 +678,15 @@
             <tr>
               <td class="text-center font-mono">01</td>
               <td>
-                <strong>{{ selectedDispatchForDossier.sale?.crateType || 'Heavy Duty Agricultural Fruit Crate' }}</strong>
+                <strong>{{ selectedDispatchForDossier.sale?.crateType || 'Heavy Duty Agricultural Fruit Crate'
+                  }}</strong>
                 <div class="item-sub">Industrial Grade HDPE Polymer injection molded packaging container</div>
               </td>
               <td class="text-center font-mono">3923</td>
               <td class="text-center">NOS (Pieces)</td>
               <td class="text-end font-mono fs-5 fw-bold text-primary">
-                {{ (selectedDispatchForDossier.sale?.quantity || selectedDispatchForDossier.sale?.cratesCount || 100) | number }}
+                {{ (selectedDispatchForDossier.sale?.quantity || selectedDispatchForDossier.sale?.cratesCount || 100) |
+                number }}
               </td>
             </tr>
           </tbody>
@@ -693,16 +716,15 @@
         </div>
 
         <div class="challan-footer-note">
-          <span>This goods delivery challan is issued under Rule 55 of CGST Rules 2017 for supply of goods without tax invoice at the time of delivery.</span>
+          <span>This goods delivery challan is issued under Rule 55 of CGST Rules 2017 for supply of goods without tax
+            invoice at the time of delivery.</span>
           <span class="font-mono">FUTANE-AGRO-CHALLAN-{{ formatManifestId(selectedDispatchForDossier.id) }}</span>
         </div>
       </div>
 
       <!-- Dossier Docked Footer Bar -->
-      <div class="dossier-footer-bar no-print" style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #e2e8f0; background: #ffffff;">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="closeDispatchDossier()">
-          Close
-        </button>
+      <div class="dossier-footer-bar no-print"
+        style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-color, #e2e8f0); background: var(--bg-card, #ffffff);">
         <button type="button" class="btn btn-primary btn-sm" (click)="printDispatchDossier()">
           <i class="bi bi-printer-fill me-1"></i> Print Challan
         </button>
@@ -711,5 +733,6 @@
   </div>
 
   <!-- QR Scanner Modal -->
-  <app-qr-scanner-modal *ngIf="showScannerModal" (scanned)="onQrScanned($event)" (close)="closeScanner()"></app-qr-scanner-modal>
+  <app-qr-scanner-modal *ngIf="showScannerModal" (scanned)="onQrScanned($event)"
+    (close)="closeScanner()"></app-qr-scanner-modal>
 </div>

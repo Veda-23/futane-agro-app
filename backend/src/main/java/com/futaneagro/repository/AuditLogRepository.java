@@ -1,8 +1,15 @@
 package com.futaneagro.repository;
 
 import com.futaneagro.entity.AuditLog;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <h1>AuditLog Repository (Operational Event & User Activity Trace)</h1>
@@ -16,5 +23,13 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface AuditLogRepository extends JpaRepository<AuditLog, String> {
+    @Query("SELECT a FROM AuditLog a WHERE (:lastTimestamp IS NULL OR a.timestamp < :lastTimestamp OR (a.timestamp = :lastTimestamp AND a.id < :lastId)) ORDER BY a.timestamp DESC, a.id DESC")
+    List<AuditLog> findKeysetPage(@Param("lastTimestamp") LocalDateTime lastTimestamp, @Param("lastId") String lastId, Pageable pageable);
+
+    @Query("SELECT a FROM AuditLog a WHERE " +
+           "(:correlationId IS NOT NULL AND :correlationId <> '' AND (a.newValue LIKE CONCAT('%', :correlationId, '%') OR a.action LIKE CONCAT('%', :correlationId, '%'))) " +
+           "OR (:username IS NOT NULL AND :username <> '' AND a.username = :username) " +
+           "ORDER BY a.timestamp DESC")
+    List<AuditLog> findByCorrelationOrUsername(@Param("correlationId") String correlationId, @Param("username") String username, Pageable pageable);
 }
 

@@ -8,7 +8,7 @@ if (typeof (window as any) !== 'undefined' && !(window as any).global) {
 
 // @ts-ignore
 import SockJS from 'sockjs-client';
-import { Subject, Observable } from 'rxjs';
+import { Subject, Observable, BehaviorSubject } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 /**
@@ -40,8 +40,11 @@ export interface RealtimeUpdate {
 export class WebSocketService {
   private client?: Client;
   private updatesSubject = new Subject<RealtimeUpdate>();
+  private connectedSubject = new BehaviorSubject<boolean>(false);
   /** Observable stream of realtime domain events broadcast from the backend */
   public updates$: Observable<RealtimeUpdate> = this.updatesSubject.asObservable();
+  /** Observable WebSocket connection state */
+  public connected$: Observable<boolean> = this.connectedSubject.asObservable();
 
   constructor() {
     this.initWebSocket();
@@ -61,6 +64,7 @@ export class WebSocketService {
       });
 
       this.client.onConnect = () => {
+        this.connectedSubject.next(true);
         this.client?.subscribe('/topic/updates', (message: Message) => {
           if (message.body) {
             try {
@@ -73,8 +77,12 @@ export class WebSocketService {
         });
       };
 
+      this.client.onWebSocketClose = () => {
+        this.connectedSubject.next(false);
+      };
+
       this.client.onStompError = (frame) => {
-        // Fallback gracefully without breaking UI
+        this.connectedSubject.next(false);
       };
 
       this.client.activate();

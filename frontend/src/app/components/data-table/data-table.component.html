@@ -40,7 +40,7 @@
           <th *ngIf="enableMultiSelect" style="width: 44px; text-align: center;">
             <input type="checkbox" class="enterprise-row-checkbox" [checked]="allSelected" (change)="toggleSelectAll()" title="Select All">
           </th>
-          <th *ngFor="let col of columns" (click)="setSort(col.key)" [class.text-end]="col.type === 'currency' || col.type === 'number'" style="cursor: pointer;">
+          <th *ngFor="let col of columns; trackBy: trackByCol" (click)="setSort(col.key)" [class.text-end]="col.type === 'currency' || col.type === 'number'" style="cursor: pointer;">
             {{ col.label }}
             <span *ngIf="sortColumn === col.key" style="margin-left: 4px; font-size: 10px;">
               <i class="bi ms-1" [ngClass]="sortDirection === 'asc' ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
@@ -57,7 +57,7 @@
                    [checked]="selectedRows.has(getRowId(item))"
                    (change)="toggleSelectRow(getRowId(item))" title="Select row">
           </td>
-          <td *ngFor="let col of columns" [title]="item[col.key] || ''" [class.text-end]="col.type === 'currency' || col.type === 'number'">
+          <td *ngFor="let col of columns; trackBy: trackByCol" [title]="item[col.key] || ''" [class.text-end]="col.type === 'currency' || col.type === 'number'">
             <span *ngIf="!col.type || col.type === 'text'" class="cell-truncate">{{ item[col.key] }}</span>
             <span *ngIf="col.type === 'number'" style="font-family: var(--font-mono); font-variant-numeric: tabular-nums;">{{ item[col.key] }}</span>
             <span *ngIf="col.type === 'date'" class="date-cell">{{ item[col.key] | date:'dd-MMM-yyyy' }}</span>
@@ -67,7 +67,7 @@
           </td>
           <td *ngIf="actions && actions.length > 0" class="table-action-col">
             <div class="row-actions-group">
-              <button *ngFor="let action of actions" 
+              <button *ngFor="let action of actions; trackBy: trackByAction" 
                       [class]="action.class || 'btn btn-row-action'" 
                       (click)="onActionClick(action.action, item)">
                 {{ action.label }}

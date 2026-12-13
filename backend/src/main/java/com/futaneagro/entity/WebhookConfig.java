@@ -38,6 +38,7 @@ public class WebhookConfig {
     private String eventType = "INVOICE_CREATED";
 
     @Column(name = "secret_token", length = 100)
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     private String secretToken;
 
     @Column(name = "retry_count")

@@ -41,10 +41,18 @@ Get-Process -Name "esbuild" -ErrorAction SilentlyContinue | ForEach-Object {
 }
 
 # 3b. Clean up any lingering Grafana processes
-Get-Process -Name "*grafana*" -ErrorAction SilentlyContinue | ForEach-Object {
-    Write-Host "  [Kill] Stray Grafana process (PID: $($_.Id))" -ForegroundColor Yellow
-    Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
-    $TerminatedCount++
+$grafanaProcs = Get-Process -Name "*grafana*" -ErrorAction SilentlyContinue
+if ($grafanaProcs) {
+    $grafanaProcs | ForEach-Object {
+        Write-Host "  [Kill] Stray Grafana process (PID: $($_.Id))" -ForegroundColor Yellow
+        Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+        $TerminatedCount++
+    }
+    $stillRunning = Get-Process -Name "*grafana*" -ErrorAction SilentlyContinue
+    if ($stillRunning) {
+        Write-Host "  [NOTICE] Grafana is running as a Windows Service under SYSTEM (~500 MB RAM)." -ForegroundColor Yellow
+        Write-Host "           Run 'disable-grafana.bat' (Run as Admin) to disable it permanently!" -ForegroundColor Cyan
+    }
 }
 
 # 3c. Clean up any lingering headless Chrome workers

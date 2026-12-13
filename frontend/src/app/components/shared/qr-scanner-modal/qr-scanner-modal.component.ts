@@ -1,13 +1,10 @@
 import { Component, Output, EventEmitter, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { BrowserMultiFormatReader, IScannerControls } from '@zxing/browser';
 
 /**
  * Hardware Camera Optical QR & Barcode Scanner Modal (`app-qr-scanner-modal`).
  *
- * Uses `@zxing/browser` (`BrowserMultiFormatReader`) to stream live device video and
- * decode crate QR labels and dispatch barcodes in real-time, emitting the decoded string
- * over `scanned` to instantly auto-populate gate-pass manifests.
+ * Lazily loads `@zxing/browser` on-demand via dynamic import() to keep vendor bundle small.
  */
 @Component({
   selector: 'app-qr-scanner-modal',
@@ -37,8 +34,8 @@ export class QrScannerModalComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter<void>();
 
   @ViewChild('videoPreview', { static: true }) videoPreview!: ElementRef<HTMLVideoElement>;
-  private codeReader = new BrowserMultiFormatReader();
-  private controls?: IScannerControls;
+  private codeReader: any = null;
+  private controls?: any;
 
   ngOnInit() {
     this.startScanner();
@@ -46,7 +43,9 @@ export class QrScannerModalComponent implements OnInit, OnDestroy {
 
   async startScanner() {
     try {
-      this.controls = await this.codeReader.decodeFromVideoDevice(undefined, this.videoPreview.nativeElement, (result, err) => {
+      const { BrowserMultiFormatReader } = await import('@zxing/browser');
+      this.codeReader = new BrowserMultiFormatReader();
+      this.controls = await this.codeReader.decodeFromVideoDevice(undefined, this.videoPreview.nativeElement, (result: any) => {
         if (result) {
           this.scanned.emit(result.getText());
           this.closeScanner();

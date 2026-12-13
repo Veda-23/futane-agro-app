@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -67,11 +68,23 @@ public class SalesController {
     @Autowired
     private com.futaneagro.service.AuditService auditService;
 
+    @Autowired(required = false)
+    private com.futaneagro.service.LockedPeriodService lockedPeriodService;
+
     @Autowired
     private ObjectMapper objectMapper;
 
     @Autowired
     private com.futaneagro.service.NotificationBroadcastService broadcastService;
+
+    @Autowired(required = false)
+    private com.futaneagro.service.OutboxService outboxService;
+
+    @Autowired
+    private com.futaneagro.service.StreamingExportService streamingExportService;
+
+    @Autowired
+    private com.futaneagro.security.RateLimitingService rateLimitingService;
 
     /**
      * Resolves the username of the currently authenticated principal from Spring SecurityContext.
@@ -111,14 +124,27 @@ public class SalesController {
     // --- Sales Endpoints ---
 
     /**
-     * Retrieves all sales records from the database.
-     *
-     * @return List of all {@link Sales} entities. Read-only transaction prevents entity dirty checking overhead.
+     * Retrieves all sales records from the database with keyset & server-side pagination.
+     * Capped at max 100 records per request to prevent unbounded memory spikes.
      */
     @GetMapping("/sales")
     @Transactional(readOnly = true)
-    public List<Sales> getAllSales() {
-        return salesRepository.findAll();
+    public List<Sales> getAllSales(
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate lastDate,
+            @RequestParam(required = false) String lastId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size,
+            javax.servlet.http.HttpServletResponse response) {
+        int clampedSize = Math.min(Math.max(size, 1), 100);
+        if (lastDate != null || lastId != null) {
+            List<Sales> keyset = salesRepository.findKeysetPage(lastDate, lastId, org.springframework.data.domain.PageRequest.of(0, clampedSize));
+            response.setHeader("X-Page-Size", String.valueOf(keyset.size()));
+            return keyset;
+        }
+        org.springframework.data.domain.Page<Sales> paged = salesRepository.findAll(org.springframework.data.domain.PageRequest.of(page, clampedSize));
+        response.setHeader("X-Total-Count", String.valueOf(paged.getTotalElements()));
+        response.setHeader("X-Total-Pages", String.valueOf(paged.getTotalPages()));
+        return paged.getContent();
     }
 
     /**
@@ -139,9 +165,13 @@ public class SalesController {
      * @throws IllegalArgumentException if quantity is &le; 0 or rate is negative.
      */
     @PostMapping("/sales")
+    @CacheEvict(value = {"dashboard_stats", "dashboard_charts"}, allEntries = true)
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR')")
     @Transactional(rollbackFor = Exception.class)
     public Sales createSale(@RequestBody Sales sale) {
+        if (lockedPeriodService != null && sale != null) {
+            lockedPeriodService.assertPeriodOpen("sales", sale.getDate() != null ? sale.getDate() : java.time.LocalDate.now());
+        }
         if (sale == null || sale.getQuantity() <= 0) {
             throw new IllegalArgumentException("Sale quantity must be greater than zero.");
         }
@@ -154,7 +184,7 @@ public class SalesController {
         Sales savedSale = salesRepository.save(sale);
 
         // Update Inventory: Sold Stock Increase
-        Optional<Inventory> invOpt = inventoryRepository.findByCrateTypeAndMaterialType(sale.getCrateType(), sale.getCrateMaterial());
+        Optional<Inventory> invOpt = inventoryRepository.findForUpdateByCrateTypeAndMaterialType(sale.getCrateType(), sale.getCrateMaterial());
         Inventory inv;
         if (invOpt.isPresent()) {
             inv = invOpt.get();
@@ -203,6 +233,7 @@ public class SalesController {
      *         or 404 Not Found if the record does not exist.
      */
     @PutMapping("/sales/{id}")
+    @CacheEvict(value = {"dashboard_stats", "dashboard_charts"}, allEntries = true)
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR')")
     @Transactional(rollbackFor = Exception.class)
     public ResponseEntity<Sales> updateSale(@PathVariable String id, @RequestBody Sales details) {
@@ -215,6 +246,9 @@ public class SalesController {
 
         return salesRepository.findById(id).map(sale -> {
             String oldState = toJson(sale);
+            if (lockedPeriodService != null) {
+                lockedPeriodService.assertPeriodOpen("sales", details.getDate() != null ? details.getDate() : sale.getDate());
+            }
 
             // Revert old inventory sold stock
             inventoryRepository.findByCrateTypeAndMaterialType(sale.getCrateType(), sale.getCrateMaterial()).ifPresent(inv -> {
@@ -268,11 +302,15 @@ public class SalesController {
      * @param id Unique identifier of the sale to be soft-deleted.
      */
     @DeleteMapping("/sales/{id}")
+    @CacheEvict(value = {"dashboard_stats", "dashboard_charts"}, allEntries = true)
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @Transactional(rollbackFor = Exception.class)
     public void deleteSale(@PathVariable String id) {
         salesRepository.findById(id).ifPresent(sale -> {
             String oldState = toJson(sale);
+            if (lockedPeriodService != null) {
+                lockedPeriodService.assertPeriodOpen("sales", sale.getDate());
+            }
             // Revert inventory sold stock
             inventoryRepository.findByCrateTypeAndMaterialType(sale.getCrateType(), sale.getCrateMaterial()).ifPresent(inv -> {
                 inv.setSoldStock(Math.max(0, inv.getSoldStock() - sale.getQuantity()));
@@ -301,14 +339,26 @@ public class SalesController {
     // --- Payment Collection Endpoints ---
 
     /**
-     * Retrieves all payment collection entries across customers and invoices.
-     *
-     * @return List of all registered {@link PaymentCollection} entities.
+     * Retrieves all payment collection entries across customers and invoices with keyset pagination.
      */
     @GetMapping("/payments")
     @Transactional(readOnly = true)
-    public List<PaymentCollection> getAllPayments() {
-        return paymentCollectionRepository.findAll();
+    public List<PaymentCollection> getAllPayments(
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate lastDate,
+            @RequestParam(required = false) String lastId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size,
+            javax.servlet.http.HttpServletResponse response) {
+        int clampedSize = Math.min(Math.max(size, 1), 100);
+        if (lastDate != null || lastId != null) {
+            List<PaymentCollection> keyset = paymentCollectionRepository.findKeysetPage(lastDate, lastId, org.springframework.data.domain.PageRequest.of(0, clampedSize));
+            response.setHeader("X-Page-Size", String.valueOf(keyset.size()));
+            return keyset;
+        }
+        org.springframework.data.domain.Page<PaymentCollection> paged = paymentCollectionRepository.findAll(org.springframework.data.domain.PageRequest.of(page, clampedSize));
+        response.setHeader("X-Total-Count", String.valueOf(paged.getTotalElements()));
+        response.setHeader("X-Total-Pages", String.valueOf(paged.getTotalPages()));
+        return paged.getContent();
     }
 
     /**
@@ -334,6 +384,7 @@ public class SalesController {
      * @throws IllegalArgumentException if payment amount is &le; 0 or exceeds remaining invoice balance.
      */
     @PostMapping("/payments")
+    @CacheEvict(value = {"dashboard_stats", "dashboard_charts"}, allEntries = true)
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT')")
     @Transactional(rollbackFor = Exception.class)
     public PaymentCollection createPayment(@RequestBody PaymentCollection payment) {
@@ -376,6 +427,7 @@ public class SalesController {
      * @return {@link ResponseEntity} containing updated {@link PaymentCollection}, or 404 if not found.
      */
     @PutMapping("/payments/{id}")
+    @CacheEvict(value = {"dashboard_stats", "dashboard_charts"}, allEntries = true)
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT')")
     @Transactional(rollbackFor = Exception.class)
     public ResponseEntity<PaymentCollection> updatePayment(@PathVariable String id, @RequestBody PaymentCollection details) {
@@ -404,6 +456,7 @@ public class SalesController {
      * @param id Unique identifier of the payment record to soft-delete.
      */
     @DeleteMapping("/payments/{id}")
+    @CacheEvict(value = {"dashboard_stats", "dashboard_charts"}, allEntries = true)
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @Transactional(rollbackFor = Exception.class)
     public void deletePayment(@PathVariable String id) {
@@ -437,14 +490,25 @@ public class SalesController {
     // --- Invoice Endpoints ---
 
     /**
-     * Retrieves all issued tax invoices.
-     *
-     * @return List of all {@link Invoice} entities.
+     * Retrieves all issued tax invoices with server-side pagination.
      */
+        @GetMapping("/invoices/search")
+    @Transactional(readOnly = true)
+    public List<Invoice> searchInvoices(@RequestParam String query) {
+        return invoiceRepository.searchByInvoiceNo(query, org.springframework.data.domain.PageRequest.of(0, 50));
+    }
+
     @GetMapping("/invoices")
     @Transactional(readOnly = true)
-    public List<Invoice> getAllInvoices() {
-        return invoiceRepository.findAll();
+    public List<Invoice> getAllInvoices(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size,
+            javax.servlet.http.HttpServletResponse response) {
+        int clampedSize = Math.min(Math.max(size, 1), 100);
+        org.springframework.data.domain.Page<Invoice> paged = invoiceRepository.findAll(org.springframework.data.domain.PageRequest.of(page, clampedSize));
+        response.setHeader("X-Total-Count", String.valueOf(paged.getTotalElements()));
+        response.setHeader("X-Total-Pages", String.valueOf(paged.getTotalPages()));
+        return paged.getContent();
     }
 
     // --- Tally Prime XML Export (Z-01) ---
@@ -478,7 +542,44 @@ public class SalesController {
                 .header("Content-Disposition", "attachment; filename=Tally_Sales.xml")
                 .body(xml);
     }
+    /**
+     * Streams sales records directly into an Excel workbook using POI SXSSFWorkbook
+     * with low-RAM 100-row window. Protected by Bucket4j/RateLimitingService Action.EXPORT.
+     */
+    @GetMapping("/sales/export/excel")
+    @Transactional(readOnly = true)
+    public void exportSalesExcel(javax.servlet.http.HttpServletRequest request, javax.servlet.http.HttpServletResponse response) {
+        if (rateLimitingService != null && rateLimitingService.isRateLimited(request, com.futaneagro.security.RateLimitingService.Action.EXPORT)) {
+            response.setStatus(429);
+            try {
+                response.getWriter().write("{\"error\":\"TOO_MANY_REQUESTS\",\"message\":\"Export rate limit exceeded. Please wait a minute.\"}");
+            } catch (Exception ignored) {}
+            return;
+        }
+
+        String[] headers = {"Sale ID", "Date", "Party", "Crate Type", "Material", "Quantity", "Rate", "Total Amount", "Paid", "Remaining"};
+        List<List<Object>> rows = new java.util.ArrayList<>();
+        int page = 0;
+        int batchSize = 500;
+        org.springframework.data.domain.Page<Sales> paged;
+        do {
+            paged = salesRepository.findAll(org.springframework.data.domain.PageRequest.of(page, batchSize));
+            for (Sales s : paged.getContent()) {
+                rows.add(List.of(
+                    s.getId() != null ? s.getId() : "",
+                    s.getDate() != null ? s.getDate().toString() : "",
+                    s.getParty() != null ? s.getParty().getPartyName() : "N/A",
+                    s.getCrateType() != null ? s.getCrateType() : "",
+                    s.getCrateMaterial() != null ? s.getCrateMaterial() : "",
+                    s.getQuantity(),
+                    s.getRate() != null ? s.getRate() : java.math.BigDecimal.ZERO,
+                    s.getTotalAmount() != null ? s.getTotalAmount() : java.math.BigDecimal.ZERO,
+                    s.getPaid() != null ? s.getPaid() : java.math.BigDecimal.ZERO,
+                    s.getRemaining() != null ? s.getRemaining() : java.math.BigDecimal.ZERO
+                ));
+            }
+            page++;
+        } while (paged.hasNext() && rows.size() < 5000);
+        streamingExportService.streamToExcel("Sales Report", headers, rows, "Futane_Sales_Export.xlsx", response);
+    }
 }
-
-
-

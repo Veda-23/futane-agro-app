@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, HostListener, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, of, catchError } from 'rxjs';
@@ -37,6 +39,8 @@ import { EmptyStateComponent } from '../../shared/empty-state/empty-state.compon
   styleUrls: ['./machines.component.css']
 })
 export class MachinesComponent implements OnInit {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('machines').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'machines';
   @Input() loggedInUser: any = null;
@@ -69,7 +73,8 @@ export class MachinesComponent implements OnInit {
     machineName: string;
     machineCode: string;
     manufacturer: string;
-    capacityPerHour: number;
+    assetType: string;
+    capacityPerHour: number | null;
     installedDate: string;
     status: string;
   } = {
@@ -77,6 +82,7 @@ export class MachinesComponent implements OnInit {
     machineName: '',
     machineCode: '',
     manufacturer: 'Windsor Machines Ltd.',
+    assetType: 'MOULDING_MACHINE',
     capacityPerHour: 450,
     installedDate: '',
     status: 'Running'
@@ -209,25 +215,37 @@ export class MachinesComponent implements OnInit {
 
   get fleetCapacityPerHour(): number {
     return this.machinesList
-      .filter(m => (m.status || '').toLowerCase() === 'running')
+      .filter(m => (!m.assetType || m.assetType === 'MOULDING_MACHINE') && (m.status || '').toLowerCase() === 'running')
       .reduce((sum, m) => sum + (Number(m.capacityPerHour) || 0), 0);
   }
 
   get fleetUtilizationRate(): number {
-    if (!this.machinesList.length) return 0;
-    return Math.round((this.runningMachinesCount / this.machinesList.length) * 100);
+    const moulding = this.machinesList.filter(m => !m.assetType || m.assetType === 'MOULDING_MACHINE');
+    if (!moulding.length) return 0;
+    const runningMoulding = moulding.filter(m => (m.status || '').toLowerCase() === 'running').length;
+    return Math.round((runningMoulding / moulding.length) * 100);
   }
 
   get totalDowntimeHours(): number {
-    return (this.machineBreakdownsList || []).reduce((sum, b) => sum + (Number(b.downtimeHours) || 0), 0);
+    const hours = (this.machineBreakdownsList || []).reduce((sum, b) => {
+      if (b.downtimeHours != null) return sum + Number(b.downtimeHours);
+      return sum + (Number(b.downtime || 0) / 60);
+    }, 0);
+    return Math.round(hours * 10) / 10;
   }
 
   get totalFilteredCapacity(): number {
-    return (this.filteredMachines || []).reduce((sum, m) => sum + (Number(m.capacityPerHour) || 0), 0);
+    return (this.filteredMachines || [])
+      .filter(m => !m.assetType || m.assetType === 'MOULDING_MACHINE')
+      .reduce((sum, m) => sum + (Number(m.capacityPerHour) || 0), 0);
   }
 
   get totalFilteredDowntimeHours(): number {
-    return (this.filteredBreakdowns || []).reduce((sum, b) => sum + (Number(b.downtimeHours) || 0), 0);
+    const hours = (this.filteredBreakdowns || []).reduce((sum, b) => {
+      if (b.downtimeHours != null) return sum + Number(b.downtimeHours);
+      return sum + (Number(b.downtime || 0) / 60);
+    }, 0);
+    return Math.round(hours * 10) / 10;
   }
 
   getMachineStatus(machine: any): { label: string; color: string; badgeClass: string } {
@@ -466,6 +484,7 @@ export class MachinesComponent implements OnInit {
       machineName: '',
       machineCode: '',
       manufacturer: 'Windsor Machines Ltd.',
+      assetType: 'MOULDING_MACHINE',
       capacityPerHour: 450,
       installedDate: '',
       status: 'Running'

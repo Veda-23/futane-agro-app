@@ -1,15 +1,18 @@
 <div class="salaries-enterprise-container">
 
   <!-- ── 1. CANONICAL ENTERPRISE PAGE HEADER ──────────────────────────── -->
+  <!-- ── UNIFIED BREADCRUMB (OUTSIDE CARD) ────────────────────── -->
+  <div class="breadcrumb-trail no-print">
+    <i class="bi bi-house me-1"></i>
+    <span>Futane Agro ERP</span>
+    <span class="sep">/</span>
+    <span>Workforce & HR</span>
+    <span class="sep">/</span>
+    <span class="active">Payroll & Salary Vouchers</span>
+  </div>
+
   <header class="salaries-page-header no-print">
-    <div class="breadcrumb-trail">
-      <i class="bi bi-house-door-fill"></i>
-      <span>Futane Agro ERP</span>
-      <span class="sep">/</span>
-      <span>FINANCE &amp; ACCOUNTS</span>
-      <span class="sep">/</span>
-      <span class="active">PAYROLL &amp; SALARY VOUCHERS</span>
-    </div>
+    
 
     <!-- Header Primary Row -->
     <div class="header-primary-row">
@@ -19,7 +22,7 @@
         </div>
         <div>
           <div class="title-with-badge">
-            <h1 class="header-main-title">Payroll &amp; Staff Salary Vouchers</h1>
+            <h1 class="header-main-title">{{ 'salaries.title' | translate }}</h1>
             <span class="header-count-pill">{{ totalPayoutCount }} Vouchers</span>
           </div>
         </div>
@@ -28,18 +31,7 @@
       <!-- Actions Group -->
       <div class="header-actions-group">
         <!-- Refresh Button -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="loadData(true)" 
-          [disabled]="isLoading"
-          title="Reload payroll records from database"
-          aria-label="Refresh payroll">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
-        </button>
-
-        <!-- CSV Export -->
+<!-- CSV Export -->
         <button 
           type="button" 
           class="btn-header-action btn-secondary" 
@@ -70,7 +62,7 @@
           title="Disburse wages and generate a salary voucher"
           aria-label="Create Salary Voucher">
           <i class="bi bi-wallet2"></i>
-          <span>+ Create Salary Voucher</span>
+          <span>Create Salary Voucher</span>
         </button>
       </div>
     </div>
@@ -240,14 +232,14 @@
           (click)="showFilterPopover = !showFilterPopover"
           title="Filter payroll records">
           <i class="bi bi-funnel"></i>
-          <span>Filters</span>
+          <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
         </button>
 
         <div class="filter-popover-panel shadow-lg" *ngIf="showFilterPopover">
           <div class="popover-title-row">
             <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Payroll Ledger</span>
-            <button type="button" class="btn-text" (click)="resetFilters(); showFilterPopover = false">Reset All</button>
+            <button type="button" class="btn-text" (click)="resetFilters(); showFilterPopover = false">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
 
           <div class="popover-content-body">
@@ -290,8 +282,8 @@
           </div>
 
           <div class="popover-footer-row">
-            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">Close</button>
-            <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">Apply Filters</button>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">{{ 'btn.apply_filters' | translate:currentLang }}</button>
           </div>
         </div>
       </div>
@@ -326,25 +318,6 @@
         <span class="btn-label-desktop">Refresh</span>
       </button>
 
-      <!-- Consolidated Export Dropdown -->
-      <div class="export-dropdown-wrapper" (click)="$event.stopPropagation()">
-        <button type="button" 
-                class="btn btn-secondary btn-action-compact" 
-                (click)="toggleExportDropdown($event)" 
-                title="Export payroll records">
-          <i class="bi bi-download me-1"></i>
-          <span>Export ▾</span>
-        </button>
-        <div class="export-menu shadow-lg animate-fade-in" *ngIf="showExportDropdown">
-          <button type="button" class="export-menu-item" (click)="exportCsv()">
-            <i class="bi bi-file-earmark-spreadsheet text-success me-2"></i>Export CSV (.csv)
-          </button>
-          <button type="button" class="export-menu-item" (click)="exportExcel()">
-            <i class="bi bi-file-earmark-excel text-primary me-2"></i>Export Excel (.xlsx)
-          </button>
-        </div>
-      </div>
-
       <!-- Table Density Selector -->
       <div class="density-group" role="group" aria-label="Table Density">
         <button type="button" 
@@ -376,7 +349,7 @@
                 class="btn btn-secondary btn-sm btn-columns-toggle" 
                 (click)="toggleColDropdown('salaries', $event)" 
                 title="Configure Visible Columns">
-          <i class="bi bi-layout-three-columns me-1"></i>Columns ▾
+          <i class="bi bi-layout-three-columns me-1"></i><span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnsCount }})</span>
         </button>
         <div class="columns-dropdown-menu shadow-lg animate-fade-in" *ngIf="showColDropdown['salaries']">
           <label *ngFor="let col of getTableColumns('salaries')" class="column-checkbox-label">
@@ -392,7 +365,7 @@
 
   <!-- ── 5. FULL-WIDTH ENTERPRISE FINANCIAL TABLE ──────────────────── -->
   <section class="salaries-table-section no-print">
-    <div class="glass-panel table-surface">
+    <!-- Removed wrapping glass-panel table-surface -->
 
       <!-- Skeleton Loader -->
       <div *ngIf="isLoading" class="skeleton-container" aria-busy="true" aria-label="Loading salary records...">
@@ -421,7 +394,7 @@
 
       <!-- Main Ledger Table -->
       <div *ngIf="!isLoading && !hasError && filteredSalaries.length > 0">
-        <div class="table-container table-responsive">
+        <div class="table-container table-responsive" [class.print-hidden-on-modal]="isViewModalOpen">
           <table class="table modern-table" [ngClass]="'density-' + tableDensity" appResizableTable [tableId]="'salaries_table'">
             <thead>
               <tr>
@@ -434,7 +407,7 @@
                   Wage Cycle
                   <i class="bi ms-1" [ngClass]="sortField === 'month' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                 </th>
-                <th *ngIf="isColumnVisible('salaries', 'Salary Amount')" (click)="setSort('salaryAmount')" class="sortable-th th-amount text-end">
+                <th *ngIf="isColumnVisible('salaries', 'Salary Amount')" (click)="setSort('salaryAmount')" class="sortable-th th-amount text-center">
                   Disbursed (₹)
                   <i class="bi ms-1" [ngClass]="sortField === 'salaryAmount' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                 </th>
@@ -445,7 +418,8 @@
                 <th *ngIf="isColumnVisible('salaries', 'Status')" (click)="setSort('status')" class="sortable-th th-status">
                   Status
                   <i class="bi ms-1" [ngClass]="sortField === 'status' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
-                <th *ngIf="isColumnVisible('salaries', 'Actions')" class="th-actions text-center">Actions</th>
+                </th>
+                <th *ngIf="isColumnVisible('salaries', 'Actions')" class="th-actions text-center">{{ 'col.actions' | translate:currentLang }}</th>
               </tr>
             </thead>
             <tbody>
@@ -476,7 +450,7 @@
                 </td>
 
                 <!-- Amount -->
-                <td *ngIf="isColumnVisible('salaries', 'Salary Amount')" class="td-amount text-end">
+                <td *ngIf="isColumnVisible('salaries', 'Salary Amount')" class="td-amount text-center">
                   <span class="amount-val font-mono">₹{{ sal.salaryAmount | number:'1.2-2' }}</span>
                 </td>
 
@@ -505,8 +479,8 @@
                     <button type="button" 
                             class="btn-row-action btn-view" 
                             (click)="openViewModal(sal)" 
-                            title="View and Print Salary Voucher">
-                      <i class="bi bi-receipt"></i>
+                            title="View Voucher">
+                      <i class="bi bi-eye"></i>
                     </button>
 
                     <!-- Edit Salary Record -->
@@ -532,22 +506,22 @@
             </tbody>
             <tfoot class="table-summary-tfoot" *ngIf="filteredSalaries.length > 0">
               <tr class="ledger-row">
-                <td *ngIf="isColumnVisible('salaries', 'Employee')" class="tfoot-label"><strong>TOTALS</strong></td>
+                <td *ngIf="isColumnVisible('salaries', 'Employee')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
                 <td *ngIf="isColumnVisible('salaries', 'Designation')"></td>
                 <td *ngIf="isColumnVisible('salaries', 'Cycle')"><strong>{{ filteredSalaries.length }} disbursements</strong></td>
-                <td *ngIf="isColumnVisible('salaries', 'Salary Amount')" class="td-amount text-end font-mono">
+                <td *ngIf="isColumnVisible('salaries', 'Salary Amount')" class="td-amount text-center font-mono">
                   <strong>₹{{ filteredTotalDisbursed | number:'1.2-2' }}</strong>
                 </td>
                 <td *ngIf="isColumnVisible('salaries', 'Paid Date')"></td>
                 <td *ngIf="isColumnVisible('salaries', 'Status')"></td>
-                <td *ngIf="isColumnVisible('salaries', 'Actions')" class="th-actions text-end"></td>
+                <td *ngIf="isColumnVisible('salaries', 'Actions')" class="th-actions text-center"></td>
               </tr>
             </tfoot>
           </table>
         </div>
 
         <!-- ── STANDARD PAGINATION FOOTER ── -->
-        <div class="erp-table-footer no-print">
+        <div class="erp-table-footer no-print" [class.print-hidden-on-modal]="isViewModalOpen">
           <div class="erp-footer-info">
             Showing <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> to
             <strong>{{ Math.min(currentPage * pageSize, tableFilteredCounts['salaries'] || 0) }}</strong> of
@@ -572,8 +546,6 @@
           </div>
         </div>
       </div>
-
-    </div>
   </section>
 
   <!-- ── 6. SLIDE-OVER DRAWER: CREATE / EDIT SALARY VOUCHER ────────── -->
@@ -640,7 +612,7 @@
                 <label class="form-label" for="salYear">
                   Wage Year <span class="req-star">*</span>
                 </label>
-                <input id="salYear" 
+                <input inputmode="numeric" id="salYear" 
                        appAutoSelect 
                        type="number" 
                        class="form-control font-mono" 
@@ -666,7 +638,7 @@
               </label>
               <div class="currency-input-wrap">
                 <span class="currency-prefix">₹</span>
-                <input id="salAmount" 
+                <input inputmode="decimal" id="salAmount" 
                        appAutoSelect 
                        type="number" 
                        class="form-control font-mono currency-input" 
@@ -758,9 +730,7 @@
           <span class="voucher-id-tag font-mono">Ref #VCH-{{ formatVoucherId(selectedVoucher?.id) }}</span>
         </div>
         <div class="modal-header-actions">
-          <button type="button" class="btn btn-primary btn-sm" (click)="printVoucher()" title="Print salary slip">
-            <i class="bi bi-printer me-1"></i>Print Slip
-          </button>
+          
           <button type="button" class="btn btn-secondary btn-sm" (click)="closeViewModal()" title="Close voucher preview">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -771,10 +741,13 @@
       <div class="voucher-slip-container" id="printableVoucherSlip">
         <!-- Voucher Header -->
         <div class="slip-header">
-          <div class="company-brand">
-            <h2 class="company-name">Futane Agro Products Pvt. Ltd.</h2>
-            <p class="company-address">Plot No. E-24, Kagal MIDC, Kolhapur, Maharashtra — 416236</p>
-            <p class="company-contact">Phone: +91 98220 12345 | GSTIN: 27AABCF1234F1Z8</p>
+          <div class="company-brand d-flex align-items-center gap-3">
+            <img src="assets/logo.svg" alt="Futane Agro" class="letterhead-logo" height="46" style="height: 46px !important; width: auto !important; max-height: 46px !important; max-width: 150px !important; object-fit: contain !important; display: block !important;" (error)="$any($event.target).style.display='none'">
+            <div>
+              <h2 class="company-name" style="margin: 0; font-size: 18px; font-weight: 800; color: #065F46;">FUTANE AGRO INDUSTRIES PVT. LTD.</h2>
+              <p class="company-address" style="margin: 2px 0; font-size: 11px; color: #475569;">Industrial Packaging &amp; Agricultural Crates Corporate Accounts Division</p>
+              <p class="company-contact font-mono" style="margin: 0; font-size: 9.5px; color: #64748b;">Gate No 144, Hadapsar Industrial Area, Pune - 411028 | GSTIN: 27AAACF2920A1ZX | State: 27 (Maharashtra)</p>
+            </div>
           </div>
           <div class="slip-doc-badge">
             <span class="slip-type">PAYMENT VOUCHER</span>
@@ -858,9 +831,17 @@
             <div class="signoff-line"></div>
             <span class="signoff-label">Verified By (Accounts / Finance)</span>
           </div>
-          <div class="signoff-box">
+          <div class="signoff-box official-seal-box">
+            <div class="corporate-seal">
+              <div class="seal-inner">
+                <i class="bi bi-shield-check seal-icon"></i>
+                <span class="seal-brand">FUTANE AGRO</span>
+                <span class="seal-dept">ACCOUNTS</span>
+                <span class="seal-status">APPROVED</span>
+              </div>
+            </div>
             <div class="signoff-line"></div>
-            <span class="signoff-label">Staff Signature / Receiver</span>
+            <span class="signoff-label">Authorized Signatory / Receiver</span>
           </div>
         </div>
 
@@ -873,7 +854,9 @@
       <div class="modal-footer-toolbar no-print d-flex align-items-center justify-content-between p-3 border-top bg-light">
         <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Official Computer-Generated Payroll Slip.</span>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="closeViewModal()">Close</button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="closeViewModal()">
+            Close
+          </button>
           <button type="button" class="btn btn-primary btn-sm" (click)="printVoucher()">
             <i class="bi bi-printer me-1"></i>Print Slip
           </button>

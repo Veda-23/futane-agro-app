@@ -91,16 +91,37 @@ public class DataSeederService {
     @Autowired
     private CustomFieldDefinitionRepository customFieldDefRepo;
 
+    @org.springframework.beans.factory.annotation.Value("${app.demo.enabled:false}")
+    private boolean demoEnabled;
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     /**
-     * Executes the comprehensive full-system data seeding routine within a single transaction.
-     * Invokes private seeding methods across all 18 database domains and logs an audit log milestone.
+     * Clean-Install Master Data Bootstrap (Production / UAT / Lite).
+     * Seeds ONLY system configuration, branding, teams, role permissions,
+     * feature flags, and custom field schemas — zero dummy business data.
+     */
+    @Transactional
+    public void seedMasterDataOnly() {
+        log.info("DataSeederService: Seeding clean-install master configuration only (no demo business records).");
+        seedBrandingAndSettings();
+        seedTeams();
+        seedRolePermissions();
+        seedFeatureFlags();
+        seedCustomFieldDefinitions();
+    }
+
+    /**
+     * Executes the comprehensive full-system demo data seeding routine within a single transaction.
+     * Guarded by {@code app.demo.enabled=true} ("demo" Spring profile).
      *
      * @return a summary map containing execution status, human-readable confirmation message, and final record counts
      */
     @Transactional
     public Map<String, Object> seedAllComprehensiveData() {
+        if (!demoEnabled) {
+            throw new IllegalStateException("Demo data seeding is disabled outside the 'demo' profile.");
+        }
         System.out.println("🌾 DataSeederService: Initiating enterprise dummy dataset population...");
 
         // 0. Seed Settings, Teams, Permissions, Features
@@ -485,22 +506,24 @@ public class DataSeederService {
 
     private void seedMachineryAndExpenses() {
         if (machineRepo.count() < 4) {
-            String[][] machines = {
-                {"High-Speed Injection Moulding Press 1 (450T)", "Windsor Machines India", "Running", "2022-03-15", "2027-03-15"},
-                {"Heavy-Duty Agro Crate Moulding Press 2 (650T)", "Toshiba Machine India", "Running", "2023-01-20", "2028-01-20"},
-                {"Automated Optical Fruit Sorting & Grading Line", "Compac Sorting Equipment", "Running", "2023-06-10", "2026-06-10"},
-                {"Cold Chamber Ammonia Chilling Compressor #1", "Kirloskar Chillers", "Running", "2021-11-05", "2026-11-05"},
-                {"Automatic Box Strapping & Stretch Wrapping Unit", "Signode Packaging", "Running", "2024-02-18", "2027-02-18"},
-                {"Diesel Backup Generator (250 kVA)", "Cummins Power Systems", "Running", "2022-08-01", "2027-08-01"}
+            Object[][] machines = {
+                {"High-Speed Injection Moulding Press 1 (450T)", "Windsor Machines India", "Running", "2022-03-15", "2027-03-15", "MOULDING_MACHINE", 450},
+                {"Heavy-Duty Agro Crate Moulding Press 2 (650T)", "Toshiba Machine India", "Running", "2023-01-20", "2028-01-20", "MOULDING_MACHINE", 600},
+                {"Automated Optical Fruit Sorting & Grading Line", "Compac Sorting Equipment", "Running", "2023-06-10", "2026-06-10", "SORTING_PACKAGING", null},
+                {"Cold Chamber Ammonia Chilling Compressor #1", "Kirloskar Chillers", "Running", "2021-11-05", "2026-11-05", "AUXILIARY_UTILITY", null},
+                {"Automatic Box Strapping & Stretch Wrapping Unit", "Signode Packaging", "Running", "2024-02-18", "2027-02-18", "SORTING_PACKAGING", null},
+                {"Diesel Backup Generator (250 kVA)", "Cummins Power Systems", "Running", "2022-08-01", "2027-08-01", "AUXILIARY_UTILITY", null}
             };
 
-            for (String[] m : machines) {
+            for (Object[] m : machines) {
                 MachineMaster mm = new MachineMaster();
-                mm.setMachineName(m[0]);
-                mm.setManufacturer(m[1]);
-                mm.setStatus(m[2]);
-                mm.setPurchaseDate(LocalDate.parse(m[3]));
-                mm.setWarrantyDate(LocalDate.parse(m[4]));
+                mm.setMachineName((String) m[0]);
+                mm.setManufacturer((String) m[1]);
+                mm.setStatus((String) m[2]);
+                mm.setPurchaseDate(LocalDate.parse((String) m[3]));
+                mm.setWarrantyDate(LocalDate.parse((String) m[4]));
+                mm.setAssetType((String) m[5]);
+                mm.setCapacityPerHour((Integer) m[6]);
                 machineRepo.save(mm);
             }
         }
@@ -693,6 +716,45 @@ public class DataSeederService {
             for (String[] f : flags) {
                 featureFlagRepo.save(new FeatureFlag(f[0], f[1], f[2], true, f[4], f[3]));
             }
+        }
+        ensureEnterpriseExpansionFlagsAndPermissions();
+    }
+
+    /**
+     * Idempotently ensures P2P & Traceability feature flags (default OFF) and RBAC module permissions
+     * exist even on pre-seeded databases.
+     */
+    private void ensureEnterpriseExpansionFlagsAndPermissions() {
+        String[][] gatedFlags = {
+            {"p2p_procurement_enabled", "Procure-to-Pay (PO, GRN, 3-Way Match)", "Supply Chain", "shopping_bag", "Full PO, GRN, Vendor Bill, 3-Way Match & Vendor Payments (replaces legacy Raw Material form)"},
+            {"traceability_lots_enabled", "Lot & Batch Traceability (QR)", "Manufacturing", "qr_code_2", "Raw material lots, FIFO issue, finished goods batches, QR labels & recall trace"},
+            {"allow_negative_stock", "Allow Negative Raw Material Stock", "Supply Chain", "warning", "Permit production issues even when lot or material balance drops below zero"},
+            {"bi_analytics_v2_enabled", "Business Intelligence Layer v2", "Finance", "insights", "Canonical MetricsService, reporting schema, 6 persona dashboards, Data Quality Scorecard & scheduled digests"},
+            {"backfill_mode_enabled", "Post-Downtime Backfill Mode", "Administration", "history_edu", "Allows role-restricted late entry of paper forms with duplicate guard & reconciliation"}
+        };
+        for (String[] f : gatedFlags) {
+            if (featureFlagRepo.findByModuleKey(f[0]).isEmpty()) {
+                featureFlagRepo.save(new FeatureFlag(f[0], f[1], f[2], false, f[4], f[3]));
+            }
+        }
+
+        String[] p2pModules = {"p2p-po", "p2p-po-approve", "p2p-grn", "p2p-bill-match", "p2p-payment", "inv-stock-adjust", "trace-report", "bi-owner", "bi-sales", "bi-production", "bi-inventory", "bi-finance", "bi-hr", "bi-data-quality"};
+        for (String mod : p2pModules) {
+            String modName = formatModuleName(mod);
+            ensureRolePerm("SUPER_ADMIN", mod, modName, true, true, true, true, true);
+            ensureRolePerm("ADMIN", mod, modName, true, true, true, true, true);
+            ensureRolePerm("MANAGER", mod, modName, true, true, true, false, true);
+            boolean isAcc = mod.equals("p2p-bill-match") || mod.equals("p2p-payment") || mod.equals("trace-report");
+            ensureRolePerm("ACCOUNTANT", mod, modName, isAcc, isAcc, isAcc, false, isAcc);
+            boolean isOp = mod.equals("p2p-grn") || mod.equals("trace-report");
+            ensureRolePerm("OPERATOR", mod, modName, isOp, mod.equals("p2p-grn"), false, false, false);
+            ensureRolePerm("VIEWER", mod, modName, true, false, false, false, true);
+        }
+    }
+
+    private void ensureRolePerm(String role, String mod, String modName, boolean v, boolean c, boolean e, boolean d, boolean ex) {
+        if (rolePermRepo.findByRoleAndModuleKey(role, mod).isEmpty()) {
+            rolePermRepo.save(new RolePermission(role, mod, modName, v, c, e, d, ex));
         }
     }
 

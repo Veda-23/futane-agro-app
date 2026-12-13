@@ -50,7 +50,6 @@ import java.util.*;
  */
 @RestController
 @RequestMapping("/api/users/mfa")
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class MfaAuthController {
 
     private static final Logger logger = LoggerFactory.getLogger(MfaAuthController.class);

@@ -26,9 +26,13 @@ public final class XssSanitizer {
         Pattern.compile("javascript:", Pattern.CASE_INSENSITIVE),
         // vbscript:...
         Pattern.compile("vbscript:", Pattern.CASE_INSENSITIVE),
-        // onload=, onerror=, onclick=, etc.
-        Pattern.compile("on(load|error|click|mouseover|focus|blur|change|submit|keydown|keyup)\\s*=", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL),
-        // iframe / object / embed tags
+        // onload=, onerror=, onclick=, ontoggle=, onfocusin=, etc.
+        Pattern.compile("\\bon[a-z]{2,20}\\s*=", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL),
+        // data:text/html pseudo-protocol
+        Pattern.compile("data:\\s*text/html", Pattern.CASE_INSENSITIVE),
+        // svg / iframe / object / embed tags
+        Pattern.compile("<svg(.*?)>", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL),
+        Pattern.compile("</svg>", Pattern.CASE_INSENSITIVE),
         Pattern.compile("<iframe(.*?)>", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL),
         Pattern.compile("</iframe>", Pattern.CASE_INSENSITIVE),
         Pattern.compile("<object(.*?)>", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.DOTALL),

@@ -57,6 +57,9 @@ public class MachineMaster extends BaseEntity {
     @Column(name = "capacity_per_hour")
     private Integer capacityPerHour;
 
+    @Column(name = "asset_type", length = 50)
+    private String assetType = "MOULDING_MACHINE"; // MOULDING_MACHINE, SORTING_PACKAGING, AUXILIARY_UTILITY
+
     @Column(name = "installed_date")
     private LocalDate installedDate;
 
@@ -82,11 +85,19 @@ public class MachineMaster extends BaseEntity {
     }
 
     public Integer getCapacityPerHour() {
-        return capacityPerHour != null ? capacityPerHour : 600;
+        return capacityPerHour;
     }
 
     public void setCapacityPerHour(Integer capacityPerHour) {
         this.capacityPerHour = capacityPerHour;
+    }
+
+    public String getAssetType() {
+        return assetType != null && !assetType.isBlank() ? assetType : "MOULDING_MACHINE";
+    }
+
+    public void setAssetType(String assetType) {
+        this.assetType = assetType;
     }
 
     public LocalDate getInstalledDate() {

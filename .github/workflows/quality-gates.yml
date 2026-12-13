@@ -1,0 +1,106 @@
+name: Quality Gates (Merge Blocker)
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  backend-and-financial-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Run Backend Unit & Financial Regression Suite
+        working-directory: backend
+        run: ./mvnw test -B
+      - name: OWASP Dependency-Check (High/Critical >= 7.0)
+        working-directory: backend
+        run: ./mvnw org.owasp:dependency-check-maven:check -DfailBuildOnCVSS=7 -B
+
+  frontend-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Design System Lint & Type Check
+        working-directory: frontend
+        run: |
+          npm run lint:design-system
+          npx tsc -p tsconfig.app.json --noEmit
+      - name: Security Audit (High/Critical)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Angular Jasmine Unit Tests
+        working-directory: frontend
+        run: npx ng test --watch=false --browsers=ChromeHeadless
+      - name: Translation Completeness Gate (Marathi & Hindi)
+        run: node scripts/ci/check-translations.mjs
+      - name: UAT Build & Bundle Size Budget Gate
+        run: |
+          cd frontend && npm run build:uat
+          cd ..
+          node scripts/ci/check-bundle-budget.mjs
+
+  e2e-a11y-k6-gates:
+    needs: [backend-and-financial-tests, frontend-gates]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: futane_erp_uat
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - name: Build & Start App (lite CI test)
+        run: |
+          cd backend && ./mvnw package -DskipTests -B && cd ..
+          cd frontend && npm ci && npm run build:uat && cd ..
+          DB_HOST=127.0.0.1 DB_PORT=5432 DB_NAME=futane_erp_uat DB_USERNAME=postgres DB_PASSWORD=ci_password \
+            RAZORPAY_KEY_ID=rzp_test_ci RAZORPAY_KEY_SECRET=rzp_secret_ci \
+            java -Xms256m -Xmx512m -jar backend/target/futane-agro-app-*.jar --spring.profiles.active=lite --server.port=8081 &
+          node scripts/lightweight-server.js &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8081/actuator/health && break; sleep 2; done
+      - name: 5-Flow Playwright Smoke Suite
+        run: node scripts/ci/smoke-5-flows.mjs
+      - name: Accessibility Audit (10 Screens)
+        run: node scripts/ci/axe-a11y-check.mjs
+      - name: k6 Performance Budget (p95 < 800ms)
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: scripts/ci/k6-perf-budget.js

@@ -33,7 +33,6 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/erp/web-orders")
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class ErpWebOrdersController {
 
     @Autowired

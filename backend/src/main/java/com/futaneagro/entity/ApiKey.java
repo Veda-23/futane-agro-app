@@ -32,6 +32,7 @@ public class ApiKey {
     private String name;
 
     @Column(name = "api_key", nullable = false, unique = true, length = 120)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private String apiKey;
 
     @Column(name = "key_prefix", length = 30)

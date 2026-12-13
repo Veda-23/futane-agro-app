@@ -62,6 +62,7 @@ import java.util.stream.Collectors;
  */
 @RestController
 @RequestMapping("/api/admin")
+@org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
 public class AdminControlCenterController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminControlCenterController.class);
@@ -222,6 +223,7 @@ public class AdminControlCenterController {
      * @return Key-value map of branding properties (display name, tagline, primary color, logo URL, default theme, languages).
      */
     @GetMapping("/branding")
+    @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
     @Cacheable(value = "branding", key = "'global'")
     public Map<String, String> getBrandingSettings() {
         Map<String, String> branding = new HashMap<>();
@@ -777,6 +779,7 @@ public class AdminControlCenterController {
      * @return List of {@link FeatureFlag} entities (e.g., WhatsApp integration, B2B storefront, automated forecasting).
      */
     @GetMapping("/features")
+    @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
     @Cacheable(value = "features", key = "'all'")
     public List<FeatureFlag> getAllFeatureFlags() {
         return featureFlagRepo.findAll();
@@ -825,6 +828,7 @@ public class AdminControlCenterController {
      * @return List of {@link CustomFieldDefinition} objects registered for the entity.
      */
     @GetMapping("/custom-fields/{entityName}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR', 'VIEWER')")
     @Cacheable(value = "customFields", key = "#entityName")
     public List<CustomFieldDefinition> getCustomFieldDefinitions(@PathVariable("entityName") String entityName) {
         return customFieldDefRepo.findByEntityName(entityName.toUpperCase());
@@ -922,6 +926,7 @@ public class AdminControlCenterController {
      * @return List of persisted {@link CustomFieldValue} entities.
      */
     @GetMapping("/custom-fields/values/{entityName}/{recordId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR', 'VIEWER')")
     public List<CustomFieldValue> getCustomFieldValues(@PathVariable("entityName") String entityName, @PathVariable("recordId") String recordId) {
         return customFieldValueRepo.findByEntityNameAndEntityRecordId(entityName.toUpperCase(), recordId);
     }
@@ -986,10 +991,13 @@ public class AdminControlCenterController {
         String name = payload.getOrDefault("name", "External Integration Key");
         String scopes = payload.getOrDefault("scopes", "read:sales,write:production");
 
-        String rawToken = "fa_live_" + UUID.randomUUID().toString().replace("-", "") + Long.toHexString(System.currentTimeMillis());
+        byte[] randomBytes = new byte[24];
+        new java.security.SecureRandom().nextBytes(randomBytes);
+        String rawToken = "fa_live_" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
         String prefix = rawToken.substring(0, 10) + "...";
+        String hashedToken = sha256Hex(rawToken);
 
-        ApiKey key = new ApiKey(name, rawToken, prefix, scopes, null);
+        ApiKey key = new ApiKey(name, hashedToken, prefix, scopes, null);
         key.setCreatedBy(getCurrentUser());
         apiKeyRepo.save(key);
 
@@ -1052,6 +1060,38 @@ public class AdminControlCenterController {
      *                and optional {@code secretToken} for HMAC-SHA256 signature verification.
      * @return 200 OK with saved {@link WebhookConfig}, 400 if URL blank, or 403 Forbidden.
      */
+
+    private boolean isSafeExternalWebhookUrl(String rawUrl) {
+        try {
+            java.net.URI uri = new java.net.URI(rawUrl.trim());
+            String scheme = uri.getScheme();
+            if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
+                return false;
+            }
+            String host = uri.getHost();
+            if (host == null || host.isBlank()) {
+                return false;
+            }
+            String lowerHost = host.toLowerCase();
+            if (lowerHost.equals("localhost") || lowerHost.endsWith(".local") || lowerHost.endsWith(".internal")) {
+                return false;
+            }
+            java.net.InetAddress[] addresses = java.net.InetAddress.getAllByName(host);
+            for (java.net.InetAddress addr : addresses) {
+                if (addr.isAnyLocalAddress()
+                        || addr.isLoopbackAddress()
+                        || addr.isLinkLocalAddress()
+                        || addr.isSiteLocalAddress()
+                        || addr.isMulticastAddress()) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     @PostMapping("/webhooks")
     public ResponseEntity<?> createWebhook(@RequestBody Map<String, String> payload) {
         if (!isSuperAdmin()) {
@@ -1066,6 +1106,9 @@ public class AdminControlCenterController {
             return ResponseEntity.badRequest().body(Map.of("message", "Endpoint URL is required"));
         }
 
+        if (!isSafeExternalWebhookUrl(url)) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Invalid or unsafe webhook URL. Only public HTTPS/HTTP endpoints are allowed."));
+        }
         WebhookConfig wh = new WebhookConfig(name, url, eventType, secret);
         webhookRepo.save(wh);
 
@@ -1261,6 +1304,7 @@ public class AdminControlCenterController {
      * @return List of {@link CompanyProfile} records with default company listed first.
      */
     @GetMapping("/billing/companies")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR', 'VIEWER')")
     public List<CompanyProfile> getCompanyProfiles() {
         List<CompanyProfile> list = companyProfileRepo.findByIsActiveTrueOrderByIsDefaultDescCompanyNameAsc();
         if (list.isEmpty()) {
@@ -1371,6 +1415,7 @@ public class AdminControlCenterController {
      * @return List of {@link BankProfile} entities with primary bank listed first.
      */
     @GetMapping("/billing/banks")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public List<BankProfile> getBankProfiles() {
         List<BankProfile> list = bankProfileRepo.findByIsActiveTrueOrderByIsPrimaryDescBankNameAsc();
         if (list.isEmpty()) {
@@ -1725,5 +1770,19 @@ public class AdminControlCenterController {
         auditService.log("FORCE_LOGOUT_ALL", "SecurityGovernance", getCurrentUser(), "Super Admin triggered emergency session invalidation");
         notificationBroadcastService.broadcastUpdate("SYSTEM", "FORCE_LOGOUT", "Emergency session invalidation by Super Admin.");
         return ResponseEntity.ok(Map.of("message", "All active user sessions invalidated"));
+    }
+
+    private static String sha256Hex(String input) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 }

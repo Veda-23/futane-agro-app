@@ -12,12 +12,12 @@
 <!-- Master Enterprise Page Header Card (Stable & Fixed Super Admin Center) -->
 <header class="settings-page-header no-print" *ngIf="activeTab === 'settings' && isSuperAdmin">
   <div class="header-main-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 14px;">
-    <div class="header-left-col">
+    <div class="header-left-col" style="flex: 1 1 420px; min-width: 0;">
       <div class="header-icon-box">
         <i class="bi bi-shield-lock-fill"></i>
       </div>
       <div class="header-title-meta">
-        <h1 class="header-main-title">Super Admin Control Center</h1>
+        <h1 class="header-main-title">{{ 'settings.title' | translate }}</h1>
         <div class="header-sub-row">
           <span class="header-desc-text">Centralized enterprise operating suite for branding, business rules, API gateways, security &amp; governance</span>
           <span class="header-badge-live">
@@ -28,7 +28,7 @@
       </div>
     </div>
 
-    <div class="header-right-col">
+    <div class="header-right-col" style="flex-shrink: 0;">
       <button 
         type="button" 
         class="btn-header-action btn-secondary" 
@@ -66,12 +66,12 @@
     <div class="hud-telemetry-strip" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; width: 100%;">
       <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
         <span class="hud-metric" title="STOMP WebSocket broker live connection">
-          <i class="bi bi-broadcast hud-icon" style="color: #0284c7;"></i>
+          <i class="bi bi-broadcast hud-icon" style="color: var(--color-info, #0284c7);"></i>
           WS Broker: <strong>Connected</strong>
         </span>
         <span class="hud-divider">|</span>
         <span class="hud-metric" title="In-Memory Cache TTL">
-          <i class="bi bi-lightning-charge-fill hud-icon" style="color: #eab308;"></i>
+          <i class="bi bi-lightning-charge-fill hud-icon" style="color: var(--color-warning, #eab308);"></i>
           Caffeine: <strong>30m TTL Active</strong>
         </span>
         <span class="hud-divider">|</span>
@@ -86,15 +86,11 @@
         </span>
         <span class="hud-divider">|</span>
         <span class="hud-metric" title="Audit Trail IP Logging">
-          <i class="bi bi-shield-lock hud-icon" style="color: #6366f1;"></i>
+          <i class="bi bi-shield-lock hud-icon" style="color: var(--primary, #6366f1);"></i>
           Audit Guard: <strong>IP Logged</strong>
         </span>
       </div>
-      <div>
-        <button class="btn btn-outline-secondary btn-sm hud-sync-btn" (click)="loadAllControlCenterData(true)" title="Reload telemetry metrics" style="font-size: 12px; padding: 4px 10px; border-radius: 6px;">
-          <i class="bi bi-arrow-clockwise" style="font-size: 13px; vertical-align: middle;"></i> Sync Telemetry
-        </button>
-      </div>
+      <div></div>
     </div>
   </div>
 
@@ -243,7 +239,7 @@
         <div class="config-card mb-3" style="background: var(--bg-card, #ffffff); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 12px;">
-              <div class="template-section-pod" style="width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #059669 0%, #10B981 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28); flex-shrink: 0;">
+              <div class="template-section-pod" style="width: 38px; height: 38px; border-radius: 11px; background: var(--gradient-success, linear-gradient(135deg, #059669 0%, #10B981 100%)); color: var(--text-inverse, #ffffff); display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28); flex-shrink: 0;">
                 <i class="bi bi-magic"></i>
               </div>
               <div>
@@ -261,7 +257,7 @@
               
               <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                  <div [style.background]="getTemplateGradient(tpl)" style="width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.18); flex-shrink: 0;">
+                  <div [style.background]="getTemplateGradient(tpl)" style="width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text-inverse, #ffffff); box-shadow: 0 3px 10px rgba(0,0,0,0.18); flex-shrink: 0;">
                     <i class="bi" [ngClass]="tpl.icon"></i>
                   </div>
                   <div>
@@ -299,10 +295,10 @@
         </div>
 
         <!-- 2. REAL-TIME WHITE-LABEL & BRAND SYSTEM LIVE PREVIEW -->
-        <div class="config-card mb-3 live-whitelabel-preview-card" style="background: var(--bg-card, #ffffff); border: 1.5px solid var(--brand-primary, #0B47D4); border-radius: 14px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(11, 71, 212, 0.08);">
+        <div class="config-card mb-3 live-whitelabel-preview-card" style="background: var(--bg-card, #ffffff); border: 1.5px solid var(--brand-primary, #065F46); border-radius: 14px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(6, 95, 70, 0.25);">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(11, 71, 212, 0.12); color: var(--brand-primary, #0B47D4); display: flex; align-items: center; justify-content: center; font-size: 16px;">
+              <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(6, 95, 70, 0.25); color: var(--brand-primary, #065F46); display: flex; align-items: center; justify-content: center; font-size: 16px;">
                 <i class="bi bi-broadcast"></i>
               </div>
               <div>
@@ -316,7 +312,7 @@
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="badge-soft-emerald" style="font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
-                <span class="preview-pulse-dot" style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+                <span class="preview-pulse-dot" style="width: 7px; height: 7px; border-radius: 50%; background: var(--color-success, #10b981); display: inline-block;"></span>
                 LIVE PREVIEW ACTIVE
               </span>
             </div>
@@ -330,20 +326,20 @@
               <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted, #94a3b8); display: flex; align-items: center; gap: 6px;">
                 <i class="bi bi-window-sidebar"></i> Live Topbar &amp; Header Preview
               </div>
-              <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #0f172a; border-radius: 6px; color: #ffffff;">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-card, #0f172a); border-radius: 6px; color: var(--text-inverse, #ffffff);">
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <img [src]="branding.brand_logo_url || 'assets/logo.svg'" alt="Logo" style="width: 24px; height: 24px; object-fit: contain;">
                   <div>
-                    <div style="font-size: 13px; font-weight: 700; color: #ffffff; letter-spacing: 0.02em;">
+                    <div style="font-size: 13px; font-weight: 700; color: var(--text-inverse, #ffffff); letter-spacing: 0.02em;">
                       {{ branding.app_display_name || 'Futane Agro ERP' }}
                     </div>
-                    <div style="font-size: 10.5px; color: #94a3b8;">
+                    <div style="font-size: 10.5px; color: var(--text-muted, #94a3b8);">
                       {{ branding.app_tagline || 'Quality Crates, Stronger Future' }}
                     </div>
                   </div>
                 </div>
-                <span style="font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: rgba(255,255,255,0.15); color: #93c5fd;">
-                  PROD v6.0
+                <span style="font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: rgba(255,255,255,0.15); color: var(--accent, #93c5fd);">
+                  v{{ versionService.clientInfo.version }} ({{ versionService.clientInfo.commit }})
                 </span>
               </div>
             </div>
@@ -354,18 +350,18 @@
                 <i class="bi bi-palette"></i> Live UI Buttons &amp; Accent Tokens
               </div>
               <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <button type="button" class="btn btn-sm" (click)="previewButtonClick()" [style.background]="branding.brand_primary_color || '#0B47D4'" style="color: #ffffff; font-weight: 600; font-size: 12px; border-radius: 6px; border: none; padding: 6px 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" title="Sample Interactive Primary Button">
+                <button type="button" class="btn btn-sm" (click)="previewButtonClick()" [style.background]="branding.brand_primary_color || '#065F46'" style="color: var(--text-inverse, #ffffff); font-weight: 600; font-size: 12px; border-radius: 6px; border: none; padding: 6px 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" title="Sample Interactive Primary Button">
                   <i class="bi bi-plus-lg me-1"></i> New Invoice
                 </button>
                 <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 600;"
-                      [style.background]="(branding.brand_primary_color || '#0B47D4') + '18'"
-                      [style.color]="branding.brand_primary_color || '#0B47D4'"
-                      [style.border]="'1px solid ' + (branding.brand_primary_color || '#0B47D4') + '40'">
-                  <span style="width: 6px; height: 6px; border-radius: 50%;" [style.background]="branding.brand_primary_color || '#0B47D4'"></span>
+                      [style.background]="(branding.brand_primary_color || '#065F46') + '18'"
+                      [style.color]="branding.brand_primary_color || '#065F46'"
+                      [style.border]="'1px solid ' + (branding.brand_primary_color || '#065F46') + '40'">
+                  <span style="width: 6px; height: 6px; border-radius: 50%;" [style.background]="branding.brand_primary_color || '#065F46'"></span>
                   Active Pill
                 </span>
                 <span style="font-size: 11px; font-family: monospace; font-weight: 700; color: var(--text-secondary, #64748b);">
-                  {{ branding.brand_primary_color || '#0B47D4' }}
+                  {{ branding.brand_primary_color || '#065F46' }}
                 </span>
               </div>
             </div>
@@ -375,17 +371,17 @@
               <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted, #94a3b8); display: flex; align-items: center; gap: 6px;">
                 <i class="bi bi-receipt"></i> Document Header (Invoices &amp; Challans)
               </div>
-              <div style="padding: 8px 12px; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 6px; background: #ffffff;">
+              <div style="padding: 8px 12px; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 6px; background: var(--bg-surface, #ffffff);">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                   <div>
-                    <div style="font-size: 12.5px; font-weight: 800; color: #0f172a;">
+                    <div style="font-size: 12.5px; font-weight: 800; color: var(--text-primary, #0f172a);">
                       {{ branding.app_display_name || 'Futane Agro ERP' | uppercase }}
                     </div>
-                    <div style="font-size: 10px; color: #64748b; font-style: italic;">
+                    <div style="font-size: 10px; color: var(--text-muted, #64748b); font-style: italic;">
                       "{{ branding.app_tagline || 'Quality Crates, Stronger Future' }}"
                     </div>
                   </div>
-                  <span style="font-size: 10px; font-family: monospace; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(5,150,105,0.1); color: #059669;">
+                  <span style="font-size: 10px; font-family: monospace; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(5,150,105,0.1); color: var(--color-success, #059669);">
                     TAX INVOICE
                   </span>
                 </div>
@@ -402,14 +398,14 @@
                 <div style="display: grid; grid-template-columns: 2fr 1fr 1.2fr; background: var(--bg-surface, #f8fafc); padding: 5px 10px; font-weight: 700; color: var(--text-secondary, #64748b); border-bottom: 1px solid var(--border-color, #e2e8f0); font-size: 10.5px;">
                   <span>PARTICULARS</span>
                   <span>QTY</span>
-                  <span style="text-align: right;">STATUS</span>
+                  <span style="text-align: right;">{{ 'col.status' | translate:currentLang }}</span>
                 </div>
-                <div style="display: grid; grid-template-columns: 2fr 1fr 1.2fr; padding: 7px 10px; align-items: center; background: #ffffff;">
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1.2fr; padding: 7px 10px; align-items: center; background: var(--bg-card, #ffffff);">
                   <span style="font-weight: 600; color: var(--text-primary, #1e293b);">Premium 20Kg Crate</span>
                   <span style="font-family: monospace; color: var(--text-secondary, #64748b);">500 Nos</span>
                   <span style="text-align: right;">
-                    <span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 12px; color: #ffffff;"
-                          [style.background]="branding.brand_primary_color || '#0B47D4'">
+                    <span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 12px; color: var(--text-inverse, #ffffff);"
+                          [style.background]="branding.brand_primary_color || '#065F46'">
                       VERIFIED
                     </span>
                   </span>
@@ -479,7 +475,7 @@
               <!-- Impacted ERP Tabs Pills -->
               <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px;">
                 <span *ngFor="let tab of item.impactedTabs" 
-                      style="font-size: 10px; font-weight: 600; background: rgba(37, 99, 235, 0.08); color: #1d4ed8; padding: 1px 6px; border-radius: 4px;">
+                      style="font-size: 10px; font-weight: 600; background: rgba(37, 99, 235, 0.08); color: var(--primary, #1d4ed8); padding: 1px 6px; border-radius: 4px;">
                   <i class="bi bi-tag-fill me-1" style="font-size: 8px;"></i>{{ tab }}
                 </span>
               </div>
@@ -503,7 +499,7 @@
 
                 <!-- Number Input with Unit -->
                 <div *ngIf="item.type === 'number'" style="display: flex; align-items: center; gap: 8px;">
-                  <input type="number" 
+                  <input inputmode="decimal" type="number" 
                          [(ngModel)]="item.value" 
                          (ngModelChange)="updateCustomizationValue(item, item.value)"
                          class="form-control form-control-sm" 
@@ -518,8 +514,8 @@
                   <input type="color" 
                          [(ngModel)]="item.value" 
                          (ngModelChange)="updateCustomizationValue(item, item.value)"
-                         style="width: 38px; height: 38px; padding: 2px; border-radius: 6px; cursor: pointer; border: 1px solid #cbd5e1; flex-shrink: 0;">
-                  <input type="text" 
+                         style="width: 38px; height: 38px; padding: 2px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color, #cbd5e1); flex-shrink: 0;">
+                  <input inputmode="decimal" type="text" 
                          [(ngModel)]="item.value" 
                          (ngModelChange)="updateCustomizationValue(item, item.value)"
                          class="form-control form-control-sm" 
@@ -620,7 +616,7 @@
             </div>
             <div class="hub-kpi-body">
               <div class="hub-kpi-label" title="Accent Palette">Accent Palette</div>
-              <div class="hub-kpi-value">{{ branding.brand_primary_color || '#0B47D4' }}</div>
+              <div class="hub-kpi-value">{{ branding.brand_primary_color || '#065F46' }}</div>
               <div class="hub-kpi-sub" [title]="'Font: ' + (branding.font_family || 'Inter')">Font: {{ branding.font_family || 'Inter' }}</div>
             </div>
           </div>
@@ -670,12 +666,12 @@
                 <input type="file" #logoFileInput (change)="onLogoFileSelected($event)" accept="image/*" style="display: none;">
                 
                 <!-- Live Header Dark Preview Bar to fully utilize space -->
-                <div class="logo-live-preview-pill" style="margin-top: 10px; background: #0f172a; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #1e293b;">
+                <div class="logo-live-preview-pill" style="margin-top: 10px; background: #0f172a; border-radius: 9px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #1e293b;">
                   <div style="display: flex; align-items: center; gap: 8px;">
                     <img [src]="branding.brand_logo_url || 'assets/logo.svg'" alt="Logo" style="width: 22px; height: 22px; object-fit: contain;">
-                    <span style="font-size: 12px; font-weight: 700; color: #ffffff;">{{ branding.app_display_name || 'Futane Agro ERP' }}</span>
+                    <span style="font-size: 12.5px; font-weight: 700; color: #ffffff;">{{ branding.app_display_name || 'Futane Agro ERP' }}</span>
                   </div>
-                  <span style="font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 10px; background: rgba(255,255,255,0.15); color: #93c5fd;">HEADER CHIP</span>
+                  <span style="font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.3);">HEADER CHIP</span>
                 </div>
               </div>
 
@@ -688,7 +684,7 @@
                 </div>
                 <div class="config-form-group">
                   <label class="config-label">Header Tagline / Slogan</label>
-                  <input type="text" [(ngModel)]="branding.app_tagline" (ngModelChange)="onBrandingTaglineChange($event)" class="config-control" placeholder="Quality Crates, Stronger Future">
+                  <input inputmode="decimal" type="text" [(ngModel)]="branding.app_tagline" (ngModelChange)="onBrandingTaglineChange($event)" class="config-control" placeholder="Quality Crates, Stronger Future">
                   <span class="control-hint">Corporate slogan printed on official invoices and delivery challans.</span>
                 </div>
               </div>
@@ -697,7 +693,7 @@
               <div class="config-stack">
                 <div class="config-form-group">
                   <label class="config-label">Registered Legal Entity</label>
-                  <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 8px; padding: 8px 12px; min-height: 38px; display: flex; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--text-primary, #0f172a);">
+                  <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 9px; padding: 0 12px; height: 38px; box-sizing: border-box; display: flex; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--text-primary, #0f172a);">
                     <i class="bi bi-building me-2 text-primary"></i>
                     {{ companyProfiles[0]?.companyName || 'Futane Agro Industries Pvt. Ltd.' }}
                   </div>
@@ -705,7 +701,7 @@
                 </div>
                 <div class="config-form-group">
                   <label class="config-label">Statutory GSTIN / PAN</label>
-                  <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 8px; padding: 8px 12px; min-height: 38px; display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 12.5px; font-weight: 700; color: var(--text-primary, #0f172a);">
+                  <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 9px; padding: 0 8px 0 12px; height: 38px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 12.5px; font-weight: 700; color: var(--text-primary, #0f172a);">
                     <span>{{ companyProfiles[0]?.gstin || '27AABCF1234F1Z8' }}</span>
                     <button type="button" class="btn btn-sm btn-action-subtle" (click)="switchSubNav('business-rules')" style="font-size: 11px; padding: 2px 8px; height: 24px;">
                       <i class="bi bi-pencil-square me-1"></i> Edit Entities
@@ -777,7 +773,7 @@
                     <input type="color" #brandColorPicker [value]="branding.brand_primary_color" (input)="onBrandColorChange($any($event.target).value)" style="position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0;">
                     <input type="text" [(ngModel)]="branding.brand_primary_color" (ngModelChange)="onBrandColorChange($event)" class="config-control font-mono" style="width: 110px; text-transform: uppercase;" placeholder="#059669">
                     <div class="compact-presets">
-                      <button *ngFor="let c of presetColors" type="button" class="preset-dot" [style.background-color]="c" [class.active]="branding.brand_primary_color === c" (click)="onBrandColorChange(c)" [title]="c"></button>
+                      <span *ngFor="let c of presetColors" role="button" tabindex="0" class="preset-dot" [style.background]="c" [class.active]="branding.brand_primary_color === c" (click)="onBrandColorChange(c)" (keydown.enter)="onBrandColorChange(c)" [title]="c" style="display: inline-block;"></span>
                     </div>
                   </div>
                   <span class="control-hint">Sets the global brand accent color across navigation, badges, and primary action buttons.</span>
@@ -861,7 +857,7 @@
                     <span>CRATE MODEL</span>
                     <span>OUTPUT QTY</span>
                     <span>EFFICIENCY</span>
-                    <span>STATUS</span>
+                    <span>{{ 'col.status' | translate:currentLang }}</span>
                   </div>
                   <div class="preview-table-row">
                     <span class="font-mono">#BTC-8821</span>
@@ -984,6 +980,8 @@
         <!-- MAIN CONFIGURATION CONTAINER -->
         <div class="config-panel-container">
 
+          <!-- SECTIONS 1 & 2 SIDE-BY-SIDE: ENTITIES + BANKING -->
+          <div class="rules-entities-split">
           <!-- SECTION 1: MULTI-COMPANY ENTITIES -->
           <div class="config-section">
             <div class="config-section-header">
@@ -1156,6 +1154,7 @@
               </button>
             </div>
           </div>
+          </div>
 
           <hr class="config-divider">
 
@@ -1197,7 +1196,7 @@
 
                 <div class="config-form-group">
                   <label class="config-label">Default Customer Credit Days</label>
-                  <input type="number" [(ngModel)]="businessRules.credit_days_default" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="30">
+                  <input inputmode="decimal" type="number" [(ngModel)]="businessRules.credit_days_default" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="30">
                 </div>
               </div>
             </div>
@@ -1235,18 +1234,51 @@
                   </div>
                   <div class="config-form-group">
                     <label class="config-label">Power Tariff (₹ / kWh)</label>
-                    <input type="number" step="0.1" [(ngModel)]="businessRules.power_tariff_per_kwh" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="8.50">
+                    <input inputmode="decimal" type="number" step="0.1" [(ngModel)]="businessRules.power_tariff_per_kwh" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="8.50">
                   </div>
                 </div>
 
                 <div class="form-row-grid">
                   <div class="config-form-group">
                     <label class="config-label">HDPE Safety Stock (kg)</label>
-                    <input type="number" [(ngModel)]="businessRules.safety_stock_hdpe_kg" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="10000">
+                    <input inputmode="decimal" type="number" [(ngModel)]="businessRules.safety_stock_hdpe_kg" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="Not set">
                   </div>
                   <div class="config-form-group">
-                    <label class="config-label">Masterbatch Buffer (kg)</label>
-                    <input type="number" [(ngModel)]="businessRules.safety_stock_masterbatch_kg" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="500">
+                    <label class="config-label">Safety Stock Effective Date</label>
+                    <input type="date" [(ngModel)]="businessRules.safety_stock_hdpe_kg_effective_date" (ngModelChange)="hasUnsavedChanges = true" class="config-control">
+                  </div>
+                </div>
+
+                <div class="form-row-grid">
+                  <div class="config-form-group">
+                    <label class="config-label">Monthly Target (crates)</label>
+                    <input inputmode="numeric" type="number" [(ngModel)]="businessRules.target_monthly_crates" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="Not set">
+                  </div>
+                  <div class="config-form-group">
+                    <label class="config-label">Monthly Target Effective Date</label>
+                    <input type="date" [(ngModel)]="businessRules.target_monthly_crates_effective_date" (ngModelChange)="hasUnsavedChanges = true" class="config-control">
+                  </div>
+                </div>
+
+                <div class="form-row-grid">
+                  <div class="config-form-group">
+                    <label class="config-label">Warehouse Capacity (crates)</label>
+                    <input inputmode="numeric" type="number" [(ngModel)]="businessRules.warehouse_capacity_crates" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="Not set">
+                  </div>
+                  <div class="config-form-group">
+                    <label class="config-label">Warehouse Cap Effective Date</label>
+                    <input type="date" [(ngModel)]="businessRules.warehouse_capacity_crates_effective_date" (ngModelChange)="hasUnsavedChanges = true" class="config-control">
+                  </div>
+                </div>
+
+                <div class="form-row-grid">
+                  <div class="config-form-group">
+                    <label class="config-label">Planned Shift Hours / Day (OEE)</label>
+                    <input inputmode="decimal" type="number" step="0.5" [(ngModel)]="businessRules.shift_hours_per_day" (ngModelChange)="hasUnsavedChanges = true" class="config-control" placeholder="Not set (e.g. 8 or 24)">
+                  </div>
+                  <div class="config-form-group">
+                    <label class="config-label">Shift Hours Effective Date</label>
+                    <input type="date" [(ngModel)]="businessRules.shift_hours_per_day_effective_date" (ngModelChange)="hasUnsavedChanges = true" class="config-control">
                   </div>
                 </div>
               </div>
@@ -1309,7 +1341,7 @@
                     <div class="control-block-header">Document Identity</div>
                     <div class="config-form-group">
                       <label class="config-label">Document Title</label>
-                      <input type="text" [(ngModel)]="invoiceTemplate.invoiceTitle" class="config-control" placeholder="TAX INVOICE">
+                      <input inputmode="decimal" type="text" [(ngModel)]="invoiceTemplate.invoiceTitle" class="config-control" placeholder="TAX INVOICE">
                     </div>
                     <div class="config-form-group">
                       <label class="config-label">Document Subtitle / Copy Note</label>
@@ -1503,11 +1535,11 @@
                           <td colspan="3" style="text-align: right; font-weight: 700;" class="font-mono">₹ 1,99,500.00</td>
                         </tr>
                         <tr>
-                          <td colspan="5" style="text-align: right; font-size: 10px; color: #475569;">Central GST (CGST &#64; 9%):</td>
+                          <td colspan="5" style="text-align: right; font-size: 10px; color: var(--text-secondary, #475569);">Central GST (CGST &#64; 9%):</td>
                           <td colspan="3" style="text-align: right; font-size: 10px;" class="font-mono">₹ 17,955.00</td>
                         </tr>
                         <tr>
-                          <td colspan="5" style="text-align: right; font-size: 10px; color: #475569;">State GST (SGST &#64; 9%):</td>
+                          <td colspan="5" style="text-align: right; font-size: 10px; color: var(--text-secondary, #475569);">State GST (SGST &#64; 9%):</td>
                           <td colspan="3" style="text-align: right; font-size: 10px;" class="font-mono">₹ 17,955.00</td>
                         </tr>
                         <tr class="inv-grand-total-row">
@@ -1561,7 +1593,7 @@
                       <!-- UPI QR Code Box -->
                       <div class="inv-qr-box" *ngIf="invoiceTemplate.showUpiQrCode">
                         <div class="mock-qr-code">
-                          <i class="bi bi-qr-code" style="font-size: 34px; color: #0f172a;"></i>
+                          <i class="bi bi-qr-code" style="font-size: 34px; color: var(--text-primary, #0f172a);"></i>
                         </div>
                         <span class="qr-pay-text">
                           Scan to Pay via UPI<br>
@@ -1608,7 +1640,7 @@
         <!-- MODULE HUB: PRIMARY CONTENT CARD HEADER -->
         <div class="module-hub-header">
           <div class="header-left">
-            <div class="header-icon" style="background: linear-gradient(135deg, #475569 0%, #334155 100%);">
+            <div class="header-icon" style="background: var(--gradient-neutral, linear-gradient(135deg, #475569 0%, #334155 100%));">
               <i class="bi bi-terminal"></i>
             </div>
             <div class="header-titles">
@@ -1619,11 +1651,8 @@
               <p class="header-desc">Generate scoped machine-to-machine API keys, configure HMAC-SHA256 signed event webhooks, and explore OpenAPI gateway docs.</p>
             </div>
           </div>
-          <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadApiKeys(); loadWebhooks();" title="Reload API keys and webhooks from backend">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
-            </button>
-            <button type="button" class="btn btn-primary btn-sm" (click)="openCreateApiKeyModal()" *ngIf="devHubSubTab === 'apikeys' || devHubSubTab === 'docs'">
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm" (click)="openCreateApiKeyModal()" *ngIf="devHubSubTab === 'apikeys' || devHubSubTab === 'docs'">
               <i class="bi bi-key-fill me-1"></i> Generate API Key
             </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="openCreateWebhookModal()" *ngIf="devHubSubTab === 'webhooks'">
@@ -1775,12 +1804,12 @@
                     <th style="width: 18%;">TOKEN PREFIX</th>
                     <th style="width: 26%;">PERMISSION SCOPES</th>
                     <th style="width: 14%;">CREATED / LAST USED</th>
-                    <th style="width: 10%;">STATUS</th>
-                    <th style="width: 8%; text-align: right;">ACTIONS</th>
+                    <th style="width: 10%;">{{ 'col.status' | translate:currentLang }}</th>
+                    <th style="width: 8%; text-align: right;">{{ 'col.actions' | translate:currentLang }}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let k of filteredApiKeys" [class.row-inactive]="!k.isActive">
+                  <tr *ngFor="let k of filteredApiKeys; trackBy: trackById" [class.row-inactive]="!k.isActive">
                     <!-- Key Name & Creator -->
                     <td>
                       <div class="devhub-meta-cell">
@@ -1813,7 +1842,7 @@
                     <!-- Scopes -->
                     <td>
                       <div class="devhub-scope-chips">
-                        <span class="badge" style="background: rgba(37, 99, 235, 0.08); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.2); font-family: monospace; font-size: 11px;" *ngFor="let scope of (k.scopes ? k.scopes.split(',') : [])">
+                        <span class="badge" style="background: rgba(37, 99, 235, 0.08); color: var(--primary, #2563eb); border: 1px solid rgba(37, 99, 235, 0.2); font-family: monospace; font-size: 11px;" *ngFor="let scope of (k.scopes ? k.scopes.split(',') : [])">
                           {{ scope.trim() }}
                         </span>
                         <span *ngIf="!k.scopes" class="text-muted" style="font-size: 11px;">None</span>
@@ -1877,7 +1906,7 @@
                   <tr *ngIf="filteredApiKeys.length === 0">
                     <td colspan="6" style="text-align: center; padding: 48px 20px;">
                       <div class="devhub-empty-deck">
-                        <div class="devhub-empty-icon" style="background: rgba(16, 185, 129, 0.1); color: #059669;">
+                        <div class="devhub-empty-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--color-success, #059669);">
                           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3M18.5 4.5l3 3"/></svg>
                         </div>
                         <h4 style="font-size: 16px; font-weight: 700; margin: 0 0 6px 0; color: var(--text-primary, #0f172a);">
@@ -1979,21 +2008,21 @@
                     <th style="width: 28%;">TARGET ENDPOINT URL</th>
                     <th style="width: 14%;">HMAC SIGNING SECRET</th>
                     <th style="width: 12%;">RETRY POLICY</th>
-                    <th style="width: 10%;">STATUS</th>
-                    <th style="width: 12%; text-align: right;">ACTIONS</th>
+                    <th style="width: 10%;">{{ 'col.status' | translate:currentLang }}</th>
+                    <th style="width: 12%; text-align: right;">{{ 'col.actions' | translate:currentLang }}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let w of filteredWebhooks">
+                  <tr *ngFor="let w of filteredWebhooks; trackBy: trackById">
                     <!-- Webhook Name & Event -->
                     <td>
                       <div class="devhub-meta-cell">
-                        <div class="devhub-meta-icon" style="background: rgba(37, 99, 235, 0.12); color: #2563eb;">
+                        <div class="devhub-meta-icon" style="background: var(--primary-soft, rgba(37, 99, 235, 0.12)); color: var(--primary, #2563eb);">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                         </div>
                         <div class="devhub-meta-text">
                           <span class="devhub-meta-title">{{ w.name }}</span>
-                          <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; font-weight: 700; font-size: 10.5px; width: fit-content;">
+                          <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: var(--primary, #2563eb); font-weight: 700; font-size: 10.5px; width: fit-content;">
                             {{ w.eventType }}
                           </span>
                         </div>
@@ -2090,7 +2119,7 @@
                   <tr *ngIf="filteredWebhooks.length === 0">
                     <td colspan="6" style="text-align: center; padding: 48px 20px;">
                       <div class="devhub-empty-deck">
-                        <div class="devhub-empty-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
+                        <div class="devhub-empty-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary, #2563eb);">
                           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                         </div>
                         <h4 style="font-size: 16px; font-weight: 700; margin: 0 0 6px 0; color: var(--text-primary, #0f172a);">
@@ -2467,7 +2496,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <div *ngIf="devHubSubTab === 'observability'" class="devhub-view-pane">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
             <p style="margin: 0; font-size: 13px; color: var(--text-muted, #64748b);">
-              Direct integration gateways to Grafana 10-Tab Tiered Observability Dashboards on <a href="http://localhost:3000" target="_blank" style="color: #d97706; font-weight: 700;">http://localhost:3000</a>.
+              Direct integration gateways to Grafana 10-Tab Tiered Observability Dashboards on <a href="http://localhost:3000" target="_blank" style="color: var(--color-warning, #d97706); font-weight: 700;">http://localhost:3000</a>.
             </p>
             <a href="http://localhost:3000" target="_blank" class="btn btn-secondary btn-xs" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
               <i class="bi bi-box-arrow-up-right" style="font-size: 14px;"></i> Open Grafana Home
@@ -2476,9 +2505,9 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
           <!-- 3 Tiered Operations Cards -->
           <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 20px;">
-            <div class="glass-card" style="padding: 18px; border-left: 4px solid #d97706; background: var(--bg-card, #ffffff); border-radius: 12px;">
+            <div class="glass-card" style="padding: 18px; border-left: 4px solid var(--color-warning, #d97706); background: var(--bg-card, #ffffff); border-radius: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-                <span style="font-size: 11px; font-weight: 800; color: #d97706; text-transform: uppercase; letter-spacing: 0.3px;">TIER L1 &bull; EXECUTIVE</span>
+                <span style="font-size: 11px; font-weight: 800; color: var(--color-warning, #d97706); text-transform: uppercase; letter-spacing: 0.3px;">TIER L1 &bull; EXECUTIVE</span>
                 <span class="badge-pill badge-success">10 TABS &bull; NOC</span>
               </div>
               <h4 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: var(--text-primary, #0f172a);">Executive Command Center</h4>
@@ -2490,9 +2519,9 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
               </a>
             </div>
 
-            <div class="glass-card" style="padding: 18px; border-left: 4px solid #2563eb; background: var(--bg-card, #ffffff); border-radius: 12px;">
+            <div class="glass-card" style="padding: 18px; border-left: 4px solid var(--primary, #2563eb); background: var(--bg-card, #ffffff); border-radius: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-                <span style="font-size: 11px; font-weight: 800; color: #2563eb; text-transform: uppercase; letter-spacing: 0.3px;">TIER L2 &bull; OPERATIONS</span>
+                <span style="font-size: 11px; font-weight: 800; color: var(--primary, #2563eb); text-transform: uppercase; letter-spacing: 0.3px;">TIER L2 &bull; OPERATIONS</span>
                 <span class="badge-pill badge-info">10 TABS &bull; ENG</span>
               </div>
               <h4 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: var(--text-primary, #0f172a);">Subsystem & Domain Operations</h4>
@@ -2504,9 +2533,9 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
               </a>
             </div>
 
-            <div class="glass-card" style="padding: 18px; border-left: 4px solid #059669; background: var(--bg-card, #ffffff); border-radius: 12px;">
+            <div class="glass-card" style="padding: 18px; border-left: 4px solid var(--color-success, #059669); background: var(--bg-card, #ffffff); border-radius: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-                <span style="font-size: 11px; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.3px;">TIER L3 &bull; SRE DIAGNOSTICS</span>
+                <span style="font-size: 11px; font-weight: 800; color: var(--color-success, #059669); text-transform: uppercase; letter-spacing: 0.3px;">TIER L3 &bull; SRE DIAGNOSTICS</span>
                 <span class="badge-pill badge-success">10 TABS &bull; SRE</span>
               </div>
               <h4 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: var(--text-primary, #0f172a);">Root Cause & Diagnostic Analytics</h4>
@@ -2522,75 +2551,75 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           <!-- 10 Domain Dashboards Quick Links Grid -->
           <div class="glass-card settings-card" style="padding: 16px;">
             <h5 style="margin: 0 0 12px 0; font-size: 13px; font-weight: 700; color: var(--text-primary, #334155); display: flex; align-items: center; gap: 6px;">
-              <i class="bi bi-speedometer2" style="color: #d97706; font-size: 18px;"></i>
+              <i class="bi bi-speedometer2" style="color: var(--color-warning, #d97706); font-size: 18px;"></i>
               Dedicated Subsystem Observability Dashboards (Standard Suite)
             </h5>
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;">
               <a href="http://localhost:3000/d/master_cc/1-master-command-center" target="_blank" class="obs-quick-card">
-                <i class="bi bi-speedometer2 obs-icon" style="color: #d97706;"></i>
+                <i class="bi bi-speedometer2 obs-icon" style="color: var(--color-warning, #d97706);"></i>
                 <div>
                   <strong>1. Master Command Center</strong>
                   <div class="obs-sub">Live NOC Overview</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/apm_perf/2-application-performance-apm" target="_blank" class="obs-quick-card">
-                <i class="bi bi-speedometer obs-icon" style="color: #2563eb;"></i>
+                <i class="bi bi-speedometer obs-icon" style="color: var(--primary, #2563eb);"></i>
                 <div>
                   <strong>2. APM Performance</strong>
                   <div class="obs-sub">JVM & Spring Actuator</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/db_obs/3-database-observability" target="_blank" class="obs-quick-card">
-                <i class="bi bi-database obs-icon" style="color: #059669;"></i>
+                <i class="bi bi-database obs-icon" style="color: var(--color-success, #059669);"></i>
                 <div>
                   <strong>3. Database Observability</strong>
-                  <div class="obs-sub">InnoDB & HikariCP</div>
+                  <div class="obs-sub">PostgreSQL & HikariCP</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/network_noc/4-network-and-nginx-noc" target="_blank" class="obs-quick-card">
-                <i class="bi bi-router obs-icon" style="color: #7c3aed;"></i>
+                <i class="bi bi-router obs-icon" style="color: var(--primary, #7c3aed);"></i>
                 <div>
                   <strong>4. Network & Nginx NOC</strong>
                   <div class="obs-sub">QPS & Latency</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/infra_obs/5-docker-and-server-infrastructure" target="_blank" class="obs-quick-card">
-                <i class="bi bi-hdd-network obs-icon" style="color: #0284c7;"></i>
+                <i class="bi bi-hdd-network obs-icon" style="color: var(--color-info, #0284c7);"></i>
                 <div>
                   <strong>5. Server Infrastructure</strong>
                   <div class="obs-sub">CPU, Memory & Disk</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/business_erp/6-business-kpi-and-revenue" target="_blank" class="obs-quick-card">
-                <i class="bi bi-currency-rupee obs-icon" style="color: #10b981;"></i>
+                <i class="bi bi-currency-rupee obs-icon" style="color: var(--color-success, #10b981);"></i>
                 <div>
                   <strong>6. Business KPI & Ledger</strong>
                   <div class="obs-sub">Sales & Production</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/payment_obs/7-payment-observability" target="_blank" class="obs-quick-card">
-                <i class="bi bi-credit-card obs-icon" style="color: #f59e0b;"></i>
+                <i class="bi bi-credit-card obs-icon" style="color: var(--color-warning, #f59e0b);"></i>
                 <div>
                   <strong>7. Payment Observability</strong>
                   <div class="obs-sub">Razorpay & UPI</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/security_soc/8-security-and-audit-soc" target="_blank" class="obs-quick-card">
-                <i class="bi bi-shield-lock obs-icon" style="color: #ef4444;"></i>
+                <i class="bi bi-shield-lock obs-icon" style="color: var(--color-danger, #ef4444);"></i>
                 <div>
                   <strong>8. Security & SOC</strong>
                   <div class="obs-sub">Auth & Failed Logins</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/logs_events/9-logs-and-realtime-alerts" target="_blank" class="obs-quick-card">
-                <i class="bi bi-file-earmark-text obs-icon" style="color: #8b5cf6;"></i>
+                <i class="bi bi-file-earmark-text obs-icon" style="color: var(--primary, #8b5cf6);"></i>
                 <div>
                   <strong>9. Logs & Alerts</strong>
                   <div class="obs-sub">Loki Stream Logs</div>
                 </div>
               </a>
               <a href="http://localhost:3000/d/sre_ops/10-sre-operations-and-reliability" target="_blank" class="obs-quick-card">
-                <i class="bi bi-tools obs-icon" style="color: #6366f1;"></i>
+                <i class="bi bi-tools obs-icon" style="color: var(--primary, #6366f1);"></i>
                 <div>
                   <strong>10. SRE Operations</strong>
                   <div class="obs-sub">Error Budgets & SLO</div>
@@ -2610,7 +2639,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <!-- MODULE HUB: PRIMARY CONTENT CARD HEADER -->
         <div class="module-hub-header">
           <div class="header-left">
-            <div class="header-icon" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+            <div class="header-icon" style="background: var(--gradient-success, linear-gradient(135deg, #10B981 0%, #059669 100%));">
               <i class="bi bi-hdd-network"></i>
             </div>
             <div class="header-titles">
@@ -2622,18 +2651,118 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="refreshAllGovernanceData()" [disabled]="isLoadingDiagnostics || isLoadingBackups" title="Probe live telemetry">
-              <i class="bi bi-arrow-clockwise me-1" [class.spin-animate]="isLoadingDiagnostics || isLoadingBackups"></i>
-              <span>Refresh Telemetry</span>
-            </button>
             <button type="button" class="btn btn-secondary btn-sm" (click)="downloadEnterpriseBackupSnapshot()" [disabled]="isExportingBackup" title="Export JSON metadata snapshot">
               <i class="bi bi-file-earmark-arrow-down me-1" [class.spin-animate]="isExportingBackup"></i>
               <span>Export Snapshot</span>
             </button>
-            <button type="button" class="btn btn-primary btn-sm" (click)="triggerDatabaseBackup()" [disabled]="isTriggeringBackup" title="Execute instant mysqldump">
+            <button type="button" class="btn btn-primary btn-sm" (click)="triggerDatabaseBackup()" [disabled]="isTriggeringBackup" title="Execute database backup (pg_dump)">
               <i class="bi bi-database-add me-1" [class.spin-animate]="isTriggeringBackup"></i>
               <span>+ Create Database Backup</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Release Build & Maintenance Mode Banner Control -->
+        <div class="health-pill-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 18px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted, #64748b); font-weight: 700;">App Version</span>
+              <div class="font-mono fw-bold">v{{ versionService.clientInfo.version }}</div>
+            </div>
+            <div>
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted, #64748b); font-weight: 700;">Git Commit</span>
+              <div class="font-mono fw-bold">{{ versionService.clientInfo.commit }}</div>
+            </div>
+            <div>
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted, #64748b); font-weight: 700;">Build Time (UTC)</span>
+              <div class="font-mono">{{ versionService.clientInfo.buildTime }}</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;" *ngIf="versionService.maintenance$ | async as maint">
+            <span *ngIf="maint.enabled" class="badge bg-warning text-dark">
+              Maintenance Active
+            </span>
+            <button *ngIf="isSuperAdmin" type="button"
+                    class="btn btn-sm"
+                    [ngClass]="maint.enabled ? 'btn-success' : 'btn-warning'"
+                    [disabled]="isTogglingMaintenance"
+                    (click)="toggleMaintenanceMode(!maint.enabled)">
+              <i class="bi bi-tools me-1"></i>
+              <span>{{ maint.enabled ? 'Disable Maintenance Banner' : 'Enable Maintenance Banner' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2b. Extended Operational Health, Backups, ShedLock & Reconciliation (Part 4) -->
+        <div *ngIf="extendedHealth" class="card p-3 mb-3">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <h6 class="mb-0 fw-bold"><i class="bi bi-heart-pulse me-1 text-success"></i> Operational Health &amp; Nightly Reconciliation</h6>
+              <small class="text-muted">Live infrastructure, backup freshness, ShedLock jobs, and financial invariant status</small>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span class="badge" [ngClass]="extendedHealth.reconciliationStatus === 'PASS' ? 'bg-success' : 'bg-warning text-dark'">
+                Reconciliation: {{ extendedHealth.reconciliationStatus }}
+              </span>
+              <button *ngIf="isSuperAdmin" type="button" class="btn btn-outline-primary btn-sm"
+                      [disabled]="isRunningReconcile" (click)="runReconciliationNow()">
+                <i class="bi bi-arrow-repeat me-1"></i> {{ isRunningReconcile ? 'Checking...' : 'Run Reconciliation Now' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-2" style="font-size: 13px;">
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Version &amp; Uptime</div>
+                <div class="font-mono">v{{ extendedHealth.version }} ({{ extendedHealth.commit }}) • {{ extendedHealth.uptimeFormatted }}</div>
+                <small class="text-muted">Measures: RuntimeMXBean JVM uptime &amp; build-info</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Database Latency</div>
+                <div class="font-mono">{{ extendedHealth.dbLatencyMs }} ms</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.dbLatencyMs }}</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Last Backup &amp; Restore Test</div>
+                <div class="font-mono">{{ extendedHealth.lastBackupStatus }} ({{ (extendedHealth.lastBackupSizeBytes / 1024) | number:'1.0-1' }} KB)</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.lastBackupTime }} • Restore: {{ extendedHealth.lastRestoreTest }}</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Outbox Queue &amp; DLQ</div>
+                <div class="font-mono">Pending: {{ extendedHealth.outboxQueueDepth }} • DLQ: {{ extendedHealth.outboxDeadLetterCount }}</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.outboxQueueDepth }}</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">JVM Heap &amp; Disk</div>
+                <div class="font-mono">Heap: {{ extendedHealth.heapUsedMb }}/{{ extendedHealth.heapMaxMb }} MB ({{ extendedHealth.heapUsagePercent }}%) • Disk: {{ extendedHealth.diskUsedPercent }}% used</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.heapUsagePercent }}</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-2 border rounded">
+                <div class="fw-semibold">Scheduled Jobs (ShedLock)</div>
+                <div class="font-mono">{{ extendedHealth.scheduledJobs?.length || 0 }} job record(s)</div>
+                <small class="text-muted">{{ extendedHealth.indicatorsMeta?.scheduledJobs }}</small>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="extendedHealth.activeAlerts?.length" class="mt-2">
+            <div class="fw-semibold text-danger" style="font-size: 12px;">Active Alerts ({{ extendedHealth.activeAlerts.length }}):</div>
+            <ul class="mb-0 small">
+              <li *ngFor="let a of extendedHealth.activeAlerts">
+                <strong>[{{ a.severity }}] {{ a.code }}:</strong> {{ a.message }}
+              </li>
+            </ul>
           </div>
         </div>
 
@@ -2775,14 +2904,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 </div>
               </div>
               <div class="panel-header-right">
-                <button 
-                  type="button" 
-                  class="btn-action-compact btn-secondary-compact" 
-                  (click)="loadCacheStats()" 
-                  title="Refresh cache metrics">
-                  <i class="bi bi-arrow-clockwise"></i>
-                  <span>Refresh</span>
-                </button>
               </div>
             </div>
 
@@ -2817,12 +2938,12 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                     <th scope="col" style="width: 28%;">Cache Region</th>
                     <th scope="col" style="width: 25%;">Category</th>
                     <th scope="col" style="width: 15%;">TTL Window</th>
-                    <th scope="col" style="width: 15%;">Status</th>
+                    <th scope="col" style="width: 15%;">{{ 'col.status' | translate:currentLang }}</th>
                     <th scope="col" style="width: 17%; text-align: right;">Action</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let region of cacheRegions">
+                  <tr *ngFor="let region of cacheRegions; trackBy: trackById">
                     <td>
                       <div class="cell-region-name">
                         <i class="bi bi-folder2-open region-icon"></i>
@@ -2994,16 +3115,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
               <button 
                 type="button" 
                 class="btn-action-compact btn-secondary-compact" 
-                (click)="loadBackups()" 
-                [disabled]="isLoadingBackups"
-                title="Reload backup directory">
-                <i class="bi bi-arrow-clockwise" [class.spin-animate]="isLoadingBackups"></i>
-                <span>{{ isLoadingBackups ? 'Scanning...' : 'Refresh' }}</span>
-              </button>
-
-              <button 
-                type="button" 
-                class="btn-action-compact btn-secondary-compact" 
                 (click)="downloadEnterpriseBackupSnapshot()" 
                 [disabled]="isExportingBackup"
                 title="Export JSON configuration snapshot">
@@ -3036,7 +3147,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 </tr>
               </thead>
               <tbody *ngIf="!isLoadingBackups && filteredBackupsList.length > 0">
-                <tr *ngFor="let backup of filteredBackupsList">
+                <tr *ngFor="let backup of filteredBackupsList; trackBy: trackById">
                   <td>
                     <div class="cell-filename-box">
                       <i class="bi bi-file-earmark-code filename-icon"></i>
@@ -3215,9 +3326,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTeams()" title="Refresh department records from server">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="openAddTeamModal()">
               <i class="bi bi-plus-circle-fill me-1"></i> Add Department
             </button>
@@ -3329,14 +3437,14 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             <table class="table enterprise-table dept-table">
               <thead>
                 <tr>
-                  <th style="width: 44px; text-align: center;">#</th>
-                  <th style="min-width: 175px;">DEPARTMENT / TEAM</th>
-                  <th style="width: 80px;">CODE</th>
-                  <th style="min-width: 155px;">DEPARTMENT LEAD</th>
-                  <th style="width: 125px;">STAFF ALLOCATION</th>
-                  <th style="min-width: 190px;">OPERATIONAL MANDATE</th>
-                  <th style="width: 95px;">STATUS</th>
-                  <th class="col-actions" style="width: 200px; text-align: right;">ACTIONS</th>
+                  <th style="width: 40px; text-align: center;">#</th>
+                  <th style="min-width: 145px;">DEPARTMENT / TEAM</th>
+                  <th style="min-width: 85px;">CODE</th>
+                  <th style="min-width: 135px;">DEPARTMENT LEAD</th>
+                  <th style="min-width: 132px;">STAFF ALLOCATION</th>
+                  <th style="min-width: 140px;">OPERATIONAL MANDATE</th>
+                  <th style="min-width: 85px;">{{ 'col.status' | translate:currentLang }}</th>
+                  <th class="col-actions" style="min-width: 165px; text-align: right;">{{ 'col.actions' | translate:currentLang }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -3347,7 +3455,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                     </td>
                     <td>
                       <div class="dept-identity-cell">
-                        <div class="dept-avatar" [style.background]="t.colorTag || '#2563eb'" style="color: #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.18); border-radius: 9px;">
+                        <div class="dept-avatar" [style.background]="t.colorTag || '#2563eb'" style="color: var(--text-inverse, #ffffff); box-shadow: 0 3px 8px rgba(0,0,0,0.18); border-radius: 9px;">
                           <i class="bi" [ngClass]="getDepartmentIcon(t.icon)"></i>
                         </div>
                         <div class="dept-name-block">
@@ -3419,7 +3527,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                           aria-label="Edit department"
                         >
                           <i class="bi bi-pencil"></i>
-                          <span>Edit</span>
                         </button>
                         <button 
                           type="button" 
@@ -3430,7 +3537,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                           aria-label="Deactivate department"
                         >
                           <i class="bi bi-slash-circle"></i>
-                          <span>Deactivate</span>
                         </button>
                         <button 
                           type="button" 
@@ -3441,7 +3547,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                           aria-label="Reactivate department"
                         >
                           <i class="bi bi-check-lg"></i>
-                          <span>Activate</span>
                         </button>
                         <button 
                           type="button" 
@@ -3451,7 +3556,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                           aria-label="Delete department"
                         >
                           <i class="bi bi-trash"></i>
-                          <span>Delete</span>
                         </button>
                       </div>
                     </td>
@@ -3586,9 +3690,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadCustomFields(selectedEntityForCustomFields)" title="Refresh schema definitions">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="openAddCustomFieldModal()">
               <i class="bi bi-plus-circle-fill me-1"></i> Add Dynamic Field
             </button>
@@ -3721,11 +3822,11 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                   <th class="cf-th-default">DEFAULT VALUE</th>
                   <th class="cf-th-options">OPTIONS / SCHEMA VALUES</th>
                   <th class="cf-th-entity">TARGET SCHEMA</th>
-                  <th class="cf-th-actions">ACTIONS</th>
+                  <th class="cf-th-actions">{{ 'col.actions' | translate:currentLang }}</th>
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let f of filteredCustomFieldDefs; let i = index" class="cf-table-row">
+                <tr *ngFor="let f of filteredCustomFieldDefs; let i = index; trackBy: trackById" class="cf-table-row">
                   <td class="cf-td-num">{{ i + 1 }}</td>
                   <td class="cf-td-label">
                     <div class="cf-field-label-cell">
@@ -3829,7 +3930,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <!-- MODULE HUB: PRIMARY CONTENT CARD HEADER -->
         <div class="module-hub-header">
           <div class="header-left">
-            <div class="header-icon" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+            <div class="header-icon" style="background: var(--gradient-success, linear-gradient(135deg, #10B981 0%, #059669 100%));">
               <i class="bi bi-whatsapp"></i>
             </div>
             <div class="header-titles">
@@ -3841,9 +3942,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadNotificationTemplates()" title="Reload all templates and gateway statuses">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-primary btn-sm" (click)="openAddTemplateModal()" title="Register a new notification template">
               <i class="bi bi-plus-circle-fill me-1"></i> Add Template
             </button>
@@ -4293,7 +4391,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 <div class="test-sim-input-row">
                   <div class="test-phone-wrap">
                     <span class="test-phone-prefix"><i class="bi bi-telephone-fill"></i></span>
-                    <input type="text" 
+                    <input inputmode="numeric" type="text" 
                            [(ngModel)]="testPhoneInput" 
                            class="notif-form-input font-mono test-phone-input" 
                            placeholder="+91 98220 99999">
@@ -4357,7 +4455,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let log of dispatchLogs; let i = index" class="notif-table-row">
+                <tr *ngFor="let log of dispatchLogs; let i = index; trackBy: trackById" class="notif-table-row">
                   <td class="td-num">{{ i + 1 }}</td>
                   <td class="td-time">
                     <span class="log-time-badge"><i class="bi bi-clock me-1"></i>{{ log.timestamp }}</span>
@@ -4536,7 +4634,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <!-- MODULE HUB: PRIMARY CONTENT CARD HEADER -->
         <div class="module-hub-header">
           <div class="header-left">
-            <div class="header-icon" style="background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);">
+            <div class="header-icon" style="background: var(--gradient-info, linear-gradient(135deg, #0284C7 0%, #0369A1 100%));">
               <i class="bi bi-person-badge"></i>
             </div>
             <div class="header-titles">
@@ -4548,9 +4646,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadAdminUsers()" title="Reload user directory and matrix">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-secondary btn-sm" (click)="resetMatrixToDefaults()" *ngIf="userAccessSubTab === 'matrix'">
               <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Defaults
             </button>
@@ -4716,7 +4811,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let u of filteredAdminUsers; let i = index">
+                  <tr *ngFor="let u of filteredAdminUsers; let i = index; trackBy: trackById">
                     <td class="col-num"><span class="text-muted font-mono" style="font-size: 11px;">{{ i + 1 }}</span></td>
                     <td class="col-user">
                       <div style="display: flex; align-items: center; gap: 10px;">
@@ -4729,7 +4824,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                               {{ u.name || u.fullName || u.username }}
                             </strong>
                             <span *ngIf="u.role === 'SUPER_ADMIN'" class="super-admin-crown" title="Root Super Administrator">
-                              <i class="bi bi-shield-check" style="color: #d97706; font-size: 12px;"></i>
+                              <i class="bi bi-shield-check" style="color: var(--color-warning, #d97706); font-size: 12px;"></i>
                             </span>
                           </div>
                           <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
@@ -4748,7 +4843,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                       </span>
                     </td>
                     <td class="col-team">
-                      <span class="team-tag-pill" *ngIf="u.teamCode || u.teamName" style="display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; padding: 3px 8px; border-radius: 12px; background: rgba(217, 119, 6, 0.1); color: #d97706; font-weight: 600; white-space: nowrap;">
+                      <span class="team-tag-pill" *ngIf="u.teamCode || u.teamName" style="display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; padding: 3px 8px; border-radius: 12px; background: rgba(217, 119, 6, 0.1); color: var(--color-warning, #d97706); font-weight: 600; white-space: nowrap;">
                         <i class="bi bi-people-fill" style="font-size: 11px;"></i>
                         {{ u.teamName || u.teamCode }}
                       </span>
@@ -4769,19 +4864,19 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                       <div class="btn-action-group" style="display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end;">
                         <!-- Custom Permissions -->
                         <button type="button" class="btn btn-action-subtle btn-xs" (click)="openUserAccessModal(u)" title="Custom Module Access" style="padding: 4px 7px; border-radius: 6px;">
-                          <i class="bi bi-sliders" style="font-size: 13px; color: var(--brand-primary, #0B47D4);"></i>
+                          <i class="bi bi-sliders" style="font-size: 13px; color: var(--brand-primary, #065F46);"></i>
                         </button>
                         <!-- Edit User Profile -->
                         <button type="button" class="btn btn-action-subtle btn-xs" (click)="openEditUserModal(u)" title="Edit user profile" style="padding: 4px 7px; border-radius: 6px;">
-                          <i class="bi bi-pencil" style="font-size: 13px; color: #0284c7;"></i>
+                          <i class="bi bi-pencil" style="font-size: 13px; color: var(--color-info, #0284c7);"></i>
                         </button>
                         <!-- Change Role -->
                         <button type="button" class="btn btn-action-subtle btn-xs" (click)="openChangeRoleModal(u)" title="Change assigned role" style="padding: 4px 7px; border-radius: 6px;">
-                          <i class="bi bi-person-badge" style="font-size: 13px; color: #7c3aed;"></i>
+                          <i class="bi bi-person-badge" style="font-size: 13px; color: var(--primary, #7c3aed);"></i>
                         </button>
                         <!-- Delete User -->
                         <button type="button" class="btn btn-action-subtle btn-xs text-danger" *ngIf="u.username !== 'SUPER_ADMIN'" (click)="deleteUser(u)" title="Delete user account" style="padding: 4px 7px; border-radius: 6px;">
-                          <i class="bi bi-trash" style="font-size: 13px; color: #dc2626;"></i>
+                          <i class="bi bi-trash" style="font-size: 13px; color: var(--color-danger, #dc2626);"></i>
                         </button>
                         <!-- Kebab Dropdown -->
                         <div class="kebab-menu-wrapper" style="position: relative; display: inline-block;">
@@ -4789,21 +4884,11 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                             <i class="bi bi-three-dots-vertical" style="font-size: 14px;"></i>
                           </button>
                           <div class="kebab-dropdown-menu glass-dropdown" [class.kebab-dropup]="i >= filteredAdminUsers.length - 2 && filteredAdminUsers.length > 3" *ngIf="openKebabUserId && (openKebabUserId === u.username || openKebabUserId === u.id)" (click)="$event.stopPropagation()">
-                            <button type="button" class="kebab-item" (click)="openEditUserModal(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--text-primary); cursor: pointer; text-align: left;">
-                              <i class="bi bi-pencil" style="font-size: 15px; color: #0284c7;"></i> Edit Profile
-                            </button>
                             <button type="button" class="kebab-item" (click)="forceResetPassword(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--text-primary); cursor: pointer; text-align: left;">
-                              <i class="bi bi-key" style="font-size: 15px; color: #dc2626;"></i> Reset Password
+                              <i class="bi bi-key" style="font-size: 15px; color: var(--color-danger, #dc2626);"></i> Reset Password
                             </button>
-                            <button type="button" class="kebab-item" (click)="openChangeRoleModal(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--text-primary); cursor: pointer; text-align: left;">
-                              <i class="bi bi-person-badge" style="font-size: 15px; color: #d97706;"></i> Change Role
-                            </button>
-                            <button type="button" class="kebab-item text-danger" (click)="toggleLockUser(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: #dc2626; cursor: pointer; text-align: left;">
+                            <button type="button" class="kebab-item text-danger" (click)="toggleLockUser(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--color-danger, #dc2626); cursor: pointer; text-align: left;">
                               <i [class]="u.accountLocked ? 'bi bi-unlock' : 'bi bi-slash-circle'" style="font-size: 15px;"></i> {{ u.accountLocked ? 'Unlock Account' : 'Deactivate User' }}
-                            </button>
-                            <div style="border-top: 1px solid var(--border-color); margin: 4px 0;"></div>
-                            <button type="button" class="kebab-item text-danger" *ngIf="u.username !== 'SUPER_ADMIN'" (click)="deleteUser(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: #dc2626; cursor: pointer; text-align: left;">
-                              <i class="bi bi-trash" style="font-size: 15px; color: #dc2626;"></i> Delete User Account
                             </button>
                             <button type="button" class="kebab-item" (click)="viewUserAudit(u)" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: none; border: none; font-size: 12px; color: var(--text-primary); cursor: pointer; text-align: left;">
                               <i class="bi bi-clock-history" style="font-size: 15px; color: var(--text-secondary);"></i> View Audit History
@@ -4817,7 +4902,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 <tfoot class="table-summary-tfoot" *ngIf="filteredAdminUsers.length > 0">
                   <tr>
                     <td class="col-num"></td>
-                    <td class="col-user tfoot-label"><strong>TOTALS</strong></td>
+                    <td class="col-user tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
                     <td colspan="5"><strong>{{ filteredAdminUsers.length }} registered administrative users</strong></td>
                   </tr>
                 </tfoot>
@@ -4959,7 +5044,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let perm of filteredMatrixWithSearch" [class.row-immutable]="selectedRoleForMatrix === 'SUPER_ADMIN'">
+                  <tr *ngFor="let perm of filteredMatrixWithSearch; trackBy: trackById" [class.row-immutable]="selectedRoleForMatrix === 'SUPER_ADMIN'">
                     <!-- Sticky Module Column -->
                     <td class="col-sticky-module">
                       <div class="module-cell-wrapper">
@@ -5043,10 +5128,10 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                     <td class="col-row-batch" *ngIf="selectedRoleForMatrix !== 'SUPER_ADMIN'">
                       <div class="row-batch-btns">
                         <button type="button" class="btn btn-action-subtle btn-xs" (click)="grantAllInRow(perm)" title="Grant all 6 privileges for this module">
-                          <i class="bi bi-check-all" style="color: #059669; font-size: 14px;"></i>
+                          <i class="bi bi-check-all" style="color: var(--color-success, #059669); font-size: 14px;"></i>
                         </button>
                         <button type="button" class="btn btn-action-subtle btn-xs" (click)="revokeAllInRow(perm)" title="Revoke all privileges for this module">
-                          <i class="bi bi-x-lg" style="color: #dc2626; font-size: 11px;"></i>
+                          <i class="bi bi-x-lg" style="color: var(--color-danger, #dc2626); font-size: 11px;"></i>
                         </button>
                       </div>
                     </td>
@@ -5131,7 +5216,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <!-- MODULE HUB: PRIMARY CONTENT CARD HEADER -->
         <div class="module-hub-header">
           <div class="header-left">
-            <div class="header-icon" style="background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);">
+            <div class="header-icon" style="background: var(--gradient-info, linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%));">
               <i class="bi bi-toggles2"></i>
             </div>
             <div class="header-titles">
@@ -5143,9 +5228,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadFeatureFlags()" title="Reload feature flags and AI status">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-            </button>
             <button type="button" class="btn btn-secondary btn-sm" (click)="resetFeatureFilters()" *ngIf="featuresSubTab === 'flags'" title="Reset all search and category filters">
               <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
             </button>
@@ -5303,8 +5385,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 </button>
               </div>
 
-              <span class="users-count-tag">
-                Showing <strong>{{ filteredFeatureFlags.length }}</strong> of {{ featureFlags.length }} Subsystems
+              <span class="users-count-tag" title="Visible subsystems">
+                <strong>{{ filteredFeatureFlags.length }}</strong> / {{ featureFlags.length }} Flags
               </span>
             </div>
           </div>
@@ -5322,16 +5404,16 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                     <th class="col-scope">TARGETING SCOPE</th>
                     <th class="col-status">OPERATIONAL STATUS</th>
                     <th class="col-toggle">RUNTIME TOGGLE</th>
-                    <th class="col-actions">ACTIONS</th>
+                    <th class="col-actions">{{ 'col.actions' | translate:currentLang }}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let f of filteredFeatureFlags; let i = index" [class.row-disabled]="!(f.enabled || f.isEnabled)">
+                  <tr *ngFor="let f of filteredFeatureFlags; let i = index; trackBy: trackById" [class.row-disabled]="!(f.enabled || f.isEnabled)">
                     <td class="col-num"><span class="text-muted font-mono" style="font-size: 11px;">{{ i + 1 }}</span></td>
                     <td class="col-module">
                       <div class="module-cell-wrapper">
-                        <div class="module-icon-box" [style.background]="(f.enabled || f.isEnabled) ? 'rgba(217, 119, 6, 0.1)' : 'rgba(148, 163, 184, 0.12)'" [style.color]="(f.enabled || f.isEnabled) ? '#d97706' : '#64748b'">
-                          <i [class]="getFeatureIcon(f)"></i>
+                        <div class="module-icon-box" [style.background]="(f.enabled || f.isEnabled) ? '#ecfdf5' : '#f1f5f9'" [style.color]="(f.enabled || f.isEnabled) ? '#047857' : '#64748b'" [style.border]="(f.enabled || f.isEnabled) ? '1px solid #a7f3d0' : '1px solid #cbd5e1'">
+                          <i class="bi" [ngClass]="getFeatureIcon(f)"></i>
                         </div>
                         <div class="module-info-col">
                           <strong class="module-name" [title]="f.moduleName">{{ f.moduleName }}</strong>
@@ -5367,7 +5449,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                     </td>
                     <td class="col-actions">
                       <div style="display: inline-flex; align-items: center; gap: 4px;">
-                        <button type="button" class="btn btn-outline-primary btn-xs btn-action-subtle" (click)="openEditFeatureFlagModal(f)" title="Edit Subsystem Details">
+                        <button type="button" class="btn btn-xs btn-action-subtle" (click)="openEditFeatureFlagModal(f)" title="Edit Subsystem Details">
                           <i class="bi bi-pencil"></i> Edit
                         </button>
                         <button type="button" class="btn btn-outline-secondary btn-xs btn-action-subtle" (click)="openFlagDetailModal(f)" title="Inspect flag metadata &amp; scoping">
@@ -5446,13 +5528,13 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           <!-- Architecture & Status Banner -->
           <div class="matrix-banner-row copilot-status-banner">
             <div class="matrix-role-banner">
-              <div class="banner-icon-col" style="color: #2563eb;">
+              <div class="banner-icon-col" style="color: var(--primary, #2563eb);">
                 <i class="bi bi-cpu-fill"></i>
               </div>
               <div>
                 <h4 class="banner-title">
                   <span>Google Cloud ADK / Gemini Autonomous Copilot</span>
-                  <span class="banner-tag-immutable" style="background: rgba(16, 185, 129, 0.14); color: #059669;">
+                  <span class="banner-tag-immutable" style="background: rgba(16, 185, 129, 0.14); color: var(--color-success, #059669);">
                     <i class="bi bi-circle-fill" style="font-size: 7px; margin-right: 4px;"></i>ONLINE &amp; READY
                   </span>
                   <span class="banner-tag-customizable">ENTERPRISE GATEWAY</span>
@@ -5465,7 +5547,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
             <div class="copilot-banner-actions">
               <label class="toggle-card-label" style="display: inline-flex; align-items: center; gap: 8px; margin: 0; background: var(--bg-card); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer;">
-                <input type="checkbox" [(ngModel)]="copilotConfig.isEnabled" style="accent-color: #059669; width: 16px; height: 16px;">
+                <input type="checkbox" [(ngModel)]="copilotConfig.isEnabled" style="accent-color: var(--color-success, #059669); width: 16px; height: 16px;">
                 <span style="font-size: 12px; font-weight: 700; color: var(--text-primary);">
                   {{ copilotConfig.isEnabled ? 'Copilot Enabled' : 'Copilot Paused' }}
                 </span>
@@ -5478,8 +5560,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             <!-- Left Column: Grounding & Engine Configuration -->
             <div class="glass-card settings-card" style="padding: 20px; border-radius: 12px;">
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                <div class="telemetry-icon-box" style="width: 32px; height: 32px; font-size: 15px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border: none;">
-                  <i class="bi bi-sliders"></i>
+                <div class="telemetry-icon-box" style="width: 34px; height: 34px; font-size: 16px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #ffffff; border: none; border-radius: 9px; box-shadow: 0 3px 10px rgba(6, 95, 70, 0.22);">
+                  <i class="bi bi-sliders" style="color: #ffffff;"></i>
                 </div>
                 <div>
                   <h4 style="margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text-primary);">Grounding &amp; Context Pipeline</h4>
@@ -5560,7 +5642,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                   </div>
                   <div class="config-form-group">
                     <label class="config-label">Temperature: {{ copilotConfig.temperature }} (Deterministic)</label>
-                    <input type="range" [(ngModel)]="copilotConfig.temperature" min="0" max="1" step="0.05" class="form-range" style="height: 38px; padding: 0 4px;">
+                    <input inputmode="decimal" type="range" [(ngModel)]="copilotConfig.temperature" min="0" max="1" step="0.05" class="form-range" style="height: 38px; padding: 0 4px;">
                   </div>
                 </div>
               </div>
@@ -5594,8 +5676,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             <div class="glass-card settings-card" style="padding: 20px; border-radius: 12px;">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                  <div class="telemetry-icon-box" style="width: 32px; height: 32px; font-size: 15px; background: rgba(16, 185, 129, 0.1); color: #059669; border: none;">
-                    <i class="bi bi-terminal"></i>
+                  <div class="telemetry-icon-box" style="width: 34px; height: 34px; font-size: 16px; background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: #ffffff; border: none; border-radius: 9px; box-shadow: 0 3px 10px rgba(13, 148, 136, 0.22);">
+                    <i class="bi bi-terminal" style="color: #ffffff;"></i>
                   </div>
                   <div>
                     <h4 style="margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text-primary);">ADK Agent Diagnostic Probe</h4>
@@ -5634,8 +5716,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
               </div>
 
               <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px;">
-                <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="resetCopilotSessionContext()" title="Evict session cache and reset conversation state">
-                  <i class="bi bi-arrow-counterclockwise"></i> Evict Session Context
+                <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="resetCopilotSessionContext()" title="Evict session cache and reset conversation state" style="color: #334155; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600;">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> Evict Session Context
                 </button>
                 <button type="button" class="btn btn-primary btn-sm notif-btn-action" (click)="executeCopilotDiagnostic()" [disabled]="isTestingCopilot || !copilotTestQuery.trim()">
                   <span *ngIf="isTestingCopilot" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
@@ -5652,7 +5734,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                       <span class="status-dot"></span> 200 OK
                     </span>
                     <span class="status-pill status-danger" *ngIf="!copilotTestResult.success">
-                      <span class="status-dot" style="background: #ef4444;"></span> OFFLINE / FALLBACK
+                      <span class="status-dot" style="background: var(--color-danger, #ef4444);"></span> OFFLINE / FALLBACK
                     </span>
                     <span class="font-mono text-muted" style="font-size: 11px;">
                       {{ copilotTestResult.latencyMs }}ms &bull; {{ copilotTestResult.timestamp }}
@@ -5666,7 +5748,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
                 
                 <!-- Action Proposal Preview if returned -->
                 <div *ngIf="copilotTestResult.actionProposal" class="diagnostic-action-proposal">
-                  <div style="font-size: 11.5px; font-weight: 700; color: #d97706; display: flex; align-items: center; gap: 6px;">
+                  <div style="font-size: 11.5px; font-weight: 700; color: var(--color-warning, #d97706); display: flex; align-items: center; gap: 6px;">
                     <i class="bi bi-lightning-charge"></i> Proposed ERP System Action: {{ copilotTestResult.actionProposal.title }}
                   </div>
                   <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">
@@ -5693,7 +5775,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <div *ngIf="featuresSubTab === 'matrix'" class="subsystem-matrix-workspace">
           <div class="matrix-banner-row">
             <div class="matrix-role-banner">
-              <div class="banner-icon-col" style="color: #7c3aed;">
+              <div class="banner-icon-col" style="color: var(--primary, #7c3aed);">
                 <i class="bi bi-diagram-3-fill"></i>
               </div>
               <div>
@@ -5712,7 +5794,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           <div class="roles-overview-grid" style="margin-top: 8px;">
             <div *ngFor="let cat of getCategoryStats()" class="role-overview-card">
               <div class="role-card-header">
-                <div class="role-card-icon" style="background: rgba(217, 119, 6, 0.1); color: #d97706;">
+                <div class="role-card-icon" style="background: rgba(217, 119, 6, 0.1); color: var(--color-warning, #d97706);">
                   <i [class]="cat.icon"></i>
                 </div>
                 <div class="role-card-titles">
@@ -5727,7 +5809,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
               <!-- Progress bar -->
               <div style="background: var(--bg-surface-elevated, #f1f5f9); border-radius: 4px; height: 6px; overflow: hidden; width: 100%;">
-                <div [style.width.%]="(cat.active / (cat.total || 1)) * 100" style="background: #10b981; height: 100%; transition: width 0.3s ease;"></div>
+                <div [style.width.%]="(cat.active / (cat.total || 1)) * 100" style="background: var(--color-success, #10b981); height: 100%; transition: width 0.3s ease;"></div>
               </div>
 
               <!-- Category Actions -->
@@ -5756,7 +5838,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <!-- MODULE HUB: PRIMARY CONTENT CARD HEADER -->
         <div class="module-hub-header">
           <div class="header-left">
-            <div class="header-icon" style="background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);">
+            <div class="header-icon" style="background: var(--gradient-danger, linear-gradient(135deg, #DC2626 0%, #B91C1C 100%));">
               <i class="bi bi-shield-lock"></i>
             </div>
             <div class="header-titles">
@@ -5768,9 +5850,6 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
             </div>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadSystemHealth()" title="Refresh telemetry and connection guard status">
-              <i class="bi bi-arrow-clockwise me-1"></i> Refresh Security State
-            </button>
             <button type="button" class="btn btn-secondary btn-sm" (click)="downloadEnterpriseBackupSnapshot()" title="Export offline encrypted system configuration snapshot">
               <i class="bi bi-cloud-arrow-down me-1"></i> Export Snapshot
             </button>
@@ -5831,7 +5910,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           <div class="sec-card mb-3" style="grid-column: 1 / -1;">
             <div class="sec-card-header">
               <div class="sec-card-header-left">
-                <div class="sec-card-icon" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                <div class="sec-card-icon" style="background: var(--gradient-success, linear-gradient(135deg, #10B981 0%, #059669 100%));">
                   <i class="bi bi-shield-check"></i>
                 </div>
                 <div>
@@ -6203,7 +6282,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <div class="modal-content sec-confirm-modal" (click)="$event.stopPropagation()" style="max-width: 540px;">
           <div class="modal-header sec-confirm-header">
             <div class="modal-title-group">
-              <div class="modal-icon-shield" style="background: rgba(16, 185, 129, 0.12); color: #10B981;">
+              <div class="modal-icon-shield" style="background: rgba(16, 185, 129, 0.12); color: var(--color-success, #10b981);">
                 <i class="bi bi-phone"></i>
               </div>
               <div>
@@ -6223,10 +6302,10 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
               </p>
               <div class="form-group mb-3">
                 <label class="form-label fw-bold">Mobile Phone Number (E.164)</label>
-                <input type="tel" class="form-control" [(ngModel)]="mfaEnrollPhone" placeholder="+919876543210" [disabled]="mfaActionLoading">
+                <input inputmode="numeric" type="tel" class="form-control" [(ngModel)]="mfaEnrollPhone" placeholder="+919876543210" [disabled]="mfaActionLoading">
               </div>
               <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-secondary" (click)="closeMfaEnrollModal()">Cancel</button>
+                <button type="button" class="btn btn-secondary" (click)="closeMfaEnrollModal()">{{ 'btn.cancel' | translate:currentLang }}</button>
                 <button type="button" class="btn btn-success" (click)="sendMfaEnrollSms()" [disabled]="mfaActionLoading || !mfaEnrollPhone">
                   <span *ngIf="mfaActionLoading" class="spinner-border spinner-border-sm me-1"></span>
                   Send Verification SMS
@@ -6241,7 +6320,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
               </p>
               <div class="form-group mb-3">
                 <label class="form-label fw-bold">SMS Verification Code</label>
-                <input type="text" class="form-control text-center fs-4 fw-bold letter-spacing-2" [(ngModel)]="mfaEnrollOtp" placeholder="123456" maxlength="6" [disabled]="mfaActionLoading">
+                <input inputmode="numeric" type="text" class="form-control text-center fs-4 fw-bold letter-spacing-2" [(ngModel)]="mfaEnrollOtp" placeholder="123456" maxlength="6" [disabled]="mfaActionLoading">
               </div>
               <div class="d-flex justify-content-between align-items-center">
                 <button type="button" class="btn btn-link text-decoration-none p-0" (click)="sendMfaEnrollSms()" [disabled]="mfaActionLoading">
@@ -6287,7 +6366,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <div class="modal-content sec-confirm-modal" (click)="$event.stopPropagation()" style="max-width: 480px;">
           <div class="modal-header sec-confirm-header">
             <div class="modal-title-group">
-              <div class="modal-icon-shield" style="background: rgba(239, 68, 68, 0.12); color: #EF4444;">
+              <div class="modal-icon-shield" style="background: rgba(239, 68, 68, 0.12); color: var(--color-danger, #ef4444);">
                 <i class="bi bi-shield-x"></i>
               </div>
               <div>
@@ -6331,7 +6410,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 680px;">
     <div class="modal-header">
       <div class="modal-title-group">
-        <div class="modal-icon-shield" style="background: rgba(11, 71, 212, 0.12); color: var(--brand-primary, #0B47D4);">
+        <div class="modal-icon-shield" style="background: rgba(6, 95, 70, 0.25); color: var(--brand-primary, #065F46);">
           <i class="bi bi-shield-lock"></i>
         </div>
         <div>
@@ -6359,8 +6438,9 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         </div>
       </div>
     </div>
-    <div class="modal-footer" style="justify-content: flex-end;">
-      <button class="btn btn-primary btn-sm" (click)="saveUserCustomAccess()">Save User Permissions</button>
+    <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="showUserAccessModal = false">Cancel</button>
+      <button type="button" class="btn btn-primary btn-sm" (click)="saveUserCustomAccess()">Save User Permissions</button>
     </div>
   </div>
 </div>
@@ -6370,7 +6450,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content" style="max-width: 580px;" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <div class="modal-title-group">
-        <div class="modal-icon-shield" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+        <div class="modal-icon-shield" style="background: rgba(16, 185, 129, 0.12); color: var(--color-success, #059669);">
           <i class="bi bi-key-fill"></i>
         </div>
         <div>
@@ -6387,7 +6467,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
     <div class="modal-body" *ngIf="!generatedApiKeyResult">
       <div class="form-group">
         <label style="font-size: 13px; font-weight: 600; color: var(--text-primary, #0f172a); margin-bottom: 6px; display: block;">
-          Integration Name <span style="color: #dc2626;">*</span>
+          Integration Name <span style="color: var(--color-danger, #dc2626);">*</span>
         </label>
         <input
           type="text"
@@ -6403,7 +6483,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
       <div class="form-group" style="margin-top: 16px;">
         <label style="font-size: 13px; font-weight: 600; color: var(--text-primary, #0f172a); margin-bottom: 6px; display: block;">
-          Permission Scopes <span style="color: #dc2626;">*</span>
+          Permission Scopes <span style="color: var(--color-danger, #dc2626);">*</span>
         </label>
         <!-- Common Presets -->
         <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
@@ -6433,7 +6513,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
       <!-- Security Notice -->
       <div style="margin-top: 18px; padding: 12px 14px; border-radius: 8px; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); display: flex; gap: 10px; align-items: flex-start;">
-        <i class="bi bi-shield-lock-fill" style="color: #2563eb; font-size: 16px; margin-top: 2px;"></i>
+        <i class="bi bi-shield-lock-fill" style="color: var(--primary, #2563eb); font-size: 16px; margin-top: 2px;"></i>
         <div style="font-size: 12px; color: var(--text-secondary, #334155); line-height: 1.45;">
           <strong>Security Notice:</strong> Generated API keys possess programmatic machine-to-machine access. Store tokens securely in environment secrets or vaults. Super Admin authorization is logged in the audit trail.
         </div>
@@ -6443,8 +6523,8 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
     <!-- Result View (One-time Secret Display) -->
     <div class="modal-body" *ngIf="generatedApiKeyResult">
       <div style="padding: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start;">
-        <i class="bi bi-exclamation-triangle-fill" style="color: #dc2626; font-size: 18px; margin-top: 2px;"></i>
-        <div style="font-size: 12.5px; color: #991b1b; line-height: 1.45;">
+        <i class="bi bi-exclamation-triangle-fill" style="color: var(--color-danger, #dc2626); font-size: 18px; margin-top: 2px;"></i>
+        <div style="font-size: 12.5px; color: var(--color-danger, #ef4444); line-height: 1.45;">
           <strong>One-Time Secret Display:</strong> Copy this API key immediately. For security, the full plaintext token will <strong>NEVER</strong> be displayed again.
         </div>
       </div>
@@ -6454,7 +6534,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           Bearer API Key Token
         </label>
         <div style="display: flex; gap: 8px;">
-          <input
+          <input inputmode="decimal"
             [type]="isSecretRevealedInModal ? 'text' : 'password'"
             [value]="generatedApiKeyResult.apiKey || generatedApiKeyResult.plaintextToken"
             readonly
@@ -6525,7 +6605,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content" style="max-width: 580px;" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <div class="modal-title-group">
-        <div class="modal-icon-shield" style="background: rgba(37, 99, 235, 0.12); color: #2563eb;">
+        <div class="modal-icon-shield" style="background: var(--primary-soft, rgba(37, 99, 235, 0.12)); color: var(--primary, #2563eb);">
           <i class="bi bi-link-45deg"></i>
         </div>
         <div>
@@ -6541,9 +6621,9 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
     <div class="modal-body">
       <div class="form-group">
         <label style="font-size: 13px; font-weight: 600; color: var(--text-primary, #0f172a); margin-bottom: 6px; display: block;">
-          Webhook Name <span style="color: #dc2626;">*</span>
+          Webhook Name <span style="color: var(--color-danger, #dc2626);">*</span>
         </label>
-        <input
+        <input inputmode="decimal"
           type="text"
           [(ngModel)]="newWebhookForm.name"
           class="form-control"
@@ -6554,7 +6634,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
       <div class="form-group" style="margin-top: 14px;">
         <label style="font-size: 13px; font-weight: 600; color: var(--text-primary, #0f172a); margin-bottom: 6px; display: block;">
-          Payload Endpoint URL <span style="color: #dc2626;">*</span>
+          Payload Endpoint URL <span style="color: var(--color-danger, #dc2626);">*</span>
         </label>
         <input
           type="url"
@@ -6570,9 +6650,9 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
       <div class="form-group" style="margin-top: 14px;">
         <label style="font-size: 13px; font-weight: 600; color: var(--text-primary, #0f172a); margin-bottom: 6px; display: block;">
-          Event Trigger Type <span style="color: #dc2626;">*</span>
+          Event Trigger Type <span style="color: var(--color-danger, #dc2626);">*</span>
         </label>
-        <select [(ngModel)]="newWebhookForm.eventType" style="width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 8px; font-size: 13px; background: #ffffff; color: #0f172a; outline: none;">
+        <select [(ngModel)]="newWebhookForm.eventType" style="width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 8px; font-size: 13px; background: var(--bg-surface, #ffffff); color: var(--text-primary, #0f172a); outline: none;">
           <option value="INVOICE_CREATED">INVOICE_CREATED (When new GST tax invoice is approved)</option>
           <option value="PAYMENT_RECEIVED">PAYMENT_RECEIVED (Customer settlement recorded in ledger)</option>
           <option value="PRODUCTION_BATCH_COMPLETED">PRODUCTION_BATCH_COMPLETED (Shift crate output logged)</option>
@@ -6642,7 +6722,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content" style="max-width: 540px;" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <div class="modal-title-group">
-        <div class="modal-icon-shield" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+        <div class="modal-icon-shield" style="background: rgba(16, 185, 129, 0.12); color: var(--color-success, #059669);">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3M18.5 4.5l3 3"/></svg>
         </div>
         <div>
@@ -6668,7 +6748,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         </div>
 
         <div class="devhub-detail-box">
-          <div class="devhub-detail-lbl">STATUS</div>
+          <div class="devhub-detail-lbl">{{ 'col.status' | translate:currentLang }}</div>
           <div style="margin-top: 4px;">
             <span class="devhub-status-pill" [class.devhub-status-active]="selectedApiKeyForDetail.isActive !== false" [class.devhub-status-revoked]="selectedApiKeyForDetail.isActive === false">
               <span class="devhub-status-dot"></span>
@@ -6695,7 +6775,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <div class="devhub-detail-box full-width">
           <div class="devhub-detail-lbl">GRANTED PERMISSION SCOPES</div>
           <div class="devhub-scope-chips" style="margin-top: 6px;">
-            <span class="badge" style="background: rgba(37, 99, 235, 0.08); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.2); font-family: monospace; font-size: 11px;" *ngFor="let scope of (selectedApiKeyForDetail.scopes ? selectedApiKeyForDetail.scopes.split(',') : [])">
+            <span class="badge" style="background: rgba(37, 99, 235, 0.08); color: var(--primary, #2563eb); border: 1px solid rgba(37, 99, 235, 0.2); font-family: monospace; font-size: 11px;" *ngFor="let scope of (selectedApiKeyForDetail.scopes ? selectedApiKeyForDetail.scopes.split(',') : [])">
               {{ scope.trim() }}
             </span>
           </div>
@@ -6714,10 +6794,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <span>Revoke This Key</span>
       </button>
       <div *ngIf="selectedApiKeyForDetail.isActive === false"></div>
-      <button type="button" class="btn btn-secondary btn-sm" (click)="closeApiKeyDetailModal()">
-        Close Inspector
-      </button>
-    </div>
+      </div>
   </div>
 </div>
 
@@ -6726,7 +6803,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content" style="max-width: 620px;" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <div class="modal-title-group">
-        <div class="modal-icon-shield" style="background: rgba(37, 99, 235, 0.12); color: #2563eb;">
+        <div class="modal-icon-shield" style="background: var(--primary-soft, rgba(37, 99, 235, 0.12)); color: var(--primary, #2563eb);">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         </div>
         <div>
@@ -6754,7 +6831,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <div class="devhub-detail-box">
           <div class="devhub-detail-lbl">SUBSCRIBED EVENT</div>
           <div style="margin-top: 4px;">
-            <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; font-weight: 700; font-size: 11px;">{{ selectedWebhookForDetail.eventType }}</span>
+            <span class="badge" style="background: var(--primary-soft, rgba(37, 99, 235, 0.1)); color: var(--primary, #2563eb); font-weight: 700; font-size: 11px;">{{ selectedWebhookForDetail.eventType }}</span>
           </div>
         </div>
 
@@ -6821,10 +6898,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
         <svg *ngIf="isTestingWebhookId === selectedWebhookForDetail.id" class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
         <span>{{ isTestingWebhookId === selectedWebhookForDetail.id ? 'Delivering Ping...' : 'Send Test Ping (200 OK)' }}</span>
       </button>
-      <button type="button" class="btn btn-secondary btn-sm" (click)="closeWebhookDetailModal()">
-        Close Inspector
-      </button>
-    </div>
+      </div>
   </div>
 </div>
 
@@ -6940,7 +7014,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
             <div class="config-form-group">
               <label class="config-label">Sidebar Display Order</label>
-              <input 
+              <input inputmode="decimal" 
                 type="number" 
                 [(ngModel)]="teamForm.sidebarOrder" 
                 class="config-control font-mono" 
@@ -7013,7 +7087,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
           <div class="cf-form-group">
             <label class="cf-form-label">Field Display Label <span class="required-star">*</span></label>
-            <input type="text" 
+            <input inputmode="decimal" type="text" 
                    [(ngModel)]="customFieldForm.fieldLabel" 
                    (ngModelChange)="autoGenerateFieldKey()" 
                    class="cf-modal-input" 
@@ -7025,7 +7099,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           <label class="cf-form-label">Database Column Key (Unique) <span class="required-star">*</span></label>
           <div class="cf-input-key-wrap">
             <span class="cf-key-prefix"><i class="bi bi-key-fill"></i></span>
-            <input type="text" 
+            <input inputmode="decimal" type="text" 
                    [(ngModel)]="customFieldForm.fieldKey" 
                    class="cf-modal-input font-mono cf-key-input" 
                    style="padding-left: 38px !important;"
@@ -7148,7 +7222,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
       <div class="notif-form-grid-2">
         <div class="notif-form-group">
           <label class="notif-form-label">Template Display Name <span class="required-star">*</span></label>
-          <input type="text" [(ngModel)]="newTemplateForm.templateName" class="notif-form-input" placeholder="e.g. Payment Settlement Ping">
+          <input inputmode="numeric" type="text" [(ngModel)]="newTemplateForm.templateName" class="notif-form-input" placeholder="e.g. Payment Settlement Ping">
         </div>
         <div class="notif-form-group">
           <label class="notif-form-label">Delivery Channel <span class="required-star">*</span></label>
@@ -7191,7 +7265,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
     </div>
 
     <div class="modal-footer notif-modal-footer">
-      <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="closeAddTemplateModal()">Cancel</button>
+      <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="closeAddTemplateModal()">{{ 'btn.cancel' | translate:currentLang }}</button>
       <button type="button" class="btn btn-primary btn-sm notif-btn-primary" (click)="saveNewTemplate()">
         <i class="bi bi-check-lg"></i>
         <span>Create Template</span>
@@ -7205,7 +7279,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content notif-modal-dialog" (click)="$event.stopPropagation()" style="max-width: 520px;">
     <div class="modal-header notif-modal-header">
       <div class="notif-modal-title-group">
-        <div class="notif-modal-icon-shield" style="background: rgba(14, 165, 233, 0.12); color: #0ea5e9;">
+        <div class="notif-modal-icon-shield" style="background: rgba(14, 165, 233, 0.12); color: var(--color-info, #0ea5e9);">
           <i class="bi bi-person-plus-fill"></i>
         </div>
         <div>
@@ -7247,7 +7321,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
       </div>
     </div>
     <div class="modal-footer notif-modal-footer">
-      <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="showInviteUserModal = false">Cancel</button>
+      <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="showInviteUserModal = false">{{ 'btn.cancel' | translate:currentLang }}</button>
       <button type="button" class="btn btn-primary btn-sm notif-btn-primary" (click)="submitInviteUser()">
         <i class="bi bi-send-fill"></i> Send Invitation
       </button>
@@ -7260,7 +7334,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content notif-modal-dialog" (click)="$event.stopPropagation()" style="max-width: 540px;">
     <div class="modal-header notif-modal-header">
       <div class="notif-modal-title-group">
-        <div class="notif-modal-icon-shield" style="background: rgba(2, 132, 199, 0.12); color: #0284c7;">
+        <div class="notif-modal-icon-shield" style="background: rgba(2, 132, 199, 0.12); color: var(--color-info, #0284c7);">
           <i class="bi bi-pencil-square"></i>
         </div>
         <div>
@@ -7309,7 +7383,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
       </div>
     </div>
     <div class="modal-footer notif-modal-footer">
-      <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="closeEditUserModal()">Cancel</button>
+      <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="closeEditUserModal()">{{ 'btn.cancel' | translate:currentLang }}</button>
       <button type="button" class="btn btn-primary btn-sm notif-btn-primary" (click)="saveEditUser()">
         <i class="bi bi-check-lg"></i> Update Profile
       </button>
@@ -7322,7 +7396,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content notif-modal-dialog" (click)="$event.stopPropagation()" style="max-width: 480px;">
     <div class="modal-header notif-modal-header">
       <div class="notif-modal-title-group">
-        <div class="notif-modal-icon-shield" style="background: rgba(124, 58, 237, 0.12); color: #7c3aed;">
+        <div class="notif-modal-icon-shield" style="background: rgba(124, 58, 237, 0.12); color: var(--primary, #7c3aed);">
           <i class="bi bi-person-badge-fill"></i>
         </div>
         <div>
@@ -7355,7 +7429,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
       </div>
     </div>
     <div class="modal-footer notif-modal-footer">
-      <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="closeChangeRoleModal()">Cancel</button>
+      <button type="button" class="btn btn-secondary btn-sm notif-btn-secondary" (click)="closeChangeRoleModal()">{{ 'btn.cancel' | translate:currentLang }}</button>
       <button type="button" class="btn btn-primary btn-sm notif-btn-primary" (click)="saveChangeRole()">
         <i class="bi bi-check-lg"></i> Confirm Role Assignment
       </button>
@@ -7403,7 +7477,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           <div class="form-row-grid">
             <div class="config-form-group">
               <label class="config-label">GSTIN (15-Digit) <span class="required-star">*</span></label>
-              <input type="text" [(ngModel)]="companyForm.gstin" class="config-control font-mono" placeholder="27AABCF1234F1Z8">
+              <input inputmode="decimal" type="text" [(ngModel)]="companyForm.gstin" class="config-control font-mono" placeholder="27AABCF1234F1Z8">
             </div>
             <div class="config-form-group">
               <label class="config-label">PAN Number</label>
@@ -7443,7 +7517,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           <div class="form-row-grid">
             <div class="config-form-group">
               <label class="config-label">Billing Phone</label>
-              <input type="text" [(ngModel)]="companyForm.phone" class="config-control" placeholder="+91 98234 56789">
+              <input inputmode="numeric" type="text" [(ngModel)]="companyForm.phone" class="config-control" placeholder="+91 98234 56789">
             </div>
             <div class="config-form-group">
               <label class="config-label">Accounts Email</label>
@@ -7504,7 +7578,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           </div>
           <div class="config-form-group">
             <label class="config-label">Beneficiary / Account Holder Name</label>
-            <input type="text" [(ngModel)]="bankForm.accountHolderName" class="config-control" placeholder="e.g. Futane Agro Industries Pvt. Ltd.">
+            <input inputmode="numeric" type="text" [(ngModel)]="bankForm.accountHolderName" class="config-control" placeholder="e.g. Futane Agro Industries Pvt. Ltd.">
           </div>
         </div>
 
@@ -7514,7 +7588,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
           <div class="form-row-grid">
             <div class="config-form-group">
               <label class="config-label">Account Number <span class="required-star">*</span></label>
-              <input type="text" [(ngModel)]="bankForm.accountNumber" class="config-control font-mono" placeholder="50200012345678">
+              <input inputmode="numeric" type="text" [(ngModel)]="bankForm.accountNumber" class="config-control font-mono" placeholder="50200012345678">
             </div>
             <div class="config-form-group">
               <label class="config-label">IFSC Code <span class="required-star">*</span></label>
@@ -7574,7 +7648,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 580px;">
     <div class="modal-header">
       <div class="modal-title-group">
-        <div class="modal-icon-shield" style="background: rgba(217, 119, 6, 0.1); color: #d97706;">
+        <div class="modal-icon-shield" style="background: rgba(217, 119, 6, 0.1); color: var(--color-warning, #d97706);">
           <i [class]="getFeatureIcon(selectedFlagForDetail)"></i>
         </div>
         <div>
@@ -7646,10 +7720,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
       </div>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-secondary config-btn-secondary" (click)="closeFlagDetailModal()">
-        Close Inspector
-      </button>
-    </div>
+      </div>
   </div>
 </div>
 
@@ -7660,7 +7731,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
   <div class="modal-dialog-custom modal-md" (click)="$event.stopPropagation()" style="max-width: 540px; margin: 60px auto; background: var(--bg-card, #ffffff); border-radius: 12px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); overflow: hidden; border: 1px solid var(--border-color, #e2e8f0);">
     <div class="modal-header-custom" style="padding: 16px 20px; border-bottom: 1px solid var(--border-color, #e2e8f0); display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface, #f8fafc);">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="width: 34px; height: 34px; border-radius: 8px; background: rgba(37, 99, 235, 0.1); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+        <div style="width: 34px; height: 34px; border-radius: 8px; background: var(--primary-soft, rgba(37, 99, 235, 0.1)); color: var(--primary, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 16px;">
           <i class="bi bi-toggles2"></i>
         </div>
         <div>
@@ -7709,7 +7780,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
       </div>
     </div>
     <div class="modal-footer-custom" style="padding: 14px 20px; border-top: 1px solid var(--border-color, #e2e8f0); background: var(--bg-surface, #f8fafc); display: flex; justify-content: flex-end; gap: 8px;">
-      <button type="button" class="btn btn-secondary btn-sm" (click)="showEditFeatureFlagModal = false">Cancel</button>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="showEditFeatureFlagModal = false">{{ 'btn.cancel' | translate:currentLang }}</button>
       <button type="button" class="btn btn-primary btn-sm" (click)="saveFeatureFlagEdit()">
         <i class="bi bi-check-lg"></i> Save Changes
       </button>
@@ -7719,7 +7790,7 @@ def verify_futane_webhook(raw_body_bytes, signature_header, secret):
 
 <!-- Access Restricted Warning for Non-Superadmin Roles -->
 <div class="settings-access-restricted" *ngIf="activeTab === 'settings' && !isSuperAdmin" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 60px 20px; text-align:center; min-height: 480px;">
-  <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); color: #ef4444; display:flex; align-items:center; justify-content:center; font-size: 32px; margin-bottom: 20px;">
+  <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); color: var(--color-danger, #ef4444); display:flex; align-items:center; justify-content:center; font-size: 32px; margin-bottom: 20px;">
     <i class="bi bi-shield-slash-fill"></i>
   </div>
   <h2 style="font-size: 22px; font-weight: 700; color: var(--text-primary, #1e293b); margin-bottom: 8px;">Super Admin Privileges Required</h2>

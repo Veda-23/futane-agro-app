@@ -18,6 +18,8 @@ import { SalesComponent } from './components/features/sales/sales.component';
 import { PaymentsComponent } from './components/features/payments/payments.component';
 import { RawMaterialsComponent } from './components/features/raw-materials/raw-materials.component';
 import { VendorsComponent } from './components/features/vendors/vendors.component';
+import { P2pTraceabilityComponent } from './components/features/p2p-traceability/p2p-traceability.component';
+import { BiAnalyticsV2Component } from './components/features/bi-analytics-v2/bi-analytics-v2.component';
 import { InventoryComponent } from './components/features/inventory/inventory.component';
 import { EmployeesComponent } from './components/features/employees/employees.component';
 import { SalariesComponent } from './components/features/salaries/salaries.component';
@@ -31,6 +33,9 @@ import { ExpensesComponent } from './components/features/expenses/expenses.compo
 import { BankComponent } from './components/features/bank/bank.component';
 import { AnalyticsComponent } from './components/features/analytics/analytics.component';
 import { AuditLogsComponent } from './components/features/audit-logs/audit-logs.component';
+import { FeedbackReportsComponent } from './components/features/feedback-reports/feedback-reports.component';
+import { AdoptionComponent } from './components/features/adoption/adoption.component';
+import { ReportProblemModalComponent } from './components/shared/report-problem-modal/report-problem-modal.component';
 import { BillingHubComponent } from './components/features/billing-hub/billing-hub.component';
 import { SettingsComponent } from './components/features/settings/settings.component';
 import { HeaderComponent } from './components/layout/header/header.component';
@@ -38,8 +43,11 @@ import { SidebarComponent } from './components/layout/sidebar/sidebar.component'
 import { LoginComponent } from './components/features/auth/login/login.component';
 import { GlobalFilterComponent } from './components/features/global-filter/global-filter.component';
 import { NotificationService } from './services/notification.service';
+import { AppVersionService } from './services/app-version.service';
+import { AdoptionAnalyticsService } from './services/adoption-analytics.service';
 import { AppNotificationService } from './services/app-notification.service';
 import { WebSocketService } from './services/websocket.service';
+import { LiveSyncService } from './services/live-sync.service';
 import { ModalManagerService } from './services/modal-manager.service';
 import { PaymentService } from './services/payment.service';
 
@@ -59,13 +67,14 @@ import { PaymentService } from './services/payment.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, P2pTraceabilityComponent, BiAnalyticsV2Component, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, FeedbackReportsComponent, AdoptionComponent, ReportProblemModalComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 
 export class AppComponent implements OnInit, OnDestroy {
   title = 'Futane Agro ERP';
+  showReportProblemModal = false;
 
   // Environment Flags (D-04)
   readonly isUat: boolean = (environment as any).uat === true;
@@ -130,7 +139,11 @@ export class AppComponent implements OnInit, OnDestroy {
         });
       };
       flatten(row);
-      ['version', 'isDeleted', 'isActive', 'deletedBy', 'deletedDate'].forEach(k => delete result[k]);
+      ['version', 'isDeleted', 'isActive', 'deletedBy', 'deletedDate', 'password', 'aadhaarNo', 'bankAccount', 'accountNumber', 'aadhaarCardPath', 'bankPassbookPath'].forEach(k => delete result[k]);
+      const role = (this.loggedInUser?.role || '').toUpperCase();
+      if (!['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'].includes(role)) {
+        delete result['salary'];
+      }
       return result;
     });
 
@@ -141,6 +154,7 @@ export class AppComponent implements OnInit, OnDestroy {
     ws['!cols'] = cols;
     const dateStr = new Date().toISOString().split('T')[0];
     XLSX.writeFile(wb, `${filename}_${dateStr}.xlsx`);
+    this.adoptionAnalytics?.track('export_clicked', this.activeTab);
     this.notificationService.success('Export Complete', `${filename}_${dateStr}.xlsx downloaded successfully.`);
   }
 
@@ -270,6 +284,8 @@ export class AppComponent implements OnInit, OnDestroy {
       'sales': 'Sales Ledger',
       'payments': 'Payment Settlement',
       'raw-materials': 'Raw Material Supplies',
+      'p2p-traceability': 'Procure-to-Pay & Traceability',
+      'bi-v2': 'Business Analytics',
       'vendors': 'Vendor Directory',
       'inventory': 'Finished Goods Stock',
       'employees': 'Staff Roster',
@@ -284,12 +300,15 @@ export class AppComponent implements OnInit, OnDestroy {
       'bank': 'Treasury Accounts',
       'billinghub': 'Unified Billing',
       'settings': 'Enterprise Control Center',
-      'audit-logs': 'Security Audit Trail'
+      'audit-logs': 'Security Audit Trail',
+      'feedback-reports': 'Problem Reports & Triage',
+      'adoption': 'Adoption Analytics'
     };
     return map[tab] || (tab.charAt(0).toUpperCase() + tab.slice(1).replace('-', ' '));
   }
 
   refreshCurrentTab() {
+    this.liveSync.triggerActiveTabRefresh();
     this.loadAllData(true);
   }
 
@@ -353,7 +372,7 @@ export class AppComponent implements OnInit, OnDestroy {
     { key: 'state', label: 'State' },
     { key: 'createdDate', label: 'Date', type: 'date' }
   ];
-  
+
   partyTableActions = [
     { label: 'Edit', action: 'edit', class: 'btn btn-sm btn-primary' },
     { label: 'Delete', action: 'delete', class: 'btn btn-sm btn-danger' }
@@ -371,7 +390,7 @@ export class AppComponent implements OnInit, OnDestroy {
     { key: 'address', label: 'Address' },
     { key: 'createdDate', label: 'Date', type: 'date' }
   ];
-  
+
   vendorTableActions = [
     { label: 'Edit', action: 'edit', class: 'btn btn-sm btn-primary' },
     { label: 'Delete', action: 'delete', class: 'btn btn-sm btn-danger' }
@@ -389,7 +408,7 @@ export class AppComponent implements OnInit, OnDestroy {
     { key: 'salary', label: 'Salary', type: 'currency' },
     { key: 'joiningDate', label: 'Joined', type: 'date' }
   ];
-  
+
   employeeTableActions = [
     { label: 'Edit', action: 'edit', class: 'btn btn-sm btn-primary' },
     { label: 'Delete', action: 'delete', class: 'btn btn-sm btn-danger' }
@@ -595,14 +614,17 @@ export class AppComponent implements OnInit, OnDestroy {
     private translateService: TranslateService,
     private sanitizer: DomSanitizer,
     private notificationService: NotificationService,
+    private adoptionAnalytics: AdoptionAnalyticsService,
     private titleService: Title,
     private appNotificationService: AppNotificationService,
     private wsService: WebSocketService,
+    private liveSync: LiveSyncService,
     private paymentService: PaymentService,
     private modalManager: ModalManagerService,
     private ngZone: NgZone,
-    private cdr: ChangeDetectorRef
-  ) {}
+    private cdr: ChangeDetectorRef,
+    public versionService: AppVersionService
+  ) { }
 
   isTokenExpired(token: string): boolean {
     if (!token) return true;
@@ -617,6 +639,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.modalManager.init();
+    this.versionService.startPolling(() => this.isAuthenticated);
     this.titleService.setTitle((environment as any).appTitle || 'Futane Agro ERP');
     this.translateService.init();
     this.currentLang = this.translateService.getCurrentLanguage();
@@ -676,7 +699,7 @@ export class AppComponent implements OnInit, OnDestroy {
             sessionStorage.setItem('user', JSON.stringify(verifiedUser));
             this.loggedInUser = verifiedUser;
             this.isAuthenticated = true;
-            this.loginTime = sessionStorage.getItem('loginTime') || new Date().toString();
+            this.liveSync.setAuthenticated(true);
             this.updateAccessibleTabs();
             const savedTab = sessionStorage.getItem('activeTab');
             if (savedTab && this.accessibleTabs[savedTab]) {
@@ -684,6 +707,7 @@ export class AppComponent implements OnInit, OnDestroy {
               this.renderedTabs[savedTab] = true;
               this.loadedTabsSet.add(savedTab);
             }
+            this.liveSync.setActiveTab(this.activeTab || 'dashboard');
             this.resetIdleTimer();
             this.loadAllData();
             this.cdr.detectChanges();
@@ -742,7 +766,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @HostListener('document:visibilitychange')
   onVisibilityChange() {
     if (!this.isAuthenticated) return;
-    
+
     if (document.hidden) {
       this.lastVisibleTime = Date.now();
     } else {
@@ -800,7 +824,7 @@ export class AppComponent implements OnInit, OnDestroy {
           this.titleService.setTitle(`${b.app_display_name} [UAT]`);
         }
       },
-      error: () => {}
+      error: () => { }
     });
 
     if (this.isAuthenticated) {
@@ -811,7 +835,7 @@ export class AppComponent implements OnInit, OnDestroy {
             this.updateAccessibleTabs();
           }
         },
-        error: () => {}
+        error: () => { }
       });
 
       this.apiService.getAdminFeatureFlags().subscribe({
@@ -821,7 +845,7 @@ export class AppComponent implements OnInit, OnDestroy {
             this.updateAccessibleTabs();
           }
         },
-        error: () => {}
+        error: () => { }
       });
     }
   }
@@ -837,9 +861,9 @@ export class AppComponent implements OnInit, OnDestroy {
       'payments', 'raw-materials', 'vendors', 'inventory', 'employees',
       'salaries', 'transports', 'drivers', 'machines', 'dispatch',
       'expenses', 'bank', 'invoices', 'billinghub', 'reports', 'analytics',
-      'settings', 'audit-logs'
+      'settings', 'audit-logs', 'feedback-reports', 'adoption'
     ];
-    
+
     // Clear all
     allTabs.forEach(t => this.accessibleTabs[t] = false);
 
@@ -877,12 +901,14 @@ export class AppComponent implements OnInit, OnDestroy {
         managerTabs.forEach(t => this.accessibleTabs[t] = true);
       } else if (role === 'ACCOUNTANT') {
         const accountantTabs = [
-          'dashboard', 'payments', 'salaries', 'expenses', 'invoices', 'billinghub', 'reports', 'analytics'
+          'dashboard', 'parties', 'vendors', 'sales', 'payments', 'salaries',
+          'expenses', 'bank', 'invoices', 'billinghub', 'reports', 'analytics'
         ];
         accountantTabs.forEach(t => this.accessibleTabs[t] = true);
       } else if (role === 'OPERATOR') {
         const operatorTabs = [
-          'dashboard', 'production', 'monthly-production', 'inventory', 'raw-materials', 'machines'
+          'dashboard', 'production', 'monthly-production', 'inventory',
+          'raw-materials', 'machines', 'dispatch', 'transports', 'drivers'
         ];
         operatorTabs.forEach(t => this.accessibleTabs[t] = true);
       } else if (role === 'VIEWER') {
@@ -910,6 +936,8 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!isSuper) {
       this.accessibleTabs['settings'] = false;
       this.accessibleTabs['audit-logs'] = false;
+      this.accessibleTabs['feedback-reports'] = false;
+      this.accessibleTabs['adoption'] = false;
     }
   }
 
@@ -924,13 +952,13 @@ export class AppComponent implements OnInit, OnDestroy {
           this.updateClock();
           this.cdr.detectChanges();
         }
-      }, 1000);
+      }, 15000);
     });
   }
 
   updateClock() {
     const now = new Date();
-    this.currentDateTimeString = now.toLocaleString('en-US', {
+    this.currentDateTimeString = now.toLocaleString('en-IN', {
       weekday: 'short',
       year: 'numeric',
       month: 'short',
@@ -1047,6 +1075,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.loginTime = timeStr;
     sessionStorage.setItem('loginTime', timeStr);
     sessionStorage.setItem('activeTab', this.activeTab || 'dashboard');
+    this.liveSync.setAuthenticated(true);
+    this.liveSync.setActiveTab(this.activeTab || 'dashboard');
     this.updateAccessibleTabs();
     this.resetIdleTimer();
     this.loadAllData();
@@ -1060,12 +1090,15 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   handleLogout() {
-    this.apiService.logout().subscribe({
-      next: () => {},
-      error: () => {}
-    });
-    this.logAudit("Logged out");
+    if (this.isAuthenticated) {
+      this.apiService.logout().subscribe({
+        next: () => { },
+        error: () => { }
+      });
+      this.logAudit("Logged out");
+    }
     this.isAuthenticated = false;
+    this.liveSync.setAuthenticated(false);
     this.loggedInUser = null;
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('jwtToken');
@@ -1324,38 +1357,40 @@ export class AppComponent implements OnInit, OnDestroy {
    */
   loadAllData(notify: boolean = false) {
     this.loadDataForTab(this.activeTab, notify);
-    this.pollTelemetryHealth();
+    if (this.isSuperAdmin) {
+      this.pollTelemetryHealth();
+    }
     this.apiService.getStats().subscribe({
       next: (res) => {
         if (res) this.stats = { ...this.stats, ...res };
       },
-      error: () => {}
+      error: () => { }
     });
 
-    // Stagger non-urgent alert checks by 300ms to grant active tab full HikariCP pool bandwidth
+    // Stagger non-urgent alert checks by 2500ms so the active tab gets 100% of HikariCP pool on initial load
     setTimeout(() => {
       if (!this.isAuthenticated) return;
       this.apiService.getMachines().subscribe({
         next: (m) => {
           if (Array.isArray(m) && m.length > 0) this.machinesList = m;
         },
-        error: () => {}
+        error: () => { }
       });
       this.apiService.getInventory().subscribe({
         next: (inv) => {
           this.inventoryList = inv || [];
           this.checkAndPushNotifications();
         },
-        error: () => {}
+        error: () => { }
       });
       this.apiService.getTransports().subscribe({
         next: (tr) => {
           this.transportsList = tr || [];
           this.checkAndPushNotifications();
         },
-        error: () => {}
+        error: () => { }
       });
-    }, 300);
+    }, 2500);
   }
 
   /**
@@ -1367,20 +1402,20 @@ export class AppComponent implements OnInit, OnDestroy {
   private prewarmBackgroundTabs() {
     if (!this.isAuthenticated) return;
     const warmTasks: (() => void)[] = [
-      () => this.apiService.getParties().subscribe({ next: list => { if (list) this.parties = list; } }),
-      () => this.apiService.getSales().subscribe({ next: list => { if (list) this.salesList = list; } }),
-      () => this.apiService.getPpd().subscribe({ next: list => { if (list) this.ppdList = list; } }),
-      () => this.apiService.getPpm().subscribe({ next: list => { if (list) this.ppmList = list; } }),
-      () => this.apiService.getPayments().subscribe({ next: list => { if (list) this.paymentsList = list; } }),
-      () => this.apiService.getVendors().subscribe({ next: list => { if (list) this.vendors = list; } }),
-      () => this.apiService.getRawMaterials().subscribe({ next: list => { if (list) this.rawMaterialsList = list; } }),
-      () => this.apiService.getEmployees().subscribe({ next: list => { if (list) this.employees = list; } }),
-      () => this.apiService.getInvoices().subscribe({ next: list => { if (list) this.invoicesList = list; } }),
-      () => this.apiService.getDispatches().subscribe({ next: list => { if (list) this.dispatchesList = list; } }),
-      () => this.apiService.getExpenses().subscribe({ next: list => { if (list) this.expensesList = list; } }),
-      () => this.apiService.getDrivers().subscribe({ next: list => { if (list) this.drivers = list; } }),
-      () => this.apiService.getSalaries().subscribe({ next: list => { if (list) this.salariesList = list; } }),
-      () => this.apiService.getBankTransactions().subscribe({ next: list => { if (list) this.bankTransactionsList = list; } })
+      () => this.apiService.getParties().subscribe({ next: list => { if (list) { this.parties = list; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getSales().subscribe({ next: list => { if (list) { this.salesList = list; this.loadedTabsSet.add('sales'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getPpd().subscribe({ next: list => { if (list) { this.ppdList = list; this.loadedTabsSet.add('production'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getPpm().subscribe({ next: list => { if (list) { this.ppmList = list; this.cdr.markForCheck(); } } }),
+      () => this.apiService.getPayments().subscribe({ next: list => { if (list) { this.paymentsList = list; this.loadedTabsSet.add('payments'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getVendors().subscribe({ next: list => { if (list) { this.vendors = list; this.loadedTabsSet.add('vendors'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getRawMaterials().subscribe({ next: list => { if (list) { this.rawMaterialsList = list; this.loadedTabsSet.add('raw-materials'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getEmployees().subscribe({ next: list => { if (list) { this.employees = list; this.loadedTabsSet.add('employees'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getInvoices().subscribe({ next: list => { if (list) { this.invoicesList = list; this.loadedTabsSet.add('invoices'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getDispatches().subscribe({ next: list => { if (list) { this.dispatchesList = list; this.loadedTabsSet.add('dispatch'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getExpenses().subscribe({ next: list => { if (list) { this.expensesList = list; this.loadedTabsSet.add('expenses'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getDrivers().subscribe({ next: list => { if (list) { this.drivers = list; this.loadedTabsSet.add('drivers'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getSalaries().subscribe({ next: list => { if (list) { this.salariesList = list; this.loadedTabsSet.add('salaries'); this.cdr.markForCheck(); } } }),
+      () => this.apiService.getBankTransactions().subscribe({ next: list => { if (list) { this.bankTransactionsList = list; this.loadedTabsSet.add('bank'); this.cdr.markForCheck(); } } })
     ];
 
     let taskIndex = 0;
@@ -1421,7 +1456,6 @@ export class AppComponent implements OnInit, OnDestroy {
       if (idx < tabsToPreload.length) {
         const tab = tabsToPreload[idx];
         this.renderedTabs[tab] = true;
-        this.loadedTabsSet.add(tab);
         idx++;
         this.cdr.detectChanges();
         if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
@@ -1447,19 +1481,19 @@ export class AppComponent implements OnInit, OnDestroy {
         this.notificationService.showDataRefreshed(this.formatModuleName(tab), count);
       }, 150);
     }
-    
+
     switch (tab) {
       case 'parties':
-        this.apiService.getParties().subscribe({ next: list => this.parties = list });
+        this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'vendors':
-        this.apiService.getVendors().subscribe({ next: list => this.vendors = list });
+        this.apiService.getVendors().subscribe({ next: list => { this.vendors = list || []; this.loadedTabsSet.add('vendors'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'drivers':
-        this.apiService.getDrivers().subscribe({ next: list => this.drivers = list });
+        this.apiService.getDrivers().subscribe({ next: list => { this.drivers = list || []; this.loadedTabsSet.add('drivers'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'employees':
-        this.apiService.getEmployees().subscribe({ next: list => this.employees = list });
+        this.apiService.getEmployees().subscribe({ next: list => { this.employees = list || []; this.loadedTabsSet.add('employees'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'production':
       case 'monthly-production':
@@ -1471,7 +1505,7 @@ export class AppComponent implements OnInit, OnDestroy {
         break;
       case 'sales':
         this.apiService.getSales().subscribe({ next: list => this.salesList = list });
-        this.apiService.getParties().subscribe({ next: list => this.parties = list });
+        this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'payments':
         this.apiService.getPayments().subscribe({ next: list => this.paymentsList = list });
@@ -1479,15 +1513,15 @@ export class AppComponent implements OnInit, OnDestroy {
         break;
       case 'raw-materials':
         this.apiService.getRawMaterials().subscribe({ next: list => this.rawMaterialsList = list });
-        this.apiService.getVendors().subscribe({ next: list => this.vendors = list });
+        this.apiService.getVendors().subscribe({ next: list => { this.vendors = list || []; this.loadedTabsSet.add('vendors'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'transports':
         this.apiService.getTransports().subscribe({ next: list => this.transportsList = list });
-        this.apiService.getDrivers().subscribe({ next: list => this.drivers = list });
+        this.apiService.getDrivers().subscribe({ next: list => { this.drivers = list || []; this.loadedTabsSet.add('drivers'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'salaries':
         this.apiService.getSalaries().subscribe({ next: list => this.salariesList = list });
-        this.apiService.getEmployees().subscribe({ next: list => this.employees = list });
+        this.apiService.getEmployees().subscribe({ next: list => { this.employees = list || []; this.loadedTabsSet.add('employees'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'inventory':
         forkJoin({
@@ -1505,14 +1539,14 @@ export class AppComponent implements OnInit, OnDestroy {
         });
         break;
       case 'machines':
-        this.apiService.getMachines().subscribe({ 
+        this.apiService.getMachines().subscribe({
           next: list => {
             this.machinesList = (list || []).map((m: any) => ({
               ...m,
               machineName: this.cleanEntityName(m.machineName),
               machineCode: m.machineCode || (m.machineId ? 'IMM-' + String(m.machineId).padStart(3, '0') : ('IMM-' + String(m.id || '1').substring(0, 4)))
             }));
-          } 
+          }
         });
         this.apiService.getMachineBreakdowns().subscribe({ next: list => this.machineBreakdownsList = list });
         break;
@@ -1542,40 +1576,33 @@ export class AppComponent implements OnInit, OnDestroy {
         });
         break;
       case 'expenses':
-        this.apiService.getExpenses().subscribe({ next: list => this.expensesList = list });
+        this.apiService.getExpenses().subscribe({ next: list => { this.expensesList = list || []; this.loadedTabsSet.add('expenses'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'bank':
-        this.apiService.getBankTransactions().subscribe({ next: list => this.bankTransactionsList = list });
+        this.apiService.getBankTransactions().subscribe({ next: list => { this.bankTransactionsList = list || []; this.loadedTabsSet.add('bank'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'invoices':
       case 'billinghub':
         this.apiService.getInvoices().subscribe({ next: list => this.invoicesList = list });
         this.apiService.getSales().subscribe({ next: list => this.salesList = list });
-        this.apiService.getParties().subscribe({ next: list => this.parties = list });
+        this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         break;
       case 'reports':
         this.apiService.getInvoices().subscribe({ next: list => this.invoicesList = list });
         this.apiService.getSales().subscribe({ next: list => this.salesList = list });
         this.apiService.getPpd().subscribe({ next: list => this.ppdList = list });
         this.apiService.getPayments().subscribe({ next: list => this.paymentsList = list });
-        this.apiService.getExpenses().subscribe({ next: list => this.expensesList = list });
+        this.apiService.getExpenses().subscribe({ next: list => { this.expensesList = list || []; this.loadedTabsSet.add('expenses'); this.cdr.markForCheck(); this.cdr.detectChanges(); } });
         this.apiService.getSalaries().subscribe({ next: list => this.salariesList = list });
         break;
       case 'analytics':
-        this.apiService.getSettings().subscribe({
-          next: (list: any[]) => {
-            const biSetting = list ? list.find((s: any) => s.settingKey === 'powerbi_embed_url') : null;
-            const defaultUrl = (environment as any).grafanaUrl || 'http://localhost:3000/d/ffr4fw1rmgr9cb/system-and-infra?orgId=1&kiosk=tv&refresh=10s';
-            const targetUrl = (biSetting && biSetting.settingValue && this.isSafeIframeUrl(biSetting.settingValue))
-              ? biSetting.settingValue
-              : defaultUrl;
-            this.grafanaEmbedUrl = this.isSafeIframeUrl(targetUrl) ? this.sanitizer.bypassSecurityTrustResourceUrl(targetUrl) : null;
-          },
-          error: () => {
-            const defaultUrl = (environment as any).grafanaUrl || 'http://localhost:3000/d/ffr4fw1rmgr9cb/system-and-infra?orgId=1&kiosk=tv&refresh=10s';
-            this.grafanaEmbedUrl = this.isSafeIframeUrl(defaultUrl) ? this.sanitizer.bypassSecurityTrustResourceUrl(defaultUrl) : null;
-          }
-        });
+        this.apiService.getSales().subscribe({ next: list => { if (list) this.salesList = list; this.cdr.markForCheck(); } });
+        this.apiService.getPpd().subscribe({ next: list => { if (list) this.ppdList = list; this.cdr.markForCheck(); } });
+        this.apiService.getMachines().subscribe({ next: list => { if (list) this.machinesList = list; this.cdr.markForCheck(); } });
+        this.apiService.getExpenses().subscribe({ next: list => { if (list) this.expensesList = list; this.cdr.markForCheck(); } });
+        this.apiService.getStats().subscribe({ next: res => { if (res) this.stats = { ...this.stats, ...res }; this.cdr.markForCheck(); } });
+        this.loadedTabsSet.add('analytics');
+        this.cdr.detectChanges();
         break;
       case 'settings':
         if (this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
@@ -1617,7 +1644,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Load other async ops
     setTimeout(() => {
       this.onBillTypeChange();
-      if (this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
+      if (tab === 'settings' && this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
         this.loadBackups();
       }
     }, 500);
@@ -1689,8 +1716,16 @@ export class AppComponent implements OnInit, OnDestroy {
    *
    * @param tab Destination module identifier (e.g. 'dashboard', 'sales', 'production', 'billinghub').
    */
+
+  prefetchTab(tab: string) {
+    if (!this.isAuthenticated || this.renderedTabs[tab]) return;
+    this.renderedTabs[tab] = true;
+    this.adoptionAnalytics?.track('screen_opened', tab);
+    this.loadDataForTab(tab);
+  }
+
   switchTab(tab: string) {
-    if ((tab === 'settings' || tab === 'audit-logs') && !this.isSuperAdmin) {
+    if ((tab === 'settings' || tab === 'audit-logs' || tab === 'feedback-reports' || tab === 'adoption') && !this.isSuperAdmin) {
       this.notificationService.warning(
         'Access Restricted',
         'Super Admin privileges are required to access enterprise governance & configurations.'
@@ -1711,18 +1746,16 @@ export class AppComponent implements OnInit, OnDestroy {
       this.dismissPreviousTabState();
 
       this.activeTab = tab;
+      this.liveSync.setActiveTab(tab);
       this.renderedTabs[tab] = true;
       sessionStorage.setItem('activeTab', tab);
       this.currentPage = 1;
       if (tab === 'reports') {
         this.runReport();
       }
-      // Instant Switching (Flipkart/Amazon style): Only fetch if never loaded before in this session
-      if (!this.loadedTabsSet.has(tab)) {
-        this.loadedTabsSet.add(tab);
-        this.loadDataForTab(tab);
-      }
-      
+      // Instant Switching (Flipkart/Amazon style): Always load via ApiService SWR cache (0ms)
+      this.loadDataForTab(tab);
+
       // Auto-collapse navigation sidebar on mobile/tablet screens after tab selection
       if (window.innerWidth <= 1024) {
         this.isSidebarOpen = false;
@@ -1730,7 +1763,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
       try {
         window.scrollTo({ top: 0, behavior: 'instant' });
-      } catch (e) {}
+      } catch (e) { }
       this.cdr.detectChanges();
     }
   }
@@ -1879,7 +1912,7 @@ export class AppComponent implements OnInit, OnDestroy {
   saveParty() {
     if (!this.validateForm('party')) return;
     this.partyForm.city = this.partyForm.partyAddress.split(',').pop()?.trim() || '';
-    
+
     if (this.editingPartyId) {
       this.apiService.updateParty(this.editingPartyId, this.partyForm).subscribe({
         next: (res) => {
@@ -2197,14 +2230,14 @@ export class AppComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         const requestedAmount = parseFloat(result.value);
-        
+
         Swal.fire({ title: 'Initializing Payment...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
         const targetSaleId = sale.id ? sale.id : (sale.saleId ? sale.saleId.toString() : '');
         this.apiService.createRazorpayOrder(targetSaleId, requestedAmount).subscribe({
           next: (orderRes: any) => {
             Swal.close();
-            
+
             try {
               const options = {
                 "key": orderRes.key_id,
@@ -2340,9 +2373,9 @@ export class AppComponent implements OnInit, OnDestroy {
       html: `
         <div style="text-align: left; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #ffffff; border-radius: 12px; padding: 4px 6px; color: #0f172a;">
           <!-- Voucher Header -->
-          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0B47D4; padding-bottom: 12px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #065F46; padding-bottom: 12px; margin-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0B47D4 0%, #0066FF 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
+              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
                 <i class="bi bi-receipt-cutoff"></i>
               </div>
               <div>
@@ -2350,14 +2383,14 @@ export class AppComponent implements OnInit, OnDestroy {
                 <div style="font-size: 11px; color: #64748b; font-weight: 500;">Fruit Crate Moulding & Commercial Division</div>
               </div>
             </div>
-            <span style="background: rgba(11, 71, 212, 0.08); color: #0B47D4; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
+            <span style="background: rgba(6, 95, 70, 0.25); color: #065F46; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
           </div>
 
           <!-- Metadata Grid -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 12px; margin-bottom: 14px;">
             <div><span style="color: #64748b; font-size: 11px;">Receipt Number:</span><br><strong style="color: #0f172a; font-family: monospace; font-size: 12.5px;">RZP-${paymentId}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Date & Time:</span><br><strong style="color: #0f172a;">${dateFormatted}</strong></div>
-            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #0B47D4; font-family: monospace;">#${invoiceNum}</strong></div>
+            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #065F46; font-family: monospace;">#${invoiceNum}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Customer / Party:</span><br><strong style="color: #0f172a;">${sale.party?.partyName || 'Valued Customer'}</strong></div>
             <div style="grid-column: span 2;"><span style="color: #64748b; font-size: 11px;">Ordered Items:</span><br><strong style="color: #334155;">${sale.quantity || 0} units • ${sale.crateType || 'Agricultural Crates'}</strong></div>
           </div>
@@ -2392,7 +2425,7 @@ export class AppComponent implements OnInit, OnDestroy {
       cancelButtonText: 'Close',
       cancelButtonColor: '#94a3b8',
       confirmButtonText: '<i class="bi bi-printer-fill me-1"></i> Print Voucher',
-      confirmButtonColor: '#0B47D4',
+      confirmButtonColor: '#065F46',
       width: '540px',
       customClass: {
         popup: 'futane-dialog-popup futane-receipt-popup'
@@ -3569,7 +3602,7 @@ export class AppComponent implements OnInit, OnDestroy {
       { key: 'gstin_number', label: 'Company GSTIN', value: '27AAACF2920A1ZX', category: 'Tax & GST', type: 'text', description: 'Goods and Services Tax Identification Number.' },
       { key: 'lut_number', label: 'LUT Number for Export', value: 'LUT/2026/001', category: 'Tax & GST', type: 'text', description: 'Letter of Undertaking for tax-free exports.' },
       { key: 'e_way_bill_threshold', label: 'E-Way Bill Threshold (₹)', value: '50000', category: 'Tax & GST', type: 'number', description: 'Mandatory E-Way bill threshold limit.' },
-      
+
       // Category 2: Billing & Invoice Configuration (12 settings)
       { key: 'invoice_prefix', label: 'Invoice Prefix', value: 'FA/2026/', category: 'Billing & Invoice', type: 'text', description: 'Custom prefix prepended to all tax invoices.' },
       { key: 'proforma_prefix', label: 'Proforma Prefix', value: 'FAP/2026/', category: 'Billing & Invoice', type: 'text', description: 'Custom prefix prepended to all proforma invoices.' },
@@ -3660,7 +3693,7 @@ export class AppComponent implements OnInit, OnDestroy {
   get filteredSettings(): any[] {
     const q = (this.settingsSearchQuery || '').trim().toLowerCase();
     if (!q) return this.settingsList;
-    return this.settingsList.filter(s => 
+    return this.settingsList.filter(s =>
       s.key.toLowerCase().includes(q) ||
       s.label.toLowerCase().includes(q) ||
       s.description.toLowerCase().includes(q) ||
@@ -3699,12 +3732,12 @@ export class AppComponent implements OnInit, OnDestroy {
     } else {
       this.isDarkMode = !this.isDarkMode;
     }
-    
+
     const darkSetting = this.settingsList.find(s => s.key === 'theme_dark_mode_enabled');
     if (darkSetting) {
       darkSetting.value = this.isDarkMode;
     }
-    
+
     const darkModeKey = environment.production && !(environment as any).uat ? 'erp_dark_mode_prod' : 'erp_dark_mode_uat';
     localStorage.setItem(darkModeKey, this.isDarkMode ? 'true' : 'false');
     this.applyTheme();
@@ -3791,7 +3824,7 @@ export class AppComponent implements OnInit, OnDestroy {
   onBillTypeChange() {
     this.selectedBillRecordId = '';
     this.selectedBillRecord = null;
-    
+
     const list = this.getBillSourceList();
     if (list && list.length > 0) {
       const firstItem = list[0];
@@ -3804,7 +3837,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   getBillSourceList(): any[] {
-    switch(this.activeBillType) {
+    switch (this.activeBillType) {
       case 'tax_invoice':
       case 'proforma':
         return this.salesList;
@@ -3849,7 +3882,7 @@ export class AppComponent implements OnInit, OnDestroy {
     let recipientName = 'Customer';
     let rawPhone = '';
 
-    switch(this.activeBillType) {
+    switch (this.activeBillType) {
       case 'tax_invoice':
       case 'proforma':
         amount = this.selectedBillRecord.totalAmount;
@@ -4327,11 +4360,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   exportFilteredData() {
     this.logAudit("Exported filtered data to CSV/Excel for tab: " + this.activeTab);
-    
+
     let dataToExport: any[] = [];
     let filename = this.activeTab + '_filtered_data.csv';
 
-    switch(this.activeTab) {
+    switch (this.activeTab) {
       case 'production': dataToExport = this.ppdList; break;
       case 'monthly-production': dataToExport = this.ppmList; break;
       case 'parties': dataToExport = this.parties; break;
@@ -4361,7 +4394,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Convert processed to CSV string
     const headers = Object.keys(processed[0]).filter(k => typeof processed[0][k] !== 'object');
     let csv = headers.join(',') + '\n';
-    
+
     processed.forEach(row => {
       csv += headers.map(h => {
         let val = row[h];
@@ -4449,7 +4482,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   async triggerRestore(filename: string) {
     const confirmed = await this.notificationService.showDeleteConfirm(
-      'Restore Database?', 
+      'Restore Database?',
       `Are you sure you want to restore the database from ${filename}? Current data will be overwritten!`
     );
     if (confirmed) {
@@ -4481,7 +4514,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   getTableColumns(tableKey: string): string[] {
-    switch(tableKey) {
+    switch (tableKey) {
       case 'ppd': return ['Date', 'Crate Type', 'Total Production', 'Successful', 'Rejected', 'Actions'];
       case 'ppm': return ['Month/Year', 'Crates Produced', 'Electricity Units', 'Electricity Bill', 'Units/Crate', 'Cost/Crate', 'Actions'];
       case 'parties': return ['ID', 'Name', 'GST', 'Email', 'Address', 'Contact', 'Status', 'Actions'];
@@ -4562,8 +4595,8 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!dateStr) return false;
     const inputDate = new Date(dateStr);
     const today = new Date();
-    today.setHours(0,0,0,0);
-    inputDate.setHours(0,0,0,0);
+    today.setHours(0, 0, 0, 0);
+    inputDate.setHours(0, 0, 0, 0);
     return inputDate > today;
   }
 

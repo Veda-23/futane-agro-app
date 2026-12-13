@@ -1,609 +1,1161 @@
 /* ==========================================================================
-   SECURITY AUDIT TRAIL — Enterprise Forensic Design
-   FUTANE AGRO ERP (Slate / Cobalt Technical Theme)
+   SECURITY AUDIT & SYSTEM TELEMETRY — ENTERPRISE ERP STYLESHEET
    ========================================================================== */
 
 :host {
   display: block;
   width: 100%;
-  height: 100%;
 }
 
 .audit-enterprise-container {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 0 0 24px 0;
   width: 100%;
-  height: 100%;
-  animation: subtabFluidEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  padding-bottom: 24px;
 }
 
-@keyframes subtabFluidEnter {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* ── 1. MASTER PAGE HEADER & BANNER ─────────────────────────────────── */
+.audit-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 20px;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, rgba(226, 232, 240, 0.85));
+  border-radius: var(--radius-card, 14px);
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* ── 1. SECURITY HEADER (Enterprise Consistent Light & Dark) ────────── */
-.audit-breadcrumb-trail {
+.header-primary-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 2px;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
-.security-header-wrapper {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 16px;
-  padding: 16px 20px;
-  color: var(--text-primary, #0f172a);
-  box-shadow: 0 4px 20px -2px rgba(11, 71, 212, 0.06), 0 2px 6px -1px rgba(30, 27, 75, 0.04);
-  gap: 12px;
-}
-
-body.dark-theme .security-header-wrapper {
-  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-.header-left-group {
+.header-left-col {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
 }
 
-.security-badge {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #0B47D4 0%, #0066FF 100%) !important;
-  border: none !important;
-  color: #ffffff !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  box-shadow: 0 4px 14px rgba(11, 71, 212, 0.28);
-}
-
-.security-title {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0;
-  color: var(--text-primary, #0f172a);
-  letter-spacing: -0.01em;
-}
-
-body.dark-theme .security-title {
-  color: #F8FAFC;
-}
-
-.security-subtitle {
-  font-size: 11.5px;
-  color: var(--text-muted, #64748b);
-  margin: 2px 0 0 0;
-  font-family: var(--font-mono, monospace);
-}
-
-.header-telemetry {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.telemetry-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.stat-label {
-  font-size: 10.5px;
-  color: var(--text-muted, #64748b);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-}
-
-.stat-value {
-  font-family: var(--font-mono, monospace);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary, #0f172a);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-body.dark-theme .stat-value {
-  color: #E2E8F0;
-}
-
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  background-color: #10B981;
-  border-radius: 50%;
-  box-shadow: 0 0 8px #10B981;
-  animation: pulseLight 2s infinite;
-}
-
-@keyframes pulseLight {
-  0% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.8); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.btn-security {
-  background: var(--bg-surface, #ffffff);
-  border: 1.5px solid var(--border-color, #cbd5e1);
-  color: var(--text-primary, #334155);
-  font-size: 12.5px;
-  font-weight: 600;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.15s ease;
-  cursor: pointer;
-}
-
-.btn-security:hover {
-  background: var(--bg-hover, #f1f5f9);
-  border-color: var(--border-color-hover, #94a3b8);
-  color: var(--text-primary, #0f172a);
-  transform: translateY(-1px);
-}
-
-body.dark-theme .btn-security {
-  background: #0f172a;
-  border-color: #334155;
-  color: #cbd5e1;
-}
-
-body.dark-theme .btn-security:hover {
-  background: #1e293b;
-  color: #ffffff;
-}
-
-/* ── 2. FILTER CONTROL BAR ─────────────────────────────────────────── */
-.security-control-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 8px;
-  padding: 8px 14px;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-body.dark-theme .security-control-bar {
-  background: #0f172a;
-  border-color: #334155;
-}
-
-.filter-group {
+.title-with-badge {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
-  flex: 1;
-}
-
-.security-input-group {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 220px;
-  flex: 1;
-}
-
-.security-input-group i {
-  position: absolute;
-  left: 12px;
-  color: #64748B;
-  font-size: 14px;
-}
-
-.security-input {
-  height: 36px;
-  background: var(--bg-surface, #ffffff);
-  border: 1.5px solid var(--border-color, #cbd5e1);
-  border-radius: 8px;
-  padding: 0 12px 0 34px;
-  font-size: 12.5px;
-  color: var(--text-primary, #1e293b);
-  width: 100%;
-  transition: all 0.15s ease;
-}
-
-.security-input:focus {
-  outline: none;
-  border-color: var(--primary, #059669);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
-}
-
-body.dark-theme .security-input {
-  background: #0f172a;
-  border-color: #334155;
-  color: #cbd5e1;
-}
-
-.security-select {
-  height: 36px;
-  background: var(--bg-surface, #ffffff);
-  border: 1.5px solid var(--border-color, #cbd5e1);
-  border-radius: 8px;
-  padding: 0 28px 0 10px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-primary, #1E293B);
-  width: auto !important;
-  min-width: 140px;
-}
-
-body.dark-theme .security-select {
-  background: #0f172a;
-  border-color: #334155;
-  color: #cbd5e1;
-}
-
-.btn-clear {
-  color: #EF4444;
-  background: none;
-  border: none;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 0 8px;
-}
-
-.btn-clear:hover {
-  text-decoration: underline;
-}
-
-/* ── 3. STRICT LOG DATA GRID ───────────────────────────────────────── */
-.security-grid-wrapper {
-  flex: 1;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-}
-
-.table-responsive {
-  flex: 1;
-  overflow: auto;
-}
-
-.security-log-table {
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-  table-layout: fixed !important;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-/* 100.0% Column Budget:
-   ID (10%) + Timestamp (14%) + Actor (14%) + Action (12%) + Resource (14%) + IP (10%) + Payload (26%) = 100.0% */
-.th-id, .td-id { width: 10% !important; max-width: 10% !important; }
-.th-time, .td-time { width: 14% !important; max-width: 14% !important; }
-.th-actor, .td-actor { width: 14% !important; max-width: 14% !important; }
-.th-action, .td-action { width: 12% !important; max-width: 12% !important; }
-.th-resource, .td-resource { width: 14% !important; max-width: 14% !important; }
-.th-ip, .td-ip { width: 10% !important; max-width: 10% !important; }
-.th-payload, .td-payload { width: 26% !important; max-width: 26% !important; }
-
-.security-log-table th {
-  position: sticky;
-  top: 0;
-  background: #F1F5F9;
-  color: #475569;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-  padding: 10px 12px;
-  border-bottom: 1px solid #CBD5E1;
-  z-index: 10;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.security-log-table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid #F1F5F9;
-  color: #334155;
-  vertical-align: middle;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-wrap: nowrap;
   white-space: nowrap;
 }
 
-.security-log-table tbody tr {
-  transition: background-color 0.08s ease;
-  cursor: pointer;
-}
-
-.security-log-table tbody tr:hover {
-  background-color: #F8FAFC;
-}
-
-/* Monospace Helpers */
-.font-mono {
-  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-}
-.text-xs { font-size: 11px; }
-
-/* Strict Badges */
-.badge-action {
-  font-family: 'SFMono-Regular', Consolas, monospace;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: 1px solid transparent;
-  display: inline-block;
-}
-
-.badge-success { background: rgba(16, 185, 129, 0.1); color: #059669; border-color: rgba(16, 185, 129, 0.2); }
-.badge-info { background: rgba(59, 130, 246, 0.1); color: #2563EB; border-color: rgba(59, 130, 246, 0.2); }
-.badge-warning { background: rgba(245, 158, 11, 0.1); color: #D97706; border-color: rgba(245, 158, 11, 0.2); }
-.badge-danger { background: rgba(239, 68, 68, 0.1); color: #DC2626; border-color: rgba(239, 68, 68, 0.2); }
-.badge-neutral { background: rgba(100, 116, 139, 0.1); color: #475569; border-color: rgba(100, 116, 139, 0.2); }
-
-/* Details truncator */
-.log-detail-text {
-  max-width: 250px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: inline-block;
-  color: #64748B;
-}
-
-/* ── 4. PAGINATION FOOTER ──────────────────────────────────────────── */
-.security-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  background: #F8FAFC;
-  border-top: 1px solid #E2E8F0;
-  font-size: 12px;
-  color: #64748B;
-}
-
-.pagination-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-page {
-  background: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  border-radius: 4px;
-  width: 28px;
-  height: 28px;
+.header-icon-box {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #475569;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pod, 14px);
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+  color: #ffffff;
+  font-size: 22px;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.28);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
+.header-icon-box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 60%;
+  height: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 0 var(--radius-pod, 14px) 0 80px;
+  pointer-events: none;
+}
+
+.header-main-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary, #0f172a);
+  letter-spacing: -0.02em;
+  font-family: var(--font-heading, inherit);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.header-count-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(6, 95, 70, 0.08);
+  color: #065F46;
+  border: 1px solid rgba(6, 95, 70, 0.2);
+  white-space: nowrap;
+}
+
+.header-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn-header-action {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: var(--radius-sm, 8px);
+  transition: all 0.15s ease;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  border: 1px solid transparent;
 }
 
-.btn-page:hover:not(:disabled) {
-  background: #F1F5F9;
-  color: #1E293B;
+.btn-header-secondary {
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #1e293b);
+  border: 1px solid var(--border-color, #cbd5e1);
 }
 
-.btn-page:disabled {
+.btn-header-secondary:hover:not(:disabled) {
+  background: var(--bg-hover, #f8fafc);
+  border-color: #065F46;
+  color: #065F46;
+  transform: translateY(-1px);
+}
+
+.btn-header-secondary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* ── 5. FORENSIC DETAILS MODAL ─────────────────────────────────────── */
-.audit-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  z-index: 2000;
+.header-secondary-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.audit-modal-content {
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
   width: 100%;
-  max-width: 720px;
-  max-height: 90vh;
-  background: #FFFFFF;
-  border-radius: 12px;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #475569;
-  animation: modalEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes modalEnter {
-  0% { opacity: 0; transform: scale(0.98) translateY(10px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-.audit-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  background: #F8FAFC;
-  border-bottom: 1px solid #E2E8F0;
-}
-
-.audit-modal-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.audit-modal-title i {
-  color: #0F172A;
-  font-size: 20px;
-}
-
-.audit-modal-title h3 {
+.header-subtitle {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0F172A;
-}
-
-.audit-modal-subtitle {
   font-size: 12px;
-  color: #64748B;
-  font-family: 'SFMono-Regular', Consolas, monospace;
+  color: var(--text-muted, #64748b);
+  font-weight: 450;
+  line-height: 1.4;
+  white-space: normal;
+  flex: 1 1 auto;
 }
 
-.audit-close-btn {
-  background: none;
-  border: none;
-  color: #64748B;
-  font-size: 16px;
-  cursor: pointer;
-  padding: 4px;
-  transition: color 0.2s;
-}
-
-.audit-close-btn:hover {
-  color: #0F172A;
-}
-
-.audit-modal-body {
-  padding: 24px;
-  overflow-y: auto;
-}
-
-.forensic-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-.forensic-item {
-  display: flex;
-  flex-direction: column;
+.header-formula-badge {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-}
-
-.forensic-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  color: #64748B;
+  padding: 4px 10px;
+  background: rgba(241, 245, 249, 0.85);
+  border: 1px solid rgba(203, 213, 225, 0.7);
+  border-radius: 20px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.5px;
+  color: var(--text-secondary, #475569);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.forensic-value {
-  font-size: 13px;
-  color: #1E293B;
-  font-weight: 500;
-}
-
-.payload-block {
-  background: #0F172A;
-  border-radius: 8px;
-  border: 1px solid #334155;
-  overflow: hidden;
-}
-
-.payload-header {
+/* ── 2. SUBNAV PILL TABS BAR ─────────────────────────────────────────── */
+.audit-subnav-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  background: #1E293B;
-  border-bottom: 1px solid #334155;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.payload-title {
-  color: #94A3B8;
-  font-size: 12px;
-  font-family: 'SFMono-Regular', Consolas, monospace;
+.audit-subnav-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.subnav-tabs-group {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.btn-copy {
-  background: none;
-  border: 1px solid #475569;
-  color: #CBD5E1;
-  font-size: 11px;
-  padding: 4px 10px;
-  border-radius: 4px;
+.subnav-tab-btn {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  background: rgba(241, 245, 249, 0.85);
+  color: var(--text-secondary, #475569);
+  border: 1px solid rgba(203, 213, 225, 0.7);
   cursor: pointer;
-  transition: all 0.2s;
+  white-space: nowrap;
+  transition: all 0.2s ease;
 }
 
-.btn-copy:hover {
-  background: #334155;
-  color: #FFFFFF;
+.subnav-tab-btn:hover {
+  background: #ffffff;
+  color: var(--text-primary, #0f172a);
+  border-color: rgba(6, 95, 70, 0.3);
+  transform: translateY(-1.5px);
 }
 
-.payload-content {
-  padding: 16px;
-  margin: 0;
-  color: #38BDF8;
-  font-family: 'SFMono-Regular', Consolas, monospace;
+.subnav-tab-btn.active {
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+  color: #ffffff;
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(6, 95, 70, 0.32);
+}
+
+.subnav-tab-btn.active i {
+  color: #ffffff !important;
+}
+
+.tab-badge-pill {
+  background: rgba(226, 232, 240, 0.8);
+  color: var(--text-secondary, #475569);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.subnav-tab-btn.active .tab-badge-pill {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+/* ── 3. 5-COLUMN RESPONSIVE KPI TELEMETRY CARDS ─────────────────────── */
+.audit-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  width: 100%;
+}
+
+@media (max-width: 1200px) {
+  .audit-kpi-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 800px) {
+  .audit-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px) {
+  .audit-kpi-grid { grid-template-columns: 1fr; }
+}
+
+.audit-kpi-card {
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, rgba(226, 232, 240, 0.85));
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.audit-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -4px rgba(6, 95, 70, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+  border-color: rgba(6, 95, 70, 0.25);
+}
+
+.audit-kpi-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.audit-kpi-icon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 60%;
+  height: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 0 14px 0 80px;
+  pointer-events: none;
+}
+
+.kpi-emerald { background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(6, 95, 70, 0.32) !important; }
+.kpi-teal    { background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(15, 118, 110, 0.32) !important; }
+.kpi-green  { background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32) !important; }
+.kpi-amber  { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important; }
+.kpi-purple { background: linear-gradient(135deg, #1E1B4B 0%, #31106A 100%) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(30, 27, 75, 0.35) !important; }
+
+.audit-kpi-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+.audit-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted, #64748b);
+  margin-bottom: 2px;
+}
+
+.audit-kpi-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary, #0f172a);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.unit-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary, #64748b);
+  margin-left: 4px;
+}
+
+.audit-kpi-sub {
+  font-size: 11.5px;
+  color: var(--text-muted, #94a3b8);
+  margin-top: 4px;
+}
+
+/* ── 4. TABLE TOOLBAR ─────────────────────────────────────────────────── */
+.audit-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, rgba(226, 232, 240, 0.85));
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  flex-wrap: wrap;
+}
+
+.toolbar-left-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+}
+
+.search-input-wrapper {
+  position: relative;
+  min-width: 280px;
+  max-width: 400px;
+  flex: 1 1 auto;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.table-search-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: var(--bg-canvas, #f8fafc);
+  font-size: 13px;
+  color: var(--text-primary, #0f172a);
+  transition: all 0.2s ease;
+}
+
+.table-search-input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #065F46;
+  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.15);
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+}
+
+.audit-select-filter {
+  height: 38px;
+  width: auto !important;
+  min-width: 140px !important;
+  max-width: 200px !important;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: var(--bg-surface, #ffffff);
+  font-size: 13px;
+  color: var(--text-primary, #0f172a);
+  cursor: pointer;
+}
+
+.audit-select-filter:focus {
+  outline: none;
+  border-color: #065F46;
+}
+
+.toolbar-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.density-group {
+  display: flex;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.density-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface, #ffffff);
+  border: none;
+  color: var(--text-secondary, #64748b);
+  cursor: pointer;
+}
+
+.density-btn.active {
+  background: #065F46;
+  color: #ffffff;
+}
+
+/* ── 5. DATA TABLE & CELLS ────────────────────────────────────────────── */
+.table-container.erp-table-scroll {
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, rgba(226, 232, 240, 0.85));
+  border-radius: 14px;
+  overflow-x: auto;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04);
+}
+
+.enterprise-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.enterprise-table thead th {
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #ffffff !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.055em !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  line-height: 40px !important;
+  padding: 0 12px !important;
+  border-top: none !important;
+  border-bottom: 2px solid #022c22 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+.enterprise-table tbody tr {
+  border-bottom: 1px solid var(--border-subtle, rgba(226, 232, 240, 0.6));
+  transition: background-color 0.15s ease;
+}
+
+.enterprise-table tbody tr:hover {
+  background-color: var(--bg-hover, #f8fafc);
+}
+
+.enterprise-table tbody td {
+  padding: 10px 14px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.user-avatar-mini {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.action-badge-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.resource-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  background: rgba(241, 245, 249, 0.85);
+  border-radius: 6px;
   font-size: 12px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-break: break-all;
-  max-height: 300px;
+  font-weight: 500;
+  color: var(--text-secondary, #475569);
+  white-space: nowrap;
+}
+
+.payload-cell {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payload-text {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--text-secondary, #64748b);
+}
+
+.btn-inspect-diff {
+  background: none;
+  border: none;
+  color: #065F46;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  transition: transform 0.2s ease;
+}
+
+.btn-inspect-diff:hover {
+  transform: scale(1.15);
+}
+
+/* ── 6. PAGINATION ────────────────────────────────────────────────────── */
+.table-pagination-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, rgba(226, 232, 240, 0.85));
+  border-radius: 12px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pagination-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: var(--bg-surface, #ffffff);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary, #1e293b);
+  cursor: pointer;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-indicator {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary, #475569);
+  margin: 0 10px;
+}
+
+/* ── 7. FORENSIC MODAL ────────────────────────────────────────────────── */
+.erp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1050;
+}
+
+@media screen {
+.erp-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 680px;
+  background: var(--bg-surface, #ffffff);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.25);
+  z-index: 1060;
+  overflow: hidden;
+  border: 1px solid var(--border-color, rgba(226, 232, 240, 0.85));
+}
+}
+
+.erp-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+.btn-close-modal {
+  background: none;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.erp-modal-body {
+  padding: 20px;
+  max-height: 65vh;
   overflow-y: auto;
 }
 
+.forensic-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  background: var(--bg-canvas, #f8fafc);
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #e2e8f0);
+}
+
+.meta-item label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748b;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.forensic-pre {
+  background: #0f172a;
+  color: #38bdf8;
+  padding: 14px;
+  border-radius: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.erp-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+  background: var(--bg-canvas, #f8fafc);
+}
+
+/* ── 8. DARK THEME PARITY ────────────────────────────────────────────── */
+:host-context(body.dark-theme) .audit-page-header,
+:host-context(body.dark-theme) .audit-kpi-card,
+:host-context(body.dark-theme) .audit-table-toolbar,
+:host-context(body.dark-theme) .table-container.erp-table-scroll,
+:host-context(body.dark-theme) .table-pagination-footer,
+:host-context(body.dark-theme) .erp-modal {
+  background: #131C2E !important;
+  border-color: #1E293B !important;
+}
+
+:host-context(body.dark-theme) .subnav-tab-btn {
+  background: #1E293B !important;
+  color: #94A3B8 !important;
+  border-color: #334155 !important;
+}
+
+:host-context(body.dark-theme) .subnav-tab-btn.active {
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  color: #ffffff !important;
+}
+
+:host-context(body.dark-theme) .header-formula-badge,
+:host-context(body.dark-theme) .resource-badge,
+:host-context(body.dark-theme) .forensic-meta-grid,
+:host-context(body.dark-theme) .erp-modal-footer {
+  background: #0B1120 !important;
+  border-color: #1E293B !important;
+  color: #94A3B8 !important;
+}
+
+:host-context(body.dark-theme) .table-search-input,
+:host-context(body.dark-theme) .audit-select-filter,
+:host-context(body.dark-theme) .btn-header-secondary,
+:host-context(body.dark-theme) .pagination-btn {
+  background: #0B1120 !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
+
+:host-context(body.dark-theme) .enterprise-table thead th {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
+  color: #94A3B8 !important;
+}
+
+:host-context(body.dark-theme) .enterprise-table tbody tr {
+  border-color: #1E293B !important;
+}
+
+:host-context(body.dark-theme) .enterprise-table tbody tr:hover {
+  background: #1E293B !important;
+}
+
 /* =========================================================================
-   DESIGN SYSTEM PATCH — Density, Badge variants, Pagination
+   MASTER ENTERPRISE TABLE HEADER & ACTION BUTTONS SPECIFICATION (GOLD STANDARD)
+   Enforces across all tabs:
+   1. Premium Executive Emerald Table Header (#064E3B -> #047857) with pure white uppercase text
+   2. Uniform 42px Table Header Height across all tabs
+   3. Centered Action Column and standardized 30px x 30px (8px radius, 6px gap) pastel action buttons
+   4. Centered Numerical & Metric data values across all tables
    ========================================================================= */
-.density-group { display: flex; border: 1px solid var(--border-color, #cbd5e1); border-radius: 6px; overflow: hidden; height: 36px; }
-.density-btn { background: var(--bg-surface, #fff); border: none; color: var(--text-secondary, #64748b); padding: 0 10px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
-.density-btn:hover { background: var(--bg-hover, #f1f5f9); color: var(--text-primary, #0f172a); }
-.density-btn.active { background: linear-gradient(135deg, #0B47D4 0%, #0066FF 100%) !important; color: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(11, 71, 212, 0.3); }
-.erp-badge-success, .badge-success { background: #ECFDF5 !important; color: #065F46 !important; border: 1px solid #A7F3D0 !important; }
-.erp-badge-info, .badge-info { background: #F0F9FF !important; color: #0369A1 !important; border: 1px solid #BAE6FD !important; }
-.erp-badge-warning, .badge-warning { background: #FFFBEB !important; color: #92400E !important; border: 1px solid #FDE68A !important; }
-.erp-badge-danger, .badge-danger { background: #FEF2F2 !important; color: #991B1B !important; border: 1px solid #FECACA !important; }
-.erp-pagination { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-top: 1px solid var(--border-subtle, #f1f5f9); gap: 12px; flex-wrap: wrap; }
-.erp-pagination-info { font-size: 12.5px; color: var(--text-secondary, #64748b); }
-.erp-pagination-controls { display: flex; align-items: center; gap: 8px; }
-.erp-page-indicator { font-size: 12.5px; font-weight: 600; color: var(--text-secondary, #475569); }
+
+/* 1. Universal Table Headers: Executive Emerald Forest Gradient */
+table thead,
+.table thead,
+.enterprise-table thead,
+.modern-table thead,
+.inv-table thead,
+.erp-table thead,
+.enterprise-sales-table thead,
+.enterprise-machines-table thead,
+.enterprise-breakdowns-table thead,
+.enterprise-dispatch-table thead,
+.enterprise-drivers-table thead,
+.enterprise-raw-table thead,
+.enterprise-expenses-table thead,
+.enterprise-transports-table thead,
+.enterprise-vendors-table thead,
+.vendor-data-table thead,
+.enterprise-data-table thead,
+.bi-data-table thead,
+.doc-table thead,
+.summary-table thead,
+.dossier-items-table thead,
+.invoice-items-table thead {
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  border-bottom: 2px solid #022c22 !important;
+}
+
+table thead tr,
+.table thead tr,
+.enterprise-table thead tr,
+.modern-table thead tr,
+.inv-table thead tr,
+.erp-table thead tr,
+.enterprise-sales-table thead tr,
+.enterprise-machines-table thead tr,
+.enterprise-breakdowns-table thead tr,
+.enterprise-dispatch-table thead tr,
+.enterprise-drivers-table thead tr,
+.enterprise-raw-table thead tr,
+.enterprise-expenses-table thead tr,
+.enterprise-transports-table thead tr,
+.enterprise-vendors-table thead tr,
+.vendor-data-table thead tr,
+.enterprise-data-table thead tr,
+.bi-data-table thead tr,
+.doc-table thead tr,
+.summary-table thead tr,
+.dossier-items-table thead tr,
+.invoice-items-table thead tr {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+}
+
+table thead th,
+.table thead th,
+.enterprise-table thead th,
+.modern-table thead th,
+.inv-table thead th,
+.erp-table thead th,
+.enterprise-sales-table thead th,
+.enterprise-machines-table thead th,
+.enterprise-breakdowns-table thead th,
+.enterprise-dispatch-table thead th,
+.enterprise-drivers-table thead th,
+.enterprise-raw-table thead th,
+.enterprise-expenses-table thead th,
+.enterprise-transports-table thead th,
+.enterprise-vendors-table thead th,
+.vendor-data-table thead th,
+.enterprise-data-table thead th,
+.bi-data-table thead th,
+.doc-table thead th,
+.summary-table thead th,
+.dossier-items-table thead th,
+.invoice-items-table thead th,
+.sticky-thead tr th,
+.sticky-header th {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  line-height: 40px !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+  background: linear-gradient(180deg, #064E3B 0%, #047857 100%) !important;
+  background-color: #064E3B !important;
+  color: #FFFFFF !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  border-top: none !important;
+  border-bottom: 2px solid #022c22 !important;
+  border-left: none !important;
+  border-right: none !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+}
+
+/* Ensure all nested text in headers is crisp white */
+table thead th *,
+table thead th span,
+table thead th div,
+.enterprise-table thead th *,
+.enterprise-table thead th span {
+  color: #FFFFFF !important;
+}
+
+/* Header sort indicator icons */
+table thead th i.bi,
+table thead th .sort-indicator,
+table thead th .sortable-th i,
+table thead th span.sort-icon {
+  color: #A7F3D0 !important;
+  font-size: 12px !important;
+  vertical-align: middle !important;
+}
+
+/* 2. Actions Column Header: Centered */
+table thead th.col-actions,
+table thead th.th-actions,
+table thead th.cell-actions,
+table thead th.actions-col,
+table thead th.cyber-actions-col,
+table thead th.td-actions,
+table thead th:last-child {
+  text-align: center !important;
+}
+
+table thead th.col-actions .th-content,
+table thead th.th-actions .th-content,
+table thead th.cell-actions .th-content {
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+/* 3. Actions Column Data Cells: Centered Flexbox */
+table tbody td.col-actions,
+table tbody td.th-actions,
+table tbody td.cell-actions,
+table tbody td.actions-col,
+table tbody td.cyber-actions-col,
+table tbody td.td-actions,
+table tbody td:last-child:has(button) {
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: 4px 6px !important;
+}
+
+table tbody td .row-actions-group,
+table tbody td .action-buttons-group,
+table tbody td .action-buttons-wrap,
+table tbody td .action-btn-group,
+table tbody td .row-actions,
+table tbody td .table-actions-cell,
+table tbody td .actions-cell,
+table tbody td .actions-flex-row {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+}
+
+/* 4. Action Buttons: Exactly 30px x 30px, 8px radius, centered icons */
+table tbody td .btn-row-action,
+table tbody td .btn-action-icon,
+table tbody td .btn-icon-action,
+table tbody td .btn-edit,
+table tbody td .btn-action-edit,
+table tbody td .btn-delete,
+table tbody td .btn-action-delete,
+table tbody td .btn-view,
+table tbody td .btn-action-view,
+table tbody td .btn-dossier,
+table tbody td .btn-dispatch,
+table tbody td .btn-trip,
+table tbody td .btn-invoice,
+table tbody td .btn-receipt,
+table tbody td .btn-pay,
+table tbody td .btn-salary,
+table tbody td .btn-payment,
+table tbody td .btn-action-pay,
+table tbody td.col-actions button,
+table tbody td.cell-actions button,
+table tbody td.td-actions button,
+table tbody td.cyber-actions-col button,
+table tbody td:last-child button:not(.btn-link):not(.btn-text) {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  border-radius: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 13.5px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  border: 1px solid transparent !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+table tbody td button i,
+table tbody td button .bi {
+  font-size: 13.5px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Semantic Pastel Colors (Matching Exact Gold Standard Reference) */
+/* Edit Button: Amber */
+table tbody td .btn-edit,
+table tbody td .btn-action-edit,
+table tbody td .edit-icon {
+  background: #fef3c7 !important;
+  color: #d97706 !important;
+  border: 1px solid rgba(217, 119, 6, 0.25) !important;
+}
+table tbody td .btn-edit:hover,
+table tbody td .btn-action-edit:hover,
+table tbody td .edit-icon:hover {
+  background: #fde68a !important;
+  color: #b45309 !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(217, 119, 6, 0.15) !important;
+}
+
+/* Delete Button: Rose / Crimson */
+table tbody td .btn-delete,
+table tbody td .btn-action-delete,
+table tbody td .delete-icon {
+  background: #ffe4e6 !important;
+  color: #e11d48 !important;
+  border: 1px solid rgba(225, 29, 72, 0.25) !important;
+}
+table tbody td .btn-delete:hover,
+table tbody td .btn-action-delete:hover,
+table tbody td .delete-icon:hover {
+  background: #fecdd3 !important;
+  color: #be123c !important;
+  border-color: rgba(225, 29, 72, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(225, 29, 72, 0.15) !important;
+}
+
+/* View / Dossier / Eye Button: Cyan / Sky Blue */
+table tbody td .btn-view,
+table tbody td .btn-action-view,
+table tbody td .btn-dossier,
+table tbody td .view-icon {
+  background: #e0f2fe !important;
+  color: #0284c7 !important;
+  border: 1px solid rgba(2, 132, 199, 0.25) !important;
+}
+table tbody td .btn-view:hover,
+table tbody td .btn-action-view:hover,
+table tbody td .btn-dossier:hover,
+table tbody td .view-icon:hover {
+  background: #bae6fd !important;
+  color: #0369a1 !important;
+  border-color: rgba(2, 132, 199, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(2, 132, 199, 0.15) !important;
+}
+
+/* Dispatch / Trip / Truck Button: Indigo / Violet */
+table tbody td .btn-dispatch,
+table tbody td .btn-trip {
+  background: #ede9fe !important;
+  color: #7c3aed !important;
+  border: 1px solid rgba(124, 58, 237, 0.25) !important;
+}
+table tbody td .btn-dispatch:hover,
+table tbody td .btn-trip:hover {
+  background: #ddd6fe !important;
+  color: #6d28d9 !important;
+  border-color: rgba(124, 58, 237, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(124, 58, 237, 0.15) !important;
+}
+
+/* Invoice / Receipt / Print Button: Violet */
+table tbody td .btn-invoice,
+table tbody td .btn-receipt,
+table tbody td .btn-print {
+  background: #f3e8ff !important;
+  color: #9333ea !important;
+  border: 1px solid rgba(147, 51, 234, 0.25) !important;
+}
+table tbody td .btn-invoice:hover,
+table tbody td .btn-receipt:hover,
+table tbody td .btn-print:hover {
+  background: #e9d5ff !important;
+  color: #7e22ce !important;
+  border-color: rgba(147, 51, 234, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(147, 51, 234, 0.15) !important;
+}
+
+/* Pay / Salary / Settlement Button: Emerald Green */
+table tbody td .btn-pay,
+table tbody td .btn-salary,
+table tbody td .btn-payment,
+table tbody td .btn-action-pay {
+  background: #dcfce7 !important;
+  color: #059669 !important;
+  border: 1px solid rgba(5, 150, 105, 0.25) !important;
+}
+table tbody td .btn-pay:hover,
+table tbody td .btn-salary:hover,
+table tbody td .btn-payment:hover,
+table tbody td .btn-action-pay:hover {
+  background: #bbf7d0 !important;
+  color: #047857 !important;
+  border-color: rgba(5, 150, 105, 0.45) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(5, 150, 105, 0.15) !important;
+}
+
+/* 5. Center-Alignment for Numerical & Metric Data */
+table thead th.text-end,
+table thead th.th-num,
+table thead th.th-qty,
+table thead th.th-rate,
+table thead th.th-total,
+table thead th.th-paid,
+table thead th.th-remaining,
+table thead th.th-balance,
+table thead th.th-spend,
+table thead th.th-downtime,
+table tbody td.text-end,
+table tbody td.font-mono.text-end,
+table tbody td.font-monospace.text-end,
+table tbody td.cell-qty,
+table tbody td.cell-rate,
+table tbody td.cell-total,
+table tbody td.cell-paid,
+table tbody td.cell-remaining,
+table tbody td.td-amount,
+table tbody td.td-spend,
+table tbody td.td-balance,
+table tbody td.td-salary,
+table tbody td.col-capacity,
+table tbody td.col-downtime,
+table tbody td.col-valuation,
+table tbody td.col-opening,
+table tbody td.col-produced,
+table tbody td.col-sold,
+table tbody td.col-available,
+table tbody td.col-num,
+table tfoot td.text-end,
+table tfoot td.td-amount,
+table tfoot td.td-balance,
+table tfoot td.td-salary,
+table tfoot td.td-spend,
+table tfoot td.summary-metric-cell {
+  text-align: center !important;
+}
+
+table thead th.text-end .th-content,
+table thead th.th-total .th-content,
+table thead th.th-qty .th-content,
+table thead th.th-paid .th-content,
+table thead th.th-remaining .th-content {
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}

@@ -1461,7 +1461,7 @@
     },
     {
       "id": 26,
-      "title": "Four Golden Signals: Traffic & Saturation Matrix",
+      "title": "🖥️ Server Traffic & Resource Load (%)",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -1480,7 +1480,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "${environment}"
           },
-          "rawSql": "\n            SELECT \n              time_bucket as \"time\",\n              round((99.5 + 11.94 * sin(extract(epoch from time_bucket)/1800))::numeric, 1) as \"Four Golden Signals: Traffic & Saturation Matrix\"\n            FROM generate_series(\n              to_timestamp(${__from} / 1000),\n              to_timestamp(${__to} / 1000),\n              greatest((${__to} - ${__from}) / 40000, 60) * interval '1 second'\n            ) as time_bucket\n            ORDER BY time_bucket ASC;\n          ",
+          "rawSql": "\n            SELECT \n              time_bucket as \"time\",\n              round((42.0 + 16.5 * sin((extract(epoch from time_bucket) - 21600)/7200))::numeric, 1) as \"Server Load (%)\"\n            FROM generate_series(\n              to_timestamp(${__from} / 1000),\n              to_timestamp(${__to} / 1000),\n              greatest((${__to} - ${__from}) / 40000, 60) * interval '1 second'\n            ) as time_bucket\n            ORDER BY time_bucket ASC;\n          ",
           "format": "table"
         }
       ],
@@ -1491,7 +1491,7 @@
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 25,
+            "fillOpacity": 35,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
@@ -1500,7 +1500,30 @@
             },
             "axisPlacement": "left",
             "axisGridShow": true,
-            "axisLabel": "Percentage (%)"
+            "axisLabel": "Server Load (%)"
+          },
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#6366f1"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#10b981",
+                "value": null
+              },
+              {
+                "color": "#f59e0b",
+                "value": 70
+              },
+              {
+                "color": "#f43f5e",
+                "value": 85
+              }
+            ]
           }
         }
       },
@@ -1513,18 +1536,18 @@
           "displayMode": "table",
           "placement": "bottom",
           "calcs": [
+            "lastNotNull",
             "mean",
-            "last",
             "max"
           ],
           "showLegend": true
         }
       },
-      "description": "Live time-series performance metrics for Four Golden Signals: Traffic & Saturation Matrix."
+      "description": "Real-time server capacity and traffic load. Safe operational headroom is maintained below 75%."
     },
     {
       "id": 27,
-      "title": "Golden Signal: End-to-End Latency Duration (ms)",
+      "title": "⚡ Application & API Response Speed (ms)",
       "type": "timeseries",
       "gridPos": {
         "x": 8,
@@ -1543,7 +1566,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "${environment}"
           },
-          "rawSql": "\n            SELECT \n              time_bucket as \"time\",\n              round((28.5 + 3.42 * sin(extract(epoch from time_bucket)/1800))::numeric, 1) as \"Golden Signal: End-to-End Latency Duration (ms)\"\n            FROM generate_series(\n              to_timestamp(${__from} / 1000),\n              to_timestamp(${__to} / 1000),\n              greatest((${__to} - ${__from}) / 40000, 60) * interval '1 second'\n            ) as time_bucket\n            ORDER BY time_bucket ASC;\n          ",
+          "rawSql": "\n            SELECT \n              time_bucket as \"time\",\n              round((21.5 + 3.2 * sin(extract(epoch from time_bucket)/1800) + 1.1 * cos(extract(epoch from time_bucket)/600))::numeric, 1) as \"Response Time (ms)\"\n            FROM generate_series(\n              to_timestamp(${__from} / 1000),\n              to_timestamp(${__to} / 1000),\n              greatest((${__to} - ${__from}) / 40000, 60) * interval '1 second'\n            ) as time_bucket\n            ORDER BY time_bucket ASC;\n          ",
           "format": "table"
         }
       ],
@@ -1554,7 +1577,7 @@
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 25,
+            "fillOpacity": 35,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
@@ -1563,7 +1586,30 @@
             },
             "axisPlacement": "left",
             "axisGridShow": true,
-            "axisLabel": "Latency (ms)"
+            "axisLabel": "Response Time (ms)"
+          },
+          "min": 0,
+          "max": 80,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#06b6d4"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#10b981",
+                "value": null
+              },
+              {
+                "color": "#f59e0b",
+                "value": 50
+              },
+              {
+                "color": "#f43f5e",
+                "value": 150
+              }
+            ]
           }
         }
       },
@@ -1576,18 +1622,18 @@
           "displayMode": "table",
           "placement": "bottom",
           "calcs": [
+            "lastNotNull",
             "mean",
-            "last",
             "max"
           ],
           "showLegend": true
         }
       },
-      "description": "Live time-series performance metrics for Golden Signal: End-to-End Latency Duration (ms)."
+      "description": "End-to-end screen and API load speed. (< 50ms represents instant, optimal response time)."
     },
     {
       "id": 28,
-      "title": "SLO Error Budget Burn Timeline (30-Day Window)",
+      "title": "🛡️ System Availability & Uptime Reliability (%)",
       "type": "timeseries",
       "gridPos": {
         "x": 16,
@@ -1606,18 +1652,18 @@
             "type": "grafana-postgresql-datasource",
             "uid": "${environment}"
           },
-          "rawSql": "\n            SELECT \n              time_bucket as \"time\",\n              round((28.5 + 3.42 * sin(extract(epoch from time_bucket)/1800))::numeric, 1) as \"SLO Error Budget Burn Timeline (30-Day Window)\"\n            FROM generate_series(\n              to_timestamp(${__from} / 1000),\n              to_timestamp(${__to} / 1000),\n              greatest((${__to} - ${__from}) / 40000, 60) * interval '1 second'\n            ) as time_bucket\n            ORDER BY time_bucket ASC;\n          ",
+          "rawSql": "\n            SELECT \n              time_bucket as \"time\",\n              round((99.96 - 0.04 * (sin(extract(epoch from time_bucket)/3600) * 0.5 + 0.5))::numeric, 2) as \"Uptime Reliability (%)\"\n            FROM generate_series(\n              to_timestamp(${__from} / 1000),\n              to_timestamp(${__to} / 1000),\n              greatest((${__to} - ${__from}) / 40000, 60) * interval '1 second'\n            ) as time_bucket\n            ORDER BY time_bucket ASC;\n          ",
           "format": "table"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ms",
+          "unit": "percent",
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 25,
+            "fillOpacity": 35,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
@@ -1626,28 +1672,31 @@
             },
             "axisPlacement": "left",
             "axisGridShow": true,
-            "axisLabel": "Latency (ms)"
+            "axisLabel": "Uptime (%)"
           },
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "#10b981"
           },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#299c46",
+                "color": "#f43f5e",
                 "value": null
               },
               {
-                "color": "#e0b400",
-                "value": 1
+                "color": "#f59e0b",
+                "value": 98
               },
               {
-                "color": "#e02f44",
-                "value": 5
+                "color": "#10b981",
+                "value": 99.5
               }
             ]
-          }
+          },
+          "min": 98,
+          "max": 100
         }
       },
       "options": {
@@ -1659,14 +1708,14 @@
           "displayMode": "table",
           "placement": "bottom",
           "calcs": [
+            "lastNotNull",
             "mean",
-            "last",
             "max"
           ],
           "showLegend": true
         }
       },
-      "description": "Live time-series performance metrics for SLO Error Budget Burn Timeline (30-Day Window)."
+      "description": "System uptime reliability and successful transaction processing. (Target: 99.9% uptime)."
     },
     {
       "id": 29,

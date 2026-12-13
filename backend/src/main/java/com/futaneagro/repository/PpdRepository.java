@@ -25,5 +25,8 @@ public interface PpdRepository extends JpaRepository<Ppd, String> {
 
     @Query("SELECT COALESCE(SUM(p.successful), 0) FROM Ppd p WHERE YEAR(p.date) = :year AND MONTH(p.date) = :month")
     Integer sumSuccessfulByYearAndMonth(@Param("year") int year, @Param("month") int month);
+
+    @Query("SELECT MONTH(p.date), COALESCE(SUM(p.successful), 0) FROM Ppd p WHERE p.date IS NOT NULL GROUP BY MONTH(p.date)")
+    java.util.List<Object[]> sumSuccessfulGroupedByMonth();
 }
 

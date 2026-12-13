@@ -32,11 +32,14 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/v1/storefront")
-@CrossOrigin(origins = "*", maxAge = 3600)
+
 public class StorefrontPublicController {
 
     @Autowired
     private StorefrontService storefrontService;
+
+    @Autowired
+    private com.futaneagro.security.RateLimitingService rateLimitingService;
 
     /**
      * <b>GET /api/v1/storefront/catalog</b> - Retrieves active finished goods crate catalog.
@@ -55,7 +58,11 @@ public class StorefrontPublicController {
      * @return 200 OK with generated order tracking number and total, or 400/500 on validation failure
      */
     @PostMapping("/orders")
-    public ResponseEntity<?> placeOrder(@RequestBody StorefrontOrderRequest orderRequest) {
+    public ResponseEntity<?> placeOrder(@RequestBody StorefrontOrderRequest orderRequest,
+                                        javax.servlet.http.HttpServletRequest request) {
+        if (rateLimitingService.isRateLimited(request, com.futaneagro.security.RateLimitingService.Action.STOREFRONT_ORDER)) {
+            return ResponseEntity.status(429).body(Map.of("success", false, "message", "Too many order requests. Please wait a minute."));
+        }
         try {
             CustomerOrder order = storefrontService.createOrder(orderRequest);
             Map<String, Object> resp = new HashMap<>();
@@ -74,7 +81,7 @@ public class StorefrontPublicController {
         } catch (Exception ex) {
             Map<String, Object> error = new HashMap<>();
             error.put("success", false);
-            error.put("message", "Error submitting order: " + ex.getMessage());
+            error.put("message", "Unable to submit order. Please verify your details and try again.");
             return ResponseEntity.internalServerError().body(error);
         }
     }
@@ -86,7 +93,11 @@ public class StorefrontPublicController {
      * @return 200 OK with milestone tracking details, or 404 NOT FOUND
      */
     @GetMapping("/track/{orderNumber}")
-    public ResponseEntity<?> trackOrder(@PathVariable String orderNumber) {
+    public ResponseEntity<?> trackOrder(@PathVariable String orderNumber,
+                                        javax.servlet.http.HttpServletRequest request) {
+        if (rateLimitingService.isRateLimited(request, com.futaneagro.security.RateLimitingService.Action.STOREFRONT_TRACK)) {
+            return ResponseEntity.status(429).body(Map.of("success", false, "message", "Too many tracking requests. Please wait a minute."));
+        }
         try {
             Map<String, Object> tracking = storefrontService.getOrderTracking(orderNumber);
             return ResponseEntity.ok(tracking);
@@ -106,14 +117,11 @@ public class StorefrontPublicController {
      */
     @PostMapping("/auth/quick-otp")
     public ResponseEntity<?> sendOtp(@RequestBody Map<String, String> body) {
-        String mobile = body.get("mobile");
-        Map<String, Object> resp = new HashMap<>();
-        resp.put("success", true);
-        resp.put("mobile", mobile);
-        resp.put("verified", true);
-        resp.put("token", "STK-OTP-" + System.currentTimeMillis());
-        resp.put("message", "Mobile number verified via instant SMS OTP.");
-        return ResponseEntity.ok(resp);
+        return ResponseEntity.status(410).body(Map.of(
+                "success", false,
+                "verified", false,
+                "message", "Unverified quick-otp endpoint is disabled. Use Firebase MFA or verified checkout."
+        ));
     }
 }
 

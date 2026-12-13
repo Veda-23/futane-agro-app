@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
@@ -55,6 +57,8 @@ export interface PartyRecord {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PartyComponent implements OnInit, OnDestroy {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('parties').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'parties';
   @Input() loggedInUser: any = null;
@@ -106,7 +110,7 @@ export class PartyComponent implements OnInit, OnDestroy {
   cachedSelectedCount: number = 0;
 
   // Selection
-  selectedPartyIds: { [id: string]: boolean } = {};
+  selectedPartyIds: Set<string> = new Set<string>();
   selectAllChecked: boolean = false;
 
   // Column Manager
@@ -212,7 +216,7 @@ export class PartyComponent implements OnInit, OnDestroy {
       next: (res: any[]) => {
         this.parties = res || [];
         this.isRefreshing = false;
-        this.selectedPartyIds = {};
+        this.selectedPartyIds.clear();
         this.selectAllChecked = false;
         this.computeOverallMetrics();
         this.recomputeFilteredParties();
@@ -241,7 +245,7 @@ export class PartyComponent implements OnInit, OnDestroy {
   setSubTab(tab: 'all' | 'wholesalers' | 'gst' | 'mh' | 'interstate') {
     this.subTab = tab;
     this.currentPage = 1;
-    this.selectedPartyIds = {};
+    this.selectedPartyIds.clear();
     this.selectAllChecked = false;
     this.recomputeFilteredParties();
   }
@@ -393,7 +397,7 @@ export class PartyComponent implements OnInit, OnDestroy {
     if (this.filterState) activeFilterCount++;
     if (this.filterGstStatus) activeFilterCount++;
     this.cachedActiveFilterCount = activeFilterCount;
-    this.cachedSelectedCount = Object.values(this.selectedPartyIds).filter(Boolean).length;
+    this.cachedSelectedCount = this.selectedPartyIds.size;
 
     this.cdr.markForCheck();
   }
@@ -433,29 +437,48 @@ export class PartyComponent implements OnInit, OnDestroy {
     this.filterGstStatus = '';
     this.subTab = 'all';
     this.currentPage = 1;
-    this.selectedPartyIds = {};
+    this.selectedPartyIds.clear();
     this.selectAllChecked = false;
     this.isFilterPopoverOpen = false;
     this.recomputeFilteredParties();
   }
 
-  // --- Multi-Selection ---
-  toggleSelectAll() {
-    this.selectAllChecked = !this.selectAllChecked;
-    this.pagedParties.forEach(p => {
-      const id = String(p.id);
-      this.selectedPartyIds[id] = this.selectAllChecked;
-    });
-    this.cachedSelectedCount = Object.values(this.selectedPartyIds).filter(Boolean).length;
+  // --- Multi-Selection (Set-based matching Vendors component) ---
+  toggleSelectAll(): void {
+    console.log("DEBUG_PARTY: toggleSelectAll called");
+    const items = this.pagedParties;
+    const allSelected = items.length > 0 && items.every(p => this.selectedPartyIds.has(String(p.id)));
+    if (allSelected) {
+      items.forEach(p => this.selectedPartyIds.delete(String(p.id)));
+    } else {
+      items.forEach(p => this.selectedPartyIds.add(String(p.id)));
+    }
+    this.selectAllChecked = this.isAllSelected();
+    this.cachedSelectedCount = this.selectedPartyIds.size;
     this.cdr.markForCheck();
   }
 
-  toggleRowSelection(id: any) {
+  isAllSelected(): boolean {
+    const items = this.pagedParties;
+    if (!items || items.length === 0) return false;
+    return items.every(p => this.selectedPartyIds.has(String(p.id)));
+  }
+
+  toggleRowSelection(id: any): void {
+    console.log("DEBUG_PARTY: toggleRowSelection called with:", id);
     const key = String(id);
-    this.selectedPartyIds[key] = !this.selectedPartyIds[key];
-    this.selectAllChecked = this.pagedParties.length > 0 && this.pagedParties.every(p => this.selectedPartyIds[String(p.id)]);
-    this.cachedSelectedCount = Object.values(this.selectedPartyIds).filter(Boolean).length;
+    if (this.selectedPartyIds.has(key)) {
+      this.selectedPartyIds.delete(key);
+    } else {
+      this.selectedPartyIds.add(key);
+    }
+    this.selectAllChecked = this.isAllSelected();
+    this.cachedSelectedCount = this.selectedPartyIds.size;
     this.cdr.markForCheck();
+  }
+
+  isRowSelected(id: any): boolean {
+    return this.selectedPartyIds.has(String(id));
   }
 
   getSelectedCount(): number {
@@ -722,7 +745,7 @@ export class PartyComponent implements OnInit, OnDestroy {
         this.apiService.deleteParty(String(id)).subscribe({
           next: () => {
             this.parties = this.parties.filter(x => String(x.id) !== String(id));
-            delete this.selectedPartyIds[String(id)];
+            this.selectedPartyIds.delete(String(id));
             this.notificationService.success('Deleted', `Party deleted successfully.`);
             this.logAudit("Deleted party ID: " + id);
           },
@@ -733,7 +756,7 @@ export class PartyComponent implements OnInit, OnDestroy {
   }
 
   batchDeleteSelected() {
-    const ids = Object.keys(this.selectedPartyIds).filter(id => this.selectedPartyIds[id]);
+    const ids = Array.from(this.selectedPartyIds);
     if (ids.length === 0) return;
 
     if (!this.canDelete()) {
@@ -752,7 +775,7 @@ export class PartyComponent implements OnInit, OnDestroy {
           this.apiService.deleteParty(id).subscribe({
             next: () => {
               this.parties = this.parties.filter(x => String(x.id) !== id);
-              delete this.selectedPartyIds[id];
+              this.selectedPartyIds.delete(id);
               deletedCount++;
               if (deletedCount === ids.length) {
                 this.notificationService.success('Batch Complete', `${deletedCount} parties removed.`);

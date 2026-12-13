@@ -20,7 +20,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Freight &amp; Logistics Transport Agencies</h1>
+            <h1 class="header-main-title">{{ 'transports.title' | translate }}</h1>
             <span class="header-count-pill" *ngIf="totalTripsCount > 0">{{ totalTripsCount }} Trips</span>
           </div>
         </div>
@@ -28,16 +28,7 @@
 
       <!-- Right-side actions -->
       <div class="header-right-actions">
-        <button type="button" 
-                class="btn-header-action btn-header-secondary" 
-                (click)="loadData(true)" 
-                [disabled]="isLoading"
-                title="Reload transport records from server">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
-        </button>
-
-        <button type="button" 
+<button type="button" 
                 class="btn-header-action btn-header-secondary" 
                 (click)="exportCsv()" 
                 title="Export transports to CSV">
@@ -59,7 +50,7 @@
                 (click)="openAddDrawer()" 
                 title="Log vehicle haulage, driver rental and advance cash">
           <i class="bi bi-truck"></i>
-          <span>+ Register Freight Trip</span>
+          <span>Register Freight Trip</span>
         </button>
       </div>
     </div>
@@ -190,7 +181,7 @@
       <!-- Search Box -->
       <div class="toolbar-search-box">
         <i class="bi bi-search search-icon"></i>
-        <input type="text" 
+        <input inputmode="decimal" type="text" 
                class="search-input" 
                [ngModel]="searchInputText" 
                (ngModelChange)="onSearchInput($event)" 
@@ -213,7 +204,7 @@
                 (click)="showFilterPopover = !showFilterPopover" 
                 title="Open advanced haulage filters">
           <i class="bi bi-funnel me-1"></i>
-          <span>Filters</span>
+          <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
         </button>
 
@@ -221,7 +212,7 @@
         <div class="filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
           <div class="popover-title-row">
             <strong><i class="bi bi-sliders me-1"></i> Refine Haulage Trips</strong>
-            <button type="button" class="btn-text" (click)="resetFilters()">Reset All</button>
+            <button type="button" class="btn-text" (click)="resetFilters()">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
 
           <div class="popover-content-body">
@@ -270,8 +261,8 @@
           </div>
 
           <div class="popover-footer-row">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">Close</button>
-            <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false; currentPage = 1">Apply Filters</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="showFilterPopover = false; currentPage = 1">{{ 'btn.apply_filters' | translate:currentLang }}</button>
           </div>
         </div>
       </div>
@@ -319,7 +310,7 @@
                 (click)="toggleColDropdown('transports', $event)" 
                 title="Toggle Columns Visibility">
           <i class="bi bi-layout-three-columns me-1"></i>
-          <span>Columns ({{ getVisibleColCount('transports') }})</span>
+          <span>{{ 'btn.columns' | translate:currentLang }} ({{ getVisibleColCount('transports') }})</span>
         </button>
         <div class="col-manager-popover shadow-lg animate-fade-in" *ngIf="showColDropdown['transports']">
           <div class="popover-header">
@@ -346,39 +337,13 @@
         <span>Drivers Directory</span>
       </button>
 
-      <!-- Refresh Button -->
-      <button type="button" 
-              class="btn btn-secondary btn-sm" 
-              (click)="loadData(true)" 
-              [disabled]="isLoading || isRefreshing" 
-              title="Refresh transport ledger">
-        <i class="bi bi-arrow-clockwise me-1" [class.spin-animate]="isLoading || isRefreshing"></i>
-        <span>Refresh</span>
-      </button>
-
-      <!-- Export Dropdown -->
-      <div class="export-dropdown-wrap" (click)="$event.stopPropagation()">
-        <button type="button" 
-                class="btn btn-secondary btn-sm" 
-                (click)="toggleExportDropdown($event)" 
-                title="Export options">
-          <i class="bi bi-download me-1"></i>Export<i class="bi bi-chevron-down ms-1"></i>
-        </button>
-        <div class="export-dropdown-menu animate-fade-in" *ngIf="showExportDropdown">
-          <button type="button" class="export-item-btn" (click)="exportCsv()">
-            <i class="bi bi-file-earmark-text me-2 text-primary"></i>Export to CSV
-          </button>
-          <button type="button" class="export-item-btn" (click)="exportExcel()">
-            <i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i>Export to Excel (.xlsx)
-          </button>
-        </div>
-      </div>
+      
     </div>
   </div>
 
   <!-- ── 5. FULL-WIDTH TRANSPORT LEDGER TABLE ─────────────────────── -->
   <main class="transports-ledger-section">
-    <div class="glass-panel table-card-surface">
+    <!-- Removed wrapping glass-panel table-card-surface -->
 
       <!-- Skeleton Loading State -->
       <div *ngIf="isLoading" class="skeleton-container" aria-busy="true" aria-label="Loading transport records...">
@@ -407,7 +372,7 @@
 
       <!-- Data Table -->
       <div *ngIf="!isLoading && !hasError && filteredTransports.length > 0">
-        <div class="table-container table-responsive">
+        <div class="table-container table-responsive" [class.print-hidden-on-modal]="isViewModalOpen">
           <table class="enterprise-table enterprise-transports-table" [ngClass]="'density-' + tableDensity" appResizableTable [tableId]="'transports_table'" aria-label="Freight Transport Haulage Registry">
             <thead>
               <tr>
@@ -426,23 +391,23 @@
                   <i class="bi ms-1" [ngClass]="sortField === 'driver.driverName' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                 </th>
 
-                <th *ngIf="isColumnVisible('transports', 'Freight Rent')" (click)="setSort('rent')" class="sortable-th col-rent text-end">
+                <th *ngIf="isColumnVisible('transports', 'Freight Rent')" (click)="setSort('rent')" class="sortable-th col-rent text-center">
                   Freight Rent (₹)
                   <i class="bi ms-1" [ngClass]="sortField === 'rent' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                 </th>
 
-                <th *ngIf="isColumnVisible('transports', 'Advance Paid')" (click)="setSort('advance')" class="sortable-th col-advance text-end">
+                <th *ngIf="isColumnVisible('transports', 'Advance Paid')" (click)="setSort('advance')" class="sortable-th col-advance text-center">
                   Advance Paid (₹)
                   <i class="bi ms-1" [ngClass]="sortField === 'advance' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                 </th>
 
-                <th *ngIf="isColumnVisible('transports', 'Balance Due')" (click)="setSort('remaining')" class="sortable-th col-balance text-end">
+                <th *ngIf="isColumnVisible('transports', 'Balance Due')" (click)="setSort('remaining')" class="sortable-th col-balance text-center">
                   Balance Due (₹)
                   <i class="bi ms-1" [ngClass]="sortField === 'remaining' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                 </th>
 
                 <th *ngIf="isColumnVisible('transports', 'Status')" class="col-status text-center">Settlement</th>
-                <th *ngIf="isColumnVisible('transports', 'Actions')" class="col-actions text-center">Actions</th>
+                <th *ngIf="isColumnVisible('transports', 'Actions')" class="col-actions text-center">{{ 'col.actions' | translate:currentLang }}</th>
               </tr>
             </thead>
             <tbody>
@@ -477,17 +442,17 @@
                 </td>
 
                 <!-- Freight Rent Amount -->
-                <td *ngIf="isColumnVisible('transports', 'Freight Rent')" class="col-rent text-end">
+                <td *ngIf="isColumnVisible('transports', 'Freight Rent')" class="col-rent text-center">
                   <span class="amount-val font-mono">₹{{ tr.rent | number:'1.2-2' }}</span>
                 </td>
 
                 <!-- Advance Disbursed -->
-                <td *ngIf="isColumnVisible('transports', 'Advance Paid')" class="col-advance text-end">
+                <td *ngIf="isColumnVisible('transports', 'Advance Paid')" class="col-advance text-center">
                   <span class="badge-advance font-mono">₹{{ tr.advance | number:'1.2-2' }}</span>
                 </td>
 
                 <!-- Balance Due -->
-                <td *ngIf="isColumnVisible('transports', 'Balance Due')" class="col-balance text-end">
+                <td *ngIf="isColumnVisible('transports', 'Balance Due')" class="col-balance text-center">
                   <span class="font-mono font-bold" [ngClass]="tr.remaining <= 0 ? 'text-success' : 'text-warning'">
                     ₹{{ tr.remaining | number:'1.2-2' }}
                   </span>
@@ -540,16 +505,16 @@
             </tbody>
             <tfoot class="table-summary-tfoot" *ngIf="filteredTransports.length > 0">
               <tr class="ledger-row">
-                <td *ngIf="isColumnVisible('transports', 'Trip Date')" class="tfoot-label col-date"><strong>TOTALS</strong></td>
+                <td *ngIf="isColumnVisible('transports', 'Trip Date')" class="tfoot-label col-date"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
                 <td *ngIf="isColumnVisible('transports', 'Vehicle Number')" class="col-truck"></td>
                 <td *ngIf="isColumnVisible('transports', 'Assigned Driver')" class="col-driver"><strong>{{ filteredTransports.length }} trips</strong></td>
-                <td *ngIf="isColumnVisible('transports', 'Freight Rent')" class="col-rent text-end font-mono">
+                <td *ngIf="isColumnVisible('transports', 'Freight Rent')" class="col-rent text-center font-mono">
                   <strong>₹{{ totalFilteredRent | number:'1.2-2' }}</strong>
                 </td>
-                <td *ngIf="isColumnVisible('transports', 'Advance Paid')" class="col-advance text-end font-mono">
+                <td *ngIf="isColumnVisible('transports', 'Advance Paid')" class="col-advance text-center font-mono">
                   <strong>₹{{ totalFilteredAdvance | number:'1.2-2' }}</strong>
                 </td>
-                <td *ngIf="isColumnVisible('transports', 'Balance Due')" class="col-balance text-end font-mono" [ngClass]="totalFilteredBalance <= 0 ? 'text-success' : 'text-warning'">
+                <td *ngIf="isColumnVisible('transports', 'Balance Due')" class="col-balance text-center font-mono" [ngClass]="totalFilteredBalance <= 0 ? 'text-success' : 'text-warning'">
                   <strong>₹{{ totalFilteredBalance | number:'1.2-2' }}</strong>
                 </td>
                 <td *ngIf="isColumnVisible('transports', 'Status')" class="col-status text-center"></td>
@@ -585,8 +550,6 @@
           </div>
         </div>
       </div>
-
-    </div>
   </main>
 
   <!-- ── 6. SLIDE-OVER DRAWER: REGISTER / EDIT FREIGHT TRIP ────────── -->
@@ -691,7 +654,7 @@
                 </label>
                 <div class="currency-input-wrap">
                   <span class="currency-prefix">₹</span>
-                  <input id="trRent" 
+                  <input inputmode="decimal" id="trRent" 
                          appAutoSelect 
                          type="number" 
                          class="form-control font-mono currency-input" 
@@ -710,7 +673,7 @@
                 </label>
                 <div class="currency-input-wrap">
                   <span class="currency-prefix">₹</span>
-                  <input id="trAdv" 
+                  <input inputmode="decimal" id="trAdv" 
                          appAutoSelect 
                          type="number" 
                          class="form-control font-mono currency-input" 
@@ -804,9 +767,7 @@
           </div>
         </div>
         <div class="header-right-tools">
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 fw-semibold" (click)="printWaybill()">
-            <i class="bi bi-printer"></i> Print Waybill
-          </button>
+          
           <button type="button" class="btn-close-modal ms-2" (click)="closeViewModal()" title="Close Waybill" aria-label="Close">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -922,7 +883,15 @@
             <div class="sign-line"></div>
             <div class="sign-label">Driver / Transporter Signature</div>
           </div>
-          <div class="signoff-box">
+          <div class="signoff-box official-seal-box">
+            <div class="corporate-seal">
+              <div class="seal-inner">
+                <i class="bi bi-shield-check seal-icon"></i>
+                <span class="seal-brand">FUTANE AGRO</span>
+                <span class="seal-dept">LOGISTICS</span>
+                <span class="seal-status">APPROVED</span>
+              </div>
+            </div>
             <div class="sign-line"></div>
             <div class="sign-label">Authorized Signatory / Manager</div>
           </div>
@@ -940,7 +909,9 @@
       <div class="waybill-modal-footer no-print d-flex align-items-center justify-content-between p-3 border-top bg-light">
         <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Official Computer-Generated Consignment Slip.</span>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="closeViewModal()">Close</button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="closeViewModal()">
+            Close
+          </button>
           <button type="button" class="btn btn-primary btn-sm" (click)="printWaybill()">
             <i class="bi bi-printer me-1"></i>Print Waybill
           </button>

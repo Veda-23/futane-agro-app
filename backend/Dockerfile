@@ -14,4 +14,4 @@ RUN mkdir -p uploads backups logs && chown -R appuser:appgroup /app
 COPY --from=builder /app/target/futane-agro-app-*.jar app.jar
 USER appuser
 EXPOSE 8080
-ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar", "--spring.profiles.active=prod"]
+ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS:--Xms256m -Xmx512m -XX:+UseG1GC} -Djava.security.egd=file:/dev/./urandom -jar app.jar"]

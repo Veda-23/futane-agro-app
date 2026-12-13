@@ -63,6 +63,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
             if (tokenBlacklistService != null && tokenBlacklistService.isBlacklisted(jwt)) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
                 response.getWriter().write("{\"error\": \"Token has been revoked/blacklisted. Please log in again.\"}");
                 return;
             }

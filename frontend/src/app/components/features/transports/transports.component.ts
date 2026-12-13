@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, Subject } from 'rxjs';
@@ -42,6 +44,8 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TransportsComponent implements OnInit, OnDestroy {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('transports').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'transports';
   @Input() loggedInUser: any = null;
@@ -104,6 +108,10 @@ export class TransportsComponent implements OnInit, OnDestroy {
   sortField = 'date';
   sortAsc = false;
   tableFilteredCounts: { [key: string]: number } = {};
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil((this.tableFilteredCounts['transports'] || 0) / (Number(this.pageSize) || 10)));
+  }
   showColDropdown: { [key: string]: boolean } = {};
   columnsVisibility: { [table: string]: { [col: string]: boolean } } = {};
 
@@ -682,6 +690,7 @@ export class TransportsComponent implements OnInit, OnDestroy {
   toggleColDropdown(table: string, event?: Event) {
     if (event) event.stopPropagation();
     this.showColDropdown[table] = !this.showColDropdown[table];
+    if (this.showColDropdown[table]) this.showFilterPopover = false;
   }
 
   getTableColumns(table: string): string[] {
@@ -696,6 +705,13 @@ export class TransportsComponent implements OnInit, OnDestroy {
     if (this.columnsVisibility[table]) {
       this.columnsVisibility[table][col] = !this.columnsVisibility[table][col];
     }
+  }
+
+  resetColumns(table: string) {
+    this.columnsVisibility[table] = {};
+    this.defaultColumns.forEach(col => {
+      this.columnsVisibility[table][col] = true;
+    });
   }
 
   setSort(field: string) {

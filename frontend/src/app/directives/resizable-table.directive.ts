@@ -137,6 +137,7 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
       this.renderer.setStyle(table, 'width', 'max-content', RendererStyleFlags2.Important);
     } else {
       this.renderer.setStyle(table, 'width', '100%', RendererStyleFlags2.Important);
+      this.renderer.setStyle(table, 'table-layout', 'auto', RendererStyleFlags2.Important);
     }
     this.renderer.setStyle(table, 'min-width', '100%', RendererStyleFlags2.Important);
 
@@ -145,6 +146,9 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     }
 
     const headers = table.querySelectorAll('th');
+    if (!hasCustomWidths && headers.length > 0) {
+      this.autoFitColumnsOnFirstView(table, headers);
+    }
     headers.forEach((th: HTMLElement, index: number) => {
       // Re-apply saved width so widths survive DOM re-renders
       if (savedWidths[index]) {
@@ -166,18 +170,7 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
 
       this.renderer.setStyle(th, 'position', 'relative');
 
-      // 1. Sleek Action Menu Trigger (Mini Dots on Header Hover)
-      const actionTrigger = this.renderer.createElement('button');
-      this.renderer.addClass(actionTrigger, 'column-header-action-trigger');
-      this.renderer.setAttribute(actionTrigger, 'type', 'button');
-      this.renderer.setAttribute(actionTrigger, 'title', 'Column Options (Auto-fit, presets, reset)');
-      actionTrigger.innerHTML = '<i class="bi bi-three-dots-vertical"></i>';
-      this.renderer.listen(actionTrigger, 'click', (e: MouseEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        this.openColumnMenu(e, th, index);
-      });
-      this.renderer.appendChild(th, actionTrigger);
+      // 1. Action Menu Trigger disabled to eliminate ghost header dots
 
       // Context menu on right click as well
       this.renderer.listen(th, 'contextmenu', (e: MouseEvent) => {
@@ -205,6 +198,45 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
       });
 
       this.renderer.appendChild(th, resizer);
+    });
+  }
+
+  private autoFitColumnsOnFirstView(table: HTMLTableElement, headers: NodeListOf<HTMLElement>) {
+    const rows = table.querySelectorAll('tbody tr, tfoot tr');
+    const sampleLimit = Math.min(rows.length, 30);
+
+    headers.forEach((th: HTMLElement, colIndex: number) => {
+      const isCheckbox = th.classList.contains('col-th-checkbox') ||
+                         th.classList.contains('th-checkbox') ||
+                         th.classList.contains('col-checkbox') ||
+                         !!th.querySelector('input[type="checkbox"]');
+      if (isCheckbox) return;
+
+      const isAction = th.classList.contains('th-actions') ||
+                       th.classList.contains('col-actions') ||
+                       th.classList.contains('table-action-col') ||
+                       (th.innerText || '').trim().toUpperCase() === 'ACTIONS';
+      if (isAction) {
+        this.renderer.setStyle(th, 'min-width', '96px', RendererStyleFlags2.Important);
+        return;
+      }
+
+      const thText = (th.innerText || '').trim();
+      let maxWidth = Math.max(85, thText.length * 8.5 + 44);
+
+      for (let r = 0; r < sampleLimit; r++) {
+        const cell = rows[r].children[colIndex] as HTMLElement;
+        if (cell) {
+          const textLen = (cell.innerText || '').trim().length;
+          const estimated = textLen * 8.0 + 32;
+          if (estimated > maxWidth) {
+            maxWidth = estimated;
+          }
+        }
+      }
+
+      const idealMinWidth = Math.min(420, Math.max(85, Math.round(maxWidth)));
+      this.renderer.setStyle(th, 'min-width', `${idealMinWidth}px`, RendererStyleFlags2.Important);
     });
   }
 
@@ -599,7 +631,14 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     this.renderer.addClass(toast, `type-${type}`);
 
     const icon = type === 'success' ? 'bi-check2-circle' : (type === 'warn' ? 'bi-exclamation-triangle' : 'bi-info-circle');
-    toast.innerHTML = `<i class="bi ${icon} me-2"></i> ${message}`;
+    // SECURITY: DOM-based toast (no innerHTML XSS risk)
+    const iconEl = this.renderer.createElement('i');
+    this.renderer.addClass(iconEl, 'bi');
+    this.renderer.addClass(iconEl, icon);
+    this.renderer.addClass(iconEl, 'me-2');
+    const textNode = this.renderer.createText(' ' + message);
+    this.renderer.appendChild(toast, iconEl);
+    this.renderer.appendChild(toast, textNode);;
 
     this.renderer.appendChild(document.body, toast);
     setTimeout(() => {
@@ -608,3 +647,4 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     }, 2200);
   }
 }
+

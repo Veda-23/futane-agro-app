@@ -28,18 +28,7 @@
       <!-- Actions Group -->
       <div class="header-actions-group">
         <!-- Refresh Button -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="loadData(true)" 
-          [disabled]="isLoading"
-          title="Reload fresh expense records from database"
-          aria-label="Refresh data">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
-        </button>
-
-        <!-- CSV Export -->
+<!-- CSV Export -->
         <button 
           type="button" 
           class="btn-header-action btn-secondary" 
@@ -84,7 +73,7 @@
           title="Log new operational expense voucher"
           aria-label="Add Expense">
           <i class="bi bi-plus-lg"></i>
-          <span>+ Add Expense</span>
+          <span>Add Expense</span>
         </button>
       </div>
     </div>
@@ -268,8 +257,7 @@
   </app-empty-state>
 
   <!-- 6. DATA TABLE PANEL -->
-  <section class="expenses-table-card" *ngIf="!hasError">
-    <!-- Unified Filter & Search Toolbar -->
+      <!-- Unified Filter & Search Toolbar -->
     <div class="table-unified-toolbar no-print">
       <div class="toolbar-left-cluster">
         <!-- Search Input -->
@@ -300,14 +288,14 @@
             (click)="showFilterPopover = !showFilterPopover"
             title="Filter expense vouchers">
             <i class="bi bi-funnel"></i>
-            <span>Filters</span>
+            <span>{{ 'btn.filters' | translate:currentLang }}</span>
             <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
           </button>
 
           <div class="filter-popover-panel shadow-lg" *ngIf="showFilterPopover">
             <div class="popover-title-row">
               <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Expense Vouchers</span>
-              <button type="button" class="btn-text" (click)="resetFilters(); activeSubtab = 'ALL'; showFilterPopover = false">Reset All</button>
+              <button type="button" class="btn-text" (click)="resetFilters(); activeSubtab = 'ALL'; showFilterPopover = false">{{ 'btn.reset_all' | translate:currentLang }}</button>
             </div>
 
             <div class="popover-content-body">
@@ -334,8 +322,8 @@
             </div>
 
             <div class="popover-footer-row">
-              <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">Close</button>
-              <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">Apply Filters</button>
+              <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
+              <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">{{ 'btn.apply_filters' | translate:currentLang }}</button>
             </div>
           </div>
         </div>
@@ -389,7 +377,7 @@
             (click)="toggleColDropdown('expenses')" 
             title="Show / hide table columns">
             <i class="bi bi-layout-three-columns"></i>
-            <span>Cols</span>
+            <span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnsCount }})</span>
           </button>
           <div class="columns-menu shadow-md" *ngIf="showColDropdown['expenses']" (click)="$event.stopPropagation()">
             <div class="columns-menu-header">Visible Columns</div>
@@ -407,7 +395,7 @@
     </div>
 
     <!-- Table Container -->
-    <div class="table-container" *ngIf="filteredList.length > 0">
+    <div class="table-container" [class.print-hidden-on-modal]="showVoucherModal" *ngIf="filteredList.length > 0">
       <table class="enterprise-table enterprise-expenses-table" [ngClass]="'density-' + tableDensity" appResizableTable [tableId]="'expenses_table'">
         <thead>
           <tr>
@@ -428,8 +416,8 @@
                 <span>{{ 'expense.description' | translate:currentLang }}</span>
               </div>
             </th>
-            <th *ngIf="isColumnVisible('expenses', 'Amount')" (click)="setSort('amount')" class="sortable-th text-end th-amount" style="width: 14%;">
-              <div class="th-content justify-content-end">
+            <th *ngIf="isColumnVisible('expenses', 'Amount')" (click)="setSort('amount')" class="sortable-th text-center th-amount" style="width: 14%;">
+              <div class="th-content justify-content-center">
                 <span>{{ 'label.amount' | translate:currentLang }}</span>
                 <i class="bi" [ngClass]="sortField === 'amount' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-arrow-down-up opacity-25'"></i>
               </div>
@@ -444,7 +432,7 @@
               <div class="th-content">Mode</div>
             </th>
             <th *ngIf="isColumnVisible('expenses', 'Actions')" class="text-center th-actions" style="width: 11%; min-width: 110px;">
-              <div class="th-content justify-content-center">Actions</div>
+              <div class="th-content justify-content-center">{{ 'col.actions' | translate:currentLang }}</div>
             </th>
           </tr>
         </thead>
@@ -461,7 +449,7 @@
             <td *ngIf="isColumnVisible('expenses', 'Description')">
               <div class="desc-truncate" [title]="e.description">{{ e.description }}</div>
             </td>
-            <td *ngIf="isColumnVisible('expenses', 'Amount')" class="text-end font-tabular fw-700 text-rose font-mono">
+            <td *ngIf="isColumnVisible('expenses', 'Amount')" class="text-center font-tabular fw-700 text-rose font-mono">
               ₹{{ e.amount | number:'1.2-2' }}
             </td>
             <td *ngIf="isColumnVisible('expenses', 'Paid By')">
@@ -487,12 +475,12 @@
         </tbody>
         <tfoot class="table-summary-tfoot" *ngIf="filteredList.length > 0">
           <tr>
-            <td *ngIf="isColumnVisible('expenses', 'Date')" class="tfoot-label"><strong>TOTALS</strong></td>
+            <td *ngIf="isColumnVisible('expenses', 'Date')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
             <td *ngIf="isColumnVisible('expenses', 'Category')">
               <strong>{{ filteredList.length }} expenses</strong>
             </td>
             <td *ngIf="isColumnVisible('expenses', 'Description')"></td>
-            <td *ngIf="isColumnVisible('expenses', 'Amount')" class="text-end font-mono">
+            <td *ngIf="isColumnVisible('expenses', 'Amount')" class="text-center font-mono">
               <strong class="text-danger">₹{{ filteredTotalAmount | number:'1.2-2' }}</strong>
             </td>
             <td *ngIf="isColumnVisible('expenses', 'Paid By')"></td>
@@ -541,14 +529,13 @@
         </div>
       </div>
     </div>
-  </section>
-</div>
+  </div>
 
 <!-- ==========================================
      SIDE DRAWER FOR EXPENSE FORM
 =========================================== -->
-<div class="drawer-backdrop" *ngIf="isDrawerOpen && !isViewer()" (click)="cancelEdit()"></div>
-<div class="enterprise-drawer" *ngIf="isDrawerOpen && !isViewer()" [class.drawer-open]="isDrawerOpen && !isViewer()">
+<div class="drawer-backdrop" *ngIf="isDrawerOpen && !isViewer()" (click)="cancelEdit()">
+<div class="enterprise-drawer drawer-open" (click)="$event.stopPropagation()">
   <div class="drawer-header-strip">
     <div class="drawer-title-group">
       <div class="drawer-icon-box">
@@ -564,8 +551,9 @@
     </button>
   </div>
   
+  <form (submit)="saveExpense()" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
   <div class="drawer-scroll-body">
-    <form (submit)="saveExpense()" class="drawer-form-layout">
+    <div class="drawer-form-layout">
       
       <!-- Date -->
       <div class="form-field-group">
@@ -592,7 +580,7 @@
         <label class="field-label required">{{ 'label.amount' | translate:currentLang }}</label>
         <div class="field-input-wrap">
           <span class="currency-symbol">₹</span>
-          <input 
+          <input inputmode="decimal" 
             type="number" 
             step="0.01" 
             min="0.01" 
@@ -635,23 +623,25 @@
           </select>
         </div>
       </div>
-
-      <!-- Drawer Actions -->
-      <div class="drawer-action-footer">
-        <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
-          Cancel
-        </button>
-        <button type="submit" class="btn-header-action btn-primary flex-2">
-          <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
-          <span>{{ editingId ? 'Update Voucher' : ('btn.save' | translate:currentLang) }}</span>
-        </button>
-      </div>
-    </form>
+    </div>
   </div>
+
+  <!-- Drawer Actions -->
+  <div class="drawer-action-footer">
+    <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
+      Cancel
+    </button>
+    <button type="submit" class="btn-header-action btn-primary flex-2">
+      <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
+      <span>{{ editingId ? 'Update Voucher' : ('btn.save' | translate:currentLang) }}</span>
+    </button>
+  </div>
+  </form>
+</div>
 </div>
 
 <!-- ── 5. OFFICIAL EXPENSE VOUCHER & DISBURSEMENT SLIP MODAL ───────── -->
-  <div class="voucher-modal-overlay no-print-backdrop" *ngIf="showVoucherModal && selectedExpenseForVoucher" (click)="closeVoucherModal()">
+  <div class="voucher-modal-overlay" *ngIf="showVoucherModal && selectedExpenseForVoucher" (click)="closeVoucherModal()">
     <div class="voucher-modal-dialog animate-scale-up" (click)="$event.stopPropagation()">
       <!-- Voucher Top Bar -->
       <div class="dossier-top-bar no-print">
@@ -659,13 +649,11 @@
           <i class="bi bi-receipt text-primary fs-5"></i>
           <div>
             <h3 class="dossier-heading">Expense Voucher &amp; Disbursement Slip</h3>
-            <span class="dossier-subheading">Voucher Ref: #EXP-{{ selectedExpenseForVoucher.id }} &bull; Treasury Audited</span>
+            <span class="dossier-subheading">Voucher Ref: #EXP-{{ (selectedExpenseForVoucher.id || '').toString().substring(0, 8).toUpperCase() }} &bull; Treasury Audited</span>
           </div>
         </div>
         <div class="dossier-top-actions">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="printVoucher()">
-            <i class="bi bi-printer me-1"></i> Print Voucher
-          </button>
+          
           <button type="button" class="btn-action-icon ms-2" (click)="closeVoucherModal()" title="Close">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -687,7 +675,7 @@
           <div class="letterhead-badge">
             <span class="challan-badge-title">PAYMENT VOUCHER</span>
             <span class="challan-badge-rule">Financial Accounting Standard</span>
-            <span class="challan-doc-no font-mono">#EXP-{{ selectedExpenseForVoucher.id }}</span>
+            <span class="challan-doc-no font-mono">#EXP-{{ (selectedExpenseForVoucher.id || '').toString().substring(0, 8).toUpperCase() }}</span>
           </div>
         </div>
 
@@ -704,7 +692,7 @@
             <span class="meta-value text-primary fw-bold">{{ selectedExpenseForVoucher.category }}</span>
           </div>
           <div class="meta-card">
-            <span class="meta-label">PAYMENT MODE</span>
+            <span class="meta-label">{{ 'col.payment_mode' | translate:currentLang }}</span>
             <span class="meta-value">{{ selectedExpenseForVoucher.paymentMode || 'Cash' }}</span>
           </div>
           <div class="meta-card">
@@ -775,7 +763,7 @@
 
         <div class="challan-footer-note">
           <span>Official cash disbursement voucher certified under Futane Agro Internal Financial Controls.</span>
-          <span class="font-mono">VOUCHER-REF-{{ selectedExpenseForVoucher.id }}</span>
+          <span class="font-mono">VOUCHER-REF-{{ (selectedExpenseForVoucher.id || '').toString().substring(0, 8).toUpperCase() }}</span>
         </div>
       </div>
 
@@ -783,7 +771,9 @@
       <div class="dossier-footer-bar no-print d-flex align-items-center justify-content-between p-3 border-top bg-light">
         <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Official Cash Disbursement Voucher.</span>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="closeVoucherModal()">Close</button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="closeVoucherModal()">
+            Close
+          </button>
           <button type="button" class="btn btn-primary btn-sm" (click)="printVoucher()">
             <i class="bi bi-printer me-1"></i>Print Voucher
           </button>

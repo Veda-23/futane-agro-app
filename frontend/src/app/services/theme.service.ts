@@ -9,8 +9,8 @@ import { environment } from '../../environments/environment';
  * <ul>
  *   <li><b>Environment-Isolated Storage:</b> Stores user preferences in isolated keys ({@code erp_dark_mode_prod} vs {@code erp_dark_mode_uat})
  *       to prevent theme collisions between testing and production staging instances.</li>
- *   <li><b>CSS Body Class Binding:</b> Dynamically toggles {@code .dark-theme} on {@code document.body},
- *       activating global CSS custom property variables for dark surfaces ({@code #0b1120}), card backgrounds, and neon borders.</li>
+ *   <li><b>CSS Body Class Binding:</b> Dynamically toggles {@code .dark-theme} on {@code document.body} and {@code [data-theme="dark"]} on {@code document.documentElement},
+ *       activating global CSS custom property variables for dark surfaces ({@code #0B0F17}), card backgrounds, and neon borders.</li>
  *   <li><b>Reactive State:</b> Exposes {@link #isDark$} BehaviorSubject observable and synchronous {@link #isDark} boolean.</li>
  * </ul>
  */
@@ -30,6 +30,8 @@ export class ThemeService {
     const saved = localStorage.getItem(this.storageKey);
     if (saved === 'true') {
       this.setDark(true, false);
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
     }
   }
 
@@ -41,8 +43,10 @@ export class ThemeService {
     this._isDark$.next(value);
     if (value) {
       document.body.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
     } else {
       document.body.classList.remove('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'light');
     }
     if (save) {
       localStorage.setItem(this.storageKey, value ? 'true' : 'false');

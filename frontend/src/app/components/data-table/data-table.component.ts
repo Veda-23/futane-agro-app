@@ -79,6 +79,14 @@ export class DataTableComponent implements OnInit, OnChanges, OnDestroy {
     return item.id ?? item.paymentId ?? item.rawMaterialId ?? index;
   }
 
+  trackByCol(index: number, col: TableColumn): any {
+    return col?.key ?? index;
+  }
+
+  trackByAction(index: number, action: ActionConfig): any {
+    return action?.action ?? index;
+  }
+
   getRowId(item: any): string {
     if (!item) return '';
     const id = item.id ?? item.partyId ?? item.paymentId ?? item.rawMaterialId ?? item.employeeId ?? item.machineId ?? item.invoiceId ?? item.vendorId ?? item.driverId;
@@ -180,9 +188,19 @@ export class DataTableComponent implements OnInit, OnChanges, OnDestroy {
       const term = this.searchTerm.toLowerCase().trim();
       result = result.filter(item => {
         if (!item) return false;
-        for (const key of Object.keys(item)) {
+        for (const key in item) {
           const val = item[key];
-          if (val != null && String(val).toLowerCase().includes(term)) return true;
+          if (val == null) continue;
+          if (typeof val === 'string') {
+            if (val.toLowerCase().includes(term)) return true;
+          } else if (typeof val === 'number') {
+            if (String(val).includes(term)) return true;
+          } else if (typeof val === 'object') {
+            for (const subKey in val) {
+              const subVal = val[subKey];
+              if (subVal != null && String(subVal).toLowerCase().includes(term)) return true;
+            }
+          }
         }
         return false;
       });

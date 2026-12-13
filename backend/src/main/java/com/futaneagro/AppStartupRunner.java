@@ -91,138 +91,83 @@ public class AppStartupRunner implements CommandLineRunner {
     @Autowired
     private Environment env;
 
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     private static final Logger log = LoggerFactory.getLogger(AppStartupRunner.class);
+
+    private static String generateRandomPassword(int length) {
+        final String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+        java.security.SecureRandom rng = new java.security.SecureRandom();
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(chars.charAt(rng.nextInt(chars.length())));
+        }
+        return sb.toString();
+    }
 
     @Override
     public void run(String... args) throws Exception {
 
-        log.info("🚀 AppStartupRunner: Initializing Futane Agro bootstrap processes for 18 tables...");
-
-        // 1. Generate sample Excel file if it doesn't exist
-        String excelFilePath = "futane_agro_data.xlsx";
-        File excelFile = new File(excelFilePath);
-        if (!excelFile.exists()) {
-            log.info("Generating sample Excel spreadsheet at: {}", excelFile.getAbsolutePath());
-            generateSampleExcel(excelFile);
-        }
-
-        // 2. Trigger comprehensive enterprise data seeder
-        try {
-            dataSeederService.seedAllComprehensiveData();
-        } catch (Exception ex) {
-            log.warn("Non-fatal data seeding warning: type={} message={}", ex.getClass().getSimpleName(), ex.getMessage());
-        }
-
-        // 2. Conditional Users Seeding based on Profile
         String[] activeProfiles = env.getActiveProfiles();
-        boolean isProd = false;
-        boolean isUat = false;
+        boolean isDemo = false;
         for (String profile : activeProfiles) {
-            if ("prod".equalsIgnoreCase(profile)) {
-                isProd = true;
-            } else if ("uat".equalsIgnoreCase(profile)) {
-                isUat = true;
+            if ("demo".equalsIgnoreCase(profile)) {
+                isDemo = true;
             }
         }
 
-        if (userRepo.count() == 0) {
-            if (isUat) {
-                User superAdmin = new User("SUPER_ADMIN", passwordEncoder.encode("superadmin123"), "SUPER_ADMIN", "Super Administrator");
-                superAdmin.setEmail("admin@futaneagro.com");
+        if (isDemo) {
+            log.info("AppStartupRunner: 'demo' profile active — seeding demo Excel, dummy business data, and demo accounts.");
+            String excelFilePath = "futane_agro_data.xlsx";
+            File excelFile = new File(excelFilePath);
+            if (!excelFile.exists()) {
+                generateSampleExcel(excelFile);
+            }
+            try {
+                dataSeederService.seedAllComprehensiveData();
+            } catch (Exception ex) {
+                log.warn("Non-fatal demo data seeding warning: type={} message={}", ex.getClass().getSimpleName(), ex.getMessage());
+            }
+        } else {
+            log.info("AppStartupRunner: Clean-install mode — seeding master configuration only (no dummy business data).");
+            try {
+                dataSeederService.seedMasterDataOnly();
+            } catch (Exception ex) {
+                log.warn("Master data bootstrap warning: type={} message={}", ex.getClass().getSimpleName(), ex.getMessage());
+            }
+
+            if (userRepo.count() == 0) {
+                String adminUsername = env.getProperty("INITIAL_ADMIN_USERNAME", "SUPER_ADMIN");
+                String adminEmail = env.getProperty("INITIAL_ADMIN_EMAIL", "admin@futaneagro.com");
+                String initialPass = env.getProperty("INITIAL_ADMIN_PASSWORD", "");
+                boolean generated = false;
+                if (initialPass == null || initialPass.isBlank()) {
+                    initialPass = generateRandomPassword(16);
+                    generated = true;
+                }
+                User superAdmin = new User(adminUsername, passwordEncoder.encode(initialPass), "SUPER_ADMIN", "Super Administrator");
+                superAdmin.setEmail(adminEmail);
                 superAdmin.setTeamId("ADMIN");
+                superAdmin.setForcePasswordChange(true);
                 userRepo.save(superAdmin);
 
-                User uatAdmin = new User("UAT_ADMIN", passwordEncoder.encode("admin123"), "ADMIN", "Rajesh Patil");
-                uatAdmin.setEmail("rajesh.patil@futaneagro.com");
-                uatAdmin.setTeamId("MANUFACTURING");
-                userRepo.save(uatAdmin);
-
-                User admin = new User("ADMIN", passwordEncoder.encode("admin123"), "ADMIN", "Neha Sharma");
-                admin.setEmail("neha.sharma@futaneagro.com");
-                admin.setTeamId("HR");
-                userRepo.save(admin);
-
-                User manager = new User("MANAGER", passwordEncoder.encode("manager123"), "MANAGER", "Sanjay Deshmukh");
-                manager.setEmail("sanjay.d@futaneagro.com");
-                manager.setTeamId("MANUFACTURING");
-                userRepo.save(manager);
-
-                User accountant = new User("ACCOUNTANT", passwordEncoder.encode("accountant123"), "ACCOUNTANT", "Amit Kulkarni");
-                accountant.setEmail("amit.kulkarni@futaneagro.com");
-                accountant.setTeamId("FINANCE");
-                userRepo.save(accountant);
-
-                User uatOperator = new User("UAT_OPERATOR", passwordEncoder.encode("operator123"), "OPERATOR", "Suresh Shinde");
-                uatOperator.setEmail("suresh.shinde@futaneagro.com");
-                uatOperator.setTeamId("SUPPLY_CHAIN");
-                userRepo.save(uatOperator);
-
-                User operator = new User("OPERATOR", passwordEncoder.encode("operator123"), "OPERATOR", "Sunil Deshmukh");
-                operator.setEmail("sunil.deshmukh@futaneagro.com");
-                operator.setTeamId("MANUFACTURING");
-                userRepo.save(operator);
-
-                User viewer = new User("VIEWER", passwordEncoder.encode("viewer123"), "VIEWER", "Pooja Verma");
-                viewer.setEmail("pooja.verma@futaneagro.com");
-                viewer.setTeamId("COMMERCE");
-                userRepo.save(viewer);
-
-                System.out.println("✓ UAT Users seeded with distinct email accounts and BCrypt passwords.");
-            } else if (isProd) {
-                User sa = new User("SUPER_ADMIN",  passwordEncoder.encode("superadmin123"), "SUPER_ADMIN", "Vedant Mehare");
-                sa.setEmail("vedant@futaneagro.com");
-                sa.setTeamId("ADMIN");
-                userRepo.save(sa);
-
-                User adm = new User("ADMIN",        passwordEncoder.encode("admin123"),      "ADMIN",       "Rajesh Patil");
-                adm.setEmail("rajesh.patil@futaneagro.com");
-                adm.setTeamId("MANUFACTURING");
-                userRepo.save(adm);
-
-                User mgr = new User("MANAGER",      passwordEncoder.encode("manager123"),    "MANAGER",     "Sanjay Deshmukh");
-                mgr.setEmail("sanjay.d@futaneagro.com");
-                mgr.setTeamId("MANUFACTURING");
-                userRepo.save(mgr);
-
-                User acc = new User("ACCOUNTANT",   passwordEncoder.encode("accountant123"), "ACCOUNTANT",  "Amit Kulkarni");
-                acc.setEmail("amit.kulkarni@futaneagro.com");
-                acc.setTeamId("FINANCE");
-                userRepo.save(acc);
-
-                User op = new User("OPERATOR",     passwordEncoder.encode("operator123"),   "OPERATOR",    "Sunil Deshmukh");
-                op.setEmail("sunil.deshmukh@futaneagro.com");
-                op.setTeamId("MANUFACTURING");
-                userRepo.save(op);
-
-                User vw = new User("VIEWER",       passwordEncoder.encode("viewer123"),     "VIEWER",      "Pooja Verma");
-                vw.setEmail("pooja.verma@futaneagro.com");
-                vw.setTeamId("COMMERCE");
-                userRepo.save(vw);
-                System.out.println("✓ Production Users seeded with distinct email accounts and BCrypt passwords.");
-            } else {
-                User adm = new User("admin",        passwordEncoder.encode("admin123"),       "ADMIN",       "Vedant Mehare");
-                adm.setEmail("vedant@futaneagro.com");
-                adm.setTeamId("ADMIN");
-                userRepo.save(adm);
-
-                User mgr = new User("manager",      passwordEncoder.encode("manager123"),     "MANAGER",     "Sanjay Deshmukh");
-                mgr.setEmail("sanjay.d@futaneagro.com");
-                mgr.setTeamId("MANUFACTURING");
-                userRepo.save(mgr);
-
-                User acc = new User("accountant",   passwordEncoder.encode("accountant123"),  "ACCOUNTANT",  "Amit Kulkarni");
-                acc.setEmail("amit.kulkarni@futaneagro.com");
-                acc.setTeamId("FINANCE");
-                userRepo.save(acc);
-
-                User op = new User("operator",     passwordEncoder.encode("operator123"),    "OPERATOR",    "Sunil Deshmukh");
-                op.setEmail("sunil.deshmukh@futaneagro.com");
-                op.setTeamId("MANUFACTURING");
-                userRepo.save(op);
-                System.out.println("✓ Default dev users seeded with BCrypt-encoded passwords.");
+                if (generated) {
+                    log.warn("=================================================================");
+                    log.warn("FIRST-INSTALL BOOTSTRAP: Created initial SUPER_ADMIN account '{}'", adminUsername);
+                    log.warn("ONE-TIME GENERATED PASSWORD: {}", initialPass);
+                    log.warn("You MUST change this password on first login.");
+                    log.warn("=================================================================");
+                } else {
+                    log.info("Bootstrap created initial SUPER_ADMIN '{}' from INITIAL_ADMIN_PASSWORD (password change enforced on first login).", adminUsername);
+                }
             }
+            return;
+        }
+
+        // Demo users already seeded by DataSeederService.seedAllComprehensiveData()
+        if (userRepo.count() == 0) {
+            log.info("Demo profile: users will be seeded by DataSeederService.");
         } else {
             // Clean legacy duplicate emails on startup
             userRepo.findAll().forEach(u -> {

@@ -19,7 +19,7 @@
         </div>
         <div>
           <div class="title-with-badge">
-            <h1 class="header-main-title">Factory Personnel &amp; Staff Directory</h1>
+            <h1 class="header-main-title">{{ 'employees.title' | translate:currentLang }}</h1>
             <span class="header-count-pill">{{ totalEmployees }} Staff</span>
           </div>
         </div>
@@ -39,18 +39,7 @@
         </button>
 
         <!-- Refresh Button -->
-        <button 
-          type="button" 
-          class="btn-header-action btn-secondary" 
-          (click)="loadData(true)" 
-          [disabled]="isLoading" 
-          title="Refresh workforce roster from server"
-          aria-label="Refresh employees">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
-        </button>
-
-        <!-- CSV Export -->
+<!-- CSV Export -->
         <button 
           type="button" 
           class="btn-header-action btn-secondary" 
@@ -81,7 +70,7 @@
           title="Enroll a new staff member into factory roster"
           aria-label="Enroll Staff Member">
           <i class="bi bi-person-plus-fill"></i>
-          <span>+ Enroll Staff Member</span>
+          <span>Enroll Staff Member</span>
         </button>
       </div>
     </div>
@@ -242,14 +231,14 @@
   </section>
 
   <!-- ── 4. MAIN WORKFORCE DIRECTORY GLASS PANEL ────────────────────── -->
-  <div class="glass-panel table-surface">
-
+  
     <!-- ── 5. UNIFIED SEARCH & FILTER TOOLBAR ────────────────────────── -->
     <div class="table-unified-toolbar no-print">
+      <div class="toolbar-left-group">
       <!-- Search Box -->
       <div class="toolbar-search-box">
         <i class="bi bi-search search-icon"></i>
-        <input 
+        <input inputmode="numeric" 
           appAutoSelect
           type="text" 
           class="search-input" 
@@ -276,14 +265,14 @@
           (click)="showFilterPopover = !showFilterPopover"
           title="Filter workforce roster">
           <i class="bi bi-funnel"></i>
-          <span>Filters</span>
+          <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
         </button>
 
         <div class="filter-popover-panel shadow-lg" *ngIf="showFilterPopover">
           <div class="popover-title-row">
             <span><i class="bi bi-sliders me-1 text-primary"></i>Refine Staff Directory</span>
-            <button type="button" class="btn-text" (click)="resetFilters(); showFilterPopover = false">Reset All</button>
+            <button type="button" class="btn-text" (click)="resetFilters(); showFilterPopover = false">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
 
           <div class="popover-content-body">
@@ -309,10 +298,11 @@
           </div>
 
           <div class="popover-footer-row">
-            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">Close</button>
-            <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">Apply Filters</button>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="showFilterPopover = false">{{ 'btn.close' | translate:currentLang }}</button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="showFilterPopover = false">{{ 'btn.apply_filters' | translate:currentLang }}</button>
           </div>
         </div>
+      </div>
       </div>
 
       <!-- Reset Filters Trigger -->
@@ -325,49 +315,50 @@
         <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Filters
       </button>
 
-      <!-- Density Switcher -->
-      <div class="density-group ms-auto" role="group" aria-label="Table Density">
-        <button 
-          type="button" 
-          class="density-btn" 
-          [class.active]="tableDensity === 'compact'" 
-          (click)="setDensity('compact')" 
-          title="Compact row density">
-          <i class="bi bi-list-ul"></i>
-        </button>
-        <button 
-          type="button" 
-          class="density-btn" 
-          [class.active]="tableDensity === 'normal'" 
-          (click)="setDensity('normal')" 
-          title="Comfortable row density">
-          <i class="bi bi-layout-three-columns"></i>
-        </button>
-        <button 
-          type="button" 
-          class="density-btn" 
-          [class.active]="tableDensity === 'spacious'" 
-          (click)="setDensity('spacious')" 
-          title="Spacious row density">
-          <i class="bi bi-layout-split"></i>
-        </button>
-      </div>
+      <!-- Right Controls: Density & Columns -->
+      <div class="toolbar-right-controls d-flex align-items-center gap-2 ms-auto">
+        <!-- Density Switcher -->
+        <div class="density-group" role="group" aria-label="Table Density">
+          <button 
+            type="button" 
+            class="density-btn" 
+            [class.active]="tableDensity === 'compact'" 
+            (click)="setDensity('compact')" 
+            title="Compact row density">
+            <i class="bi bi-view-list"></i>
+          </button>
+          <button 
+            type="button" 
+            class="density-btn" 
+            [class.active]="tableDensity === 'normal'" 
+            (click)="setDensity('normal')" 
+            title="Comfortable row density">
+            <i class="bi bi-distribute-vertical"></i>
+          </button>
+          <button 
+            type="button" 
+            class="density-btn" 
+            [class.active]="tableDensity === 'spacious'" 
+            (click)="setDensity('spacious')" 
+            title="Spacious row density">
+            <i class="bi bi-arrows-expand"></i>
+          </button>
+        </div>
 
-      <!-- Columns Visibility Dropdown -->
-      <div class="columns-dropdown-wrap" (click)="$event.stopPropagation()">
-        <button 
-          type="button" 
-          class="btn btn-secondary btn-action-compact" 
-          (click)="toggleColDropdown('employees', $event)" 
-          title="Toggle visible table columns">
-          <i class="bi bi-layout-three-columns me-1"></i>
-          <span>Columns</span>
-          <span class="badge-count ms-1">{{ visibleColumnCount }}</span>
-        </button>
+        <!-- Columns Visibility Dropdown -->
+        <div class="columns-dropdown-wrap" (click)="$event.stopPropagation()">
+          <button 
+            type="button" 
+            class="btn btn-secondary btn-action-compact" 
+            (click)="toggleColDropdown('employees', $event)" 
+            title="Toggle visible table columns">
+            <i class="bi bi-layout-three-columns me-1"></i>
+            <span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnCount }})</span>
+          </button>
         <div class="columns-dropdown-menu shadow-lg animate-fade-in" *ngIf="showColDropdown['employees']">
           <div class="col-dropdown-header">
             <span>Visible Columns</span>
-            <button type="button" class="btn-link-sm" (click)="resetColumns()">Reset All</button>
+            <button type="button" class="btn-link-sm" (click)="resetColumns()">{{ 'btn.reset_all' | translate:currentLang }}</button>
           </div>
           <div class="col-dropdown-body">
             <label *ngFor="let col of getTableColumns('employees')" class="column-checkbox-label">
@@ -381,6 +372,8 @@
         </div>
       </div>
     </div>
+
+  </div>
 
     <!-- ── 6. LOADING SKELETON STATE ─────────────────────────────────── -->
     <div *ngIf="isLoading" class="skeleton-container" aria-busy="true" aria-label="Loading staff records...">
@@ -434,28 +427,28 @@
                 </div>
               </th>
 
-              <th *ngIf="isColumnVisible('employees', 'Base Salary')" (click)="setSort('salary')" class="sortable-th th-salary text-end">
-                <div class="th-content justify-end">
+              <th *ngIf="isColumnVisible('employees', 'Base Salary')" (click)="setSort('salary')" class="sortable-th th-salary text-center">
+                <div class="th-content justify-content-center">
                   <span>Base Salary (₹/mo)</span>
                   <i class="bi ms-1" [ngClass]="sortField === 'salary' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                 </div>
               </th>
 
-              <th *ngIf="isColumnVisible('employees', 'Joining Date')" (click)="setSort('joiningDate')" class="sortable-th th-date">
-                <div class="th-content">
+              <th *ngIf="isColumnVisible('employees', 'Joining Date')" (click)="setSort('joiningDate')" class="sortable-th th-date text-center">
+                <div class="th-content justify-content-center">
                   <span>Joining Date</span>
                   <i class="bi ms-1" [ngClass]="sortField === 'joiningDate' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                 </div>
               </th>
 
-              <th *ngIf="isColumnVisible('employees', 'Credentials')" class="th-compliance">
-                <div class="th-content">
+              <th *ngIf="isColumnVisible('employees', 'Credentials')" class="th-compliance text-center">
+                <div class="th-content justify-content-center">
                   <span>Compliance &amp; KYC</span>
                 </div>
               </th>
 
-              <th *ngIf="isColumnVisible('employees', 'Actions')" class="th-actions text-end">
-                <span>Actions</span>
+              <th *ngIf="isColumnVisible('employees', 'Actions')" class="th-actions text-center">
+                <span>{{ 'col.actions' | translate:currentLang }}</span>
               </th>
             </tr>
           </thead>
@@ -488,7 +481,7 @@
               </td>
 
               <!-- Monthly Base Salary -->
-              <td *ngIf="isColumnVisible('employees', 'Base Salary')" class="td-salary text-end">
+              <td *ngIf="isColumnVisible('employees', 'Base Salary')" class="td-salary text-center">
                 <span class="amount-val font-mono">₹{{ emp.salary | number:'1.2-2' }}</span>
               </td>
 
@@ -513,8 +506,8 @@
               </td>
 
               <!-- Row Action Buttons -->
-              <td *ngIf="isColumnVisible('employees', 'Actions')" class="td-actions text-end">
-                <div class="row-actions justify-content-end">
+              <td *ngIf="isColumnVisible('employees', 'Actions')" class="td-actions text-center">
+                <div class="row-actions justify-content-center">
                   <!-- View Details -->
                   <button 
                     type="button" 
@@ -558,17 +551,17 @@
           </tbody>
           <tfoot class="table-summary-tfoot" *ngIf="filteredEmployees.length > 0">
             <tr class="ledger-row">
-              <td *ngIf="isColumnVisible('employees', 'Staff Member')" class="tfoot-label"><strong>TOTALS</strong></td>
+              <td *ngIf="isColumnVisible('employees', 'Staff Member')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
               <td *ngIf="isColumnVisible('employees', 'Role / Designation')"></td>
               <td *ngIf="isColumnVisible('employees', 'Mobile Contact')">
                 <strong>{{ filteredEmployees.length }} employees</strong>
               </td>
-              <td *ngIf="isColumnVisible('employees', 'Base Salary')" class="td-salary text-end font-mono">
+              <td *ngIf="isColumnVisible('employees', 'Base Salary')" class="td-salary text-center font-mono">
                 <strong>₹{{ filteredTotalSalary | number:'1.2-2' }}</strong>
               </td>
               <td *ngIf="isColumnVisible('employees', 'Joining Date')"></td>
               <td *ngIf="isColumnVisible('employees', 'Credentials')"></td>
-              <td *ngIf="isColumnVisible('employees', 'Actions')" class="th-actions text-end"></td>
+              <td *ngIf="isColumnVisible('employees', 'Actions')" class="th-actions text-center"></td>
             </tr>
           </tfoot>
         </table>
@@ -600,8 +593,6 @@
         </div>
       </div>
     </div>
-
-  </div>
 
   <!-- ── 11. SLIDE-OVER DRAWER: ENROLL / EDIT STAFF MEMBER ───────────── -->
   <div class="drawer-backdrop" *ngIf="isFormOpen" (click)="closeDrawer()">
@@ -661,7 +652,7 @@
                 </label>
                 <div class="phone-input-wrap">
                   <span class="phone-prefix">+91</span>
-                  <input 
+                  <input inputmode="numeric" 
                     id="drawerEmpContact"
                     appAutoSelect 
                     type="tel" 
@@ -749,7 +740,7 @@
               </label>
               <div class="currency-input-wrap">
                 <span class="currency-prefix">₹</span>
-                <input 
+                <input inputmode="decimal" 
                   id="drawerEmpSalary"
                   appAutoSelect 
                   type="number" 
@@ -776,7 +767,7 @@
                 <label class="form-label" for="drawerEmpAadhaar">
                   12-Digit Aadhaar UID
                 </label>
-                <input 
+                <input inputmode="numeric" 
                   id="drawerEmpAadhaar"
                   appAutoSelect 
                   type="text" 
@@ -792,7 +783,7 @@
                 <label class="form-label" for="drawerEmpBank">
                   Bank Account / IFSC
                 </label>
-                <input 
+                <input inputmode="numeric" 
                   id="drawerEmpBank"
                   appAutoSelect 
                   type="text" 
@@ -1015,9 +1006,6 @@
 
       <!-- Footer -->
       <div class="drawer-footer" *ngIf="selectedEmployee">
-        <button type="button" class="btn btn-secondary btn-action-compact" (click)="closeDetails()">
-          Close
-        </button>
         <button type="button" 
                 class="btn btn-secondary btn-action-compact" 
                 (click)="goToSalaries(); closeDetails()">

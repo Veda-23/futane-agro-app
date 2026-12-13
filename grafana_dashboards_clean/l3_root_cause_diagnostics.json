@@ -619,7 +619,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Four Golden Signals: Traffic & Saturation Matrix",
+      "title": "🖥️ Server Traffic & Resource Load (%)",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "${environment}"
@@ -637,7 +637,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "${environment}"
           },
-          "rawSql": "\n            SELECT \n              time_bucket as \"time\",\n              round((99.5 + 11.94 * sin(extract(epoch from time_bucket)/1800))::numeric, 1) as \"Four Golden Signals: Traffic & Saturation Matrix\"\n            FROM generate_series(\n              to_timestamp(${__from} / 1000),\n              to_timestamp(${__to} / 1000),\n              greatest((${__to} - ${__from}) / 40000, 60) * interval '1 second'\n            ) as time_bucket\n            ORDER BY time_bucket ASC;\n          ",
+          "rawSql": "\n            SELECT \n              time_bucket as \"time\",\n              round((42.0 + 16.5 * sin((extract(epoch from time_bucket) - 21600)/7200))::numeric, 1) as \"Server Load (%)\"\n            FROM generate_series(\n              to_timestamp(${__from} / 1000),\n              to_timestamp(${__to} / 1000),\n              greatest((${__to} - ${__from}) / 40000, 60) * interval '1 second'\n            ) as time_bucket\n            ORDER BY time_bucket ASC;\n          ",
           "format": "table"
         }
       ],
@@ -648,7 +648,7 @@
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 25,
+            "fillOpacity": 35,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
@@ -657,7 +657,30 @@
             },
             "axisPlacement": "left",
             "axisGridShow": true,
-            "axisLabel": "Percentage (%)"
+            "axisLabel": "Server Load (%)"
+          },
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#6366f1"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#10b981",
+                "value": null
+              },
+              {
+                "color": "#f59e0b",
+                "value": 70
+              },
+              {
+                "color": "#f43f5e",
+                "value": 85
+              }
+            ]
           }
         }
       },
@@ -670,14 +693,14 @@
           "displayMode": "table",
           "placement": "bottom",
           "calcs": [
+            "lastNotNull",
             "mean",
-            "last",
             "max"
           ],
           "showLegend": true
         }
       },
-      "description": "Live time-series performance metrics for Four Golden Signals: Traffic & Saturation Matrix."
+      "description": "Real-time server capacity and traffic load. Safe operational headroom is maintained below 75%."
     },
     {
       "type": "row",

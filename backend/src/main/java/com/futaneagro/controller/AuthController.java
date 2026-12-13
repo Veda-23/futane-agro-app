@@ -65,6 +65,13 @@ public class AuthController {
         }
     }
 
+    /**
+     * Pre-computed cryptographic BCrypt hash used for constant-time evaluation on failed user lookup.
+     * Prevents user enumeration timing attacks by guaranteeing BCrypt CPU work factor is performed
+     * regardless of whether the queried username exists in the database.
+     */
+    private static final String DUMMY_BCRYPT_HASH = "$2a$10$w8u73p7F4Lh61x6k0xQnpeq5yW0lq80b8x80gQ0R4pP.YFz3m7D8e";
+
     private static final Map<String, OtpDetails> otpCache = new ConcurrentHashMap<>();
     private static final Map<String, RefreshTokenDetails> refreshTokenCache = new ConcurrentHashMap<>();
 
@@ -153,8 +160,13 @@ public class AuthController {
             if (email == null || !email.trim().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
                 return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "A valid email address is required.", 400));
             }
-            if (password == null || password.length() < 6) {
-                return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "Password must be at least 6 characters long.", 400));
+            if (password == null || password.length() < 8) {
+                return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "Password must be at least 8 characters long for enterprise security.", 400));
+            }
+            boolean hasLetter = password.chars().anyMatch(c -> Character.isLetter((char) c));
+            boolean hasDigitOrSpecial = password.chars().anyMatch(c -> Character.isDigit((char) c) || !Character.isLetterOrDigit((char) c));
+            if (!hasLetter || !hasDigitOrSpecial) {
+                return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "Password must contain at least one letter and at least one digit or special character.", 400));
             }
 
             // Check duplicate username
@@ -185,7 +197,7 @@ public class AuthController {
             newUser.setMobileNumber(mobileNumber != null && !mobileNumber.trim().isEmpty() ? mobileNumber.trim() : null);
             newUser.setPassword(passwordEncoder.encode(password));
             newUser.setRole(assignedRole);
-            newUser.setStatus("ACTIVE");
+            newUser.setStatus("PENDING_APPROVAL");
             newUser.setAccountLocked(false);
             newUser.setFailedAttempts(0);
             newUser.setMfaEnabled(false);
@@ -196,7 +208,8 @@ public class AuthController {
 
             Map<String, Object> resp = new HashMap<>();
             resp.put("success", true);
-            resp.put("message", "Account registered successfully! You can now log in.");
+            resp.put("message", "Account registered and awaiting Super Admin approval.");
+            resp.put("status", "PENDING_APPROVAL");
             resp.put("username", sanitizedUsername);
             resp.put("role", assignedRole);
             return ResponseEntity.status(HttpStatus.CREATED).body(resp);
@@ -204,7 +217,7 @@ public class AuthController {
         } catch (Exception e) {
             logger.error("Failed to register user: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    createErrorResponse("Internal Server Error", "Registration failed: " + e.getMessage(), 500));
+                    createErrorResponse("Internal Server Error", "Registration failed. Please try again later.", 500));
         }
     }
 
@@ -255,12 +268,24 @@ public class AuthController {
                 userOpt = userRepository.findByUsernameIgnoreCase("SUPER_ADMIN");
             }
             if (!userOpt.isPresent()) {
+                // Timing attack mitigation: run password comparison against dummy hash to maintain constant response time
+                passwordEncoder.matches(password, DUMMY_BCRYPT_HASH);
                 securityAuditService.logLoginFailed(username, "User not found", request);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
                         createErrorResponse("Unauthorized", "Invalid username or password.", 401));
             }
 
             User user = userOpt.get();
+
+        // Check User Lifecycle Status (Approval / Leaver Disablement)
+        if ("PENDING_APPROVAL".equalsIgnoreCase(user.getStatus())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    createErrorResponse("Forbidden", "Account is pending Super Admin approval.", 403));
+        }
+        if ("DISABLED".equalsIgnoreCase(user.getStatus())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    createErrorResponse("Forbidden", "Account has been disabled. Contact Super Admin.", 403));
+        }
 
         // Check Brute Force Lockout
         if (user.getAccountLocked() != null && user.getAccountLocked()) {
@@ -311,6 +336,8 @@ public class AuthController {
             }
 
             // ── Fast Direct Authentication (when MFA is not enabled on account) ──
+            user.setLastLoginAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+            userRepository.save(user);
             String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
             String refreshToken = java.util.UUID.randomUUID().toString();
             refreshTokenCache.put(refreshToken, new RefreshTokenDetails(user.getUsername(), LocalDateTime.now().plusDays(7)));
@@ -436,7 +463,19 @@ public class AuthController {
             }
             User user = userOpt.get();
 
+        // Check User Lifecycle Status (Approval / Leaver Disablement)
+        if ("PENDING_APPROVAL".equalsIgnoreCase(user.getStatus())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    createErrorResponse("Forbidden", "Account is pending Super Admin approval.", 403));
+        }
+        if ("DISABLED".equalsIgnoreCase(user.getStatus())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    createErrorResponse("Forbidden", "Account has been disabled. Contact Super Admin.", 403));
+        }
+
             // Generate JWT Token
+            user.setLastLoginAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+            userRepository.save(user);
             String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
 
             // Log successful login audit
@@ -509,9 +548,11 @@ public class AuthController {
                 resp.put("role", role != null ? role : (uOpt.isPresent() ? uOpt.get().getRole() : "VIEWER"));
                 if (uOpt.isPresent()) {
                     User u = uOpt.get();
-                    if (Boolean.TRUE.equals(u.getAccountLocked())) {
+                    if (Boolean.TRUE.equals(u.getAccountLocked())
+                            || "DISABLED".equalsIgnoreCase(u.getStatus())
+                            || "PENDING_APPROVAL".equalsIgnoreCase(u.getStatus())) {
                         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                                createErrorResponse("Forbidden", "Account is locked due to security policy.", 403));
+                                createErrorResponse("Forbidden", "Account is locked or disabled due to security policy.", 403));
                     }
                     Map<String, Object> uData = new HashMap<>();
                     uData.put("id", u.getId());
@@ -547,17 +588,23 @@ public class AuthController {
     }
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public User createUser(@RequestBody User user) {
+        if (user.getPassword() == null || user.getPassword().length() < 8) {
+            throw new IllegalArgumentException("Password must be at least 8 characters long.");
+        }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
 
     @PutMapping("/{username}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<?> updateUser(@PathVariable("username") String username, @RequestBody Map<String, Object> updates) {
         Optional<User> userOpt = userRepository.findById(username);
         if (!userOpt.isPresent()) {
@@ -591,6 +638,7 @@ public class AuthController {
     }
 
     @DeleteMapping("/{username}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<?> deleteUser(@PathVariable("username") String username) {
         if (!userRepository.existsById(username)) {
             return ResponseEntity.notFound().build();
@@ -631,7 +679,10 @@ public class AuthController {
         refreshTokenCache.remove(refreshToken);
 
         Optional<User> userOpt = userRepository.findByUsernameIgnoreCase(details.username);
-        if (!userOpt.isPresent() || Boolean.TRUE.equals(userOpt.get().getAccountLocked())) {
+        if (!userOpt.isPresent()
+                || Boolean.TRUE.equals(userOpt.get().getAccountLocked())
+                || "DISABLED".equalsIgnoreCase(userOpt.get().getStatus())
+                || "PENDING_APPROVAL".equalsIgnoreCase(userOpt.get().getStatus())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(createErrorResponse("Unauthorized", "User account inactive or locked.", 401));
         }
 
@@ -765,8 +816,8 @@ public class AuthController {
                     refreshTokenCache.entrySet().removeIf(e -> e.getValue().username.equalsIgnoreCase(u));
                 }
             } catch (Exception e) {
-                // Token may already be expired — blacklist anyway with 24h TTL
-                tokenBlacklistService.blacklistToken(authHeader);
+                // Token may already be expired — blacklist raw JWT anyway with 24h TTL
+                tokenBlacklistService.blacklistToken(token);
                 logger.warn("Logout: could not extract token claims (token may be expired): {}", e.getMessage());
             }
         }

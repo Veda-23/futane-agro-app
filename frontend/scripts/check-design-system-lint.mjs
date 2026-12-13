@@ -53,12 +53,20 @@ for (const filePath of files) {
   lines.forEach((line, idx) => {
     const lineNum = idx + 1;
 
-    // 1. Check for raw inline hex colors in HTML templates outside of dynamic bindings
+    // 1. Check for raw inline hex colors in HTML templates outside of dynamic bindings and CSS variables
     if (filePath.endsWith('.html') && !line.includes('[style.') && !line.includes('[ngStyle]')) {
-      const hexMatch = line.match(/style=["'][^"']*#([0-9a-fA-F]{3,8})[^"']*["']/);
-      if (hexMatch) {
-        // Warning for hardcoded style hex
-        console.warn(`  ⚠️  [HTML Hardcoded Hex] ${relPath}:${lineNum}: Found hardcoded inline color ${hexMatch[0].trim()}`);
+      // Exclude printable A4 physical document sheets in billing-hub
+      if (!normalizedRel.includes('billing-hub.component.html')) {
+        const styleMatch = line.match(/style=["']([^"']*)["']/);
+        if (styleMatch) {
+          const styleContent = styleMatch[1];
+          // Strip out tokenized CSS variables var(...) before checking for raw un-tokenized hex
+          const stripped = styleContent.replace(/var\([^)]+\)/g, '');
+          const rawHexMatch = stripped.match(/#([0-9a-fA-F]{3,8})/);
+          if (rawHexMatch) {
+            console.warn(`  ⚠️  [HTML Hardcoded Hex] ${relPath}:${lineNum}: Found hardcoded inline color ${rawHexMatch[0]} in style="${styleContent.trim()}"`);
+          }
+        }
       }
     }
 
