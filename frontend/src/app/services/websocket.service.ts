@@ -47,12 +47,16 @@ export class WebSocketService {
   public connected$: Observable<boolean> = this.connectedSubject.asObservable();
 
   constructor() {
-    this.initWebSocket();
+    // Lazy-connect via connect() after login/session restore
   }
 
-  private initWebSocket() {
+  connect() {
+    if (this.client?.active) return;
     try {
-      const wsUrl = `${environment.apiUrl.replace('/api', '')}/ws-erp`;
+      const baseUrl = environment.apiUrl.replace('/api', '');
+      const isHttpsPage = typeof window !== 'undefined' && window.location.protocol === 'https:';
+      const wsBase = isHttpsPage ? baseUrl.replace(/^http:\/\//i, 'https://') : baseUrl;
+      const wsUrl = `${wsBase}/ws-erp`;
       this.client = new Client({
         webSocketFactory: () => new (SockJS as any)(wsUrl),
         reconnectDelay: 10000,
@@ -95,5 +99,6 @@ export class WebSocketService {
     if (this.client) {
       this.client.deactivate();
     }
+    this.connectedSubject.next(false);
   }
 }
