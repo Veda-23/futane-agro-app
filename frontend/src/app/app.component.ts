@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener, NgZone, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, NgZone, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, interval, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import Swal from 'sweetalert2';
@@ -67,6 +67,7 @@ import { PaymentService } from './services/payment.service';
 @Component({
   selector: 'app-root',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, P2pTraceabilityComponent, BiAnalyticsV2Component, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, FeedbackReportsComponent, AdoptionComponent, ReportProblemModalComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
@@ -1355,24 +1356,36 @@ export class AppComponent implements OnInit, OnDestroy {
    *
    * @param notify When true, displays a visual toast confirming successful data refresh.
    */
+  private _lastStatsLoad = 0;
+
   loadAllData(notify: boolean = false) {
     this.loadDataForTab(this.activeTab, notify);
     if (this.isSuperAdmin) {
       this.pollTelemetryHealth();
     }
-    this.apiService.getStats().subscribe({
-      next: (res) => {
-        if (res) this.stats = { ...this.stats, ...res };
-      },
-      error: () => { }
-    });
+    const now = Date.now();
+    if (!this._lastStatsLoad || now - this._lastStatsLoad > 30000) {
+      this._lastStatsLoad = now;
+      this.apiService.getStats().subscribe({
+        next: (res) => {
+          if (res) {
+            this.stats = { ...this.stats, ...res };
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => { }
+      });
+    }
 
-    // Stagger non-urgent alert checks by 2500ms so the active tab gets 100% of HikariCP pool on initial load
+    // Stagger non-urgent alert checks by 4000ms so the active tab gets 100% of HikariCP pool on initial load
     setTimeout(() => {
       if (!this.isAuthenticated) return;
       this.apiService.getMachines().subscribe({
         next: (m) => {
-          if (Array.isArray(m) && m.length > 0) this.machinesList = m;
+          if (Array.isArray(m) && m.length > 0) {
+            this.machinesList = m;
+            this.cdr.markForCheck();
+          }
         },
         error: () => { }
       });
@@ -1380,6 +1393,7 @@ export class AppComponent implements OnInit, OnDestroy {
         next: (inv) => {
           this.inventoryList = inv || [];
           this.checkAndPushNotifications();
+          this.cdr.markForCheck();
         },
         error: () => { }
       });
@@ -1387,10 +1401,11 @@ export class AppComponent implements OnInit, OnDestroy {
         next: (tr) => {
           this.transportsList = tr || [];
           this.checkAndPushNotifications();
+          this.cdr.markForCheck();
         },
         error: () => { }
       });
-    }, 2500);
+    }, 4000);
   }
 
   /**
@@ -1753,8 +1768,12 @@ export class AppComponent implements OnInit, OnDestroy {
       if (tab === 'reports') {
         this.runReport();
       }
-      // Instant Switching (Flipkart/Amazon style): Always load via ApiService SWR cache (0ms)
-      this.loadDataForTab(tab);
+      // Only fetch if tab hasn't been loaded in this session
+      if (!this.loadedTabsSet.has(tab)) {
+        this.loadDataForTab(tab);
+      } else {
+        this.cdr.markForCheck();
+      }
 
       // Auto-collapse navigation sidebar on mobile/tablet screens after tab selection
       if (window.innerWidth <= 1024) {
