@@ -10,14 +10,15 @@ import { InrPipe } from '../../../pipes/inr-currency.pipe';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { Chart, registerables } from 'chart.js';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
+
+Chart.register(...registerables);
+Chart.defaults.devicePixelRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+Chart.defaults.animation = { duration: 250 };
 import { forkJoin, Subscription } from 'rxjs';
 
 import { SearchableSelectComponent } from '../../shared/searchable-select/searchable-select.component';
 import { ThemeService } from '../../../services/theme.service';
 
-Chart.register(...registerables);
 
 /**
  * Analytical Report Generator, Business Audit & PDF Summary Hub.
@@ -78,6 +79,33 @@ export class ReportsComponent implements OnInit, OnDestroy {
   };
 
   filteredReportData: any[] = [];
+  currentPage: number = 1;
+  pageSize: number = 25;
+  Math = Math;
+
+  /**
+   * ARCHITECTURE INVARIANT: Reporting Totals & Visualizations
+   * All reportTotals and Chart.js datasets are strictly computed over 100% of filteredReportData
+   * for the selected date range. Table rendering uses client-side paginatedReportData
+   * (default 25 records/page) to prevent DOM bloat on large datasets without sacrificing complete reporting accuracy.
+   */
+  get paginatedReportData(): any[] {
+    return this.pagedReportData;
+  }
+
+  get pagedReportData(): any[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return (this.filteredReportData || []).slice(start, start + this.pageSize);
+  }
+
+  get totalPages(): number {
+    return Math.ceil((this.filteredReportData?.length || 0) / this.pageSize) || 1;
+  }
+
+  onPageSizeChange(size: any) {
+    this.pageSize = Number(size);
+    this.currentPage = 1;
+  }
   reportTotals = { amount: 0, qty: 0, count: 0 };
   private reportChart: Chart | null = null;
   private themeSub?: Subscription;
@@ -213,7 +241,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   getReportCount(type: string): number {
     switch (type) {
       case 'production': return (this.ppdList || []).length;
-      case 'production_monthly': return 12;
+      case 'production_monthly': return (this.monthlyProductionSummary || []).length;
       case 'sales': return (this.salesList || []).length;
       case 'party_ledger': return (this.parties || []).length;
       case 'inventory': return (this.inventoryList || []).length;
@@ -225,6 +253,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   runReport(isManual: boolean = false) {
+    this.currentPage = 1;
     this.filteredReportData = [];
     const filter = this.reportFilter;
 
@@ -430,8 +459,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   get totalOutstanding(): number {
-    const paid = (this.paymentsList || []).reduce((s, p) => s + (p.amountReceived || 0), 0);
-    return Math.max(0, this.totalRevenue - paid);
+    return (this.salesList || []).reduce((s, r) => s + (Number(r.remaining) || 0), 0);
   }
 
   get monthlyProductionTotal(): number {
@@ -589,6 +617,10 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
     this.notificationService.info('Generating PDF', 'Please wait...');
     try {
+      const [{ jsPDF }, html2canvas] = await Promise.all([
+        import('jspdf'),
+        import('html2canvas').then(m => m.default)
+      ]);
       const canvas = await html2canvas(element, {
         scale: 2,
         backgroundColor: '#ffffff',
@@ -658,4 +690,9 @@ export class ReportsComponent implements OnInit, OnDestroy {
     };
     return titles[this.reportFilter.type] || 'Enterprise Audit Statement';
   }
+
+  trackById(index: number, item: any): any {
+    return item?.id ?? item?.key ?? item?.code ?? item?.name ?? item?.userId ?? item?.date ?? index;
+  }
 }
+

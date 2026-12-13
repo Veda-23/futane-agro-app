@@ -9,15 +9,16 @@ import { AutoSelectDirective } from '../../../directives/auto-select.directive';
 import { FormStateDirective } from '../../../directives/form-state.directive';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { PasswordStrengthComponent } from '../../shared/password-strength/password-strength.component';
-import { 
-  INDUSTRY_TEMPLATES, 
-  MASTER_CUSTOMIZATIONS_CATALOG, 
-  CustomizationOption, 
-  IndustryTemplate, 
-  getSavedTenantConfig, 
-  saveTenantConfig 
+import {
+  INDUSTRY_TEMPLATES,
+  MASTER_CUSTOMIZATIONS_CATALOG,
+  CustomizationOption,
+  IndustryTemplate,
+  getSavedTenantConfig,
+  saveTenantConfig
 } from '../../../models/enterprise-customizations.data';
 import { TerminologyService } from '../../../services/terminology.service';
+import { AppVersionService } from '../../../services/app-version.service';
 import { TermPipe } from '../../../pipes/term.pipe';
 
 /**
@@ -66,8 +67,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   branding = {
     app_display_name: 'Futane Agro ERP',
     app_tagline: 'Quality Crates, Stronger Future',
-    brand_primary_color: '#0B47D4',
-    brand_primary_hover: '#093BB0',
+    brand_primary_color: '#064E3B',
+    brand_primary_hover: '#08563F',
     brand_logo_url: 'assets/logo.svg',
     default_theme: 'light',
     font_family: 'Inter',
@@ -75,7 +76,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     glass_intensity: 'subtle',
     enabled_languages: 'en,mr,hi'
   };
-  presetColors = ['#0B47D4', '#2563eb', '#059669', '#7c3aed', '#dc2626', '#0891b2', '#0f172a'];
+  presetColors = ['#064E3B', '#0B6B50', '#D97706', '#0369A1', '#15803D', '#B45309', '#172B24'];
   fontOptions = ['Inter', 'Plus Jakarta Sans', 'Outfit', 'Roboto', 'JetBrains Mono'];
   isUploadingLogo = false;
   isSavingBranding = false;
@@ -93,7 +94,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   previewButtonClick() {
     this.notificationService.info(
       'Live Theme Accent Active',
-      `Demonstrating primary accent: ${this.branding.brand_primary_color || '#0B47D4'}`
+      `Demonstrating primary accent: ${this.branding.brand_primary_color || '#065F46'}`
     );
   }
 
@@ -153,9 +154,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     this.filteredCustomizations = this.customizationsCatalog.filter(c => {
       const matchCat = cat === 'ALL' || c.category === cat;
-      const matchQ = !q || 
-        c.title.toLowerCase().includes(q) || 
-        c.key.toLowerCase().includes(q) || 
+      const matchQ = !q ||
+        c.title.toLowerCase().includes(q) ||
+        c.key.toLowerCase().includes(q) ||
         c.description.toLowerCase().includes(q) ||
         c.impactedTabs.some(t => t.toLowerCase().includes(q));
       return matchCat && matchQ;
@@ -239,9 +240,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   getTemplateGradient(tpl: any): string {
-    const color = tpl?.badgeColor || '#0B47D4';
+    const color = tpl?.badgeColor || '#065F46';
     if (color === '#059669' || color === '#10b981') return 'linear-gradient(135deg, #059669 0%, #10B981 100%)';
-    if (color === '#0B47D4' || color === '#2563eb') return 'linear-gradient(135deg, #0B47D4 0%, #0066FF 100%)';
+    if (color === '#065F46' || color === '#2563eb') return 'linear-gradient(135deg, #065F46 0%, #047857 100%)';
     if (color === '#7c3aed' || color === '#8b5cf6') return 'linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%)';
     if (color === '#dc2626' || color === '#ef4444') return 'linear-gradient(135deg, #DC2626 0%, #EF4444 100%)';
     if (color === '#d97706' || color === '#f59e0b') return 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)';
@@ -387,8 +388,19 @@ export class SettingsComponent implements OnInit, OnDestroy {
     shift3_timings: '22:00 - 06:00',
     crate_cycle_time_sec: 24.5,
     power_tariff_per_kwh: 8.50,
-    safety_stock_hdpe_kg: 10000,
-    safety_stock_masterbatch_kg: 500,
+    safety_stock_hdpe_kg: null as number | null,
+    safety_stock_hdpe_kg_unit: 'kg',
+    safety_stock_hdpe_kg_effective_date: '',
+    safety_stock_masterbatch_kg: null as number | null,
+    target_monthly_crates: null as number | null,
+    target_monthly_crates_unit: 'crates',
+    target_monthly_crates_effective_date: '',
+    warehouse_capacity_crates: null as number | null,
+    warehouse_capacity_crates_unit: 'crates',
+    warehouse_capacity_crates_effective_date: '',
+    shift_hours_per_day: null as number | null,
+    shift_hours_per_day_unit: 'hours/day',
+    shift_hours_per_day_effective_date: '',
     credit_days_default: 30
   };
 
@@ -405,7 +417,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     showUpiQrCode: true,
     showCompanyLogo: true,
     showHsnSummary: true,
-    primaryColorHex: '#d97706',
+    primaryColorHex: '#064E3B',
     headerNotes: 'Goods supplied for Agricultural & Industrial Material Handling purposes.',
     footerNotes: 'Thank you for partnering with Futane Agro. Quality Crates for a Stronger Future.'
   };
@@ -774,14 +786,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
   // 6. Custom Fields Model
   selectedEntityForCustomFields = 'PARTIES';
   customFieldEntities: string[] = ['PARTIES', 'ITEMS', 'INVOICES', 'PRODUCTION_BATCHES', 'MACHINES', 'VENDORS', 'SALES_ORDERS', 'DISPATCH'];
-  
+
   customFieldDefs: any[] = JSON.parse(localStorage.getItem('futane_custom_field_defs') || 'null') || [
     // PARTIES
     { id: 'cf_1', entityName: 'PARTIES', fieldKey: 'credit_rating', fieldLabel: 'Credit Rating Tier', fieldType: 'SELECT_DROPDOWN', isRequired: false, defaultValue: 'A', optionsJson: '["A+ (Prime)", "A (Standard)", "B (Caution)", "C (Prepaid Only)"]' },
     { id: 'cf_2', entityName: 'PARTIES', fieldKey: 'pan_number', fieldLabel: 'Permanent Account No (PAN)', fieldType: 'TEXT', isRequired: true, defaultValue: '', optionsJson: '' },
     { id: 'cf_3', entityName: 'PARTIES', fieldKey: 'preferred_transporter', fieldLabel: 'Preferred Logistics Partner', fieldType: 'TEXT', isRequired: false, defaultValue: 'Futane Dedicated Fleet', optionsJson: '' },
     { id: 'cf_4', entityName: 'PARTIES', fieldKey: 'delivery_route_zone', fieldLabel: 'Mandi Delivery Route Zone', fieldType: 'SELECT_DROPDOWN', isRequired: false, defaultValue: 'Zone A - Pune/Baramati', optionsJson: '["Zone A - Pune/Baramati", "Zone B - Solapur/Satara", "Zone C - Nashik/Ahmednagar", "Zone D - Interstate"]' },
-    
+
     // ITEMS / RAW MATERIALS & CRATES
     { id: 'cf_5', entityName: 'ITEMS', fieldKey: 'polymer_grade', fieldLabel: 'Polymer Raw Material Grade', fieldType: 'SELECT_DROPDOWN', isRequired: true, defaultValue: 'HDPE Injection M60075', optionsJson: '["HDPE Injection M60075", "PP Copolymer C120MN", "High-Impact Masterbatch", "Recycled Flake Grade B"]' },
     { id: 'cf_6', entityName: 'ITEMS', fieldKey: 'mfi_melt_flow_index', fieldLabel: 'Melt Flow Index (g/10min)', fieldType: 'NUMBER', isRequired: false, defaultValue: '7.5', optionsJson: '' },
@@ -996,11 +1008,32 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private apiService: ApiService, 
+    private apiService: ApiService,
     private mfaService: MfaService,
-    private notificationService: NotificationService,
-    public terminologyService: TerminologyService
-  ) {}
+    public notificationService: NotificationService,
+    public terminologyService: TerminologyService,
+    public versionService: AppVersionService
+  ) { }
+
+  isTogglingMaintenance = false;
+
+  toggleMaintenanceMode(enable: boolean) {
+    if (!this.isSuperAdmin || this.isTogglingMaintenance) return;
+    this.isTogglingMaintenance = true;
+    this.versionService.setMaintenanceStatus(enable, 'Update in progress, please save your work').subscribe({
+      next: () => {
+        this.isTogglingMaintenance = false;
+        this.notificationService.success(
+          enable ? 'Maintenance Mode Enabled' : 'Maintenance Mode Disabled',
+          enable ? 'Write operations are temporarily blocked for all users.' : 'Normal write operations resumed.'
+        );
+      },
+      error: () => {
+        this.isTogglingMaintenance = false;
+        this.notificationService.error('Error', 'Could not update maintenance mode.');
+      }
+    });
+  }
 
   getActiveSubTabTitle(): string {
     switch (this.activeSubTab) {
@@ -1097,7 +1130,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
         }
         break;
       case 'features':
-        this.notificationService.success('Feature Flags Verified', 'All active runtime subsystem capability flags are synchronized.');
+        if (this.featuresSubTab === 'copilot') {
+          this.saveCopilotConfig();
+        } else {
+          this.notificationService.success('Feature Flags Verified', 'All active runtime subsystem capability flags are synchronized.');
+        }
         break;
       default:
         this.loadAllControlCenterData(true);
@@ -1112,7 +1149,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     try {
       const cb = document.querySelector('.content-body') as HTMLElement;
       if (cb) cb.style.setProperty('transform', 'none', 'important');
-    } catch (_) {}
+    } catch (_) { }
     this.initDefaultPermissionMatrix();
     this.loadAllControlCenterData();
     this.initCustomizationsHub();
@@ -1122,7 +1159,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (notify) {
       this.notificationService.showDataRefreshed('Enterprise Control Center', 10);
     }
-    // Load Branding
+    // Load Branding & Core Customizations Hub only on initial mount; sub-tabs lazy-load on switch
     this.apiService.getAdminBranding().subscribe({
       next: (b) => {
         if (b) {
@@ -1133,39 +1170,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
       error: () => console.warn('Could not load branding settings')
     });
 
-    // Load Teams
-    this.loadTeams();
-
-    // Load Admin Users
-    this.loadAdminUsers();
-
-    // Load Permissions
-    this.loadRolePermissions();
-
-    // Load Feature Flags
     this.loadFeatureFlags();
-
-    // Load Custom Fields
-    this.loadCustomFields(this.selectedEntityForCustomFields);
-
-    // Load Developer Hub Data
-    this.loadApiKeys();
-    this.loadWebhooks();
-    this.loadCacheStats();
-
-    // Load Multi-Company & Banking & Invoice Template & Notifications
-    this.loadCompanyProfiles();
-    this.loadBankProfiles();
-    this.loadInvoiceTemplate();
-    this.loadNotificationTemplates();
-    this.loadSystemDiagnostics();
-    this.loadSystemHealth();
-    this.loadBackups();
+    this.loadBusinessRules();
     this.applyThemePropertiesToDOM();
 
     // Start 30s health poll
     if (!this.healthInterval) {
-      this.healthInterval = setInterval(() => this.loadSystemHealth(), 30000);
+      this.healthInterval = setInterval(() => { if (localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken')) { this.loadSystemHealth(); } }, 30000);
     }
   }
 
@@ -1214,25 +1225,44 @@ export class SettingsComponent implements OnInit, OnDestroy {
           this.hasUnsavedChanges = false;
           this.activeSubTab = tabKey;
           this.scrollTabIntoView(tabKey);
-          if (tabKey === 'notifications') {
-            this.loadNotificationTemplates();
-          } else if (tabKey === 'governance') {
-            this.refreshAllGovernanceData();
-          } else if (tabKey === 'password') {
-            this.loadMfaStatus();
-          }
+          this.loadSubTabData(tabKey);
         }
       });
     } else {
       this.activeSubTab = tabKey;
       this.scrollTabIntoView(tabKey);
-      if (tabKey === 'notifications') {
-        this.loadNotificationTemplates();
-      } else if (tabKey === 'governance') {
-        this.refreshAllGovernanceData();
-      } else if (tabKey === 'password') {
-        this.loadMfaStatus();
-      }
+      this.loadSubTabData(tabKey);
+    }
+  }
+
+  private loadSubTabData(tabKey: string) {
+    if (tabKey === 'teams') {
+      this.loadTeams();
+    } else if (tabKey === 'users') {
+      this.loadAdminUsers();
+      this.loadRolePermissions();
+      this.loadTeams();
+    } else if (tabKey === 'custom_fields') {
+      this.loadCustomFields(this.selectedEntityForCustomFields);
+    } else if (tabKey === 'business-rules') {
+      this.loadCompanyProfiles();
+      this.loadBankProfiles();
+      this.loadInvoiceTemplate();
+      this.loadBusinessRules();
+    } else if (tabKey === 'developer') {
+      this.loadApiKeys();
+      this.loadWebhooks();
+      this.loadCacheStats();
+    } else if (tabKey === 'notifications') {
+      this.loadNotificationTemplates();
+    } else if (tabKey === 'governance') {
+      this.refreshAllGovernanceData();
+      this.loadBackups();
+    } else if (tabKey === 'password') {
+      this.loadMfaStatus();
+    } else if (tabKey === 'features') {
+      this.loadFeatureFlags();
+      this.loadCopilotConfig();
     }
   }
 
@@ -1298,6 +1328,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!hex) return;
     document.documentElement.style.setProperty('--brand-primary', hex);
     document.documentElement.style.setProperty('--primary', hex);
+    document.documentElement.style.setProperty('--primary-active', hex);
+    document.documentElement.style.setProperty('--border-focus', hex);
+    document.documentElement.style.setProperty('--primary-gradient', `linear-gradient(135deg, ${hex} 0%, #0B6B50 100%)`);
     document.documentElement.style.setProperty('--doc-theme', hex);
   }
 
@@ -1323,7 +1356,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.branding = {
       app_display_name: 'Futane Agro ERP',
       app_tagline: 'Quality Crates, Stronger Future',
-      brand_primary_color: '#0B47D4',
+      brand_primary_color: '#065F46',
       brand_primary_hover: '#093BB0',
       brand_logo_url: 'assets/logo.svg',
       default_theme: 'light',
@@ -1512,7 +1545,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       if (cached) {
         this.invoiceTemplate = { ...this.invoiceTemplate, ...JSON.parse(cached) };
       }
-    } catch (e) {}
+    } catch (e) { }
 
     this.apiService.getInvoiceTemplateConfig().subscribe({
       next: (cfg) => {
@@ -1520,7 +1553,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           this.invoiceTemplate = { ...this.invoiceTemplate, ...cfg };
           try {
             localStorage.setItem('futane_invoice_template_config', JSON.stringify(this.invoiceTemplate));
-          } catch (e) {}
+          } catch (e) { }
         }
       },
       error: () => console.warn('Could not load invoice template')
@@ -1531,7 +1564,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     try {
       localStorage.setItem('futane_invoice_template_config', JSON.stringify(this.invoiceTemplate));
       window.dispatchEvent(new CustomEvent('futane-invoice-template-updated', { detail: this.invoiceTemplate }));
-    } catch (e) {}
+    } catch (e) { }
 
     this.apiService.saveInvoiceTemplateConfig(this.invoiceTemplate).subscribe({
       next: (saved) => {
@@ -1539,7 +1572,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           this.invoiceTemplate = { ...this.invoiceTemplate, ...saved };
           try {
             localStorage.setItem('futane_invoice_template_config', JSON.stringify(this.invoiceTemplate));
-          } catch (e) {}
+          } catch (e) { }
         }
         this.notificationService.success('Invoice Template Saved', 'Tax invoice layout, print styles, and T&C updated.');
       },
@@ -1549,9 +1582,48 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  loadBusinessRules() {
+    try {
+      const stored = localStorage.getItem('futane_business_rules');
+      if (stored) {
+        this.businessRules = { ...this.businessRules, ...JSON.parse(stored) };
+      }
+    } catch (e) {
+      console.warn('Could not parse local business rules', e);
+    }
+    this.apiService.getSettings().subscribe({
+      next: (res: any) => {
+        if (Array.isArray(res)) {
+          const ruleSetting = res.find((s: any) => s.settingKey === 'business_rules');
+          if (ruleSetting && ruleSetting.settingValue) {
+            try {
+              const parsed = JSON.parse(ruleSetting.settingValue);
+              this.businessRules = { ...this.businessRules, ...parsed };
+              localStorage.setItem('futane_business_rules', JSON.stringify(this.businessRules));
+            } catch (e) { }
+          }
+        }
+      },
+      error: () => console.warn('Could not fetch server settings for business rules')
+    });
+  }
+
   saveBusinessRules() {
-    this.hasUnsavedChanges = false;
-    this.notificationService.success('Rules Saved', 'Manufacturing shifts, tariff rates, and GST parameters updated.');
+    try {
+      localStorage.setItem('futane_business_rules', JSON.stringify(this.businessRules));
+    } catch (e) {
+      console.error('Failed to save business rules to localStorage', e);
+    }
+    this.apiService.saveSetting('business_rules', JSON.stringify(this.businessRules)).subscribe({
+      next: () => {
+        this.hasUnsavedChanges = false;
+        this.notificationService.success('Rules Saved', 'Manufacturing shifts, tariff rates, and GST parameters updated.');
+      },
+      error: () => {
+        this.hasUnsavedChanges = false;
+        this.notificationService.success('Rules Saved Locally', 'Manufacturing shifts, tariff rates, and GST parameters updated locally.');
+      }
+    });
   }
 
   // --- Automated WhatsApp & SMS Notification Templates ---
@@ -2362,10 +2434,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       const matchCat = this.featureCategoryFilter === 'ALL' || (f.category || '').toUpperCase() === this.featureCategoryFilter.toUpperCase();
       const matchStatus = this.featureStatusFilter === 'ALL' || (this.featureStatusFilter === 'ENABLED' ? isEnabled : !isEnabled);
       const q = this.featureSearchQuery.toLowerCase().trim();
-      const matchSearch = !q || 
-        (f.moduleName || '').toLowerCase().includes(q) || 
-        (f.description || '').toLowerCase().includes(q) || 
-        (f.moduleKey || '').toLowerCase().includes(q) || 
+      const matchSearch = !q ||
+        (f.moduleName || '').toLowerCase().includes(q) ||
+        (f.description || '').toLowerCase().includes(q) ||
+        (f.moduleKey || '').toLowerCase().includes(q) ||
         (f.category || '').toLowerCase().includes(q);
       return matchCat && matchStatus && matchSearch;
     });
@@ -2472,8 +2544,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   getFeatureIcon(flag: any): string {
-    if (flag.icon) {
-      return flag.icon.startsWith('bi-') ? flag.icon : `bi-${flag.icon}`;
+    if (flag?.icon) {
+      const cleaned = String(flag.icon).trim().replace(/^bi\s+/, '');
+      if (/^bi-[a-z0-9-]+$/i.test(cleaned)) {
+        return cleaned;
+      }
     }
     const key = (flag.moduleKey || '').toLowerCase();
     if (key.includes('production')) return 'bi-gear-wide-connected';
@@ -2547,12 +2622,49 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
   }
 
+  loadCopilotConfig() {
+    try {
+      const stored = localStorage.getItem('futane_copilot_config');
+      if (stored) {
+        this.copilotConfig = { ...this.copilotConfig, ...JSON.parse(stored) };
+      }
+    } catch (e) {
+      console.warn('Could not parse local copilot config', e);
+    }
+    this.apiService.getSettings().subscribe({
+      next: (res: any) => {
+        if (Array.isArray(res)) {
+          const setting = res.find((s: any) => s.settingKey === 'copilot_config');
+          if (setting && setting.settingValue) {
+            try {
+              const parsed = JSON.parse(setting.settingValue);
+              this.copilotConfig = { ...this.copilotConfig, ...parsed };
+              localStorage.setItem('futane_copilot_config', JSON.stringify(this.copilotConfig));
+            } catch (e) { }
+          }
+        }
+      },
+      error: () => console.warn('Could not fetch server settings for copilot config')
+    });
+  }
+
   saveCopilotConfig() {
     this.isSavingCopilotConfig = true;
-    setTimeout(() => {
-      this.isSavingCopilotConfig = false;
-      this.notificationService.success('AI Governance Saved', 'Google ADK Copilot parameters and grounding scopes updated.');
-    }, 400);
+    try {
+      localStorage.setItem('futane_copilot_config', JSON.stringify(this.copilotConfig));
+    } catch (e) {
+      console.error('Failed to save copilot config to localStorage', e);
+    }
+    this.apiService.saveSetting('copilot_config', JSON.stringify(this.copilotConfig)).subscribe({
+      next: () => {
+        this.isSavingCopilotConfig = false;
+        this.notificationService.success('AI Governance Saved', 'Google ADK Copilot parameters and grounding scopes updated.');
+      },
+      error: () => {
+        this.isSavingCopilotConfig = false;
+        this.notificationService.success('AI Governance Saved Locally', 'Google ADK Copilot parameters updated locally.');
+      }
+    });
   }
 
   executeCopilotDiagnostic() {
@@ -3343,6 +3455,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  extendedHealth: any = null;
+  isRunningReconcile = false;
+
   loadSystemDiagnostics() {
     this.isLoadingDiagnostics = true;
     this.apiService.getSystemDiagnostics().subscribe({
@@ -3353,6 +3468,22 @@ export class SettingsComponent implements OnInit, OnDestroy {
       error: () => {
         this.isLoadingDiagnostics = false;
       }
+    });
+    this.apiService.getExtendedGovernanceHealth().subscribe({
+      next: (ext) => { if (ext) this.extendedHealth = ext; }
+    });
+  }
+
+  runReconciliationNow() {
+    if (!this.isSuperAdmin || this.isRunningReconcile) return;
+    this.isRunningReconcile = true;
+    this.apiService.triggerReconciliationNow().subscribe({
+      next: (res) => {
+        this.isRunningReconcile = false;
+        this.notificationService.success('Reconciliation Complete', `Status: ${res.status} (${res.discrepancyCount} discrepancies)`);
+        this.loadSystemDiagnostics();
+      },
+      error: () => { this.isRunningReconcile = false; }
     });
   }
 
@@ -3365,7 +3496,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `futane-agro-backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `futane-agro-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         window.URL.revokeObjectURL(url);
         this.notificationService.success('Backup Generated', 'Full system configuration snapshot exported successfully.');
@@ -3469,8 +3600,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!this.backupsList) return [];
     if (!this.backupSearchTerm) return this.backupsList;
     const q = this.backupSearchTerm.toLowerCase();
-    return this.backupsList.filter(b => 
-      (b.name && b.name.toLowerCase().includes(q)) || 
+    return this.backupsList.filter(b =>
+      (b.name && b.name.toLowerCase().includes(q)) ||
       (b.filename && b.filename.toLowerCase().includes(q))
     );
   }
@@ -3879,7 +4010,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   saveChangeRole() {
     if (!this.changeRoleUser) return;
-    
+
     // Safety check: protect against demoting the only Super Admin
     if (this.changeRoleUser.username === 'SUPER_ADMIN' && this.newSelectedRole !== 'SUPER_ADMIN') {
       this.notificationService.error('Action Prohibited', 'Root Super Administrator role cannot be changed or demoted.');
@@ -3900,7 +4031,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       next: () => {
         this.loadAdminUsers();
       },
-      error: () => {}
+      error: () => { }
     });
 
     this.notificationService.success('Role Assigned', `Role for "${this.changeRoleUser.name || this.changeRoleUser.username}" changed from ${previousRole} to ${this.newSelectedRole}.`);
@@ -3924,7 +4055,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           next: () => {
             this.loadAdminUsers();
           },
-          error: () => {}
+          error: () => { }
         });
         this.notificationService.success('Status Updated', `User ${u.name || u.username} is now ${u.status}.`);
       }
@@ -4001,6 +4132,50 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   openPrintPreview() {
-    window.print();
+    const sheet = document.querySelector('.preview-paper, .a4-paper-sheet, .invoice-paper-sheet') as HTMLElement | null;
+    if (!sheet) {
+      window.print();
+      return;
+    }
+    const existing = document.getElementById('futane-invoice-print-frame');
+    if (existing) existing.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'futane-invoice-print-frame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      window.print();
+      return;
+    }
+    const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map(el => el.outerHTML)
+      .join('\n');
+    doc.open();
+    doc.write(`<!doctype html><html><head><title>Print Preview</title>${styles}
+      <style>
+        @page { size: A4 portrait; margin: 8mm; }
+        body { margin: 0; padding: 0; background: #fff !important; display: flex; justify-content: center; }
+        .preview-paper, .a4-paper-sheet, .invoice-paper-sheet { zoom: 1 !important; transform: none !important; box-shadow: none !important; margin: 0 !important; width: 100% !important; max-width: 210mm !important; }
+      </style></head><body>${sheet.outerHTML}</body></html>`);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => iframe.remove(), 1000);
+    }, 250);
+  }
+
+  trackById(index: number, item: any): any {
+    return item?.id ?? item?.key ?? item?.code ?? item?.name ?? item?.userId ?? item?.date ?? index;
   }
 }
+

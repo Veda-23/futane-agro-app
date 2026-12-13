@@ -370,7 +370,7 @@ export class PaymentService {
     FUTANE AGRO INDUSTRIES PVT. LTD.
     ---------------------------------------
     Receipt No: RZP-${paymentId}
-    Date: ${new Date().toLocaleDateString()}
+    Date: ${new Date().toLocaleDateString('en-IN')}
     Invoice Ref: ${sale.saleId}
     Customer: ${sale.party?.partyName}
     ---------------------------------------

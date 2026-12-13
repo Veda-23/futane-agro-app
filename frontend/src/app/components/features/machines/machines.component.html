@@ -19,7 +19,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Injection Molding Machines &amp; OEE Metrics</h1>
+            <h1 class="header-main-title">{{ 'machines.title' | translate }}</h1>
             <span class="header-count-pill" *ngIf="totalMachinesCount > 0">
               {{ totalMachinesCount }} Machines
             </span>
@@ -29,19 +29,14 @@
 
       <!-- Right Header Actions -->
       <div class="header-right-actions">
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="loadData()" [disabled]="isLoading" title="Refresh machinery records">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i>
-          <span>Refresh</span>
-        </button>
-
-        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('csv')" title="Export machinery records to CSV">
+<button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('csv')" title="Export machinery records to CSV">
           <i class="bi bi-download"></i>
-          <span>CSV</span>
+          <span>{{ 'CSV' | translate }}</span>
         </button>
 
         <button type="button" class="btn-header-action btn-header-secondary" (click)="exportData('excel')" title="Export machinery records for Microsoft Excel">
           <i class="bi bi-file-earmark-excel"></i>
-          <span>Excel</span>
+          <span>{{ 'Excel' | translate }}</span>
         </button>
 
         <button *ngIf="!isViewer() && activeSubTab === 'machines'" 
@@ -49,14 +44,14 @@
                 class="btn-header-action btn-primary btn-header-primary" 
                 (click)="toggleMachineForm()">
           <i class="bi" [ngClass]="isMachineFormOpen ? 'bi-x-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isMachineFormOpen ? 'Close Form' : '+ Add Machine' }}</span>
+          <span>{{ isMachineFormOpen ? ('Close' | translate) : ('machine.add_title' | translate) }}</span>
         </button>
         <button *ngIf="!isViewer() && activeSubTab === 'breakdowns'" 
                 type="button" 
                 class="btn-header-action btn-primary btn-header-primary" 
                 (click)="toggleBreakdownForm()">
           <i class="bi" [ngClass]="isBreakdownFormOpen ? 'bi-x-lg' : 'bi-plus-lg'"></i>
-          <span>{{ isBreakdownFormOpen ? 'Close Form' : '+ Log Breakdown' }}</span>
+          <span>{{ isBreakdownFormOpen ? ('Close' | translate) : 'Log Breakdown' }}</span>
         </button>
       </div>
     </div>
@@ -104,26 +99,6 @@
     </div>
   </div>
 
-  <!-- Maintenance Attention Alert Banner -->
-  <div *ngIf="machineDueCount > 0" class="mach-alert-banner no-print">
-    <div class="mach-alert-left">
-      <div class="mach-alert-icon-wrap">
-        <i class="bi bi-exclamation-triangle-fill"></i>
-      </div>
-      <div>
-        <div class="mach-alert-title">{{ machineDueCount }} Machinery Unit(s) Require Maintenance Attention</div>
-        <div class="mach-alert-detail">Service logs are missing or last preventive overhaul was recorded over 30 days ago. Check unit calibration to avoid production outages.</div>
-      </div>
-    </div>
-    <div class="mach-alert-right">
-      <span class="mach-alert-badge">
-        <i class="bi bi-exclamation-circle me-1"></i>MAINTENANCE DUE
-      </span>
-      <button type="button" class="btn btn-secondary btn-sm" (click)="setStatusFilter('Under Maintenance'); switchSubTab('machines')">
-        <i class="bi bi-arrow-right-short me-1"></i>View Units
-      </button>
-    </div>
-  </div>
 
   <!-- ── 4. 5-COLUMN RESPONSIVE KPI TELEMETRY CARDS ── -->
   <section class="machines-kpi-grid no-print" aria-label="Machinery Fleet Key Performance Indicators">
@@ -194,8 +169,8 @@
   <div class="erp-module-grid d-block">
     
     <!-- SLIDE-OUT DRAWER FOR MACHINE ASSET -->
-    <div class="erp-drawer-overlay" *ngIf="isMachineFormOpen && !isViewer()" (click)="cancelEditMachine()"></div>
-    <div class="erp-drawer" *ngIf="isMachineFormOpen && !isViewer()" [class.open]="isMachineFormOpen && !isViewer()">
+    <div class="erp-drawer-overlay" *ngIf="isMachineFormOpen && !isViewer()" (click)="cancelEditMachine()">
+    <div class="erp-drawer open" (click)="$event.stopPropagation()">
       <div class="erp-drawer-header">
         <div class="d-flex align-items-center gap-3">
           <div class="drawer-header-icon mach-icon">
@@ -240,8 +215,17 @@
             </div>
 
             <div class="erp-form-group">
+              <label class="erp-label">Asset Classification</label>
+              <select class="erp-input" [(ngModel)]="machineForm.assetType" name="mAssetType">
+                <option value="MOULDING_MACHINE">Moulding Machine (Production)</option>
+                <option value="SORTING_PACKAGING">Sorting / Packaging Line</option>
+                <option value="AUXILIARY_UTILITY">Auxiliary Utility (Generator / Chiller)</option>
+              </select>
+            </div>
+
+            <div class="erp-form-group">
               <label class="erp-label">Rated Capacity (Crates/hr)</label>
-              <input type="number" class="erp-input font-mono" [(ngModel)]="machineForm.capacityPerHour" name="mCapacity" min="0" step="10">
+              <input inputmode="numeric" type="number" class="erp-input font-mono" [(ngModel)]="machineForm.capacityPerHour" name="mCapacity" min="0" step="10">
             </div>
 
             <div class="erp-form-group">
@@ -260,21 +244,22 @@
             </div>
 
             <!-- Live Output Preview Badge -->
-            <div *ngIf="machineForm.capacityPerHour > 0" class="erp-alert-info col-span-2 d-flex justify-content-between align-items-center">
+            <div *ngIf="(machineForm.capacityPerHour || 0) > 0" class="erp-alert-info col-span-2 d-flex justify-content-between align-items-center">
               <span class="small"><i class="bi bi-lightning-charge-fill me-1 text-primary"></i> Daily Rated Output:</span>
-              <strong class="font-mono text-primary">{{ machineForm.capacityPerHour * 24 | number:'1.0-0' }} crates/day</strong>
+              <strong class="font-mono text-primary">{{ (machineForm.capacityPerHour || 0) * 24 | number:'1.0-0' }} crates/day</strong>
             </div>
           </div>
         </div>
 
         <div class="erp-drawer-footer">
-          <button type="button" class="btn btn-outline" (click)="cancelEditMachine()">Cancel</button>
+          <button type="button" class="btn btn-outline" (click)="cancelEditMachine()">{{ 'btn.cancel' | translate:currentLang }}</button>
           <button type="submit" class="btn" [ngClass]="editingMachineId ? 'btn-warning' : 'btn-primary'">
             <i class="bi me-2" [ngClass]="editingMachineId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
             {{ editingMachineId ? 'Update Equipment Profile' : 'Save Machine Unit' }}
           </button>
         </div>
       </form>
+    </div>
     </div>
 
     <!-- SLIDE-OUT DRAWER FOR LOG BREAKDOWN -->
@@ -316,7 +301,7 @@
 
             <div class="erp-form-group">
               <label class="erp-label required">Downtime (Hours)</label>
-              <input type="number" class="erp-input font-mono" [(ngModel)]="breakdownForm.downtimeHours" name="bdHours" min="0" step="0.5" required>
+              <input inputmode="decimal" type="number" class="erp-input font-mono" [(ngModel)]="breakdownForm.downtimeHours" name="bdHours" min="0" step="0.5" required>
             </div>
 
             <div class="erp-form-group">
@@ -344,7 +329,7 @@
         </div>
 
         <div class="erp-drawer-footer">
-          <button type="button" class="btn btn-outline" (click)="cancelEditBreakdown()">Cancel</button>
+          <button type="button" class="btn btn-outline" (click)="cancelEditBreakdown()">{{ 'btn.cancel' | translate:currentLang }}</button>
           <button type="submit" class="btn btn-danger">
             <i class="bi me-2" [ngClass]="editingBreakdownId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
             {{ editingBreakdownId ? 'Update Incident Record' : 'Record Breakdown Log' }}
@@ -355,305 +340,288 @@
 
     <!-- RIGHT PANEL: Data Ledger Table Card -->
     <main class="erp-table-panel w-100">
-      <!-- ── 4. PANEL HEADER — Title + Count Pill LEFT, Density + Columns + Export RIGHT ── -->
-      <div class="erp-panel-header no-print">
-        <div class="erp-panel-title-group">
-          <div class="erp-panel-icon">
-            <i class="bi" [ngClass]="activeSubTab === 'machines' ? 'bi-cpu-fill' : 'bi-wrench-adjustable-circle-fill'"></i>
-          </div>
-          <div class="erp-panel-heading-text">
-            <div class="erp-panel-title-row">
-              <h3 class="erp-panel-title">
-                {{ activeSubTab === 'machines' ? 'Machinery Fleet Inventory' : 'Maintenance & Breakdown Ledger' }}
-              </h3>
-              <span class="erp-record-count-pill">
-                {{ totalFilteredCount }} of {{ activeSubTab === 'machines' ? machinesList.length : machineBreakdownsList.length }} records
-              </span>
+      
+
+        <!-- ── UNIFIED FILTER & ACTION TOOLBAR (Standard across all ERP tabs) ── -->
+        <div class="table-unified-toolbar no-print">
+          <div class="toolbar-left-group">
+            <!-- Search Input Box -->
+            <div class="toolbar-search-box">
+              <i class="bi bi-search search-icon"></i>
+              <input
+                type="text"
+                class="search-input"
+                [(ngModel)]="searchQuery"
+                (input)="currentPage = 1"
+                [placeholder]="activeSubTab === 'machines' ? 'Search equipment, asset code, model...' : 'Search machine, fault description...'"
+                aria-label="Search records"
+              />
+              <button *ngIf="searchQuery" type="button" class="btn-clear-search" (click)="searchQuery = ''; currentPage = 1" title="Clear search">
+                <i class="bi bi-x"></i>
+              </button>
             </div>
-            <p class="erp-panel-subtitle">
-              {{ activeSubTab === 'machines' ? 'Production capacity, asset tags, and real-time operational status' : 'Downtime tracking, incident descriptions, and resolution timestamps' }}
-            </p>
-          </div>
-        </div>
 
-        <div class="erp-panel-actions">
-          <!-- Density Switcher -->
-          <div class="density-group" role="group" aria-label="Table Row Density">
-            <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'" (click)="setDensity('compact')" title="Compact Density">
-              <i class="bi bi-view-list"></i>
-            </button>
-            <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'" (click)="setDensity('comfortable')" title="Normal Density">
-              <i class="bi bi-distribute-vertical"></i>
-            </button>
-            <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'" (click)="setDensity('spacious')" title="Spacious Density">
-              <i class="bi bi-arrows-expand"></i>
-            </button>
+            <!-- Status Filter Pills for Machines subtab -->
+            <div *ngIf="activeSubTab === 'machines'" class="status-filter-pills d-none d-md-flex">
+              <button type="button" class="filter-pill" [class.active]="statusFilter === 'ALL'" (click)="setStatusFilter('ALL')">
+                All ({{ totalMachinesCount }})
+              </button>
+              <button type="button" class="filter-pill" [class.active]="statusFilter === 'Running'" (click)="setStatusFilter('Running')">
+                Running ({{ runningMachinesCount }})
+              </button>
+              <button type="button" class="filter-pill" [class.active]="statusFilter === 'Under Maintenance'" (click)="setStatusFilter('Under Maintenance')">
+                Maintenance ({{ maintenanceMachinesCount }})
+              </button>
+              <button type="button" class="filter-pill" [class.active]="statusFilter === 'Idle'" (click)="setStatusFilter('Idle')">
+                Idle ({{ idleMachinesCount }})
+              </button>
+              <button type="button" class="filter-pill" [class.active]="statusFilter === 'Breakdown'" (click)="setStatusFilter('Breakdown')">
+                Breakdown ({{ breakdownMachinesCount }})
+              </button>
+            </div>
           </div>
 
-          <!-- Column Visibility Dropdown -->
-          <div class="col-manager-dropdown-wrapper">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="toggleColDropdown(activeSubTab); $event.stopPropagation()" title="Customize visible columns">
-              <i class="bi bi-layout-three-columns me-1"></i> Columns ({{ getVisibleColCount(activeSubTab) }})
-            </button>
-            <div class="col-manager-popover animate-fade-in" *ngIf="showColDropdown[activeSubTab]" (click)="$event.stopPropagation()">
-              <div class="popover-header">
-                <span class="popover-title"><i class="bi bi-sliders me-1"></i>Visible Columns</span>
-                <button type="button" class="btn-text-action" (click)="resetColumns(activeSubTab)">
-                  <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
-                </button>
-              </div>
-              <div class="popover-body">
-                <div class="col-item-row" *ngFor="let col of getTableColumns(activeSubTab)">
-                  <label class="col-check-label">
+          <div class="toolbar-right-group">
+            <!-- Density Switcher -->
+            <div class="density-switch-group" role="group" aria-label="Table Row Density">
+              <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'" (click)="setDensity('compact')" title="Compact Density">
+                <i class="bi bi-view-list"></i>
+              </button>
+              <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'" (click)="setDensity('comfortable')" title="Normal Density">
+                <i class="bi bi-distribute-vertical"></i>
+              </button>
+              <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'" (click)="setDensity('spacious')" title="Spacious Density">
+                <i class="bi bi-arrows-expand"></i>
+              </button>
+            </div>
+
+            <!-- Columns Visibility Dropdown -->
+            <div class="col-manager-dropdown-wrapper" (click)="$event.stopPropagation()">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="toggleColDropdown(activeSubTab)" title="Customize visible columns">
+                <i class="bi bi-layout-three-columns me-1"></i>
+                <span>{{ 'btn.columns' | translate:currentLang }} ({{ getVisibleColCount(activeSubTab) }})</span>
+              </button>
+              <div class="col-manager-popover shadow-lg animate-fade-in" *ngIf="showColDropdown[activeSubTab]">
+                <div class="popover-header">
+                  <strong><i class="bi bi-sliders me-1"></i>Manage Columns</strong>
+                  <button type="button" class="btn-text" (click)="resetColumns(activeSubTab)">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                  </button>
+                </div>
+                <div class="popover-body">
+                  <label *ngFor="let col of getTableColumns(activeSubTab)" class="col-check-label">
                     <input type="checkbox" [checked]="isColumnVisible(activeSubTab, col)" (change)="toggleColumn(activeSubTab, col)">
                     <span>{{ col }}</span>
                   </label>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Export Dropdown -->
-          <div class="erp-dropdown">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="toggleExportMenu(); $event.stopPropagation()" title="Export registry">
-              <i class="bi bi-download me-1"></i> Export <i class="bi bi-chevron-down ms-1" style="font-size: 10px;"></i>
+            
+          </div>
+        </div>
+
+        <!-- Bulk Action Bar -->
+        <div *ngIf="selectedRowIds.size > 0" class="erp-bulk-actions no-print">
+          <span class="bulk-count-pill">
+            <i class="bi bi-check-circle-fill me-1"></i>
+            {{ selectedRowIds.size }} record(s) selected
+          </span>
+          <div class="bulk-actions-group">
+            <button type="button" class="btn btn-light btn-sm me-2" (click)="exportData('csv')">
+              <i class="bi bi-download me-1"></i> Export Selected
             </button>
-            <div class="erp-dropdown-menu animate-fade-in" *ngIf="showExportMenu" (click)="$event.stopPropagation()">
-              <button type="button" class="erp-dropdown-item" (click)="exportData('csv')">
-                <i class="bi bi-filetype-csv me-2 text-primary"></i> Export CSV
-              </button>
-              <button type="button" class="erp-dropdown-item" (click)="exportData('excel')">
-                <i class="bi bi-file-earmark-excel me-2 text-success"></i> Export Excel
-              </button>
-            </div>
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="clearSelection()">
+              <i class="bi bi-x-lg"></i>
+            </button>
           </div>
         </div>
-      </div>
 
-      <!-- ── 5. UNIFIED SEARCH & FILTER TOOLBAR ── -->
-      <div class="erp-table-toolbar no-print">
-        <!-- Search Input -->
-        <div class="erp-search-group">
-          <i class="bi bi-search erp-search-icon"></i>
-          <input
-            type="text"
-            class="erp-input erp-search-input"
-            [(ngModel)]="searchQuery"
-            (input)="currentPage = 1"
-            placeholder="Search by equipment name, asset code, or fault..."
-          />
-          <button *ngIf="searchQuery" class="erp-clear-search" (click)="searchQuery = ''; currentPage = 1" title="Clear search">
-            <i class="bi bi-x-circle-fill"></i>
-          </button>
-        </div>
-
-        <!-- Status Filter Pills for Machines subtab -->
-        <div *ngIf="activeSubTab === 'machines'" class="erp-filter-pills d-none d-md-flex">
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === 'ALL'" (click)="setStatusFilter('ALL')">
-            All ({{ totalMachinesCount }})
-          </button>
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === 'Running'" (click)="setStatusFilter('Running')">
-            Running ({{ runningMachinesCount }})
-          </button>
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === 'Under Maintenance'" (click)="setStatusFilter('Under Maintenance')">
-            Maintenance ({{ maintenanceMachinesCount }})
-          </button>
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === 'Idle'" (click)="setStatusFilter('Idle')">
-            Idle ({{ idleMachinesCount }})
-          </button>
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === 'Breakdown'" (click)="setStatusFilter('Breakdown')">
-            Breakdown ({{ breakdownMachinesCount }})
-          </button>
-        </div>
-      </div>
-
-      <!-- Bulk Action Bar -->
-      <div *ngIf="selectedRowIds.size > 0" class="erp-bulk-actions no-print">
-        <span class="bulk-count-pill">
-          <i class="bi bi-check-circle-fill me-1"></i>
-          {{ selectedRowIds.size }} record(s) selected
-        </span>
-        <div class="bulk-actions-group">
-          <button type="button" class="btn btn-light btn-sm me-2" (click)="exportData('csv')">
-            <i class="bi bi-download me-1"></i> Export Selected
-          </button>
-          <button type="button" class="btn btn-outline-light btn-sm" (click)="clearSelection()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- TABLE A: Machinery Fleet Table -->
-      <div *ngIf="activeSubTab === 'machines'" class="erp-table-wrapper">
-        <div class="table-content-wrap erp-table-scroll">
-          <div class="erp-table-responsive">
-            <table class="table erp-table enterprise-machines-table" [ngClass]="'density-' + tableDensity" appResizableTable [tableId]="'machines_table'">
+        <!-- TABLE A: Machinery Fleet Table -->
+        <div *ngIf="activeSubTab === 'machines'" class="erp-table-wrapper">
+          <div class="table-container table-responsive">
+            <table class="enterprise-table enterprise-machines-table" [ngClass]="'density-' + tableDensity" appResizableTable tableId="machines_table" aria-label="Machinery Fleet Registry">
               <thead>
                 <tr>
-                  <th class="th-checkbox" style="width: 4%; text-align: center;">
+                  <th class="col-th-checkbox" style="width: 44px; text-align: center;">
                     <input
                       type="checkbox"
                       class="enterprise-row-checkbox"
                       [checked]="isAllSelected"
                       (change)="toggleSelectAll($any($event.target).checked)"
+                      aria-label="Select all machines"
                     />
                   </th>
-                  <th *ngIf="isColumnVisible('machines', 'Code')" (click)="setSort('machineCode')" class="th-code sortable-th" style="width: 10%;">
-                    Asset Code <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'machineCode'"></i>
+                  <th *ngIf="isColumnVisible('machines', 'Code')" (click)="setSort('machineCode')" class="sortable-th col-code">
+                    Asset Code
+                    <i class="bi ms-1" [ngClass]="sortField === 'machineCode' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('machines', 'Name')" (click)="setSort('machineName')" class="th-name sortable-th" style="width: 22%;">
-                    Machine Model &amp; Unit <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'machineName'"></i>
+                  <th *ngIf="isColumnVisible('machines', 'Name')" (click)="setSort('machineName')" class="sortable-th col-name">
+                    Machine Model &amp; Unit
+                    <i class="bi ms-1" [ngClass]="sortField === 'machineName' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('machines', 'Capacity')" class="th-capacity text-end sortable-th" (click)="setSort('capacityPerHour')" style="width: 12%;">
-                    Capacity <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'capacityPerHour'"></i>
+                  <th *ngIf="isColumnVisible('machines', 'Capacity')" (click)="setSort('capacityPerHour')" class="sortable-th col-capacity text-center">
+                    Capacity (Crates/Hr)
+                    <i class="bi ms-1" [ngClass]="sortField === 'capacityPerHour' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('machines', 'Installed')" (click)="setSort('installedDate')" class="th-installed sortable-th" style="width: 11%;">
-                    Installed <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'installedDate'"></i>
+                  <th *ngIf="isColumnVisible('machines', 'Installed')" (click)="setSort('installedDate')" class="sortable-th col-installed">
+                    Installed Date
+                    <i class="bi ms-1" [ngClass]="sortField === 'installedDate' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('machines', 'Status')" (click)="setSort('status')" class="th-status sortable-th" style="width: 12%;">
-                    Status <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'status'"></i>
+                  <th *ngIf="isColumnVisible('machines', 'Status')" (click)="setSort('status')" class="sortable-th col-status text-center">
+                    Status
+                    <i class="bi ms-1" [ngClass]="sortField === 'status' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('machines', 'Service Health')" class="th-health" style="width: 19%;">
+                  <th *ngIf="isColumnVisible('machines', 'Service Health')" class="col-health text-center">
                     Service Health
                   </th>
-                  <th *ngIf="isColumnVisible('machines', 'Actions')" class="th-actions text-center" style="width: 10%;">
+                  <th *ngIf="isColumnVisible('machines', 'Actions')" class="col-actions th-actions cyber-actions-col text-center">
                     Actions
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let m of paginatedMachines; trackBy: trackById" [class.row-selected]="isRowSelected(m.id)">
+                <tr *ngFor="let m of paginatedMachines; trackBy: trackById" [class.row-selected]="isRowSelected(m.id)" class="ledger-row">
                   <td style="text-align: center;">
                     <input
                       type="checkbox"
                       class="enterprise-row-checkbox"
                       [checked]="isRowSelected(m.id)"
                       (change)="toggleSelectRow(m.id, $any($event.target).checked)"
+                      aria-label="Select machine row"
                     />
                   </td>
                   <td *ngIf="isColumnVisible('machines', 'Code')" class="font-mono">
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono px-2 py-1">
+                    <span class="badge-code font-mono">
                       {{ m.machineCode || ('IMM-' + (m.id+'').padStart(3, '0')) }}
                     </span>
                   </td>
                   <td *ngIf="isColumnVisible('machines', 'Name')">
                     <div class="entity-name-cell">
                       <span class="entity-primary">{{ m.machineName }}</span>
-                      <span class="entity-secondary font-mono">{{ m.machineCode || ('IMM-' + (m.id + '').substring(0, 8).toUpperCase()) }}</span>
+                      <span class="entity-secondary font-mono">{{ m.machineCode || ('IMM-' + (m.id + '').substring(0, 8).toUpperCase()) }} &bull; {{ m.assetType || 'MOULDING_MACHINE' }}</span>
                     </div>
                   </td>
-                  <td *ngIf="isColumnVisible('machines', 'Capacity')" class="text-end font-mono">
-                    <strong class="text-primary">{{ (m.capacityPerHour || 0) | number }}</strong> <span class="text-muted" style="font-size: 11px;">&nbsp;crates/hr</span>
+                  <td *ngIf="isColumnVisible('machines', 'Capacity')" class="text-center font-mono">
+                    <ng-container *ngIf="m.capacityPerHour != null; else noCapTpl">
+                      <strong class="val-num">{{ m.capacityPerHour | number }}</strong> <span class="unit-text text-muted">&nbsp;crates/hr</span>
+                    </ng-container>
+                    <ng-template #noCapTpl><span class="text-muted">N/A (Non-Moulding)</span></ng-template>
                   </td>
                   <td *ngIf="isColumnVisible('machines', 'Installed')" class="font-mono text-muted">
                     {{ m.installedDate ? (m.installedDate | indianDate) : '—' }}
                   </td>
-                  <td *ngIf="isColumnVisible('machines', 'Status')">
-                    <span class="mach-status-badge"
-                      [class.status-running]="(m.status || '').toLowerCase() === 'running'"
+                  <td *ngIf="isColumnVisible('machines', 'Status')" class="text-center">
+                    <span class="status-pill"
+                      [class.status-active]="(m.status || '').toLowerCase() === 'running'"
                       [class.status-idle]="(m.status || '').toLowerCase() === 'idle'"
-                      [class.status-maintenance]="(m.status || '').toLowerCase() === 'under maintenance'"
-                      [class.status-breakdown]="(m.status || '').toLowerCase() === 'breakdown'">
+                      [class.status-warning]="(m.status || '').toLowerCase() === 'under maintenance'"
+                      [class.status-danger]="(m.status || '').toLowerCase() === 'breakdown'">
                       <span class="status-dot"></span>
                       {{ m.status || 'Running' }}
                     </span>
                   </td>
-                  <td *ngIf="isColumnVisible('machines', 'Service Health')">
-                    <span class="badge" [ngClass]="getMachineStatus(m).badgeClass">
+                  <td *ngIf="isColumnVisible('machines', 'Service Health')" class="text-center">
+                    <span class="health-pill" [ngClass]="getMachineStatus(m).badgeClass">
                       <i class="bi bi-shield-check me-1" *ngIf="!getMachineStatus(m).label.includes('Attention')"></i>
                       <i class="bi bi-exclamation-triangle-fill me-1" *ngIf="getMachineStatus(m).label.includes('Attention')"></i>
                       {{ getMachineStatus(m).label }}
                     </span>
-                  <td *ngIf="isColumnVisible('machines', 'Actions')" class="text-center">
-                    <div class="row-actions-group">
-                      <button *ngIf="!isViewer()" type="button" class="btn-row-action btn-edit" (click)="editMachine(m)" title="Edit">
-                        <i class="bi bi-pencil-square"></i>
+                  </td>
+                  <td *ngIf="isColumnVisible('machines', 'Actions')" class="col-actions cell-actions cyber-actions-col text-center">
+                    <div class="row-actions-group action-buttons-group">
+                      <button *ngIf="!isViewer()" type="button" class="btn-row-action btn-action-edit btn-action-icon btn-edit" (click)="editMachine(m)" title="Edit Equipment" aria-label="Edit Machine">
+                        <i class="bi bi-pencil"></i>
                       </button>
-                      <button *ngIf="canDelete()" type="button" class="btn-row-action btn-delete" (click)="deleteMachine(m.id)" title="Delete">
-                        <i class="bi bi-trash3"></i>
+                      <button *ngIf="canDelete()" type="button" class="btn-row-action btn-action-delete btn-action-icon btn-delete" (click)="deleteMachine(m.id)" title="Delete Equipment" aria-label="Delete Machine">
+                        <i class="bi bi-trash"></i>
                       </button>
                     </div>
                   </td>
                 </tr>
               </tbody>
               <tfoot class="table-summary-tfoot" *ngIf="paginatedMachines.length > 0">
-                <tr>
+                <tr class="ledger-row">
                   <td style="text-align: center;"></td>
-                  <td *ngIf="isColumnVisible('machines', 'Code')" class="tfoot-label"><strong>TOTALS</strong></td>
+                  <td *ngIf="isColumnVisible('machines', 'Code')" class="tfoot-label col-code"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
                   <td *ngIf="isColumnVisible('machines', 'Name')"><strong>{{ filteredMachines.length }} machines</strong></td>
-                  <td *ngIf="isColumnVisible('machines', 'Capacity')" class="text-end font-mono">
-                    <strong class="text-primary">{{ totalFilteredCapacity | number }}</strong> <span class="text-muted" style="font-size: 11px;">&nbsp;crates/hr</span>
+                  <td *ngIf="isColumnVisible('machines', 'Capacity')" class="text-center font-mono">
+                    <strong>{{ totalFilteredCapacity | number }}</strong> <span class="unit-text text-muted">&nbsp;crates/hr</span>
                   </td>
                   <td *ngIf="isColumnVisible('machines', 'Installed')"></td>
-                  <td *ngIf="isColumnVisible('machines', 'Status')">
-                    <span class="badge bg-success-subtle text-success border border-success-subtle font-mono">{{ runningMachinesCount }} Active</span>
+                  <td *ngIf="isColumnVisible('machines', 'Status')" class="text-center">
+                    <span class="badge badge-soft-success font-mono">{{ runningMachinesCount }} Active</span>
                   </td>
-                  <td *ngIf="isColumnVisible('machines', 'Service Health')">
+                  <td *ngIf="isColumnVisible('machines', 'Service Health')" class="text-center">
                     <span class="badge" [ngClass]="machineDueCount > 0 ? 'badge-soft-danger' : 'badge-soft-success'">
                       <i class="bi me-1" [ngClass]="machineDueCount > 0 ? 'bi-exclamation-triangle-fill' : 'bi-shield-check'"></i>
                       {{ machineDueCount > 0 ? machineDueCount + ' Attention Due' : 'All Units Healthy' }}
                     </span>
                   </td>
-                  <td *ngIf="isColumnVisible('machines', 'Actions')" class="text-end"></td>
+                  <td *ngIf="isColumnVisible('machines', 'Actions')" class="col-actions text-center"></td>
                 </tr>
               </tfoot>
             </table>
           </div>
+
+          <app-empty-state
+            *ngIf="paginatedMachines.length === 0"
+            icon="bi-cpu"
+            [title]="searchQuery || statusFilter !== 'ALL' ? 'No Equipment Matches Filter' : 'No Machines Registered'"
+            [description]="searchQuery || statusFilter !== 'ALL' ? 'No factory machinery records matched your active query. Reset filters to view all units.' : 'Start registering factory injection moulding units and throughput capacities.'"
+            [actionButtonLabel]="searchQuery || statusFilter !== 'ALL' ? 'Clear Filters' : ''"
+            (actionClick)="searchQuery = ''; statusFilter = 'ALL'; currentPage = 1">
+          </app-empty-state>
         </div>
 
-        <app-empty-state
-          *ngIf="paginatedMachines.length === 0"
-          icon="bi-cpu"
-          [title]="searchQuery || statusFilter !== 'ALL' ? 'No Equipment Matches Filter' : 'No Machines Registered'"
-          [description]="searchQuery || statusFilter !== 'ALL' ? 'No factory machinery records matched your active query. Reset filters to view all units.' : 'Start registering factory injection moulding units and throughput capacities.'"
-          [actionButtonLabel]="searchQuery || statusFilter !== 'ALL' ? 'Clear Filters' : ''"
-          (actionClick)="searchQuery = ''; statusFilter = 'ALL'; currentPage = 1">
-        </app-empty-state>
-      </div>
-
-      <!-- TABLE B: Breakdown & Maintenance Ledger Table -->
-      <div *ngIf="activeSubTab === 'breakdowns'" class="erp-table-wrapper">
-        <div class="table-content-wrap erp-table-scroll">
-          <div class="erp-table-responsive">
-            <table class="table erp-table enterprise-breakdowns-table" [ngClass]="'density-' + tableDensity" appResizableTable [tableId]="'breakdowns_table'">
+        <!-- TABLE B: Breakdown & Maintenance Ledger Table -->
+        <div *ngIf="activeSubTab === 'breakdowns'" class="erp-table-wrapper">
+          <div class="table-container table-responsive">
+            <table class="enterprise-table enterprise-breakdowns-table" [ngClass]="'density-' + tableDensity" appResizableTable tableId="breakdowns_table" aria-label="Breakdowns and Maintenance Registry">
               <thead>
                 <tr>
-                  <th class="th-checkbox" style="width: 4%; text-align: center;">
+                  <th class="col-th-checkbox" style="width: 44px; text-align: center;">
                     <input
                       type="checkbox"
                       class="enterprise-row-checkbox"
                       [checked]="isAllSelected"
                       (change)="toggleSelectAll($any($event.target).checked)"
+                      aria-label="Select all breakdowns"
                     />
                   </th>
-                  <th *ngIf="isColumnVisible('breakdowns', 'Machine')" (click)="setSort('machine.machineName')" class="th-machine sortable-th" style="width: 19%;">
-                    Machine Unit <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'machine.machineName'"></i>
+                  <th *ngIf="isColumnVisible('breakdowns', 'Machine')" (click)="setSort('machine.machineName')" class="sortable-th col-machine">
+                    Machine Unit
+                    <i class="bi ms-1" [ngClass]="sortField === 'machine.machineName' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('breakdowns', 'Date')" (click)="setSort('breakdownDate')" class="th-date sortable-th" style="width: 12%;">
-                    Breakdown Date <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'breakdownDate'"></i>
+                  <th *ngIf="isColumnVisible('breakdowns', 'Date')" (click)="setSort('breakdownDate')" class="sortable-th col-date">
+                    Breakdown Date
+                    <i class="bi ms-1" [ngClass]="sortField === 'breakdownDate' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('breakdowns', 'Description')" class="th-desc" style="width: 27%;">
+                  <th *ngIf="isColumnVisible('breakdowns', 'Description')" class="sortable-th col-desc">
                     Fault / Disruption Details
                   </th>
-                  <th *ngIf="isColumnVisible('breakdowns', 'Downtime')" class="th-downtime text-end sortable-th" (click)="setSort('downtimeHours')" style="width: 12%;">
-                    Downtime <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'downtimeHours'"></i>
+                  <th *ngIf="isColumnVisible('breakdowns', 'Downtime')" class="sortable-th col-downtime text-center" (click)="setSort('downtimeHours')">
+                    Downtime (Hours)
+                    <i class="bi ms-1" [ngClass]="sortField === 'downtimeHours' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('breakdowns', 'Resolved')" (click)="setSort('resolvedDate')" class="th-resolved sortable-th" style="width: 14%;">
-                    Resolved Date <i class="bi" [class.bi-arrow-up]="sortAsc" [class.bi-arrow-down]="!sortAsc" *ngIf="sortField === 'resolvedDate'"></i>
+                  <th *ngIf="isColumnVisible('breakdowns', 'Resolved')" (click)="setSort('resolvedDate')" class="sortable-th col-resolved text-center">
+                    Resolution Status
+                    <i class="bi ms-1" [ngClass]="sortField === 'resolvedDate' ? (sortAsc ? 'bi-chevron-up text-primary' : 'bi-chevron-down text-primary') : 'bi-chevron-expand opacity-40'"></i>
                   </th>
-                  <th *ngIf="isColumnVisible('breakdowns', 'Actions')" class="th-actions text-center" style="width: 12%;">
+                  <th *ngIf="isColumnVisible('breakdowns', 'Actions')" class="col-actions th-actions cyber-actions-col text-center">
                     Actions
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let bd of paginatedBreakdowns; trackBy: trackById" [class.row-selected]="isRowSelected(bd.id || bd.breakdownId)">
+                <tr *ngFor="let bd of paginatedBreakdowns; trackBy: trackById" [class.row-selected]="isRowSelected(bd.id || bd.breakdownId)" class="ledger-row">
                   <td style="text-align: center;">
                     <input
                       type="checkbox"
                       class="enterprise-row-checkbox"
                       [checked]="isRowSelected(bd.id || bd.breakdownId)"
                       (change)="toggleSelectRow(bd.id || bd.breakdownId, $any($event.target).checked)"
+                      aria-label="Select breakdown row"
                     />
                   </td>
                   <td *ngIf="isColumnVisible('breakdowns', 'Machine')">
@@ -668,86 +636,90 @@
                   <td *ngIf="isColumnVisible('breakdowns', 'Description')">
                     <span class="desc-text" [title]="bd.description">{{ bd.description }}</span>
                   </td>
-                  <td *ngIf="isColumnVisible('breakdowns', 'Downtime')" class="text-end font-mono">
-                    <span class="badge bg-danger font-mono" *ngIf="bd.downtimeHours && bd.downtimeHours > 0">{{ bd.downtimeHours }} hrs</span>
+                  <td *ngIf="isColumnVisible('breakdowns', 'Downtime')" class="text-center font-mono">
+                    <span class="badge badge-soft-danger font-mono" *ngIf="bd.downtimeHours && bd.downtimeHours > 0">{{ bd.downtimeHours }} hrs</span>
                     <span class="text-muted font-mono" *ngIf="!bd.downtimeHours || bd.downtimeHours <= 0">—</span>
                   </td>
-                  <td *ngIf="isColumnVisible('breakdowns', 'Resolved')">
-                    <span *ngIf="bd.resolvedDate" class="badge bg-success font-mono">
+                  <td *ngIf="isColumnVisible('breakdowns', 'Resolved')" class="text-center">
+                    <span *ngIf="bd.resolvedDate" class="badge badge-soft-success font-mono">
                       <i class="bi bi-check2 me-1"></i> {{ bd.resolvedDate | indianDate }}
                     </span>
-                    <span *ngIf="!bd.resolvedDate" class="badge bg-warning text-dark font-mono">
+                    <span *ngIf="!bd.resolvedDate" class="badge badge-soft-warning font-mono">
                       <i class="bi bi-clock-history me-1"></i> Pending Repair
                     </span>
-                  <td *ngIf="isColumnVisible('breakdowns', 'Actions')" class="text-center">
-                    <div class="row-actions-group">
-                      <button *ngIf="!isViewer()" type="button" class="btn-row-action btn-edit" (click)="editBreakdown(bd)" title="Edit">
-                        <i class="bi bi-pencil-square"></i>
+                  </td>
+                  <td *ngIf="isColumnVisible('breakdowns', 'Actions')" class="col-actions cell-actions cyber-actions-col text-center">
+                    <div class="row-actions-group action-buttons-group">
+                      <button *ngIf="!isViewer()" type="button" class="btn-row-action btn-action-edit btn-action-icon btn-edit" (click)="editBreakdown(bd)" title="Edit Breakdown" aria-label="Edit Breakdown">
+                        <i class="bi bi-pencil"></i>
                       </button>
-                      <button *ngIf="canDelete()" type="button" class="btn-row-action btn-delete" (click)="deleteBreakdown(bd.id || bd.breakdownId)" title="Delete">
-                        <i class="bi bi-trash3"></i>
+                      <button *ngIf="canDelete()" type="button" class="btn-row-action btn-action-delete btn-action-icon btn-delete" (click)="deleteBreakdown(bd.id || bd.breakdownId)" title="Delete Breakdown" aria-label="Delete Breakdown">
+                        <i class="bi bi-trash"></i>
                       </button>
                     </div>
                   </td>
                 </tr>
               </tbody>
               <tfoot class="table-summary-tfoot" *ngIf="paginatedBreakdowns.length > 0">
-                <tr>
+                <tr class="ledger-row">
                   <td style="text-align: center;"></td>
-                  <td *ngIf="isColumnVisible('breakdowns', 'Machine')" class="tfoot-label"><strong>TOTALS</strong></td>
+                  <td *ngIf="isColumnVisible('breakdowns', 'Machine')" class="tfoot-label col-machine"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
                   <td *ngIf="isColumnVisible('breakdowns', 'Date')"></td>
                   <td *ngIf="isColumnVisible('breakdowns', 'Description')"><strong>{{ filteredBreakdowns.length }} incidents</strong></td>
-                  <td *ngIf="isColumnVisible('breakdowns', 'Downtime')" class="text-end font-mono text-danger">
+                  <td *ngIf="isColumnVisible('breakdowns', 'Downtime')" class="text-center font-mono text-danger">
                     <strong>{{ totalFilteredDowntimeHours | number:'1.1-1' }} hrs</strong>
                   </td>
-                  <td *ngIf="isColumnVisible('breakdowns', 'Resolved')"></td>
-                  <td *ngIf="isColumnVisible('breakdowns', 'Actions')" class="text-end"></td>
+                  <td *ngIf="isColumnVisible('breakdowns', 'Resolved')" class="text-center"></td>
+                  <td *ngIf="isColumnVisible('breakdowns', 'Actions')" class="col-actions text-center"></td>
                 </tr>
               </tfoot>
             </table>
           </div>
+
+          <app-empty-state
+            *ngIf="paginatedBreakdowns.length === 0"
+            icon="bi-wrench-adjustable"
+            [title]="searchQuery ? 'No Breakdowns Matched Search' : 'No Maintenance Records Logged'"
+            [description]="searchQuery ? 'Try adjusting your search terms to locate specific equipment breakdown logs.' : 'Excellent! No factory machinery breakdown logs are currently registered.'"
+            [actionButtonLabel]="searchQuery ? 'Clear Search' : ''"
+            (actionClick)="searchQuery = ''; currentPage = 1">
+          </app-empty-state>
         </div>
 
-        <app-empty-state
-          *ngIf="paginatedBreakdowns.length === 0"
-          icon="bi-wrench-adjustable"
-          [title]="searchQuery ? 'No Breakdowns Matched Search' : 'No Maintenance Records Logged'"
-          [description]="searchQuery ? 'Try adjusting your search terms to locate specific equipment breakdown logs.' : 'Excellent! No factory machinery breakdown logs are currently registered.'"
-          [actionButtonLabel]="searchQuery ? 'Clear Search' : ''"
-          (actionClick)="searchQuery = ''; currentPage = 1">
-        </app-empty-state>
-      </div>
-
-      <!-- ── STANDARD PAGINATION FOOTER ─────────────────────────────── -->
-      <div class="erp-table-footer no-print" *ngIf="totalFilteredCount > 0">
-        <div class="erp-footer-info">
-          Showing <strong>{{ totalFilteredCount === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</strong> to
-          <strong>{{ Math.min(currentPage * pageSize, totalFilteredCount) }}</strong> of
-          <strong>{{ totalFilteredCount }}</strong>
-          {{ activeSubTab === 'machines' ? 'machine records' : 'breakdown records' }}
-        </div>
-        <div class="erp-footer-controls">
-          <div class="erp-rows-selector">
-            <span>Rows:</span>
-            <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select">
-              <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
-            </select>
+        <!-- ── STANDARD PAGINATION FOOTER ─────────────────────────────── -->
+        <div class="erp-table-footer no-print" *ngIf="totalFilteredCount > 0">
+          <div class="erp-footer-info">
+            Showing <strong>{{ totalFilteredCount === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</strong> to
+            <strong>{{ Math.min(currentPage * pageSize, totalFilteredCount) }}</strong> of
+            <strong>{{ totalFilteredCount }}</strong>
+            {{ activeSubTab === 'machines' ? 'machine records' : 'breakdown records' }}
           </div>
-          <div class="erp-page-buttons">
-            <button type="button" class="erp-page-nav-btn"
-                    [disabled]="currentPage === 1"
-                    (click)="setPage(currentPage - 1)">
-              <i class="bi bi-chevron-left"></i> Prev
-            </button>
-            <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
-            <button type="button" class="erp-page-nav-btn"
-                    [disabled]="currentPage >= totalPages || totalFilteredCount === 0"
-                    (click)="setPage(currentPage + 1)">
-              Next <i class="bi bi-chevron-right"></i>
-            </button>
+          <div class="erp-footer-controls">
+            <div class="erp-rows-selector">
+              <span>Rows:</span>
+              <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select" aria-label="Rows per page">
+                <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="erp-page-buttons">
+              <button type="button" class="erp-page-nav-btn"
+                      [disabled]="currentPage === 1"
+                      (click)="setPage(currentPage - 1)"
+                      aria-label="Previous page">
+                <i class="bi bi-chevron-left"></i> Prev
+              </button>
+              <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
+              <button type="button" class="erp-page-nav-btn"
+                      [disabled]="currentPage >= totalPages || totalFilteredCount === 0"
+                      (click)="setPage(currentPage + 1)"
+                      aria-label="Next page">
+                Next <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      
     </main>
+
   </div>
 </div>

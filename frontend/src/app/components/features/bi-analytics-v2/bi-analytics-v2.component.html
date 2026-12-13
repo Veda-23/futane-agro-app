@@ -1,0 +1,93 @@
+<div class="p-4 sm:p-6 space-y-5">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">Business Analytics (MetricsService)</h2>
+      <p class="text-xs text-slate-500">FY Apr–Mar &bull; Asia/Kolkata &bull; Single Source of Truth</p>
+    </div>
+    <div *ngIf="data?.meta" class="flex flex-wrap items-center gap-2 text-xs">
+      <span [class]="data.meta.reconciled ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
+            class="px-2.5 py-1 rounded-full font-semibold">
+        {{ data.meta.reconciled ? '✓ Reconciled' : '⚠ Stale / Unreconciled' }}
+      </span>
+      <span class="text-slate-500">Data as of {{ data.meta.dataAsOf | date:'medium' }}</span>
+      <button (click)="refreshNow()" class="px-2.5 py-1 border rounded-lg hover:bg-slate-50">Refresh Now</button>
+    </div>
+  </div>
+
+  <div *ngIf="!biEnabled" class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+    Enable <code>bi_analytics_v2_enabled</code> in <strong>Settings &rarr; Feature Flags</strong> to activate Business Analytics v2.
+  </div>
+
+  <div *ngIf="biEnabled" class="flex flex-wrap gap-2">
+    <button *ngFor="let p of [
+      {id:'owner', label:'Owner'},
+      {id:'sales', label:'Sales & Collections'},
+      {id:'production', label:'Production'},
+      {id:'inventory', label:'Inventory'},
+      {id:'finance', label:'Finance'},
+      {id:'hr', label:'HR (Restricted)'},
+      {id:'data-quality', label:'Data Quality Scorecard'}
+    ]" (click)="selectPersona($any(p.id))"
+      [class.bg-amber-600]="persona === p.id"
+      [class.text-white]="persona === p.id"
+      [class.bg-white]="persona !== p.id"
+      class="px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium min-h-[44px]">
+      {{ p.label }}
+    </button>
+  </div>
+
+  <div *ngIf="error" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm">{{ error }}</div>
+
+  <!-- Owner KPIs -->
+  <div *ngIf="biEnabled && persona === 'owner' && data" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div (click)="openDrillDown('sales', 'Sales Invoices')" class="bg-white p-4 rounded-xl border border-slate-200 cursor-pointer hover:border-amber-400">
+      <div class="text-xs text-slate-500">Net Sales (Excl. GST)</div>
+      <div class="text-2xl font-bold" [title]="'₹' + (data.salesNetOfGst | number:'1.2-2':'en-IN')">{{ formatShortInr(data.salesNetOfGst) }}</div>
+      <div class="text-xs text-slate-400">Incl. GST: {{ formatShortInr(data.salesInclGst) }}</div>
+    </div>
+    <div (click)="openDrillDown('collections', 'Customer Collections')" class="bg-white p-4 rounded-xl border border-slate-200 cursor-pointer hover:border-amber-400">
+      <div class="text-xs text-slate-500">Collections</div>
+      <div class="text-2xl font-bold text-emerald-700" [title]="'₹' + (data.collections | number:'1.2-2':'en-IN')">{{ formatShortInr(data.collections) }}</div>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200">
+      <div class="text-xs text-slate-500">Outstanding Receivables</div>
+      <div class="text-2xl font-bold text-rose-600">{{ formatShortInr(data.outstandingReceivables) }}</div>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200">
+      <div class="text-xs text-slate-500">Bank Cash Position</div>
+      <div class="text-2xl font-bold">{{ formatShortInr(data.bankCashBalance) }}</div>
+    </div>
+  </div>
+
+  <!-- Data Quality Scorecard -->
+  <div *ngIf="biEnabled && persona === 'data-quality' && data" class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+    <h3 class="font-semibold">Data Quality Scorecard</h3>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+      <div class="p-3 bg-slate-50 rounded-lg">Timestamp Vendors: <strong>{{ data.timestampVendors }}</strong></div>
+      <div class="p-3 bg-slate-50 rounded-lg">Missing Vendor Mobile: <strong>{{ data.missingVendorMobile }}</strong></div>
+      <div class="p-3 bg-slate-50 rounded-lg">Overpaid Invoices: <strong>{{ data.overpaidInvoices }}</strong></div>
+      <div class="p-3 bg-slate-50 rounded-lg">Unpaid &gt; 90 Days: <strong>{{ data.unpaidOver90Days }}</strong></div>
+      <div class="p-3 bg-slate-50 rounded-lg">Zero-Output PPD Logs: <strong>{{ data.zeroOutputProductionLogs }}</strong></div>
+      <div class="p-3 bg-slate-50 rounded-lg">Machines w/o Downtime Logs: <strong>{{ data.machinesWithNoDowntimeLogs }}</strong></div>
+    </div>
+  </div>
+
+  <!-- Drill-Down Drawer -->
+  <div *ngIf="drillDownRows" class="bg-white p-4 rounded-xl border border-slate-200 space-y-2 overflow-x-auto">
+    <div class="flex justify-between items-center">
+      <h4 class="font-semibold">Drill-Down: {{ drillDownTitle }} (Top {{ drillDownRows.length }})</h4>
+      <button (click)="drillDownRows = null" class="text-xs text-slate-500 underline">Close</button>
+    </div>
+    <p *ngIf="drillDownRows.length === 0" class="text-sm text-slate-500">No data for this period.</p>
+    <table *ngIf="drillDownRows.length > 0" class="min-w-full text-xs">
+      <thead><tr class="border-b text-left"><th class="py-1 pr-3">Date</th><th class="py-1 pr-3">Party / Crate</th><th class="py-1">Amount</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of drillDownRows; trackBy: trackByDrillRow" class="border-b">
+          <td class="py-1 pr-3">{{ r.date || r.payment_date }}</td>
+          <td class="py-1 pr-3">{{ r.party_name || r.crate_type }}</td>
+          <td class="py-1">₹{{ (r.total_amount || r.amount_received || 0) | number:'1.2-2':'en-IN' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

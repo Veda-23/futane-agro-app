@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: futane_erp_prod
       POSTGRES_USER: futane_app_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-FutaneAgro#Secure2026!App}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -27,7 +27,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/futane_erp_prod
       SPRING_DATASOURCE_USERNAME: futane_app_user
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-FutaneAgro#Secure2026!App}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       SPRING_PROFILES_ACTIVE: prod
       SERVER_PORT: 8081
     ports:

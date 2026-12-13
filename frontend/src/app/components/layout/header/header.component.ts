@@ -5,6 +5,7 @@ import { TranslatePipe } from '../../../translate.service';
 import { environment } from '../../../../environments/environment';
 import { AppNotificationService, AppNotification } from '../../../services/app-notification.service';
 import { ThemeService } from '../../../services/theme.service';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
 
 /**
@@ -26,6 +27,7 @@ import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   public themeService = inject(ThemeService);
+  public liveSync = inject(LiveSyncService);
   isUat: boolean = environment.uat || (!environment.production);
   isProd: boolean = environment.production && !environment.uat;
   @Input() isProduction: boolean = true;
@@ -44,6 +46,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   @Input() accessibleTabs: { [key: string]: boolean } = {};
   @Output() onToggleAlerts = new EventEmitter<void>();
   @Output() refreshData = new EventEmitter<void>();
+  @Output() openReportModal = new EventEmitter<void>();
 
   get isSuperAdmin(): boolean {
     const role = (this.loggedInUser?.role || '').toUpperCase();

@@ -8,7 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -74,6 +76,9 @@ public class DashboardController {
     @Autowired
     private com.futaneagro.security.FileSecurityService fileSecurityService;
 
+    @Autowired
+    private com.futaneagro.service.PlantAnalyticsService plantAnalyticsService;
+
     /**
      * <b>GET /api/dashboard/stats</b> - Computes high-level KPI metrics for the executive overview.
      * <p>
@@ -100,7 +105,7 @@ public class DashboardController {
      * @return 200 OK with key-value map of system financial, production, and stock indicators
      */
     @GetMapping("/stats")
-    @Cacheable("dashboard_stats")
+    @Cacheable(value = "dashboard_stats", key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
     public ResponseEntity<Map<String, Object>> getStats() {
         Map<String, Object> stats = new HashMap<>();
 
@@ -151,6 +156,20 @@ public class DashboardController {
     }
 
     /**
+     * <b>GET /api/dashboard/truth-summary</b> - Canonical, zero-hardcode analytics summary
+     * shared across Dashboard, Analytics/BI, Reports, Inventory Forecast, Raw Materials, and Machines.
+     */
+    @GetMapping("/truth-summary")
+    @Cacheable(value = "dashboard_stats", key = "(T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon') + '_truth_' + (#fromDate ?: 'mtd') + '_' + (#toDate ?: 'today')")
+    public ResponseEntity<Map<String, Object>> getTruthSummary(
+            @RequestParam(required = false) String fromDate,
+            @RequestParam(required = false) String toDate) {
+        LocalDate from = (fromDate != null && !fromDate.isBlank()) ? LocalDate.parse(fromDate) : null;
+        LocalDate to = (toDate != null && !toDate.isBlank()) ? LocalDate.parse(toDate) : null;
+        return ResponseEntity.ok(plantAnalyticsService.buildTruthSummary(from, to));
+    }
+
+    /**
      * <b>GET /api/dashboard/charts</b> - Synthesizes time-series and categorical datasets for dashboard charts.
      * <p>
      * <b>How it works:</b>
@@ -171,45 +190,45 @@ public class DashboardController {
      * @return 200 OK with grouped series maps for production, sales growth, and customer distribution
      */
     @GetMapping("/charts")
-    @Cacheable("dashboard_charts")
+    @Transactional(readOnly = true)
+    @Cacheable(value = "dashboard_charts", key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
     public ResponseEntity<Map<String, Object>> getCharts() {
         Map<String, Object> charts = new HashMap<>();
 
-        // Production Bar Chart: Group production by month name
-        List<Ppd> productions = ppdRepository.findAll();
+        // Production Bar Chart: Group production by month name in SQL
         Map<String, Integer> prodByMonth = new LinkedHashMap<>();
-        // Seed last few months or standard months
         String[] months = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
         for (String m : months) {
             prodByMonth.put(m, 0);
         }
-        for (Ppd p : productions) {
-            if (p.getDate() != null) {
-                String mName = p.getDate().getMonth().name();
-                mName = mName.substring(0, 1) + mName.substring(1).toLowerCase();
-                prodByMonth.put(mName, prodByMonth.getOrDefault(mName, 0) + p.getSuccessful());
+        for (Object[] row : ppdRepository.sumSuccessfulGroupedByMonth()) {
+            if (row[0] != null && row[1] != null) {
+                int monthIdx = ((Number) row[0]).intValue();
+                if (monthIdx >= 1 && monthIdx <= 12) {
+                    String mName = months[monthIdx - 1];
+                    prodByMonth.put(mName, prodByMonth.getOrDefault(mName, 0) + ((Number) row[1]).intValue());
+                }
             }
         }
-        // Filter out zero months to make the chart look nice, but keep current month
         prodByMonth.entrySet().removeIf(entry -> entry.getValue() == 0 && !entry.getKey().equalsIgnoreCase(LocalDate.now().getMonth().name()));
         charts.put("productionData", prodByMonth);
 
-        // Sales Growth Line Chart: sales total by date
-        List<Sales> sales = salesRepository.findAll();
-        Map<String, BigDecimal> salesByDate = sales.stream()
-                .collect(Collectors.groupingBy(
-                        s -> s.getDate().toString(),
-                        TreeMap::new,
-                        Collectors.mapping(Sales::getTotalAmount, Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))
-                ));
+        // Sales Growth Line Chart: direct SQL GROUP BY date
+        Map<String, BigDecimal> salesByDate = new TreeMap<>();
+        for (Object[] row : salesRepository.sumTotalAmountGroupedByDate()) {
+            if (row[0] != null) {
+                salesByDate.put(row[0].toString(), row[1] != null ? (BigDecimal) row[1] : BigDecimal.ZERO);
+            }
+        }
         charts.put("salesGrowthData", salesByDate);
 
-        // Top Customers Pie Chart: sales volume by Party
-        Map<String, BigDecimal> salesByParty = sales.stream()
-                .collect(Collectors.groupingBy(
-                        s -> s.getParty().getPartyName(),
-                        Collectors.mapping(Sales::getTotalAmount, Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))
-                ));
+        // Top 12 Customers Pie Chart: direct SQL GROUP BY partyName with limit
+        Map<String, BigDecimal> salesByParty = new LinkedHashMap<>();
+        for (Object[] row : salesRepository.sumTotalAmountGroupedByParty(PageRequest.of(0, 12))) {
+            if (row[0] != null) {
+                salesByParty.put(row[0].toString(), row[1] != null ? (BigDecimal) row[1] : BigDecimal.ZERO);
+            }
+        }
         charts.put("topCustomersData", salesByParty);
 
         return ResponseEntity.ok(charts);

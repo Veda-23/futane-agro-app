@@ -61,6 +61,21 @@ public class ProductionController {
     @Autowired
     private com.futaneagro.service.ProductionForecastService forecastService;
 
+    @Autowired
+    private BomRepository bomRepository;
+
+    @Autowired
+    private StockMovementRepository stockMovementRepository;
+
+    @Autowired
+    private com.futaneagro.service.PlantAnalyticsService plantAnalyticsService;
+
+    @Autowired
+    private com.futaneagro.service.StockLedgerService stockLedgerService;
+
+    @Autowired
+    private com.futaneagro.service.LockedPeriodService lockedPeriodService;
+
     private String getCurrentUser() {
         return auditService.getCurrentUser();
     }
@@ -124,6 +139,7 @@ public class ProductionController {
         }
         inv.setProducedStock(inv.getProducedStock() + ppd.getSuccessful());
         inventoryRepository.save(inv);
+        syncPpdStockMovements(saved);
 
         saveAuditLog("Created production entry for crate: " + saved.getCrateType(), "PPD", null, toJson(saved));
         if (broadcastService != null) {
@@ -159,6 +175,8 @@ public class ProductionController {
             ppd.setSuccessful(details.getSuccessful());
             ppd.setRejected(details.getRejected());
             ppd.setShift(details.getShift());
+            ppd.setMaterialConsumedKg(details.getMaterialConsumedKg());
+            ppd.setWastageKg(details.getWastageKg());
             Ppd saved = ppdRepository.save(ppd);
 
             // Apply new inventory produced stock
@@ -175,6 +193,7 @@ public class ProductionController {
             });
             inv.setProducedStock(inv.getProducedStock() + saved.getSuccessful());
             inventoryRepository.save(inv);
+            syncPpdStockMovements(saved);
 
             saveAuditLog("Updated production entry ID: " + id, "PPD", oldState, toJson(saved));
             return ResponseEntity.ok(saved);
@@ -197,6 +216,7 @@ public class ProductionController {
             ppd.setUpdatedBy(getCurrentUser());
             ppd.setUpdatedAt(java.time.LocalDateTime.now());
             ppdRepository.save(ppd);
+            clearPpdStockMovements(id);
             saveAuditLog("Soft-deleted production entry ID: " + id, "PPD", oldState, null);
         });
     }
@@ -384,6 +404,137 @@ public class ProductionController {
             saveAuditLog("Soft-deleted raw material ID: " + id, "Raw_Material", oldState, null);
         });
     }
+
+    private void clearPpdStockMovements(String ppdId) {
+        if (ppdId == null || stockMovementRepository == null) return;
+        List<StockMovement> existing = stockMovementRepository.findByReferenceTypeAndReferenceId("PPD", ppdId);
+        for (StockMovement m : existing) {
+            m.setIsActive(false);
+            stockMovementRepository.save(m);
+        }
+    }
+
+    private void syncPpdStockMovements(Ppd ppd) {
+        if (ppd == null || ppd.getId() == null || stockMovementRepository == null) return;
+        clearPpdStockMovements(ppd.getId());
+        List<BomItem> bomItems = bomRepository != null ? bomRepository.findByCrateTypeIgnoreCase(ppd.getCrateType()) : List.of();
+        if (!bomItems.isEmpty()) {
+            int units = ppd.getTotalProduction() != null ? ppd.getTotalProduction() : 0;
+            for (BomItem bom : bomItems) {
+                java.math.BigDecimal baseKg = bom.getKgPerCrate().multiply(java.math.BigDecimal.valueOf(units));
+                java.math.BigDecimal consumedKg = ppd.getMaterialConsumedKg() != null ? ppd.getMaterialConsumedKg() : baseKg;
+                if (consumedKg.compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    StockMovement sm = new StockMovement();
+                    sm.setDate(ppd.getDate() != null ? ppd.getDate() : LocalDate.now());
+                    sm.setMaterialName(bom.getRawMaterialName());
+                    sm.setMovementType("OUTBOUND");
+                    sm.setReasonCode("PRODUCTION_CONSUME");
+                    sm.setQtyKg(consumedKg);
+                    sm.setReferenceType("PPD");
+                    sm.setReferenceId(ppd.getId());
+                    sm.setNotes("Auto-deducted from BOM for " + units + " x " + ppd.getCrateType());
+                    stockMovementRepository.save(sm);
+                }
+                java.math.BigDecimal wasteKg = ppd.getWastageKg();
+                if (wasteKg == null && bom.getStandardWastagePct() != null && bom.getStandardWastagePct().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    wasteKg = consumedKg.multiply(bom.getStandardWastagePct()).divide(java.math.BigDecimal.valueOf(100), 3, java.math.RoundingMode.HALF_UP);
+                }
+                if (wasteKg != null && wasteKg.compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    StockMovement wm = new StockMovement();
+                    wm.setDate(ppd.getDate() != null ? ppd.getDate() : LocalDate.now());
+                    wm.setMaterialName(bom.getRawMaterialName());
+                    wm.setMovementType("OUTBOUND");
+                    wm.setReasonCode("WASTAGE");
+                    wm.setQtyKg(wasteKg);
+                    wm.setReferenceType("PPD");
+                    wm.setReferenceId(ppd.getId());
+                    wm.setNotes("Production wastage for " + ppd.getCrateType());
+                    stockMovementRepository.save(wm);
+                }
+            }
+        } else if (ppd.getMaterialConsumedKg() != null && ppd.getMaterialConsumedKg().compareTo(java.math.BigDecimal.ZERO) > 0) {
+            StockMovement sm = new StockMovement();
+            sm.setDate(ppd.getDate() != null ? ppd.getDate() : LocalDate.now());
+            sm.setMaterialName("HDPE");
+            sm.setMovementType("OUTBOUND");
+            sm.setReasonCode("PRODUCTION_CONSUME");
+            sm.setQtyKg(ppd.getMaterialConsumedKg());
+            sm.setReferenceType("PPD");
+            sm.setReferenceId(ppd.getId());
+            sm.setNotes("Recorded consumption for " + ppd.getCrateType());
+            stockMovementRepository.save(sm);
+            if (ppd.getWastageKg() != null && ppd.getWastageKg().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                StockMovement wm = new StockMovement();
+                wm.setDate(ppd.getDate() != null ? ppd.getDate() : LocalDate.now());
+                wm.setMaterialName("HDPE");
+                wm.setMovementType("OUTBOUND");
+                wm.setReasonCode("WASTAGE");
+                wm.setQtyKg(ppd.getWastageKg());
+                wm.setReferenceType("PPD");
+                wm.setReferenceId(ppd.getId());
+                wm.setNotes("Recorded wastage for " + ppd.getCrateType());
+                stockMovementRepository.save(wm);
+            }
+        }
+    }
+
+    @GetMapping("/bom")
+    public List<BomItem> getAllBom() { return bomRepository.findAll(); }
+
+    @PostMapping("/bom")
+    public BomItem saveBomItem(@RequestBody BomItem item) { return bomRepository.save(item); }
+
+    @DeleteMapping("/bom/{id}")
+    public void deleteBomItem(@RequestBody(required = false) Object body, @PathVariable String id) {
+        bomRepository.findById(id).ifPresent(b -> { b.setIsActive(false); bomRepository.save(b); });
+    }
+
+    @GetMapping("/stock-movements")
+    public List<StockMovement> getStockMovements() { return stockMovementRepository.findAll(); }
+
+    @PostMapping("/stock-movements")
+    public StockMovement createStockMovement(@RequestBody StockMovement movement) {
+        if (movement.getDate() == null) movement.setDate(LocalDate.now());
+        return stockLedgerService.recordMovement(
+                movement.getDate(),
+                movement.getMaterialName(),
+                movement.getMovementType(),
+                movement.getReasonCode(),
+                movement.getQtyKg(),
+                movement.getReferenceType(),
+                movement.getReferenceId(),
+                movement.getLotId(),
+                movement.getApprovedBy(),
+                movement.getUnitCost(),
+                movement.getNotes());
+    }
+
+    @PostMapping("/stock-movements/adjustment")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN','MANAGER')")
+    @Transactional
+    public StockMovement createStockAdjustment(@RequestBody StockMovement movement) {
+        String approver = movement.getApprovedBy() != null && !movement.getApprovedBy().isBlank()
+                ? movement.getApprovedBy()
+                : getCurrentUser();
+        return stockLedgerService.recordMovement(
+                movement.getDate() != null ? movement.getDate() : LocalDate.now(),
+                movement.getMaterialName(),
+                "ADJUSTMENT",
+                movement.getReasonCode(),
+                movement.getQtyKg(),
+                "MANUAL",
+                movement.getReferenceId(),
+                movement.getLotId(),
+                approver,
+                movement.getUnitCost(),
+                movement.getNotes());
+    }
+
+    @GetMapping("/raw-materials/reconciliation")
+    @Transactional(readOnly = true)
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getRawMaterialReconciliation() {
+        Map<String, Object> truth = plantAnalyticsService.buildTruthSummary(null, null);
+        return (Map<String, Object>) truth.get("rawMaterials");
+    }
 }
-
-

@@ -2,71 +2,96 @@ package com.futaneagro.security;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Hardened JWT token blacklist service.
+ * Hardened JWT token deny-list service supporting both "lite" (in-memory) and "scale" (Redis) profiles.
  *
- * SECURITY IMPROVEMENTS over the original:
- * 1. Stores token + expiry timestamp — blacklist entries auto-expire to prevent
- *    unbounded memory growth (a DoS vector in the old in-memory set).
- * 2. Scheduled cleanup every 15 minutes removes expired entries automatically.
- * 3. Stores only the token's hash (SHA-256) instead of the raw JWT — reduces
- *    exposure if the in-memory store is somehow inspected/leaked.
- * 4. Logs blacklisting events for security audit trail.
- *
- * NOTE: This is still in-process memory. For multi-instance deployments, replace
- * with a Redis-backed store (see security_overhaul_prompt.md §3).
+ * SECURITY IMPROVEMENTS:
+ * 1. Stores SHA-256 token hash + expiry TTL — entries auto-expire to prevent unbounded memory growth.
+ * 2. Under "scale" profile (app.security.token-blacklist.store=redis), uses Redis SETEX with TTL
+ *    for shared revocation across horizontal backend instances.
+ * 3. Under "lite" profile (app.security.token-blacklist.store=in-memory), uses bounded ConcurrentHashMap.
  */
 @Service
 public class TokenBlacklistService {
 
     private static final Logger log = LoggerFactory.getLogger(TokenBlacklistService.class);
+    private static final String REDIS_PREFIX = "jwt:denylist:";
+
+    @Value("${app.security.token-blacklist.store:in-memory}")
+    private String storeMode;
+
+    @Autowired(required = false)
+    private StringRedisTemplate redisTemplate;
 
     /**
-     * Maps token-hash → expiry time (epoch millis).
-     * Entry is considered valid (blacklisted) only until its expiry.
+     * Maps token-hash → expiry time (epoch millis) for in-memory ("lite") mode.
      */
     private final ConcurrentHashMap<String, Long> blacklistedTokens = new ConcurrentHashMap<>();
 
+    private boolean useRedis() {
+        return "redis".equalsIgnoreCase(storeMode) && redisTemplate != null;
+    }
+
     /**
-     * Add a token to the blacklist.
+     * Add a token to the deny-list.
      * @param token  Raw JWT (with or without "Bearer " prefix)
-     * @param expiryMs Epoch millis when the token naturally expires — blacklist entry
-     *                 is kept until this time to avoid false positives.
+     * @param expiryMs Epoch millis when the token naturally expires
      */
     public void blacklistToken(String token, long expiryMs) {
         String raw = stripBearer(token);
         if (raw == null || raw.isBlank()) return;
 
         String hash = sha256Hex(raw);
+        long ttlMs = Math.max(1000L, expiryMs - System.currentTimeMillis());
+
+        if (useRedis()) {
+            try {
+                redisTemplate.opsForValue().set(REDIS_PREFIX + hash, "1", Duration.ofMillis(ttlMs));
+                log.info("JWT blacklisted in Redis (hash={}..., ttlMs={})", hash.substring(0, 8), ttlMs);
+                return;
+            } catch (Exception e) {
+                log.warn("Redis deny-list write failed, falling back to in-memory: {}", e.getMessage());
+            }
+        }
         blacklistedTokens.put(hash, expiryMs);
-        log.info("JWT blacklisted (hash={}...)", hash.substring(0, 8));
+        log.info("JWT blacklisted in-memory (hash={}...)", hash.substring(0, 8));
     }
 
-    /**
-     * Backwards-compat overload — blacklists with a 24-hour default TTL.
-     * Prefer the two-arg version where token expiry is known.
-     */
     public void blacklistToken(String token) {
         blacklistToken(token, System.currentTimeMillis() + 86_400_000L);
     }
 
     /**
-     * Returns true if the token is on the blacklist and the entry hasn't expired.
+     * Returns true if the token is on the deny-list and hasn't expired.
      */
     public boolean isBlacklisted(String token) {
         String raw = stripBearer(token);
         if (raw == null || raw.isBlank()) return false;
 
         String hash = sha256Hex(raw);
+        if (useRedis()) {
+            try {
+                Boolean exists = redisTemplate.hasKey(REDIS_PREFIX + hash);
+                if (Boolean.TRUE.equals(exists)) {
+                    return true;
+                }
+            } catch (Exception e) {
+                log.warn("Redis deny-list read failed, checking in-memory fallback: {}", e.getMessage());
+            }
+        }
+
         Long expiry = blacklistedTokens.get(hash);
         if (expiry == null) return false;
 
-        // Auto-remove stale entry on check (lazy cleanup)
         if (System.currentTimeMillis() > expiry) {
             blacklistedTokens.remove(hash);
             return false;

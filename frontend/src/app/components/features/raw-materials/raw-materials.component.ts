@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
@@ -58,6 +60,8 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RawMaterialsComponent implements OnInit, OnDestroy {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('raw-materials').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'raw-materials';
   @Input() loggedInUser: any = null;
@@ -94,6 +98,7 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
   activeFilterCount: number = 0;
 
   // Density & Columns
+  isSaving: boolean = false;
   tableDensity: 'compact' | 'comfortable' | 'spacious' = 'comfortable';
   showColDropdown: boolean = false;
   showExportDropdown: boolean = false;
@@ -179,6 +184,16 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
     });
 
     this.loadData();
+    this.loadReconciliation();
+  }
+
+  reconciliation: any = null;
+
+  loadReconciliation(): void {
+    this.apiService.getRawMaterialReconciliation().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: any) => { this.reconciliation = res; this.cdr.markForCheck(); },
+      error: () => {}
+    });
   }
 
   ngOnDestroy(): void {
@@ -657,9 +672,12 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
       weightSlipPath: this.rawMaterialsForm.weightSlipPath || ''
     };
 
+    if (this.isSaving) return;
+    this.isSaving = true;
     if (this.editingRawMaterialId) {
       this.apiService.updateRawMaterial(this.editingRawMaterialId, payload).subscribe({
         next: () => {
+          this.isSaving = false;
           this._cachedFilterKey = '';
           this._cachedPageKey = '';
           this.loadData();
@@ -668,6 +686,7 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
           this.cancelEdit();
         },
         error: (err) => {
+          this.isSaving = false;
           this.notificationService.error('Update Failed', err.error?.message || err.message);
           this.cdr.markForCheck();
         }
@@ -675,6 +694,7 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
     } else {
       this.apiService.createRawMaterial(payload).subscribe({
         next: (res) => {
+          this.isSaving = false;
           this._cachedFilterKey = '';
           this._cachedPageKey = '';
           this.loadData();
@@ -683,6 +703,7 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
           this.cancelEdit();
         },
         error: (err) => {
+          this.isSaving = false;
           this.notificationService.error('Save Failed', err.error?.message || err.message);
           this.cdr.markForCheck();
         }

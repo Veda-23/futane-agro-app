@@ -46,6 +46,12 @@ public class Ppd extends BaseEntity {
     @Column(name = "shift", nullable = false, length = 50)
     private String shift = "Morning Shift"; // Morning Shift, Afternoon Shift, Night Shift
 
+    @Column(name = "material_consumed_kg", precision = 12, scale = 3)
+    private java.math.BigDecimal materialConsumedKg;
+
+    @Column(name = "wastage_kg", precision = 12, scale = 3)
+    private java.math.BigDecimal wastageKg;
+
     public Ppd() {}
 
     public Integer getPpdId() {
@@ -102,5 +108,21 @@ public class Ppd extends BaseEntity {
 
     public void setShift(String shift) {
         this.shift = shift;
+    }
+
+    public java.math.BigDecimal getMaterialConsumedKg() {
+        return materialConsumedKg;
+    }
+
+    public void setMaterialConsumedKg(java.math.BigDecimal materialConsumedKg) {
+        this.materialConsumedKg = materialConsumedKg;
+    }
+
+    public java.math.BigDecimal getWastageKg() {
+        return wastageKg;
+    }
+
+    public void setWastageKg(java.math.BigDecimal wastageKg) {
+        this.wastageKg = wastageKg;
     }
 }

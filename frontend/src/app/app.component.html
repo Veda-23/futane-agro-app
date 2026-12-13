@@ -22,7 +22,8 @@
     [currentLang]="currentLang"
     (onToggleSidebar)="toggleSidebar()"
     (onToggleCollapse)="toggleSidebarCollapse()"
-    (onSwitchTab)="switchTab($event)">
+    (onSwitchTab)="switchTab($event)"
+      (onPrefetchTab)="prefetchTab($event)">
   </app-sidebar>
 
   <!-- Main Content Area -->
@@ -48,14 +49,33 @@
       (onSetLanguage)="setLanguage($event)"
       (onCustomBackendUrlChange)="saveBackendUrl()"
       (onNavigateTab)="switchTab($event)"
-      (refreshData)="refreshCurrentTab()">
+      (refreshData)="refreshCurrentTab()"
+      (openReportModal)="showReportProblemModal = true">
     </app-header>
+
+    <!-- Maintenance Mode & Version Update Banners -->
+    <div *ngIf="(versionService.maintenance$ | async)?.enabled"
+         role="alert"
+         style="background: #fef3c7; color: #92400e; border-bottom: 1px solid #f59e0b; padding: 10px 20px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 13px; z-index: 40;">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ (versionService.maintenance$ | async)?.message || 'Update in progress, please save your work' }}</span>
+    </div>
+
+    <div *ngIf="versionService.updateAvailable$ | async"
+         (click)="versionService.reloadPage()"
+         role="button"
+         tabindex="0"
+         style="background: #ecfdf5; color: #065f46; border-bottom: 1px solid #10b981; padding: 9px 20px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 13px; cursor: pointer; z-index: 40;">
+      <i class="bi bi-arrow-clockwise"></i>
+      <span>New version available, click to reload</span>
+    </div>
 
     <div class="content-body animated-fade">
       <!-- 1. Dashboard Tab -->
-      @if (activeTab === 'dashboard') {
+      @if (renderedTabs['dashboard']) {
         <app-dashboard
-          class="tab-active-view"
+          [hidden]="activeTab !== 'dashboard'"
+          [class.tab-active-view]="activeTab === 'dashboard'"
           [currentLang]="currentLang"
           [loggedInUser]="loggedInUser"
           (onNavigateTab)="switchTab($event)">
@@ -63,10 +83,10 @@
       }
 
       <!-- 2 & 3. Production Tabs (Daily & Monthly) -->
-      @defer (when activeTab === 'production' || activeTab === 'monthly-production') {
-        @if (activeTab === 'production' || activeTab === 'monthly-production') {
+      @defer (when renderedTabs['production'] || renderedTabs['monthly-production']) {
           <app-production
-            class="tab-active-view"
+            [hidden]="activeTab !== 'production' && activeTab !== 'monthly-production'"
+            [class.tab-active-view]="activeTab === 'production' || activeTab === 'monthly-production'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -83,158 +103,162 @@
             [tabFilterMinEfficiency]="filterMinEfficiency"
             (onNavigateTab)="switchTab($event)">
           </app-production>
-        }
-      }
+          }
 
       <!-- 4. Party Tab -->
-      @defer (when activeTab === 'parties') {
-        @if (activeTab === 'parties') {
+      @defer (when renderedTabs['parties']) {
           <app-party
-            class="tab-active-view"
+            [hidden]="activeTab !== 'parties'"
+            [class.tab-active-view]="activeTab === 'parties'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-party>
-        }
-      }
+          }
 
       <!-- 5. Sales Entry Component -->
-      @defer (when activeTab === 'sales') {
-        @if (activeTab === 'sales') {
+      @defer (when renderedTabs['sales']) {
           <app-sales
-            class="tab-active-view"
+            [hidden]="activeTab !== 'sales'"
+            [class.tab-active-view]="activeTab === 'sales'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-sales>
-        }
-      }
+          }
 
       <!-- 6. Customer Receipts & Payment Collections -->
-      @defer (when activeTab === 'payments') {
-        @if (activeTab === 'payments') {
+      @defer (when renderedTabs['payments']) {
           <app-payments
-            class="tab-active-view"
+            [hidden]="activeTab !== 'payments'"
+            [class.tab-active-view]="activeTab === 'payments'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-payments>
-        }
-      }
+          }
 
       <!-- 7. Polymer Raw Materials & PP Granules Inventory -->
-      @defer (when activeTab === 'raw-materials') {
-        @if (activeTab === 'raw-materials') {
+      @defer (when renderedTabs['raw-materials']) {
           <app-raw-materials
-            class="tab-active-view"
+            [hidden]="activeTab !== 'raw-materials'"
+            [class.tab-active-view]="activeTab === 'raw-materials'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-raw-materials>
-        }
+          }
+
+      <!-- 7b. Procure-to-Pay & Traceability Hub (Feature-Flag Gated) -->
+      @defer (when renderedTabs['p2p-traceability']) {
+          <app-p2p-traceability
+            [hidden]="activeTab !== 'p2p-traceability'"
+            [class.tab-active-view]="activeTab === 'p2p-traceability'">
+          </app-p2p-traceability>
+      }
+
+      <!-- 7c. Business Analytics v2 (Feature-Flag Gated) -->
+      @defer (when renderedTabs['bi-v2']) {
+          <app-bi-analytics-v2
+            [hidden]="activeTab !== 'bi-v2'"
+            [class.tab-active-view]="activeTab === 'bi-v2'">
+          </app-bi-analytics-v2>
       }
 
       <!-- 8. Polymer Suppliers & Vendor Directory Tab -->
-      @defer (when activeTab === 'vendors') {
-        @if (activeTab === 'vendors') {
+      @defer (when renderedTabs['vendors']) {
           <app-vendors
-            class="tab-active-view"
+            [hidden]="activeTab !== 'vendors'"
+            [class.tab-active-view]="activeTab === 'vendors'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-vendors>
-        }
-      }
+          }
 
       <!-- 9. Finished Goods & Crate Warehouse Inventory -->
-      @defer (when activeTab === 'inventory') {
-        @if (activeTab === 'inventory') {
+      @defer (when renderedTabs['inventory']) {
           <app-inventory
-            class="tab-active-view"
+            [hidden]="activeTab !== 'inventory'"
+            [class.tab-active-view]="activeTab === 'inventory'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-inventory>
-        }
-      }
+          }
 
       <!-- 10. Employees Directory & Workforce Management -->
-      @defer (when activeTab === 'employees') {
-        @if (activeTab === 'employees') {
+      @defer (when renderedTabs['employees']) {
           <app-employees
-            class="tab-active-view"
+            [hidden]="activeTab !== 'employees'"
+            [class.tab-active-view]="activeTab === 'employees'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-employees>
-        }
-      }
+          }
 
       <!-- 11. Salaries & Payroll Registry -->
-      @defer (when activeTab === 'salaries') {
-        @if (activeTab === 'salaries') {
+      @defer (when renderedTabs['salaries']) {
           <app-salaries
-            class="tab-active-view"
+            [hidden]="activeTab !== 'salaries'"
+            [class.tab-active-view]="activeTab === 'salaries'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-salaries>
-        }
-      }
+          }
 
       <!-- 12. Transport & Logistics Management -->
-      @defer (when activeTab === 'transports') {
-        @if (activeTab === 'transports') {
+      @defer (when renderedTabs['transports']) {
           <app-transports
-            class="tab-active-view"
+            [hidden]="activeTab !== 'transports'"
+            [class.tab-active-view]="activeTab === 'transports'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-transports>
-        }
-      }
+          }
 
       <!-- 13. Driver Directory & Fleet Personnel -->
-      @defer (when activeTab === 'drivers') {
-        @if (activeTab === 'drivers') {
+      @defer (when renderedTabs['drivers']) {
           <app-drivers
-            class="tab-active-view"
+            [hidden]="activeTab !== 'drivers'"
+            [class.tab-active-view]="activeTab === 'drivers'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             [transportsList]="transportsList"
             (onNavigateTab)="switchTab($event)">
           </app-drivers>
-        }
-      }
+          }
 
       <!-- 14. Invoice Generation Tab -->
-      @defer (when activeTab === 'invoices') {
-        @if (activeTab === 'invoices') {
+      @defer (when renderedTabs['invoices']) {
           <app-invoices
-            class="tab-active-view"
+            [hidden]="activeTab !== 'invoices'"
+            [class.tab-active-view]="activeTab === 'invoices'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             [parties]="parties">
           </app-invoices>
-        }
-      }
+          }
 
       <!-- 14b. Billing Hub & Document Center -->
-      @defer (when activeTab === 'billinghub') {
-        @if (activeTab === 'billinghub') {
+      @defer (when renderedTabs['billinghub']) {
           <app-billing-hub
-            class="tab-active-view"
+            [hidden]="activeTab !== 'billinghub'"
+            [class.tab-active-view]="activeTab === 'billinghub'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -246,14 +270,13 @@
             [salariesList]="salariesList"
             [settingsList]="settingsList">
           </app-billing-hub>
-        }
-      }
+          }
 
       <!-- 15. Reports Tab -->
-      @defer (when activeTab === 'reports') {
-        @if (activeTab === 'reports') {
+      @defer (when renderedTabs['reports']) {
           <app-reports
-            class="tab-active-view"
+            [hidden]="activeTab !== 'reports'"
+            [class.tab-active-view]="activeTab === 'reports'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [parties]="parties"
@@ -265,27 +288,25 @@
             [paymentsList]="paymentsList"
             [expensesList]="expensesList">
           </app-reports>
-        }
-      }
+          }
 
       <!-- 17. Machines & Factory Assets Registry -->
-      @defer (when activeTab === 'machines') {
-        @if (activeTab === 'machines') {
+      @defer (when renderedTabs['machines']) {
           <app-machines
-            class="tab-active-view"
+            [hidden]="activeTab !== 'machines'"
+            [class.tab-active-view]="activeTab === 'machines'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
             (onNavigateTab)="switchTab($event)">
           </app-machines>
-        }
-      }
+          }
 
       <!-- 18. Logistics & Dispatch Registry Tab -->
-      @defer (when activeTab === 'dispatch') {
-        @if (activeTab === 'dispatch') {
+      @defer (when renderedTabs['dispatch']) {
           <app-dispatch
-            class="tab-active-view"
+            [hidden]="activeTab !== 'dispatch'"
+            [class.tab-active-view]="activeTab === 'dispatch'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser"
@@ -293,36 +314,33 @@
             [dispatchesList]="dispatchesList"
             (onNavigateTab)="switchTab($event)">
           </app-dispatch>
-        }
-      }
+          }
 
       <!-- 19. Expenses Registry & Cost Center Tab -->
-      @defer (when activeTab === 'expenses') {
-        @if (activeTab === 'expenses') {
+      @defer (when renderedTabs['expenses']) {
           <app-expenses
-            class="tab-active-view"
+            [hidden]="activeTab !== 'expenses'"
+            [class.tab-active-view]="activeTab === 'expenses'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser">
           </app-expenses>
-        }
-      }
+          }
 
       <!-- 20. Bank & Cash Reconciliation Ledger Tab -->
-      @defer (when activeTab === 'bank') {
-        @if (activeTab === 'bank') {
+      @defer (when renderedTabs['bank']) {
           <app-bank
-            class="tab-active-view"
+            [hidden]="activeTab !== 'bank'"
+            [class.tab-active-view]="activeTab === 'bank'"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser">
           </app-bank>
-        }
-      }
+          }
 
       <!-- 21. Real Power BI–Style Executive Business Intelligence Suite -->
-      @defer (when activeTab === 'analytics') {
-        @if (activeTab === 'analytics') {
+      @defer (when renderedTabs['analytics']) {
+          @if (activeTab === 'analytics') {
           <app-analytics
             class="tab-active-view"
             [currentLang]="currentLang"
@@ -336,24 +354,42 @@
             [computedNetProfit]="computedNetProfit"
             (onNavigateTab)="navigateTo($event)">
           </app-analytics>
-        }
-      }
+          }
+          }
 
       <!-- 16. Security Audit Logs & Activity Trail (SUPER_ADMIN ONLY) -->
-      @defer (when activeTab === 'audit-logs' && isSuperAdmin) {
-        @if (activeTab === 'audit-logs' && isSuperAdmin) {
+      @defer (when renderedTabs['audit-logs'] && isSuperAdmin) {
+          @if (activeTab === 'audit-logs') {
           <app-audit-logs
             class="tab-active-view"
             [currentLang]="currentLang"
             [activeTab]="activeTab"
             [loggedInUser]="loggedInUser">
           </app-audit-logs>
-        }
-      }
+          }
+          }
+
+      <!-- 16b. Problem Reports & Triage (SUPER_ADMIN ONLY) -->
+      @defer (when renderedTabs['feedback-reports'] && isSuperAdmin) {
+          @if (activeTab === 'feedback-reports') {
+          <app-feedback-reports
+            class="tab-active-view">
+          </app-feedback-reports>
+          }
+          }
+
+      <!-- 16c. Privacy-Friendly Adoption Analytics (SUPER_ADMIN ONLY) -->
+      @defer (when renderedTabs['adoption'] && isSuperAdmin) {
+          @if (activeTab === 'adoption') {
+          <app-adoption
+            class="tab-active-view">
+          </app-adoption>
+          }
+          }
 
       <!-- 23. Super Admin & Settings Control Center (SUPER_ADMIN ONLY) -->
-      @defer (when activeTab === 'settings' && isSuperAdmin) {
-        @if (activeTab === 'settings' && isSuperAdmin) {
+      @defer (when renderedTabs['settings'] && isSuperAdmin) {
+          @if (activeTab === 'settings') {
           <app-settings
             class="tab-active-view"
             [currentLang]="currentLang"
@@ -366,8 +402,8 @@
             (toggleTheme)="toggleDarkMode($event)"
             (reloadData)="refreshCurrentTab()">
           </app-settings>
-        }
-      }
+          }
+          }
 
     </div>
   </main>
@@ -389,7 +425,7 @@
               overflow:hidden; animation:slideUp 0.3s cubic-bezier(0.16,1,0.3,1);">
 
     <!-- Sticky Header Bar -->
-    <div style="display:flex; justify-content:space-between; align-items:center;
+    <div class="invoice-modal-header no-print" style="display:flex; justify-content:space-between; align-items:center;
                 padding:16px 24px; border-bottom:1px solid var(--border-color);
                 background:var(--bg-canvas); flex-shrink:0;">
       <div style="display:flex; align-items:center; gap:10px;">
@@ -406,7 +442,7 @@
           <div style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">{{ selectedInvoice?.invoiceNo }}</div>
         </div>
       </div>
-      <button (click)="closeInvoiceModal()"
+      <button class="modal-close-btn btn-close-modal no-print" (click)="closeInvoiceModal()"
               style="width:30px; height:30px; border-radius:50%; background:var(--color-danger-bg);
                      border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
                      color:var(--color-danger); font-size:16px; transition:all 0.15s; flex-shrink:0;"
@@ -534,7 +570,7 @@
     </div><!-- end scrollable body -->
 
     <!-- Sticky Footer -->
-    <div style="display:flex; justify-content:flex-end; gap:10px; padding:14px 24px;
+    <div class="invoice-modal-footer no-print" style="display:flex; justify-content:flex-end; gap:10px; padding:14px 24px;
                 border-top:1px solid var(--border-color); background:var(--bg-canvas); flex-shrink:0;">
       <button class="btn btn-secondary" (click)="closeInvoiceModal()" style="height:38px;">
         <i class="bi bi-x-circle me-1"></i> Close
@@ -549,5 +585,13 @@
 
   </div><!-- end modal card -->
 </div><!-- end modal overlay -->
+
+<app-report-problem-modal
+  *ngIf="showReportProblemModal"
+  [activeTab]="activeTab"
+  [currentLang]="currentLang"
+  [loggedInUser]="loggedInUser"
+  (close)="showReportProblemModal = false">
+</app-report-problem-modal>
 
 

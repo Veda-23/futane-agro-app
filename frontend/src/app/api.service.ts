@@ -93,11 +93,57 @@ export class ApiService {
    * @param ttl          Time-to-live in milliseconds (defaults to 5 minutes).
    * @returns RxJS Observable delivering the typed payload.
    */
+
+  private getStorageCache(url: string, ttl: number): any {
+    try {
+      const raw = sessionStorage.getItem('swr_' + url);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.timestamp < ttl) {
+          return parsed.data;
+        }
+      }
+    } catch {}
+    return null;
+  }
+
+  private setStorageCache(url: string, data: any): void {
+    try {
+      sessionStorage.setItem('swr_' + url, JSON.stringify({ data, timestamp: Date.now() }));
+    } catch {}
+  }
+
+  private backgroundRevalidate(url: string): void {
+    if (this.inFlightRequests.has(url)) return;
+    const req$ = this.http.get(url).pipe(
+      this.retryPolicy(1),
+      tap({
+        next: (data) => {
+          this.dataCache.set(url, { data, timestamp: Date.now() });
+          this.setStorageCache(url, data);
+        },
+        complete: () => this.inFlightRequests.delete(url),
+        error: () => this.inFlightRequests.delete(url)
+      })
+    );
+    this.inFlightRequests.set(url, req$);
+    req$.subscribe({ error: () => {} });
+  }
+
   public getCachedOrFetch<T = any>(url: string, forceRefresh: boolean = false, ttl: number = this.DEFAULT_CACHE_TTL): Observable<T> {
     const cached = this.dataCache.get(url);
     const now = Date.now();
     if (!forceRefresh && cached && (now - cached.timestamp < ttl)) {
       return of(cached.data as T);
+    }
+
+    if (!forceRefresh && !cached) {
+      const stored = this.getStorageCache(url, ttl);
+      if (stored) {
+        this.dataCache.set(url, { data: stored, timestamp: now });
+        this.backgroundRevalidate(url);
+        return of(stored as T);
+      }
     }
 
     if (this.inFlightRequests.has(url)) {
@@ -109,6 +155,7 @@ export class ApiService {
       tap({
         next: (data) => {
           this.dataCache.set(url, { data, timestamp: Date.now() });
+          this.setStorageCache(url, data);
         },
         complete: () => {
           this.inFlightRequests.delete(url);
@@ -150,6 +197,14 @@ export class ApiService {
         this.inFlightRequests.delete(key);
       }
     }
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith('swr_') && k.includes(urlKeyOrPrefix)) {
+          sessionStorage.removeItem(k);
+        }
+      }
+    } catch {}
   }
 
   /** Manually caches pre-fetched data for a URL. */
@@ -279,6 +334,39 @@ export class ApiService {
       );
     }
     return this.cachedStats$;
+  }
+
+  getTruthSummary(fromDate?: string, toDate?: string): Observable<any> {
+    const params: any = {};
+    if (fromDate) params.fromDate = fromDate;
+    if (toDate) params.toDate = toDate;
+    return this.http.get(`${this.baseUrl}/dashboard/truth-summary`, { params }).pipe(
+      this.retryPolicy(1)
+    );
+  }
+
+  getBomItems(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/bom`).pipe(this.retryPolicy(1));
+  }
+
+  saveBomItem(item: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/bom`, item);
+  }
+
+  deleteBomItem(id: string): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/bom/${id}`);
+  }
+
+  getStockMovements(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/stock-movements`).pipe(this.retryPolicy(1));
+  }
+
+  createStockMovement(movement: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/stock-movements`, movement);
+  }
+
+  getRawMaterialReconciliation(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/raw-materials/reconciliation`).pipe(this.retryPolicy(1));
   }
 
   getCharts(forceRefresh: boolean = false): Observable<any> {
@@ -1037,6 +1125,12 @@ export class ApiService {
   getSystemDiagnostics(): Observable<any> {
     return this.http.get(`${this.baseUrl}/admin/governance/diagnostics`);
   }
+  getExtendedGovernanceHealth(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/admin/governance/extended-health`);
+  }
+  triggerReconciliationNow(): Observable<any> {
+    return this.http.post(`${this.baseUrl}/admin/governance/reconcile-now`, {});
+  }
   exportSystemBackup(): Observable<any> {
     return this.http.get(`${this.baseUrl}/admin/governance/backup/export`);
   }
@@ -1048,6 +1142,128 @@ export class ApiService {
   }
   forceLogoutAllUsers(): Observable<any> {
     return this.http.post(`${this.baseUrl}/admin/sessions/force-logout-all`, {});
+  }
+
+  // ─── Procure-to-Pay (Feature Flag: p2p_procurement_enabled) ────────────────
+  getVendorDataQuality(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/vendors/data-quality`);
+  }
+  backfillVendorGstHashes(): Observable<any> {
+    return this.http.post(`${this.baseUrl}/vendors/backfill-gst-hash`, {});
+  }
+  mergeVendors(survivorId: string, duplicateIds: string[]): Observable<any> {
+    return this.http.post(`${this.baseUrl}/vendors/merge`, { survivorId, duplicateIds });
+  }
+  updateVendorStatus(id: string, status: 'ACTIVE' | 'BLOCKED'): Observable<any> {
+    return this.http.patch(`${this.baseUrl}/vendors/${id}/status`, { status });
+  }
+  getP2pDashboard(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/p2p/dashboard`);
+  }
+  getP2pSuggestedPos(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/p2p/suggested-pos`);
+  }
+  getP2pLastRate(materialName: string, vendorId?: string): Observable<any> {
+    const vParam = vendorId ? `&vendorId=${encodeURIComponent(vendorId)}` : '';
+    return this.http.get(`${this.baseUrl}/p2p/last-rate?materialName=${encodeURIComponent(materialName)}${vParam}`);
+  }
+  getPurchaseOrders(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/p2p/purchase-orders`);
+  }
+  createPurchaseOrder(po: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/purchase-orders`, po);
+  }
+  submitPurchaseOrder(id: string): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/purchase-orders/${id}/submit`, {});
+  }
+  approvePurchaseOrder(id: string): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/purchase-orders/${id}/approve`, {});
+  }
+  sendPurchaseOrder(id: string, channel: string = 'EMAIL'): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/purchase-orders/${id}/send?channel=${channel}`, {});
+  }
+  getGrns(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/p2p/grns`);
+  }
+  createGrn(grn: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/grns`, grn);
+  }
+  getVendorBills(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/p2p/vendor-bills`);
+  }
+  createVendorBill(bill: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/vendor-bills`, bill);
+  }
+  overrideVendorBillMatch(id: string, reason: string): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/vendor-bills/${id}/override-match?reason=${encodeURIComponent(reason)}`, {});
+  }
+  recordVendorPayment(payload: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/vendor-payments`, payload);
+  }
+  createDebitNote(dn: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/p2p/debit-notes`, dn);
+  }
+  getVendorLedger(vendorId: string): Observable<any> {
+    return this.http.get(`${this.baseUrl}/p2p/vendors/${vendorId}/ledger`);
+  }
+  getPurchaseRegister(from?: string, to?: string): Observable<any> {
+    const params: string[] = [];
+    if (from) params.push(`from=${from}`);
+    if (to) params.push(`to=${to}`);
+    const q = params.length ? `?${params.join('&')}` : '';
+    return this.http.get(`${this.baseUrl}/p2p/exports/purchase-register${q}`);
+  }
+
+  // ─── Traceability (Feature Flag: traceability_lots_enabled) ───────────────
+  getRawMaterialLots(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/traceability/lots`);
+  }
+  issueLotsAndCreateBatch(payload: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/traceability/issue-and-batch`, payload);
+  }
+  getForwardTrace(lotId: string): Observable<any> {
+    return this.http.get(`${this.baseUrl}/traceability/forward/${lotId}`);
+  }
+  getBackwardTrace(fgBatchId: string): Observable<any> {
+    return this.http.get(`${this.baseUrl}/traceability/backward/${fgBatchId}`);
+  }
+  getLotAgeingReport(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/traceability/reports/lot-ageing`);
+  }
+  getBatchYieldReport(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/traceability/reports/batch-yield`);
+  }
+  backfillLegacyLots(): Observable<any> {
+    return this.http.post(`${this.baseUrl}/traceability/backfill-legacy-lots`, {});
+  }
+
+  // ─── Business Intelligence v2 (Feature Flag: bi_analytics_v2_enabled) ──────
+  getBiOwnerDashboard(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/owner`, { params: params as any });
+  }
+  getBiSalesCollections(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/sales-collections`, { params: params as any });
+  }
+  getBiProduction(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/production`, { params: params as any });
+  }
+  getBiInventory(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/inventory`, { params: params as any });
+  }
+  getBiFinance(params: { fy?: string; fiscalMonth?: number; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/finance`, { params: params as any });
+  }
+  getBiHr(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/hr`);
+  }
+  getBiDrillDown(metricKey: string, params: { fy?: string; from?: string; to?: string }): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/drill-down`, { params: { metricKey, ...params } as any });
+  }
+  getBiDataQuality(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/bi/data-quality`);
+  }
+  refreshBiNow(): Observable<any> {
+    return this.http.post(`${this.baseUrl}/bi/refresh-now`, {});
   }
 }
 

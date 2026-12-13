@@ -1,0 +1,183 @@
+<div class="p-4 sm:p-6 space-y-6">
+  <!-- Header & Feature Flag Notice -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white">{{ 'p2p.title' | translate }}</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        PO, Mobile Gate GRN, 3-Way Match, Vendor Payments, Raw Lots &amp; Batch Recall
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button (click)="showScanner = true"
+              class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 min-h-[44px]">
+        Scan Lot / Batch QR
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="!p2pEnabled && !traceEnabled && !loading"
+       class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+    <strong>Feature Flags Disabled:</strong> Enable <code>p2p_procurement_enabled</code> or
+    <code>traceability_lots_enabled</code> in <strong>Settings &rarr; Feature Flags</strong> to activate these workflows.
+    Vendor Data-Quality Cleanup remains accessible below.
+  </div>
+
+  <div *ngIf="errorMessage" class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">{{ successMessage }}</div>
+
+  <!-- Sub-Navigation Tabs (Touch-friendly) -->
+  <div class="flex flex-wrap gap-2">
+    <button *ngFor="let t of [
+      {id:'overview', label:'Overview'},
+      {id:'po', label:'Purchase Orders'},
+      {id:'grn', label:'Gate GRN (Mobile)'},
+      {id:'bills', label:'Bills & 3-Way Match'},
+      {id:'lots', label:'Raw Lots & QR'},
+      {id:'trace', label:'Forward / Recall Trace'},
+      {id:'cleanup', label:'Vendor Cleanup'}
+    ]" (click)="setTab($any(t.id))"
+      [class.bg-amber-600]="activeSubTab === t.id"
+      [class.text-white]="activeSubTab === t.id"
+      [class.bg-white]="activeSubTab !== t.id"
+      class="px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium min-h-[44px]">
+      {{ t.label }}
+    </button>
+  </div>
+
+  <!-- Overview Cards -->
+  <div *ngIf="activeSubTab === 'overview' && dashboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white p-4 rounded-xl border border-slate-200">
+      <div class="text-xs text-slate-500">Open POs</div>
+      <div class="text-2xl font-bold">{{ dashboard.openPoCount }}</div>
+      <div class="text-xs text-slate-500">₹{{ dashboard.openPoValue | number:'1.2-2':'en-IN' }}</div>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200">
+      <div class="text-xs text-slate-500">Pending GRNs</div>
+      <div class="text-2xl font-bold">{{ dashboard.pendingGrnCount }}</div>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200">
+      <div class="text-xs text-slate-500">Bills Awaiting / Mismatch</div>
+      <div class="text-2xl font-bold text-amber-600">{{ dashboard.billsAwaitingMatchCount }}</div>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200">
+      <div class="text-xs text-slate-500">Payables Due This Week</div>
+      <div class="text-2xl font-bold text-rose-600">₹{{ dashboard.payablesDueThisWeekAmount | number:'1.2-2':'en-IN' }}</div>
+      <div class="text-xs text-slate-500">{{ dashboard.payablesDueThisWeekCount }} bills</div>
+    </div>
+  </div>
+
+  <!-- Mobile-Friendly Gate GRN Entry -->
+  <div *ngIf="activeSubTab === 'grn'" class="bg-white p-4 rounded-xl border border-slate-200 space-y-4">
+    <h3 class="text-lg font-semibold">Mobile Gate Receipt (GRN)</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-medium mb-1">Vendor</label>
+        <select [(ngModel)]="grnForm.vendorId" class="w-full border rounded-lg p-2.5 min-h-[44px]">
+          <option value="">-- Select Vendor --</option>
+          <option *ngFor="let v of vendors" [value]="v.id">{{ v.vendorName }}</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1">Material</label>
+        <input [(ngModel)]="grnForm.materialName" class="w-full border rounded-lg p-2.5 min-h-[44px]" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1">Vehicle No.</label>
+        <input [(ngModel)]="grnForm.vehicleNo" placeholder="MH-12-XX-0000" class="w-full border rounded-lg p-2.5 min-h-[44px]" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1">Supplier Challan No.</label>
+        <input [(ngModel)]="grnForm.supplierChallanNo" class="w-full border rounded-lg p-2.5 min-h-[44px]" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1">Received Qty (kg)</label>
+        <input type="number" [(ngModel)]="grnForm.receivedQty" class="w-full border rounded-lg p-2.5 min-h-[44px]" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1">Accepted Qty (kg)</label>
+        <input type="number" [(ngModel)]="grnForm.acceptedQty" class="w-full border rounded-lg p-2.5 min-h-[44px]" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1">Rejected Qty (kg)</label>
+        <input type="number" [(ngModel)]="grnForm.rejectedQty" class="w-full border rounded-lg p-2.5 min-h-[44px]" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1">Unit Rate (₹/kg)</label>
+        <input type="number" [(ngModel)]="grnForm.unitRate" class="w-full border rounded-lg p-2.5 min-h-[44px]" />
+      </div>
+    </div>
+    <button (click)="submitGrn()" class="w-full sm:w-auto px-5 py-3 rounded-lg bg-amber-600 text-white font-semibold min-h-[48px]">
+      Post GRN &amp; Update Stock
+    </button>
+  </div>
+
+  <!-- Raw Lots & Printable QR -->
+  <div *ngIf="activeSubTab === 'lots'" class="bg-white p-4 rounded-xl border border-slate-200 space-y-3 overflow-x-auto">
+    <h3 class="text-lg font-semibold">Raw Material Lots</h3>
+    <table class="min-w-full text-sm">
+      <thead>
+        <tr class="border-b text-left text-slate-500">
+          <th class="py-2 pr-3">Lot #</th>
+          <th class="py-2 pr-3">Material</th>
+          <th class="py-2 pr-3">Remaining (kg)</th>
+          <th class="py-2 pr-3">Status</th>
+          <th class="py-2">QR Label</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let l of lots" class="border-b">
+          <td class="py-2 pr-3 font-mono">{{ l.lotNumber }}</td>
+          <td class="py-2 pr-3">{{ l.materialName }}</td>
+          <td class="py-2 pr-3">{{ l.remainingQtyKg | number:'1.2-2':'en-IN' }}</td>
+          <td class="py-2 pr-3">{{ l.status }}</td>
+          <td class="py-2 flex gap-2">
+            <button (click)="openQrLabel(l.lotNumber, l.lotNumber, l.materialName)" class="text-amber-700 underline text-xs">QR</button>
+            <button (click)="activeSubTab='trace'; runForwardTrace(l.id)" class="text-emerald-700 underline text-xs">Trace</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Forward Trace Result -->
+  <div *ngIf="activeSubTab === 'trace' && traceResult" class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+    <h3 class="text-lg font-semibold">Forward Trace: {{ traceResult.lot?.lotNumber }}</h3>
+    <p class="text-sm text-slate-600">Affected Customers: {{ (traceResult.affectedCustomers || []).join(', ') || 'None dispatched yet' }}</p>
+    <div *ngFor="let b of traceResult.batches" class="p-3 rounded-lg bg-slate-50 border text-sm">
+      <strong>{{ b.batchCode }}</strong> ({{ b.crateType }}, {{ b.productionDate }}) — Issued {{ b.issuedKg }} kg
+    </div>
+  </div>
+
+  <!-- Vendor Data Quality Cleanup -->
+  <div *ngIf="activeSubTab === 'cleanup' && dataQuality" class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-lg font-semibold">Vendor Data-Quality Audit</h3>
+      <button (click)="runGstHashBackfill()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs">
+        Backfill GST Blind Indexes
+      </button>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+      <div class="p-3 bg-slate-50 rounded-lg">Total Vendors: <strong>{{ dataQuality.totalVendors }}</strong></div>
+      <div class="p-3 bg-amber-50 rounded-lg">Timestamp Names: <strong>{{ dataQuality.timestampVendorsCount }}</strong></div>
+      <div class="p-3 bg-rose-50 rounded-lg">Missing Mobile: <strong>{{ dataQuality.missingMobileCount }}</strong></div>
+      <div class="p-3 bg-blue-50 rounded-lg">Duplicate GSTIN Groups: <strong>{{ dataQuality.duplicateGstGroupsCount }}</strong></div>
+    </div>
+  </div>
+
+  <!-- QR Label Preview Modal -->
+  <div *ngIf="selectedQrLabel" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl p-6 max-w-xs w-full text-center space-y-3">
+      <h4 class="font-bold text-lg">{{ selectedQrLabel.title }}</h4>
+      <p class="text-xs text-slate-500">{{ selectedQrLabel.subtitle }}</p>
+      <div class="flex justify-center">
+        <app-qr-code [value]="selectedQrLabel.code" [size]="180"></app-qr-code>
+      </div>
+      <div class="flex gap-2 justify-center pt-2">
+        <button onclick="window.print()" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm">Print</button>
+        <button (click)="selectedQrLabel = null" class="px-4 py-2 border rounded-lg text-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <app-qr-scanner-modal *ngIf="showScanner" (scanned)="handleScannedCode($event)" (closed)="showScanner = false"></app-qr-scanner-modal>
+</div>

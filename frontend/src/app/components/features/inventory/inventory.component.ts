@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, HostListener, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
@@ -41,6 +43,8 @@ export interface InventoryItem {
   styleUrls: ['./inventory.component.css']
 })
 export class InventoryComponent implements OnInit {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('inventory').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'inventory';
   @Input() loggedInUser: any = null;
@@ -62,6 +66,38 @@ export class InventoryComponent implements OnInit {
 
   // ---- Subtabs ----
   selectedSubtab: 'all' | 'in-stock' | 'low' | 'vegetable' | 'dairy' | 'stockout' = 'all';
+  selectedRows = new Set<string | number>();
+
+  toggleSelectAll(): void {
+    if (this.isAllSelected()) {
+      this.selectedRows.clear();
+    } else {
+      this.paginatedList.forEach(item => {
+        const id = item.id ?? item.inventoryId;
+        if (id) this.selectedRows.add(id);
+      });
+    }
+  }
+
+  isAllSelected(): boolean {
+    if (!this.paginatedList || this.paginatedList.length === 0) return false;
+    return this.paginatedList.every(item => {
+      const id = item.id ?? item.inventoryId;
+      return id ? this.selectedRows.has(id) : false;
+    });
+  }
+
+  toggleRowSelection(id: string | number): void {
+    if (this.selectedRows.has(id)) {
+      this.selectedRows.delete(id);
+    } else {
+      this.selectedRows.add(id);
+    }
+  }
+
+  isRowSelected(id: string | number): boolean {
+    return this.selectedRows.has(id);
+  }
 
   // ---- Search & Filter ----
   searchQuery = '';
@@ -263,9 +299,16 @@ export class InventoryComponent implements OnInit {
     return this.inventoryList.filter(i => (i.currentStock || 0) === 0).length;
   }
 
-  get warehouseCapacityPct(): number {
-    const total = this.totalAvailableStock;
-    return Math.min(100, Math.round((total / this.WAREHOUSE_CAPACITY) * 100));
+  truthSummary: any = null;
+
+  get warehouseCapacityCrates(): number | null {
+    return this.truthSummary?.targets?.warehouseCapacityCrates?.value ?? null;
+  }
+
+  get warehouseCapacityPct(): number | null {
+    const cap = this.warehouseCapacityCrates;
+    if (!cap || cap <= 0) return null;
+    return Math.min(100, Math.round((this.totalAvailableStock / cap) * 100));
   }
 
   get activeFilterCount(): number {
@@ -284,22 +327,36 @@ export class InventoryComponent implements OnInit {
   materialShortfallPredictionList: any[] = [];
 
   computeShortfallPrediction() {
-    const avgKgPerCrate = 1.85;
-    const avgDailyProduction = this.calculateAvgDailyProduction();
-    const dailyBurnKg = avgDailyProduction * avgKgPerCrate;
-
-    this.materialShortfallPredictionList = (this.rawMaterialsList || []).map(rm => {
-      const currentStock = rm.weight || rm.quantity || 0;
-      const daysRemaining = dailyBurnKg > 0
-        ? Math.floor(currentStock / dailyBurnKg)
-        : 999;
-      return {
-        material: rm.materialName || rm.materialType || 'HDPE Granules',
-        currentStock,
-        burnoutRatePerDay: dailyBurnKg.toFixed(1),
-        daysRemaining,
-        riskLevel: daysRemaining <= 3 ? 'CRITICAL' : daysRemaining <= 7 ? 'WARNING' : 'HEALTHY'
-      };
+    if (this.truthSummary?.rawMaterials?.materials) {
+      this.materialShortfallPredictionList = this.truthSummary.rawMaterials.materials.map((m: any) => ({
+        material: m.materialName,
+        currentStock: m.availableKg,
+        purchasedKg: m.purchasedKg,
+        consumedKg: m.consumedKg,
+        wastedKg: m.wastedKg,
+        burnoutRatePerDay: m.burnRateKgPerDay != null ? m.burnRateKgPerDay : null,
+        daysRemaining: m.daysRemaining,
+        depletionLabel: m.depletionLabel || 'No usage data',
+        riskLevel: m.healthStatus || 'NO_USAGE_DATA'
+      }));
+      return;
+    }
+    this.apiService.getTruthSummary().subscribe({
+      next: (truth: any) => {
+        this.truthSummary = truth;
+        this.materialShortfallPredictionList = (truth?.rawMaterials?.materials || []).map((m: any) => ({
+          material: m.materialName,
+          currentStock: m.availableKg,
+          purchasedKg: m.purchasedKg,
+          consumedKg: m.consumedKg,
+          wastedKg: m.wastedKg,
+          burnoutRatePerDay: m.burnRateKgPerDay != null ? m.burnRateKgPerDay : null,
+          daysRemaining: m.daysRemaining,
+          depletionLabel: m.depletionLabel || 'No usage data',
+          riskLevel: m.healthStatus || 'NO_USAGE_DATA'
+        }));
+      },
+      error: () => { this.materialShortfallPredictionList = []; }
     });
   }
 

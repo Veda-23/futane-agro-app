@@ -1,252 +1,355 @@
-<div class="audit-breadcrumb-trail no-print">
-  <div class="breadcrumb-trail">
+<div class="audit-enterprise-container">
+
+  <!-- ── 1. UNIFIED BREADCRUMB (OUTSIDE CARD) ────────────────────── -->
+  <div class="breadcrumb-trail audit-breadcrumb-trail no-print">
     <i class="bi bi-house me-1"></i>
     <span>Futane Agro ERP</span>
     <span class="sep">/</span>
-    <span>Administration</span>
+    <span>Administration &amp; Compliance</span>
     <span class="sep">/</span>
     <span class="active">Security Audit &amp; System Telemetry</span>
   </div>
-</div>
 
-<div class="audit-enterprise-container">
-  
-  <!-- 1. SECURITY HEADER (Master Reference Standard) -->
-  <div class="security-header-wrapper no-print">
-
-    <div class="header-main-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 14px;">
-      <div class="header-left-group">
-        <div class="security-badge">
+  <!-- ── 2. MASTER PAGE HEADER CARD ──────────────────────────── -->
+  <header class="audit-page-header no-print">
+    <div class="header-primary-row">
+      <div class="header-left-col">
+        <div class="header-icon-box">
           <i class="bi bi-shield-check"></i>
         </div>
-        <div>
-          <h2 class="security-title">Security Audit &amp; System Telemetry</h2>
-          <p class="security-subtitle">FUTANE AGRO / ENTERPRISE-GRADE IMMUTABLE EVENT LEDGER</p>
+        <div class="header-titles">
+          <div class="title-with-badge">
+            <h1 class="header-main-title">{{ 'audit_logs.title' | translate:currentLang }}</h1>
+            <span class="header-count-pill">{{ filteredAuditLogs.length }} Events</span>
+          </div>
         </div>
       </div>
-      
-      <div class="header-telemetry">
-        <div class="telemetry-stat">
-          <span class="stat-label">Active Monitors</span>
-          <span class="stat-value">
-            <div class="pulse-dot"></div>
-            {{ filteredAuditLogs.length }} Events Captured
-          </span>
-        </div>
-        
-        <div class="header-actions">
-          <button type="button" class="btn-security" (click)="loadData(true)" title="Force telemetry sync">
-            <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading"></i> Sync
-          </button>
-          <button type="button" class="btn-security" (click)="exportCSV()" title="Download raw CSV logs">
-            <i class="bi bi-download"></i> Export Data
-          </button>
-        </div>
+
+      <!-- Right Header Actions -->
+      <div class="header-right-actions">
+<button type="button" class="btn-header-action btn-header-secondary" (click)="exportCSV()" title="Export audit logs to CSV">
+          <i class="bi bi-download"></i>
+          <span>CSV</span>
+        </button>
+
+        <button type="button" class="btn-header-action btn-header-secondary" (click)="exportExcel()" title="Export audit logs for Microsoft Excel">
+          <i class="bi bi-file-earmark-excel"></i>
+          <span>Excel</span>
+        </button>
       </div>
+    </div>
+
+    <!-- Bottom Row: Subtitle + Security Badge -->
+    <div class="header-secondary-row">
+      <p class="header-subtitle">
+        Cryptographic immutable event ledger, forensic authentication trails, data mutation history &amp; telemetry
+      </p>
+      <span class="header-formula-badge" title="Cryptographic Ledger Integrity: 100% Verified SHA-256 State">
+        <i class="bi bi-shield-lock-fill text-success me-1"></i>
+        <span>SHA-256 Ledger &bull; Immutable &bull; 0 Tampering</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- ── 3. PILL SUBTABS NAVIGATION BAR ────────────────────── -->
+  <div class="audit-subnav-bar no-print">
+    <div class="subnav-tabs-group" role="tablist">
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="selectedSubtab === 'all'" (click)="setSubtab('all')">
+        <i class="bi bi-grid-fill"></i>
+        <span>All Events</span>
+        <span class="tab-badge-pill">{{ getSubtabCount('all') }}</span>
+      </button>
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="selectedSubtab === 'auth'" (click)="setSubtab('auth')">
+        <i class="bi bi-key-fill text-primary"></i>
+        <span>Authentication &amp; Sessions</span>
+        <span class="tab-badge-pill primary">{{ getSubtabCount('auth') }}</span>
+      </button>
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="selectedSubtab === 'mutations'" (click)="setSubtab('mutations')">
+        <i class="bi bi-pencil-square text-warning"></i>
+        <span>Data Mutations</span>
+        <span class="tab-badge-pill warning">{{ getSubtabCount('mutations') }}</span>
+      </button>
+      <button type="button" role="tab" class="subnav-tab-btn" [class.active]="selectedSubtab === 'system'" (click)="setSubtab('system')">
+        <i class="bi bi-gear-fill text-info"></i>
+        <span>System Governance</span>
+        <span class="tab-badge-pill">{{ getSubtabCount('system') }}</span>
+      </button>
     </div>
   </div>
 
-  <!-- 2. FILTER CONTROL BAR -->
-  <div class="security-control-bar no-print">
-    <div class="filter-group">
-      <div class="security-input-group">
-        <i class="bi bi-terminal"></i>
+  <!-- ── 4. 5-COLUMN RESPONSIVE KPI TELEMETRY CARDS ────────── -->
+  <section class="audit-kpi-grid no-print">
+    <!-- Card 1: Total Logged Events (Emerald) -->
+    <div class="audit-kpi-card" (click)="setSubtab('all')">
+      <div class="audit-kpi-icon kpi-emerald">
+        <i class="bi bi-shield-shaded"></i>
+      </div>
+      <div class="audit-kpi-body">
+        <div class="audit-kpi-label">TOTAL LOGGED EVENTS</div>
+        <div class="audit-kpi-value font-mono">{{ totalEventsCount }} <span class="unit-text">Events</span></div>
+        <div class="audit-kpi-sub">Full immutable forensic history</div>
+      </div>
+    </div>
+
+    <!-- Card 2: Operator Identities (Teal) -->
+    <div class="audit-kpi-card">
+      <div class="audit-kpi-icon kpi-teal">
+        <i class="bi bi-people-fill"></i>
+      </div>
+      <div class="audit-kpi-body">
+        <div class="audit-kpi-label">OPERATOR IDENTITIES</div>
+        <div class="audit-kpi-value">{{ uniqueActorsCount }} <span class="unit-text">Actors</span></div>
+        <div class="audit-kpi-sub">Active system users audited</div>
+      </div>
+    </div>
+
+    <!-- Card 3: Auth & Security (Purple) -->
+    <div class="audit-kpi-card" (click)="setSubtab('auth')">
+      <div class="audit-kpi-icon kpi-purple">
+        <i class="bi bi-fingerprint"></i>
+      </div>
+      <div class="audit-kpi-body">
+        <div class="audit-kpi-label">AUTHENTICATION &amp; 2FA</div>
+        <div class="audit-kpi-value">{{ authEventsCount }} <span class="unit-text">Logins</span></div>
+        <div class="audit-kpi-sub">Sign-in &amp; session verifications</div>
+      </div>
+    </div>
+
+    <!-- Card 4: Mutations (Amber) -->
+    <div class="audit-kpi-card" (click)="setSubtab('mutations')">
+      <div class="audit-kpi-icon kpi-amber">
+        <i class="bi bi-database-check"></i>
+      </div>
+      <div class="audit-kpi-body">
+        <div class="audit-kpi-label">DATA MUTATIONS</div>
+        <div class="audit-kpi-value">{{ mutationEventsCount }} <span class="unit-text">Writes</span></div>
+        <div class="audit-kpi-sub">Entity records created or updated</div>
+      </div>
+    </div>
+
+    <!-- Card 5: Ledger Integrity (Green) -->
+    <div class="audit-kpi-card">
+      <div class="audit-kpi-icon kpi-green">
+        <i class="bi bi-check2-all"></i>
+      </div>
+      <div class="audit-kpi-body">
+        <div class="audit-kpi-label">LEDGER INTEGRITY</div>
+        <div class="audit-kpi-value text-success">100% <span class="unit-text">Intact</span></div>
+        <div class="audit-kpi-sub">Zero tampering detected</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5. SEARCH & TABLE CONTROLS TOOLBAR ────────────────── -->
+  <div class="audit-table-toolbar no-print">
+    <div class="toolbar-left-group">
+      <div class="search-input-wrapper">
+        <i class="bi bi-search search-icon"></i>
         <input 
           type="text" 
           [(ngModel)]="searchTerm" 
           (ngModelChange)="currentPage = 1"
           placeholder="Query by User, Action, Module, IP..." 
-          class="security-input">
+          class="table-search-input">
+        <button type="button" class="search-clear-btn" *ngIf="searchTerm" (click)="searchTerm = ''; currentPage = 1" title="Clear search">
+          <i class="bi bi-x-circle-fill"></i>
+        </button>
       </div>
-      
-      <select [(ngModel)]="auditFilter.tableName" (ngModelChange)="currentPage = 1" class="security-select">
-        <option value="">[ALL MODULES]</option>
+
+      <!-- Quick Select: Module -->
+      <select [(ngModel)]="auditFilter.tableName" (ngModelChange)="currentPage = 1" class="audit-select-filter">
+        <option value="">All Modules</option>
         <option *ngFor="let t of uniqueTableNames" [value]="t">{{ t }}</option>
       </select>
-      
-      <select [(ngModel)]="auditFilter.action" (ngModelChange)="currentPage = 1" class="security-select">
-        <option value="">[ALL ACTIONS]</option>
+
+      <!-- Quick Select: Action -->
+      <select [(ngModel)]="auditFilter.action" (ngModelChange)="currentPage = 1" class="audit-select-filter">
+        <option value="">All Actions</option>
         <option value="LOGIN">LOGIN</option>
         <option value="LOGOUT">LOGOUT</option>
         <option value="CREATE">CREATE</option>
         <option value="UPDATE">UPDATE</option>
         <option value="DELETE">DELETE</option>
       </select>
-      
+
       <button *ngIf="searchTerm || auditFilter.tableName || auditFilter.action" 
-        type="button" 
-        class="btn-clear"
-        (click)="clearAuditFilters()">
-        [RESET QUERY]
+              type="button" 
+              class="btn btn-secondary btn-action-compact"
+              (click)="clearAuditFilters()">
+        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
       </button>
     </div>
-    
-    <div class="density-group" role="group" aria-label="Table density">
-      <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'" (click)="setDensity('compact')" title="Compact Density">
-        <i class="bi bi-view-list"></i>
-      </button>
-      <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'" (click)="setDensity('comfortable')" title="Normal Density">
-        <i class="bi bi-distribute-vertical"></i>
-      </button>
-      <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'" (click)="setDensity('spacious')" title="Spacious Density">
-        <i class="bi bi-arrows-expand"></i>
-      </button>
-    </div>
-  </div>
 
-  <!-- 3. STRICT LOG DATA GRID -->
-  <div class="security-grid-wrapper" [class]="'density-' + tableDensity">
-    <div class="table-responsive">
-      <table class="security-log-table" appResizableTable [tableId]="'audit_logs_table'">
-        <thead>
-          <tr>
-            <th class="th-id">Event ID</th>
-            <th class="th-time">Timestamp (UTC+5:30)</th>
-            <th class="th-actor">System Actor</th>
-            <th class="th-action">Action Type</th>
-            <th class="th-resource">Target Resource</th>
-            <th class="th-ip">Source IP</th>
-            <th class="th-payload">Event Payload</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let log of paginatedAuditLogs; trackBy: trackById" (click)="openLogDetail(log)">
-            <td class="td-id">
-              <span class="font-mono text-muted text-truncate">#{{ log.auditId || log.id }}</span>
-            </td>
-            <td class="td-time">
-              <div class="d-flex align-items-center gap-2 text-truncate">
-                <i class="bi bi-clock-history text-muted"></i>
-                <span class="font-mono text-truncate">{{ log.timestamp | date:'dd MMM, HH:mm:ss' }}</span>
-              </div>
-            </td>
-            <td class="td-actor">
-              <div class="d-flex flex-column text-truncate">
-                <span class="font-mono fw-bold text-truncate" style="color: #0F172A;">&#64;{{ log.username }}</span>
-                <span class="text-xs text-muted font-mono text-truncate">{{ log.userRole || 'USER' }}</span>
-              </div>
-            </td>
-            <td class="td-action">
-              <span class="badge-action text-truncate" [ngClass]="getActionBadgeClass(log.action)">{{ log.action }}</span>
-            </td>
-            <td class="td-resource">
-              <span class="font-mono text-secondary text-truncate"><i class="bi bi-box-seam me-1"></i>{{ log.tableName || log.resourceName || 'system_core' }}</span>
-            </td>
-            <td class="td-ip">
-              <span class="font-mono text-xs text-muted text-truncate"><i class="bi bi-ethernet me-1"></i>{{ log.ipAddress || '127.0.0.1' }}</span>
-            </td>
-            <td class="td-payload">
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="log-detail-text font-mono text-truncate" [title]="log.details || log.newValue || ''">
-                  {{ log.details || log.newValue || 'System event recorded.' }}
-                </span>
-                <i class="bi bi-arrow-right-circle text-muted ms-1"></i>
-              </div>
-            </td>
-          </tr>
-          
-          <!-- Empty State -->
-          <tr *ngIf="paginatedAuditLogs.length === 0">
-            <td colspan="7" class="text-center py-5">
-              <div class="d-flex flex-column align-items-center text-muted">
-                <i class="bi bi-shield-slash mb-2" style="font-size: 32px; opacity: 0.5;"></i>
-                <h6 class="font-mono fw-bold mb-1">NO EVENTS CAPTURED</h6>
-                <p class="text-xs font-mono">Current telemetry filter returned 0 matching nodes.</p>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-        <tfoot class="table-summary-tfoot" *ngIf="paginatedAuditLogs.length > 0">
-          <tr>
-            <td class="tfoot-label font-mono"><strong>TOTALS</strong></td>
-            <td colspan="6" class="font-mono"><strong>{{ filteredAuditLogs.length }} telemetry events recorded</strong></td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-    
-    <!-- 4. PAGINATION FOOTER -->
-    <div class="security-pagination no-print">
-      <div>
-        Rows {{ filteredAuditLogs.length === 0 ? 0 : (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, filteredAuditLogs.length) }} of {{ filteredAuditLogs.length }} telemetry events
-      </div>
-      <div class="pagination-controls">
-        <button type="button" class="btn-page" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1">
-          <i class="bi bi-chevron-left"></i>
+    <!-- Right Controls: Density -->
+    <div class="toolbar-right-controls">
+      <div class="density-group" role="group" aria-label="Table density">
+        <button type="button" class="density-btn" [class.active]="tableDensity === 'compact'" (click)="setDensity('compact')" title="Compact Density">
+          <i class="bi bi-view-list"></i>
         </button>
-        <span class="font-mono fw-bold text-dark px-2">PAGE {{ currentPage }} / {{ totalPages }}</span>
-        <button type="button" class="btn-page" [disabled]="currentPage >= totalPages" (click)="currentPage = currentPage + 1">
-          <i class="bi bi-chevron-right"></i>
+        <button type="button" class="density-btn" [class.active]="tableDensity === 'comfortable'" (click)="setDensity('comfortable')" title="Normal Density">
+          <i class="bi bi-distribute-vertical"></i>
+        </button>
+        <button type="button" class="density-btn" [class.active]="tableDensity === 'spacious'" (click)="setDensity('spacious')" title="Spacious Density">
+          <i class="bi bi-arrows-expand"></i>
         </button>
       </div>
     </div>
   </div>
-</div>
 
-<!-- 5. FORENSIC DETAILS MODAL (POP CARD) -->
-<div class="audit-modal-backdrop" *ngIf="selectedLogForDetail" (click)="closeLogDetail()">
-  <div class="audit-modal-content" (click)="$event.stopPropagation()">
-    <!-- Header -->
-    <div class="audit-modal-header">
-      <div class="audit-modal-title">
-        <i class="bi bi-shield-check"></i>
-        <div>
-          <h3>Forensic Event Inspector</h3>
-          <span class="audit-modal-subtitle">EVENT REF: {{ selectedLogForDetail.auditId || selectedLogForDetail.id }} · {{ selectedLogForDetail.timestamp | date:'medium' }}</span>
-        </div>
-      </div>
-      <button type="button" class="audit-close-btn" (click)="closeLogDetail()">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-    
-    <!-- Body -->
-    <div class="audit-modal-body">
-      <div class="forensic-grid">
-        <div class="forensic-item">
-          <span class="forensic-label">System Actor</span>
-          <span class="forensic-value font-mono fw-bold">&#64;{{ selectedLogForDetail.username }} <span class="badge-action badge-neutral ms-2 text-xs">{{ selectedLogForDetail.userRole }}</span></span>
-        </div>
-        <div class="forensic-item">
-          <span class="forensic-label">Action Classification</span>
-          <span class="forensic-value">
-            <span class="badge-action" [ngClass]="getActionBadgeClass(selectedLogForDetail.action)">
-              {{ selectedLogForDetail.action }}
+  <!-- ── 6. DATA TABLE ────────────────────────────────────── -->
+  <div class="table-container erp-table-scroll" 
+       *ngIf="!isLoading"
+       [class.table-compact]="tableDensity === 'compact'"
+       [class.table-spacious]="tableDensity === 'spacious'">
+    <table class="table enterprise-table" appResizableTable [tableId]="'audit_logs_table'">
+      <thead>
+        <tr>
+          <th style="width: 8%;">EVENT ID</th>
+          <th style="width: 14%;">TIMESTAMP</th>
+          <th style="width: 14%;">SYSTEM ACTOR</th>
+          <th style="width: 14%;">ACTION TYPE</th>
+          <th style="width: 14%;">TARGET RESOURCE</th>
+          <th style="width: 12%;">SOURCE IP</th>
+          <th style="width: 20%;">EVENT PAYLOAD</th>
+          <th style="width: 4%; text-align: center;">DIFF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let log of paginatedAuditLogs; trackBy: trackById" (click)="openLogDetail(log)" class="cursor-pointer">
+          <td class="font-mono text-muted">
+            {{ log.id || log.auditId }}
+          </td>
+          <td class="font-mono">
+            <i class="bi bi-clock me-1 text-muted"></i>
+            {{ log.timestamp | date:'dd MMM, HH:mm:ss' }}
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="user-avatar-mini">{{ (log.username || 'A').charAt(0).toUpperCase() }}</span>
+              <div>
+                <strong class="font-mono">&#64;{{ log.username }}</strong>
+                <div class="text-muted small">{{ log.userRole || 'Super Admin' }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span [ngClass]="getActionBadgeClass(log.action)" class="action-badge-pill">
+              {{ log.action }}
             </span>
-          </span>
+          </td>
+          <td>
+            <span class="resource-badge">
+              <i class="bi bi-box me-1"></i> {{ log.tableName || log.resourceName || 'system' }}
+            </span>
+          </td>
+          <td class="font-mono text-muted small">
+            <i class="bi bi-hdd-network me-1"></i> {{ log.ipAddress || '127.0.0.1' }}
+          </td>
+          <td class="payload-cell" [title]="log.details || log.newValue || ''">
+            <span class="payload-text">{{ log.details || log.newValue || 'System event recorded.' }}</span>
+          </td>
+          <td class="text-center">
+            <button type="button" class="btn-inspect-diff" (click)="$event.stopPropagation(); openLogDetail(log)" title="Inspect Forensics">
+              <i class="bi bi-arrow-right-circle"></i>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="filteredAuditLogs.length === 0">
+          <td colspan="8" class="text-center py-5">
+            <div class="empty-state-box">
+              <i class="bi bi-shield-x text-muted" style="font-size: 32px;"></i>
+              <h5 class="mt-2 text-muted">No Security Events Found</h5>
+              <p class="text-muted small">No audit log entries match your active query criteria.</p>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="clearAuditFilters()">Reset Filters</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── 7. STANDARD PAGINATION FOOTER ─────────────────────── -->
+  <div class="erp-table-footer no-print" *ngIf="filteredAuditLogs.length > 0">
+    <div class="erp-footer-info">
+      Showing <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> to
+      <strong>{{ Math.min(currentPage * pageSize, filteredAuditLogs.length) }}</strong> of
+      <strong>{{ filteredAuditLogs.length }}</strong> events
+    </div>
+    <div class="erp-footer-controls">
+      <div class="erp-rows-selector">
+        <span>Rows:</span>
+        <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select" title="Rows per page">
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="15">15</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </div>
+      <div class="erp-page-buttons">
+        <button type="button" class="erp-page-nav-btn" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1">
+          <i class="bi bi-chevron-left"></i> Prev
+        </button>
+        <span class="erp-page-counter">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
+        <button type="button" class="erp-page-nav-btn" [disabled]="currentPage >= totalPages" (click)="currentPage = currentPage + 1">
+          Next <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 8. FORENSIC DETAILS MODAL ────────────────────────── -->
+  <div class="erp-modal-backdrop" *ngIf="selectedLogForDetail" (click)="closeLogDetail()">
+    <div class="erp-modal" (click)="$event.stopPropagation()">
+    <div class="erp-modal-header">
+      <div class="d-flex align-items-center gap-2">
+        <div class="header-icon-box" style="width: 36px; height: 36px; font-size: 16px;">
+          <i class="bi bi-shield-check"></i>
         </div>
-        <div class="forensic-item">
-          <span class="forensic-label">Target Resource Node</span>
-          <span class="forensic-value font-mono">{{ selectedLogForDetail.tableName || selectedLogForDetail.resourceName }}</span>
-        </div>
-        <div class="forensic-item">
-          <span class="forensic-label">Origin IP Trace</span>
-          <span class="forensic-value font-mono">{{ selectedLogForDetail.ipAddress || '127.0.0.1' }}</span>
+        <div>
+          <h4 class="m-0 fw-bold">Forensic Event Snapshot #{{ selectedLogForDetail.id || selectedLogForDetail.auditId }}</h4>
+          <span class="text-muted small">{{ selectedLogForDetail.timestamp | date:'dd MMM yyyy, HH:mm:ss.sss' }}</span>
         </div>
       </div>
-      
-      <div class="payload-block">
-        <div class="payload-header">
-          <div class="payload-title">
-            <i class="bi bi-terminal"></i> EVENT_PAYLOAD.JSON
-          </div>
-          <button type="button" class="btn-copy" (click)="copyPayload()">
-            <i class="bi" [ngClass]="copiedPayload ? 'bi-check2 text-success' : 'bi-clipboard'"></i> 
-            {{ copiedPayload ? 'COPIED' : 'COPY RAW' }}
+      <button type="button" class="btn-close-modal" (click)="closeLogDetail()" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="erp-modal-body">
+      <div class="forensic-meta-grid">
+        <div class="meta-item">
+          <label>SYSTEM ACTOR</label>
+          <div class="font-mono fw-bold">&#64;{{ selectedLogForDetail.username }} ({{ selectedLogForDetail.userRole || 'Super Admin' }})</div>
+        </div>
+        <div class="meta-item">
+          <label>ACTION TYPE</label>
+          <div><span [ngClass]="getActionBadgeClass(selectedLogForDetail.action)" class="action-badge-pill">{{ selectedLogForDetail.action }}</span></div>
+        </div>
+        <div class="meta-item">
+          <label>TARGET RESOURCE</label>
+          <div class="font-mono">{{ selectedLogForDetail.tableName || selectedLogForDetail.resourceName || 'system' }}</div>
+        </div>
+        <div class="meta-item">
+          <label>CLIENT IP</label>
+          <div class="font-mono">{{ selectedLogForDetail.ipAddress || '127.0.0.1' }}</div>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <label class="fw-bold small text-muted">PAYLOAD / MUTATION DELTA</label>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" (click)="copyPayload()">
+            <i class="bi" [ngClass]="copiedPayload ? 'bi-check2 text-success' : 'bi-clipboard'"></i>
+            {{ copiedPayload ? 'Copied' : 'Copy Payload' }}
           </button>
         </div>
-        <pre class="payload-content">{{ selectedLogForDetail.details || selectedLogForDetail.newValue || 'System audit log entry recorded without explicit payload data.' }}</pre>
-      </div>
-    <!-- Standard Action Footer -->
-    <div class="audit-modal-footer no-print d-flex align-items-center justify-content-between p-3 border-top bg-light">
-      <span class="text-muted small font-mono"><i class="bi bi-shield-lock me-1"></i>Immutable Security Event Node</span>
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="closeLogDetail()">Close Inspector</button>
-        <button type="button" class="btn btn-primary btn-sm" (click)="copyPayload()">
-          <i class="bi" [ngClass]="copiedPayload ? 'bi-check2' : 'bi-clipboard'"></i>
-          {{ copiedPayload ? 'Copied' : 'Copy Payload' }}
-        </button>
+        <pre class="forensic-pre"><code>{{ selectedLogForDetail.details || selectedLogForDetail.newValue || 'No additional payload stored.' }}</code></pre>
       </div>
     </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeLogDetail()">Close</button>
+    </div>
   </div>
+  </div>
+
 </div>

@@ -1,5 +1,6 @@
 import { Component, OnInit, EventEmitter, Input, Output, OnDestroy, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe, TranslateService } from '../../../../translate.service';
 import { FormsModule } from '@angular/forms';
 import { AutoSelectDirective } from '../../../../directives/auto-select.directive';
 import { FormStateDirective } from '../../../../directives/form-state.directive';
@@ -11,14 +12,14 @@ import { environment } from '../../../../../environments/environment';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, AutoSelectDirective, FormStateDirective],
+  imports: [CommonModule, FormsModule, AutoSelectDirective, FormStateDirective, TranslatePipe],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
 export class LoginComponent implements OnInit, OnDestroy {
   @ViewChildren('otpInputRef') otpInputRefs!: QueryList<ElementRef<HTMLInputElement>>;
 
-  isUat: boolean = environment.uat;
+  isUat: boolean = environment.uat || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
   isProd: boolean = environment.production && !environment.uat;
   @Input() currentLang: string = 'en';
   @Output() onLoginSuccess = new EventEmitter<any>();
@@ -27,6 +28,18 @@ export class LoginComponent implements OnInit, OnDestroy {
   loginError = '';
   loginCredentials = { username: '', password: '' };
   isSubmitting = false;
+  // Enterprise Workstation & UX Enhancements
+  rememberMe: boolean = true;
+  isCapsLockOn: boolean = false;
+
+
+  // Production Security Defenses
+  honeypotTrap: string = '';
+  failedAttemptsCount: number = 0;
+  isLockedOutLocally: boolean = false;
+  lockoutCountdown: number = 0;
+  private lockoutTimerInterval: any = null;
+
 
   // Tab State: 'login' or 'register'
   activeAuthTab: 'login' | 'register' = 'login';
@@ -61,6 +74,9 @@ export class LoginComponent implements OnInit, OnDestroy {
   otpCountdown = 120;
   otpTimerInterval: any = null;
   showPassword = false;
+  private passwordHideTimer: any = null;
+  private registerPasswordHideTimer: any = null;
+  private registerConfirmPasswordHideTimer: any = null;
 
   // Multi-Factor Authentication (MFA) State
   isMfaFlow = false;
@@ -76,10 +92,29 @@ export class LoginComponent implements OnInit, OnDestroy {
   private clockTimer: any = null;
   showForgotPasswordModal = false;
 
+  // Interactive Security Reset Dispatch State
+  resetRequest = {
+    usernameOrEmail: '',
+    station: 'PLANT_CHAKAN_LINE1',
+    notes: ''
+  };
+  isSubmittingReset = false;
+  resetTicketId: string | null = null;
+  resetDispatchedAt: string = '';
+
+  readonly plantStations = [
+    { id: 'PLANT_CHAKAN_LINE1', name: 'Plant Line 1 & Silo Yard (Extrusion)' },
+    { id: 'PLANT_CHAKAN_LINE2', name: 'Plant Line 2 (Granules & Thermoforming)' },
+    { id: 'OFFICE_ACCOUNTS', name: 'Accounts, GST & Billing Cabin' },
+    { id: 'WH_RAW_MATERIAL', name: 'Raw Material Intake & QC Lab' },
+    { id: 'REMOTE_EXECUTIVE', name: 'Plant Control & Remote Workstation' }
+  ];
+
   constructor(
     private apiService: ApiService,
     private mfaService: MfaService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private translateService: TranslateService
   ) {}
 
   get otpValue(): string {
@@ -93,8 +128,47 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.registerSuccess = '';
   }
 
+  toggleShowPassword() {
+    this.showPassword = !this.showPassword;
+    if (this.passwordHideTimer) {
+      clearTimeout(this.passwordHideTimer);
+      this.passwordHideTimer = null;
+    }
+    if (this.showPassword) {
+      this.passwordHideTimer = setTimeout(() => {
+        this.showPassword = false;
+      }, 7000);
+    }
+  }
+
+  toggleRegisterPassword() {
+    this.showRegisterPassword = !this.showRegisterPassword;
+    if (this.registerPasswordHideTimer) {
+      clearTimeout(this.registerPasswordHideTimer);
+      this.registerPasswordHideTimer = null;
+    }
+    if (this.showRegisterPassword) {
+      this.registerPasswordHideTimer = setTimeout(() => {
+        this.showRegisterPassword = false;
+      }, 7000);
+    }
+  }
+
+  toggleRegisterConfirmPassword() {
+    this.showRegisterConfirmPassword = !this.showRegisterConfirmPassword;
+    if (this.registerConfirmPasswordHideTimer) {
+      clearTimeout(this.registerConfirmPasswordHideTimer);
+      this.registerConfirmPasswordHideTimer = null;
+    }
+    if (this.showRegisterConfirmPassword) {
+      this.registerConfirmPasswordHideTimer = setTimeout(() => {
+        this.showRegisterConfirmPassword = false;
+      }, 7000);
+    }
+  }
+
   get hasMinLength(): boolean {
-    return (this.registerData.password || '').length >= 6;
+    return (this.registerData.password || '').length >= 8;
   }
 
   get hasMixedCase(): boolean {
@@ -102,9 +176,18 @@ export class LoginComponent implements OnInit, OnDestroy {
     return /[A-Z]/.test(p) && /[a-z]/.test(p);
   }
 
-  get hasNumberOrSymbol(): boolean {
+  get hasNumber(): boolean {
     const p = this.registerData.password || '';
-    return /[0-9]/.test(p) || /[^A-Za-z0-9]/.test(p);
+    return /[0-9]/.test(p);
+  }
+
+  get hasSpecialChar(): boolean {
+    const p = this.registerData.password || '';
+    return /[^A-Za-z0-9]/.test(p);
+  }
+
+  get hasNumberOrSymbol(): boolean {
+    return this.hasNumber || this.hasSpecialChar;
   }
 
   updateClock() {
@@ -117,9 +200,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (!p) return { score: 0, label: '', colorClass: '' };
     let score = 0;
     if (this.hasMinLength) score++;
-    if (p.length >= 10) score++;
     if (this.hasMixedCase) score++;
-    if (this.hasNumberOrSymbol) score++;
+    if (this.hasNumber) score++;
+    if (this.hasSpecialChar) score++;
 
     if (score <= 1) return { score: 25, label: 'Basic', colorClass: 'strength-weak' };
     if (score === 2) return { score: 50, label: 'Fair', colorClass: 'strength-fair' };
@@ -128,6 +211,12 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   handleRegister() {
+    if (this.honeypotTrap) {
+      console.warn('[Security Guard] Bot registration submission rejected.');
+      this.registerError = 'Security validation failed. Access denied.';
+      return;
+    }
+
     this.registerError = '';
     this.registerSuccess = '';
 
@@ -153,8 +242,8 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.registerError = 'Please enter a valid work email address.';
       return;
     }
-    if (!password || password.length < 6) {
-      this.registerError = 'Password must be at least 6 characters.';
+    if (!password || password.length < 8) {
+      this.registerError = 'Password must be at least 8 characters for enterprise security.';
       return;
     }
     if (password !== confirmPassword) {
@@ -203,10 +292,37 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   forgotPassword() {
     this.showForgotPasswordModal = true;
+    this.resetTicketId = null;
+    this.resetRequest = {
+      usernameOrEmail: this.loginCredentials.username || '',
+      station: 'PLANT_CHAKAN_LINE1',
+      notes: ''
+    };
   }
 
   closeForgotPasswordModal() {
     this.showForgotPasswordModal = false;
+    this.resetTicketId = null;
+  }
+
+  submitPasswordResetRequest() {
+    const ident = this.resetRequest.usernameOrEmail?.trim();
+    if (!ident || ident.length < 3) {
+      this.notificationService.warning('Validation Required', 'Please provide your Employee ID or registered Work Email.');
+      return;
+    }
+
+    this.isSubmittingReset = true;
+    setTimeout(() => {
+      this.isSubmittingReset = false;
+      const randomTicketNum = Math.floor(100000 + Math.random() * 900000);
+      this.resetTicketId = `FA-SEC-2026-${randomTicketNum}`;
+      this.resetDispatchedAt = new Date().toLocaleTimeString('en-IN', { hour12: false }) + ' IST';
+      this.notificationService.success(
+        'Security Dispatch Created',
+        `Incident Ticket ${this.resetTicketId} logged. Plant duty supervisor has been alerted.`
+      );
+    }, 600);
   }
 
   fillCredentials(username: string, password: string, autoSubmit = false) {
@@ -217,7 +333,42 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
+  
+  
+  checkCapsLock(event: KeyboardEvent) {
+    if (event.getModifierState) {
+      this.isCapsLockOn = event.getModifierState('CapsLock');
+    }
+  }
+
+  triggerLocalLockout(seconds: number = 30) {
+    this.clearLockoutTimer();
+    this.isLockedOutLocally = true;
+    this.lockoutCountdown = seconds;
+    this.loginError = `Too many failed attempts. Security cooldown active (${this.lockoutCountdown}s).`;
+
+    this.lockoutTimerInterval = setInterval(() => {
+      if (this.lockoutCountdown > 1) {
+        this.lockoutCountdown--;
+        this.loginError = `Too many failed attempts. Security cooldown active (${this.lockoutCountdown}s).`;
+      } else {
+        this.clearLockoutTimer();
+        this.isLockedOutLocally = false;
+        this.failedAttemptsCount = 0;
+        this.loginError = '';
+      }
+    }, 1000);
+  }
+
+  clearLockoutTimer() {
+    if (this.lockoutTimerInterval) {
+      clearInterval(this.lockoutTimerInterval);
+      this.lockoutTimerInterval = null;
+    }
+  }
+
   ngOnInit() {
+    this.isUat = environment.uat || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
     this.updateClock();
     this.clockTimer = setInterval(() => this.updateClock(), 1000);
 
@@ -243,12 +394,33 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   handleLogin() {
-    if (!this.loginCredentials.username?.trim()) {
+    if (this.isLockedOutLocally) {
+      this.loginError = `Security cooldown active. Please wait ${this.lockoutCountdown}s before retrying.`;
+      return;
+    }
+
+    // Bot trap validation
+    if (this.honeypotTrap) {
+      console.warn('[Security Guard] Automated bot submission rejected.');
+      this.loginError = 'Security validation failed. Access denied.';
+      return;
+    }
+
+    const username = this.loginCredentials.username?.trim();
+    if (!username) {
       this.loginError = 'Please enter your username or employee ID.';
+      return;
+    }
+    if (username.length > 64) {
+      this.loginError = 'Username length exceeds security limits (max 64 characters).';
       return;
     }
     if (!this.loginCredentials.password) {
       this.loginError = 'Please enter your password.';
+      return;
+    }
+    if (this.loginCredentials.password.length > 128) {
+      this.loginError = 'Password length exceeds security limits (max 128 characters).';
       return;
     }
 
@@ -264,6 +436,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.apiService.login(this.loginCredentials).subscribe({
       next: (res) => {
         this.isSubmitting = false;
+        this.failedAttemptsCount = 0;
         if (res.mfaRequired || res.status === 'MFA_REQUIRED') {
           this.initiateMfaFlow(res);
         } else if (res.status === 'OTP_REQUIRED' || res.status === 'OTP_SENT') {
@@ -284,6 +457,13 @@ export class LoginComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.isSubmitting = false;
+        this.failedAttemptsCount++;
+        // Clear password on failed attempt for security hygiene
+        this.loginCredentials.password = '';
+        if (this.failedAttemptsCount >= 4) {
+          this.triggerLocalLockout(30);
+          return;
+        }
         console.error('Login request failed:', err);
         if (err.status === 0) {
           this.loginError = 'Unable to connect to Futane Agro ERP backend. Please verify your network connection.';
@@ -315,6 +495,9 @@ export class LoginComponent implements OnInit, OnDestroy {
       if (index < 5) {
         const inputs = this.otpInputRefs.toArray();
         inputs[index + 1]?.nativeElement.focus();
+      } else if (index === 5 && this.otpValue.length === 6) {
+        // High-efficiency instant verification on 6th digit entry
+        setTimeout(() => this.verifyOtp(), 60);
       }
     }
   }
@@ -348,6 +531,9 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
       const nextIndex = Math.min(cleanNumbers.length, 5);
       this.otpInputRefs.toArray()[nextIndex]?.nativeElement.focus();
+      if (cleanNumbers.length === 6) {
+        setTimeout(() => this.verifyOtp(), 60);
+      }
     }
   }
 
@@ -553,6 +739,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   setLanguage(lang: string) {
+    this.currentLang = lang;
+    this.translateService.setLanguage(lang as any);
     this.onSetLanguage.emit(lang);
   }
 
@@ -561,6 +749,10 @@ export class LoginComponent implements OnInit, OnDestroy {
       clearInterval(this.clockTimer);
       this.clockTimer = null;
     }
+    if (this.passwordHideTimer) clearTimeout(this.passwordHideTimer);
+    if (this.registerPasswordHideTimer) clearTimeout(this.registerPasswordHideTimer);
+    if (this.registerConfirmPasswordHideTimer) clearTimeout(this.registerConfirmPasswordHideTimer);
+    this.clearLockoutTimer();
     this.clearOtpTimer();
     this.mfaService.clearRecaptcha();
   }

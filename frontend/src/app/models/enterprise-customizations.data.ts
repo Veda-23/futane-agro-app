@@ -209,8 +209,8 @@ export const MASTER_CUSTOMIZATIONS_CATALOG: CustomizationOption[] = [
     title: 'Primary Corporate Brand Accent Color',
     description: 'Main color accent for active tabs, primary action buttons, key metrics, and charts.',
     type: 'color',
-    value: '#2563eb',
-    defaultValue: '#2563eb',
+    value: '#064E3B',
+    defaultValue: '#064E3B',
     impactedTabs: ['All Modules']
   },
   {
@@ -220,8 +220,8 @@ export const MASTER_CUSTOMIZATIONS_CATALOG: CustomizationOption[] = [
     title: 'Primary Hover Accent Color',
     description: 'Darker accent shade triggered when hovering buttons and interactive elements.',
     type: 'color',
-    value: '#1d4ed8',
-    defaultValue: '#1d4ed8',
+    value: '#08563F',
+    defaultValue: '#08563F',
     impactedTabs: ['All Modules']
   },
   {

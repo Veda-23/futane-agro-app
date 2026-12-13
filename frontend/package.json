@@ -1,14 +1,15 @@
 {
   "name": "frontend",
-  "version": "0.0.0",
+  "version": "6.1.0",
   "scripts": {
     "ng": "ng",
-    "start": "node --max-old-space-size=1536 ./node_modules/@angular/cli/bin/ng.js serve --port=4300",
+    "start": "node --max-old-space-size=1536 ./node_modules/@angular/cli/bin/ng.js serve --port=4300 --no-hmr",
+    "start:lite": "node --max-old-space-size=128 ../scripts/lightweight-server.js 4300",
     "start:uat": "node --max-old-space-size=1536 ./node_modules/@angular/cli/bin/ng.js serve --configuration=uat --port=4300 --host=0.0.0.0",
     "start:prod": "node --max-old-space-size=1536 ./node_modules/@angular/cli/bin/ng.js serve --configuration=production --port=4301",
     "build": "node -e \"require('fs').rmSync('.angular/cache',{recursive:true,force:true})\" && node --max-old-space-size=1536 ./node_modules/@angular/cli/bin/ng.js build --configuration production",
     "build:uat": "node --max-old-space-size=1536 ./node_modules/@angular/cli/bin/ng.js build --configuration=uat",
-    "watch": "ng build --watch --configuration development",
+    "watch": "node --max-old-space-size=1536 ./node_modules/@angular/cli/bin/ng.js build --watch --configuration development",
     "test": "ng test",
     "lint:design-system": "node scripts/check-design-system-lint.mjs",
     "test:visual": "node scripts/verify-visual-regression.mjs"

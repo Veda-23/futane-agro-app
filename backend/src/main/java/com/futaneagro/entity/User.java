@@ -195,4 +195,20 @@ public class User extends BaseEntity {
     public void setMfaPhoneE164(String mfaPhoneE164) {
         this.mfaPhoneE164 = mfaPhoneE164;
     }
+
+    @Column(name = "last_login_at")
+    private java.time.OffsetDateTime lastLoginAt;
+
+    @Column(name = "approved_by", length = 120)
+    private String approvedBy;
+
+    @Column(name = "approved_at")
+    private java.time.OffsetDateTime approvedAt;
+
+    public java.time.OffsetDateTime getLastLoginAt() { return lastLoginAt; }
+    public void setLastLoginAt(java.time.OffsetDateTime lastLoginAt) { this.lastLoginAt = lastLoginAt; }
+    public String getApprovedBy() { return approvedBy; }
+    public void setApprovedBy(String approvedBy) { this.approvedBy = approvedBy; }
+    public java.time.OffsetDateTime getApprovedAt() { return approvedAt; }
+    public void setApprovedAt(java.time.OffsetDateTime approvedAt) { this.approvedAt = approvedAt; }
 }

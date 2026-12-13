@@ -12,6 +12,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -24,7 +25,7 @@ class RazorpayWebhookControllerTest {
     @InjectMocks
     private RazorpayWebhookController controller;
 
-    private final String SECRET = "futane_webhook_2026";
+    private final String SECRET = "test_webhook_secret_for_unit_test";
 
     @BeforeEach
     void setUp() {
@@ -42,11 +43,12 @@ class RazorpayWebhookControllerTest {
     }
 
     @Test
-    void handleWebhook_ShouldProcessValidSignature() throws Exception {
-        String payload = "{\"event\":\"payment_link.paid\",\"payload\":{\"payment_link\":{\"entity\":{\"id\":\"plink_123\"}},\"payment\":{\"entity\":{\"id\":\"pay_456\"}}}}";
+    void handleWebhook_ShouldProcessValidSignatureAndFreshTimestamp() throws Exception {
+        long nowSec = Instant.now().getEpochSecond();
+        String payload = "{\"id\":\"evt_1\",\"created_at\":" + nowSec + ",\"event\":\"payment_link.paid\",\"payload\":{\"payment_link\":{\"entity\":{\"id\":\"plink_123\"}},\"payment\":{\"entity\":{\"id\":\"pay_456\"}}}}";
         String validSignature = generateSignature(payload, SECRET);
 
-        ResponseEntity<String> response = controller.handleWebhook(validSignature, payload);
+        ResponseEntity<String> response = controller.handleWebhook(validSignature, "evt_1", payload);
 
         assertEquals(200, response.getStatusCodeValue());
         assertEquals("ok", response.getBody());
@@ -54,14 +56,39 @@ class RazorpayWebhookControllerTest {
     }
 
     @Test
-    void handleWebhook_ShouldRejectInvalidSignature() throws Exception {
-        String payload = "{\"event\":\"payment_link.paid\",\"payload\":{\"payment_link\":{\"entity\":{\"id\":\"plink_123\"}},\"payment\":{\"entity\":{\"id\":\"pay_456\"}}}}";
-        String invalidSignature = "abcdef1234567890"; // Fake
+    void handleWebhook_ShouldRejectInvalidSignatureWith401() throws Exception {
+        long nowSec = Instant.now().getEpochSecond();
+        String payload = "{\"id\":\"evt_2\",\"created_at\":" + nowSec + ",\"event\":\"payment_link.paid\"}";
 
-        ResponseEntity<String> response = controller.handleWebhook(invalidSignature, payload);
+        ResponseEntity<String> response = controller.handleWebhook("deadbeef", "evt_2", payload);
 
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals("ignored", response.getBody());
-        verify(paymentLinkService, never()).markSaleAsPaid(any(), any());
+        assertEquals(401, response.getStatusCodeValue());
+        verifyNoInteractions(paymentLinkService);
+    }
+
+    @Test
+    void handleWebhook_ShouldRejectStaleTimestampReplayWith400() throws Exception {
+        long staleSec = Instant.now().getEpochSecond() - 600; // 10 minutes old
+        String payload = "{\"id\":\"evt_stale\",\"created_at\":" + staleSec + ",\"event\":\"payment_link.paid\"}";
+        String sig = generateSignature(payload, SECRET);
+
+        ResponseEntity<String> response = controller.handleWebhook(sig, "evt_stale", payload);
+
+        assertEquals(400, response.getStatusCodeValue());
+        verifyNoInteractions(paymentLinkService);
+    }
+
+    @Test
+    void handleWebhook_ShouldRejectDuplicateEventReplayWith409() throws Exception {
+        long nowSec = Instant.now().getEpochSecond();
+        String payload = "{\"id\":\"evt_dup\",\"created_at\":" + nowSec + ",\"event\":\"payment_link.paid\",\"payload\":{\"payment_link\":{\"entity\":{\"id\":\"plink_9\"}},\"payment\":{\"entity\":{\"id\":\"pay_9\"}}}}";
+        String sig = generateSignature(payload, SECRET);
+
+        ResponseEntity<String> first = controller.handleWebhook(sig, "evt_dup", payload);
+        ResponseEntity<String> replay = controller.handleWebhook(sig, "evt_dup", payload);
+
+        assertEquals(200, first.getStatusCodeValue());
+        assertEquals(409, replay.getStatusCodeValue());
+        verify(paymentLinkService, times(1)).markSaleAsPaid("plink_9", "pay_9");
     }
 }

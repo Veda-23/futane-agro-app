@@ -20,7 +20,7 @@
         </div>
         <div class="header-titles">
           <div class="title-with-badge">
-            <h1 class="header-main-title">Commercial Vehicle Drivers Directory</h1>
+            <h1 class="header-main-title">{{ 'drivers.title' | translate }}</h1>
             <span class="header-count-pill">{{ totalDriversCount }} Drivers</span>
           </div>
         </div>
@@ -28,16 +28,7 @@
 
       <!-- Right-side actions -->
       <div class="header-right-actions">
-        <button type="button" 
-                class="btn-header-action btn-header-secondary" 
-                (click)="loadData(true)" 
-                [disabled]="isRefreshing"
-                title="Reload driver records and trip logs from server">
-          <i class="bi bi-arrow-clockwise" [class.spin-anim]="isRefreshing"></i>
-          <span>Refresh</span>
-        </button>
-
-        <button type="button" 
+<button type="button" 
                 class="btn-header-action btn-header-secondary" 
                 (click)="exportCsv()" 
                 title="Export driver directory to CSV file">
@@ -59,7 +50,7 @@
                 (click)="openEnrollDrawer()" 
                 title="Enroll a new commercial vehicle driver to the fleet roster">
           <i class="bi bi-person-plus-fill"></i>
-          <span>+ Enroll Driver</span>
+          <span>Enroll Driver</span>
         </button>
       </div>
     </div>
@@ -191,7 +182,7 @@
       <!-- Search Box -->
       <div class="toolbar-search-box">
         <i class="bi bi-search search-icon"></i>
-        <input type="text" 
+        <input inputmode="numeric" type="text" 
                class="search-input" 
                [ngModel]="searchInputText" 
                (ngModelChange)="onSearchInput($event)" 
@@ -233,16 +224,7 @@
               [disabled]="isRefreshing"
               title="Reload driver records and trip logs from server">
         <i class="bi bi-arrow-clockwise me-1" [class.spin-anim]="isRefreshing"></i>
-        <span>Refresh</span>
-      </button>
-
-      <!-- Export CSV Button -->
-      <button type="button" 
-              class="btn btn-secondary btn-sm" 
-              (click)="exportCsv()" 
-              title="Export driver directory to CSV file">
-        <i class="bi bi-file-earmark-spreadsheet me-1 text-success"></i>
-        <span>Export CSV</span>
+        <span>{{ 'btn.refresh' | translate:currentLang }}</span>
       </button>
 
       <!-- Table Density Switcher -->
@@ -277,7 +259,7 @@
                 (click)="toggleColDropdown('drivers'); $event.stopPropagation()" 
                 title="Configure Visible Columns">
           <i class="bi bi-layout-three-columns me-1"></i>
-          <span>Columns</span>
+          <span>{{ 'btn.columns' | translate:currentLang }} ({{ visibleColumnsCount }})</span>
         </button>
         <div class="col-manager-popover" *ngIf="showColDropdown['drivers']" (click)="$event.stopPropagation()">
           <div class="popover-header">
@@ -299,7 +281,7 @@
   </div>
 
   <!-- ── 5. FULL-WIDTH ENTERPRISE TABLE WORKSPACE ──────────────────── -->
-  <div class="table-master-card glass-panel">
+  
     <!-- TABLE CONTAINER -->
     <div class="table-responsive-wrapper" 
          [class.table-compact]="tableDensity === 'compact'" 
@@ -379,8 +361,8 @@
 
             <th *ngIf="isColumnVisible('drivers', 'Gross Earnings')" 
                 (click)="setSort('earnings')" 
-                class="sortable-th text-end col-earnings">
-              <span class="th-content justify-content-end">
+                class="sortable-th text-center col-earnings">
+              <span class="th-content justify-content-center">
                 Gross Earnings (₹)
                 <span class="sort-icon" *ngIf="sortField === 'earnings'">{{ sortAsc ? '↑' : '↓' }}</span>
               </span>
@@ -438,7 +420,7 @@
             </td>
 
             <!-- Cumulative Earnings -->
-            <td *ngIf="isColumnVisible('drivers', 'Gross Earnings')" class="text-end font-mono">
+            <td *ngIf="isColumnVisible('drivers', 'Gross Earnings')" class="text-center font-mono">
               <strong class="earnings-value">₹{{ getDriverStats(driver.id).earnings | number:'1.2-2' }}</strong>
             </td>
 
@@ -487,14 +469,14 @@
         </tbody>
         <tfoot class="table-summary-tfoot" *ngIf="filteredDrivers.length > 0">
           <tr>
-            <td *ngIf="isColumnVisible('drivers', 'Driver')" class="tfoot-label"><strong>TOTALS</strong></td>
+            <td *ngIf="isColumnVisible('drivers', 'Driver')" class="tfoot-label"><strong>{{ 'col.totals' | translate:currentLang }}</strong></td>
             <td *ngIf="isColumnVisible('drivers', 'Mobile Contact')"></td>
             <td *ngIf="isColumnVisible('drivers', 'Driving License')"></td>
             <td *ngIf="isColumnVisible('drivers', 'Base Depot / Address')"><strong>{{ filteredDrivers.length }} drivers</strong></td>
             <td *ngIf="isColumnVisible('drivers', 'Trips Logged')" class="text-center font-mono">
               <strong>{{ getTotalFilteredTrips() }}</strong>
             </td>
-            <td *ngIf="isColumnVisible('drivers', 'Gross Earnings')" class="text-end font-mono">
+            <td *ngIf="isColumnVisible('drivers', 'Gross Earnings')" class="text-center font-mono">
               <strong>₹{{ getTotalFilteredEarnings() | number:'1.2-2' }}</strong>
             </td>
             <td *ngIf="isColumnVisible('drivers', 'Status')" class="text-center"></td>
@@ -529,7 +511,6 @@
         </div>
       </div>
     </div>
-  </div>
 
   <!-- ── 6. SLIDE-OVER ENROLLMENT / EDIT DRAWER ─────────────────────── -->
   <div class="drawer-backdrop" *ngIf="isFormDrawerOpen && !isViewer()" (click)="closeFormDrawer()">
@@ -583,7 +564,7 @@
               </label>
               <div class="input-with-icon">
                 <i class="bi bi-telephone input-leading-icon"></i>
-                <input type="tel" 
+                <input inputmode="numeric" type="tel" 
                        class="form-control font-mono" 
                        [(ngModel)]="driverForm.mobile" 
                        name="mobile" 

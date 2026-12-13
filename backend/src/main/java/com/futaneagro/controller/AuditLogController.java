@@ -35,20 +35,26 @@ public class AuditLogController {
     private AuditLogRepository auditLogRepository;
 
     /**
-     * <b>GET /api/audit-logs</b> - Retrieves all system audit trail records.
-     * <p>
-     * <b>How it works:</b> Queries {@link AuditLogRepository#findAll()} to return all historical
-     * delta audit logs stored in the database.
-     * </p>
-     * <p>
-     * <b>Used for:</b> The Super Admin Audit Viewer in the Admin Control Center.
-     * </p>
-     *
-     * @return List of all {@link AuditLog} entries
+     * <b>GET /api/audit-logs</b> - Retrieves audit trail records with keyset & server-side pagination.
      */
     @GetMapping
-    public List<AuditLog> getAllAuditLogs() {
-        return auditLogRepository.findAll();
+    public List<AuditLog> getAllAuditLogs(
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime lastTimestamp,
+            @RequestParam(required = false) String lastId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size,
+            javax.servlet.http.HttpServletResponse response) {
+        int clampedSize = Math.min(Math.max(size, 1), 100);
+        if (lastTimestamp != null || lastId != null) {
+            List<AuditLog> keyset = auditLogRepository.findKeysetPage(lastTimestamp, lastId, org.springframework.data.domain.PageRequest.of(0, clampedSize));
+            response.setHeader("X-Page-Size", String.valueOf(keyset.size()));
+            return keyset;
+        }
+        org.springframework.data.domain.Page<AuditLog> paged = auditLogRepository.findAll(
+                org.springframework.data.domain.PageRequest.of(page, clampedSize, org.springframework.data.domain.Sort.by("timestamp").descending()));
+        response.setHeader("X-Total-Count", String.valueOf(paged.getTotalElements()));
+        response.setHeader("X-Total-Pages", String.valueOf(paged.getTotalPages()));
+        return paged.getContent();
     }
 
     /**

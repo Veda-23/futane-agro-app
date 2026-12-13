@@ -99,5 +99,30 @@ public class DevSeedController {
         Map<String, Object> response = dataSeederService.seedAllComprehensiveData();
         return ResponseEntity.ok(response);
     }
+
+    @Autowired(required = false)
+    private com.futaneagro.service.DiagSeedService diagSeedService;
+
+    /**
+     * <b>POST /api/dev/seed-diag</b> - Executes high-volume synthetic seeding (profile 'diag' only).
+     */
+    @PostMapping("/seed-diag")
+    public ResponseEntity<?> seedDiagData(HttpServletRequest request) {
+        ResponseEntity<?> guard = guardProductionAccess(request);
+        if (guard != null) return guard;
+
+        boolean isDiag = Arrays.stream(environment.getActiveProfiles())
+                .anyMatch(p -> p.equalsIgnoreCase("diag"));
+        if (!isDiag || diagSeedService == null) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                    "error", "FORBIDDEN",
+                    "message", "Diagnostic high-volume seeder is strictly restricted to profile 'diag'."
+            ));
+        }
+
+        log.info("Diag high-volume seed triggered from IP: {}", request.getRemoteAddr());
+        Map<String, Object> response = diagSeedService.runDiagSeed();
+        return ResponseEntity.ok(response);
+    }
 }
 

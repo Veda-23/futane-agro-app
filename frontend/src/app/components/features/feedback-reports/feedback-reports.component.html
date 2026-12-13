@@ -1,0 +1,318 @@
+<div class="feedback-hub-container">
+  <!-- 1. Unified Breadcrumb -->
+  <div class="module-hub-breadcrumb no-print">
+    <i class="bi bi-house"></i>
+    <span class="crumb-text">Futane Agro ERP</span>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-text">Administration &amp; Compliance</span>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-active">Problem Reports &amp; Triage</span>
+  </div>
+
+  <!-- 2. Canonical Module Header Card -->
+  <header class="module-hub-header no-print">
+    <div class="header-left">
+      <div class="header-icon feedback-icon-grad">
+        <i class="bi bi-bug-fill"></i>
+      </div>
+      <div class="header-text">
+        <div class="header-title-row">
+          <h1 class="header-title">Problem Reports &amp; Triage</h1>
+          <span class="header-count-badge">{{ reports.length }} Reports</span>
+        </div>
+        <p class="header-subtitle">
+          User-submitted bug reports with scrubbed API/console telemetry, audit correlation, and status workflow
+        </p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button"
+              class="btn-erp-action btn-erp-secondary"
+              [class.btn-erp-active]="showWeekly"
+              (click)="loadWeekly()">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>{{ showWeekly ? 'Hide Weekly Digest' : 'Weekly Triage Summary' }}</span>
+      </button>
+
+      <button type="button"
+              class="btn-erp-action btn-erp-primary"
+              [disabled]="loading"
+              (click)="loadReports()">
+        <i class="bi bi-arrow-clockwise" [class.spin-icon]="loading"></i>
+        <span>{{ loading ? 'Loading...' : 'Refresh' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3. KPI Summary Strip -->
+  <section class="module-hub-kpis">
+    <div class="hub-kpi-card">
+      <div class="hub-kpi-icon kpi-navy"><i class="bi bi-inbox-fill"></i></div>
+      <div class="hub-kpi-body">
+        <span class="hub-kpi-label">Total Reports</span>
+        <span class="hub-kpi-value">{{ reports.length }}</span>
+        <span class="hub-kpi-sub">Matching current filters</span>
+      </div>
+    </div>
+
+    <div class="hub-kpi-card" [class.kpi-card--alert]="openReportsCount > 0">
+      <div class="hub-kpi-icon kpi-amber"><i class="bi bi-hourglass-split"></i></div>
+      <div class="hub-kpi-body">
+        <span class="hub-kpi-label">Open / Needs Triage</span>
+        <span class="hub-kpi-value">{{ openReportsCount }}</span>
+        <span class="hub-kpi-sub">NEW, CONFIRMED, IN_PROGRESS</span>
+      </div>
+    </div>
+
+    <div class="hub-kpi-card" [class.kpi-card--alert]="criticalReportsCount > 0">
+      <div class="hub-kpi-icon kpi-red"><i class="bi bi-exclamation-diamond-fill"></i></div>
+      <div class="hub-kpi-body">
+        <span class="hub-kpi-label">Critical / High (S1–S2)</span>
+        <span class="hub-kpi-value">{{ criticalReportsCount }}</span>
+        <span class="hub-kpi-sub">Priority escalations</span>
+      </div>
+    </div>
+
+    <div class="hub-kpi-card">
+      <div class="hub-kpi-icon kpi-green"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="hub-kpi-body">
+        <span class="hub-kpi-label">Resolved (Fixed)</span>
+        <span class="hub-kpi-value">{{ fixedReportsCount }}</span>
+        <span class="hub-kpi-sub">Verified closed</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Weekly Triage Digest -->
+  <div class="erp-surface-card p-3 mb-3" *ngIf="showWeekly && weekly">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="fw-bold mb-0"><i class="bi bi-calendar-week text-success me-2"></i>Last {{ weekly.windowDays }} Days Triage Digest</h6>
+      <span class="erp-mini-pill">Opened: {{ weekly.openedCount }} &bull; Closed: {{ weekly.closedCount }}</span>
+    </div>
+    <div class="d-flex gap-4 flex-wrap small mb-2">
+      <div>
+        <strong>Median Fix Hours:</strong>
+        S1: {{ weekly.medianHoursToFixBySeverity?.S1 ?? '-' }}h &bull;
+        S2: {{ weekly.medianHoursToFixBySeverity?.S2 ?? '-' }}h &bull;
+        S3: {{ weekly.medianHoursToFixBySeverity?.S3 ?? '-' }}h &bull;
+        S4: {{ weekly.medianHoursToFixBySeverity?.S4 ?? '-' }}h
+      </div>
+    </div>
+    <div class="d-flex gap-4 flex-wrap small">
+      <div>
+        <strong>Top Screens:</strong>
+        <span *ngFor="let s of weekly.top5Screens; let last = last">{{ s.screen }} ({{ s.count }})<span *ngIf="!last">, </span></span>
+        <span *ngIf="!weekly.top5Screens?.length" class="erp-muted">None</span>
+      </div>
+      <div>
+        <strong>Repeat Issues:</strong>
+        <span *ngFor="let r of weekly.repeatReports; let last = last">{{ r.signature }} ({{ r.count }}x)<span *ngIf="!last">; </span></span>
+        <span *ngIf="!weekly.repeatReports?.length" class="erp-muted">None</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Banner -->
+  <div *ngIf="errorMsg" class="erp-alert-banner erp-alert-danger mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-exclamation-octagon-fill"></i>
+      <span>{{ errorMsg }}</span>
+    </div>
+    <button type="button" class="btn-erp-action btn-erp-secondary btn-xs" (click)="loadReports()">Retry</button>
+  </div>
+
+  <!-- 4. Filters Card -->
+  <div class="erp-surface-card p-3 mb-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-2 col-sm-6">
+        <label class="erp-filter-label">Status</label>
+        <select class="form-select form-select-sm erp-filter-input" [(ngModel)]="filterStatus" (change)="loadReports()">
+          <option value="">All Statuses</option>
+          <option value="NEW">NEW</option>
+          <option value="CONFIRMED">CONFIRMED</option>
+          <option value="IN_PROGRESS">IN_PROGRESS</option>
+          <option value="FIXED">FIXED</option>
+          <option value="WONT_FIX">WONT_FIX</option>
+        </select>
+      </div>
+      <div class="col-md-2 col-sm-6">
+        <label class="erp-filter-label">Severity</label>
+        <select class="form-select form-select-sm erp-filter-input" [(ngModel)]="filterSeverity" (change)="loadReports()">
+          <option value="">All Severities</option>
+          <option value="S1">S1 (Critical)</option>
+          <option value="S2">S2 (High)</option>
+          <option value="S3">S3 (Medium)</option>
+          <option value="S4">S4 (Suggestion)</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="erp-filter-label">Module / Screen</label>
+        <input type="text" class="form-control form-control-sm erp-filter-input" [(ngModel)]="filterModule" (keyup.enter)="loadReports()" placeholder="e.g. sales, invoices">
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <label class="erp-filter-label">Reporter Username</label>
+        <input type="text" class="form-control form-control-sm erp-filter-input" [(ngModel)]="filterUser" (keyup.enter)="loadReports()" placeholder="Filter by user">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="button" class="btn-erp-action btn-erp-primary flex-grow-1 justify-content-center" (click)="loadReports()">
+          <i class="bi bi-funnel"></i>
+          <span>Apply</span>
+        </button>
+        <button type="button" class="btn-erp-action btn-erp-secondary" title="Clear filters" (click)="clearFilters()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Reports Table Card -->
+  <div class="erp-surface-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table erp-clean-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Ref</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Screen</th>
+            <th>Summary</th>
+            <th>Reporter</th>
+            <th>Correlation ID</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading && !reports.length">
+            <td colspan="8" class="text-center py-4 erp-muted">
+              <div class="spinner-border text-success spinner-border-sm me-2" role="status"></div>
+              Loading problem reports...
+            </td>
+          </tr>
+          <tr *ngFor="let r of reports">
+            <td class="font-mono fw-semibold">{{ r.referenceNo }}</td>
+            <td>
+              <span class="erp-sev-pill"
+                    [class.sev-s1]="r.severity === 'S1'"
+                    [class.sev-s2]="r.severity === 'S2'"
+                    [class.sev-s3]="r.severity === 'S3'"
+                    [class.sev-s4]="r.severity === 'S4'">
+                {{ r.severity }}
+              </span>
+            </td>
+            <td>
+              <span class="erp-status-pill"
+                    [class.st-fixed]="r.status === 'FIXED'"
+                    [class.st-progress]="r.status === 'IN_PROGRESS' || r.status === 'CONFIRMED'"
+                    [class.st-wontfix]="r.status === 'WONT_FIX'">
+                {{ r.status }}
+              </span>
+            </td>
+            <td class="text-capitalize">{{ r.screenName || '-' }}</td>
+            <td class="summary-cell" [title]="r.whatHappened">{{ r.whatHappened }}</td>
+            <td>{{ r.username }} <small class="erp-muted">({{ r.userRole }})</small></td>
+            <td class="font-mono small erp-muted">{{ r.correlationId || '-' }}</td>
+            <td class="text-center">
+              <button type="button" class="btn-inspect-row" title="Inspect & Triage" (click)="inspect(r)">
+                <i class="bi bi-eye"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!reports.length && !loading">
+            <td colspan="8" class="text-center py-5">
+              <div class="erp-empty-box">
+                <i class="bi bi-shield-check fs-2 text-success mb-2"></i>
+                <div class="fw-semibold">No problem reports found</div>
+                <small class="erp-muted">Adjust filters above or click Refresh to check for new submissions.</small>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 6. Detail & Triage Modal -->
+  <div class="erp-modal-backdrop" *ngIf="selected" (click)="selected = null">
+    <div class="erp-modal" style="max-width: 840px;" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-3">
+          <div class="modal-icon-badge"><i class="bi bi-clipboard2-pulse"></i></div>
+          <div>
+            <h5 class="modal-title m-0">{{ selected.referenceNo }} ({{ selected.severity }})</h5>
+            <small class="opacity-75">{{ selected.screenName }} &bull; v{{ selected.appVersion }} &bull; {{ selected.clientTimeTz }}</small>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="selected = null" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="erp-filter-label">Status</label>
+            <select class="form-select form-select-sm erp-filter-input" [(ngModel)]="editStatus">
+              <option value="NEW">NEW</option>
+              <option value="CONFIRMED">CONFIRMED</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="FIXED">FIXED</option>
+              <option value="WONT_FIX">WONT_FIX</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="erp-filter-label">Fixed in Version</label>
+            <input type="text" class="form-control form-control-sm erp-filter-input" [(ngModel)]="editFixedVersion" placeholder="e.g. 6.1.1">
+          </div>
+          <div class="col-md-4">
+            <label class="erp-filter-label">Assigned To</label>
+            <input type="text" class="form-control form-control-sm erp-filter-input" [(ngModel)]="editAssignedTo" placeholder="Owner name">
+          </div>
+          <div class="col-12">
+            <label class="erp-filter-label">Triage Notes</label>
+            <textarea class="form-control form-control-sm" rows="2" [(ngModel)]="editNotes"></textarea>
+          </div>
+        </div>
+
+        <div class="erp-detail-box mb-3">
+          <div class="mb-2"><strong>Doing:</strong> {{ selected.whatDoing }}</div>
+          <div class="mb-2"><strong>Happened:</strong> {{ selected.whatHappened }}</div>
+          <div class="mb-2"><strong>Expected:</strong> {{ selected.whatExpected || '-' }}</div>
+          <div class="small erp-muted"><strong>Environment:</strong> {{ selected.screenSize }} &bull; {{ selected.language }} &bull; {{ selected.browserInfo }}</div>
+          <div class="mt-2" *ngIf="selected.githubIssueUrl">
+            <strong>GitHub Issue:</strong> <a [href]="selected.githubIssueUrl" target="_blank" rel="noopener">{{ selected.githubIssueUrl }}</a>
+          </div>
+        </div>
+
+        <div class="mb-3" *ngIf="auditContext">
+          <h6 class="fw-bold mb-1">Correlated Audit Logs &amp; Sentry Query</h6>
+          <div class="mb-1"><small>Sentry Query: <code class="font-mono">{{ auditContext.sentryQuery }}</code></small></div>
+          <div class="small erp-muted" *ngIf="!auditContext.auditLogs?.length">No matching audit log rows found.</div>
+          <ul class="small mb-0" *ngIf="auditContext.auditLogs?.length">
+            <li *ngFor="let a of auditContext.auditLogs">
+              <code>{{ a.timestamp }}</code> &mdash; <strong>{{ a.action }}</strong> ({{ a.tableName || '-' }}) by {{ a.username }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="mb-3" *ngIf="selected.screenshotDataUrl">
+          <h6 class="fw-bold mb-1">Attached Screenshot</h6>
+          <img [src]="selected.screenshotDataUrl" alt="User screenshot" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--border-card, #e2e8f0);">
+        </div>
+
+        <details class="mb-2">
+          <summary class="fw-semibold" style="cursor: pointer;">Last 20 API Calls (Scrubbed)</summary>
+          <pre class="erp-code-pre p-2 mt-1">{{ selected.apiCallsJson || '[]' }}</pre>
+        </details>
+        <details>
+          <summary class="fw-semibold" style="cursor: pointer;">Last 20 Console Errors (Scrubbed)</summary>
+          <pre class="erp-code-pre p-2 mt-1">{{ selected.consoleErrorsJson || '[]' }}</pre>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-erp-action btn-erp-secondary" (click)="selected = null">Close</button>
+        <button type="button" class="btn-erp-action btn-erp-primary" [disabled]="saving" (click)="saveTriage()">
+          <i class="bi bi-check2"></i>
+          <span>{{ saving ? 'Saving...' : 'Save Triage' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

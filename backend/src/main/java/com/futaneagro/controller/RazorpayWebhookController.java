@@ -110,42 +110,41 @@ public class RazorpayWebhookController {
             return ResponseEntity.ok("ignored");
         }
 
-        // 1. HMAC-SHA256 signature verification
+        // 1. HMAC-SHA256 signature verification on raw body
         if (!verifySignature(rawBody, signature)) {
-            log.warn("[WEBHOOK] Invalid or missing Razorpay signature — ignoring");
-            return ResponseEntity.ok("ignored");
+            log.warn("[WEBHOOK] Invalid or missing Razorpay signature — rejecting");
+            return ResponseEntity.status(org.springframework.http.HttpStatus.UNAUTHORIZED).body("Invalid signature");
         }
 
         try {
             JSONObject payload = new JSONObject(rawBody != null ? rawBody : "{}");
 
-            // 2. TIMESTAMP VALIDATION — reject stale events (replay attack defense)
+            // 2. TIMESTAMP VALIDATION — reject missing or stale events (replay attack defense)
             long eventCreatedAt = payload.optLong("created_at", 0L) * 1000L; // Razorpay sends epoch seconds
-            if (eventCreatedAt > 0) {
-                long ageMs = System.currentTimeMillis() - eventCreatedAt;
-                if (ageMs > MAX_EVENT_AGE_MS) {
-                    log.warn("[WEBHOOK] Event too old ({} ms). Possible replay attack. Ignoring.", ageMs);
-                    return ResponseEntity.ok("ignored");
-                }
+            if (eventCreatedAt <= 0) {
+                log.warn("[WEBHOOK] Missing created_at timestamp — rejecting potential replay");
+                return ResponseEntity.badRequest().body("Missing timestamp");
+            }
+            long ageMs = System.currentTimeMillis() - eventCreatedAt;
+            if (ageMs > MAX_EVENT_AGE_MS || ageMs < -60_000L) {
+                log.warn("[WEBHOOK] Event timestamp out of window ({} ms). Replay rejected.", ageMs);
+                return ResponseEntity.badRequest().body("Stale or replayed event");
             }
 
-            // 3. IDEMPOTENCY — deduplicate using event ID from header or payload
+            // 3. IDEMPOTENCY — deduplicate using event ID from header/payload or rawBody SHA-256
             String resolvedEventId = (eventId != null && !eventId.isBlank())
                     ? eventId
                     : payload.optString("id", "");
-
-            if (!resolvedEventId.isBlank()) {
-                String eventHash = sha256Hex(resolvedEventId);
-                if (processedEventHashes.contains(eventHash)) {
-                    log.info("[WEBHOOK] Duplicate event (id={}) — skipping (idempotent).", resolvedEventId);
-                    return ResponseEntity.ok("ok");
-                }
-                // Register this event before processing to prevent concurrent duplicates
-                if (processedEventHashes.size() >= MAX_IDEMPOTENCY_CACHE) {
-                    processedEventHashes.clear(); // simple eviction — replace with LRU in prod
-                }
-                processedEventHashes.add(eventHash);
+            String dedupKey = !resolvedEventId.isBlank() ? resolvedEventId : ("body:" + (rawBody != null ? rawBody : ""));
+            String eventHash = sha256Hex(dedupKey);
+            if (processedEventHashes.contains(eventHash)) {
+                log.warn("[WEBHOOK] Duplicate/replayed event (key={}) — rejecting replay.", resolvedEventId);
+                return ResponseEntity.status(org.springframework.http.HttpStatus.CONFLICT).body("Duplicate event replay rejected");
             }
+            if (processedEventHashes.size() >= MAX_IDEMPOTENCY_CACHE) {
+                processedEventHashes.clear();
+            }
+            processedEventHashes.add(eventHash);
 
             // 4. PROCESS EVENT
             String event = payload.optString("event");

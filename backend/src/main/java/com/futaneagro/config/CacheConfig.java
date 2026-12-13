@@ -12,6 +12,8 @@ import java.util.concurrent.TimeUnit;
 
 @Configuration
 @EnableCaching
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+        name = "spring.cache.type", havingValue = "caffeine", matchIfMissing = true)
 public class CacheConfig {
 
     /**
@@ -29,14 +31,26 @@ public class CacheConfig {
         cacheManager.setCacheNames(Arrays.asList(
                 "parties", "vendors", "drivers", "employees", "machines",
                 "settings", "teams", "permissions", "features", "branding",
-                "rolePermissions", "featureFlags", "customFields",
-                "dashboard_stats", "dashboard_charts"
+                "rolePermissions", "featureFlags", "customFields"
         ));
         cacheManager.setCaffeine(Caffeine.newBuilder()
                 .maximumSize(1000)
                 .expireAfterWrite(10, TimeUnit.MINUTES)
                 .recordStats() // enables Actuator cache metrics
         );
+
+        // Specialized 60-second TTL cache for real-time dashboard KPIs and visual charts
+        cacheManager.registerCustomCache("dashboard_stats", Caffeine.newBuilder()
+                .maximumSize(100)
+                .expireAfterWrite(60, TimeUnit.SECONDS)
+                .recordStats()
+                .build());
+        cacheManager.registerCustomCache("dashboard_charts", Caffeine.newBuilder()
+                .maximumSize(100)
+                .expireAfterWrite(60, TimeUnit.SECONDS)
+                .recordStats()
+                .build());
+
         return cacheManager;
     }
 }

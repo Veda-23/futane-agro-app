@@ -198,8 +198,14 @@ public class SecurityAuditService {
     private String getClientIp(HttpServletRequest request) {
         if (request == null) return "system";
         String xff = request.getHeader("X-Forwarded-For");
-        if (xff != null && !xff.isBlank()) return xff.split(",")[0].trim();
-        return request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
+        if (xff != null && !xff.isBlank()) {
+            String clientIp = xff.split(",")[0].trim();
+            if (clientIp.matches("^[0-9a-fA-F.:]+$")) {
+                return truncate(clientIp, 64);
+            }
+        }
+        String remote = request.getRemoteAddr();
+        return (remote != null && !remote.isBlank()) ? truncate(remote, 64) : "unknown";
     }
 
     private String truncate(String s, int maxLen) {

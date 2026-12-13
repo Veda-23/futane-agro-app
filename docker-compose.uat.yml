@@ -9,7 +9,7 @@ services:
     environment:
       POSTGRES_DB: futane_erp_uat
       POSTGRES_USER: futane_app_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-FutaneAgro#Secure2026!App}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
     volumes:
       - postgres_uat_data:/var/lib/postgresql/data
     restart: always
@@ -32,7 +32,7 @@ services:
       - SPRING_PROFILES_ACTIVE=uat
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-uat:5432/futane_erp_uat
       - SPRING_DATASOURCE_USERNAME=futane_app_user
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-FutaneAgro#Secure2026!App}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       - SERVER_PORT=8081
     depends_on:
       postgres-uat:

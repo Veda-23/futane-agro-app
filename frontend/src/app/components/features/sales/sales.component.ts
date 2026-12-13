@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, of, Subject } from 'rxjs';
@@ -69,6 +71,12 @@ export interface SaleItem {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SalesComponent implements OnInit, OnDestroy {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('sales').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
+  get visibleColumnsCount(): number {
+    return this.columnsConfig.filter(c => c.visible).length;
+  }
+
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'sales';
   @Input() loggedInUser: any = null;
@@ -229,7 +237,7 @@ export class SalesComponent implements OnInit, OnDestroy {
     private apiService: ApiService,
     private notificationService: NotificationService,
     public cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.searchSubject.pipe(
@@ -520,7 +528,7 @@ export class SalesComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.dispatchesList.unshift(res);
         this.rebuildDispatchMap();
-        this.notificationService.success('Material Outward Created', `Dispatched Order #${sale.saleId || sale.id} with vehicle ${dispatchPayload.vehicleNumber}.`);
+        this.notificationService.success('Material Outward Created', `Dispatched Order #ORD-${String(sale.saleId || sale.id || '').replace(/-/g, '').slice(0, 8).toUpperCase()} with vehicle ${dispatchPayload.vehicleNumber}.`);
         this.logAudit(`Created material outward for sale #${sale.saleId || sale.id}`);
         this.closeOutwardModal();
       },
@@ -533,6 +541,7 @@ export class SalesComponent implements OnInit, OnDestroy {
   // Filter Popover Handlers
   toggleFilterPopover() {
     this.isFilterPopoverOpen = !this.isFilterPopoverOpen;
+    if (this.isFilterPopoverOpen) this.showColDropdown = false;
   }
 
   closeFilterPopover() {
@@ -732,8 +741,8 @@ export class SalesComponent implements OnInit, OnDestroy {
       remaining: sale.remaining || 0
     };
     this.isFormVisible = true;
-    this.notificationService.info('Editing Order', `Editing Order #${sale.saleId || sale.id} for "${sale.party?.partyName || 'Customer'}".`);
-    
+    this.notificationService.info('Editing Order', `Editing Order #ORD-${String(sale.saleId || sale.id || '').replace(/-/g, '').slice(0, 8).toUpperCase()} for "${sale.party?.partyName || 'Customer'}".`);
+
     // Smooth scroll to form
     setTimeout(() => {
       const formEl = document.querySelector('.sales-form-card');
@@ -803,7 +812,7 @@ export class SalesComponent implements OnInit, OnDestroy {
   saveDrawerSale() {
     if (!this.drawerSaleForm.id) return;
     const selectedParty = this.parties.find(p => String(p.id) === String(this.drawerSaleForm.partyId));
-    
+
     const payload: any = {
       date: this.drawerSaleForm.date,
       crateType: this.drawerSaleForm.crateType,
@@ -844,13 +853,14 @@ export class SalesComponent implements OnInit, OnDestroy {
 
     Swal.fire({
       title: 'Collect Payment',
-      text: `Order #${sale.saleId || sale.id} — Customer: ${sale.party?.partyName || 'Customer'}`,
+      showCloseButton: true,
+      text: `Order #ORD-${String(sale.saleId || sale.id || '').replace(/-/g, '').slice(0, 8).toUpperCase()} — Customer: ${sale.party?.partyName || 'Customer'}`,
       input: 'number',
       inputLabel: 'Amount to Pay (₹)',
       inputValue: dueAmount,
       showCancelButton: true,
       confirmButtonText: 'Proceed to Payment Gateway',
-      confirmButtonColor: '#10b981',
+      confirmButtonColor: '#065f46',
       cancelButtonColor: '#64748b',
       inputValidator: (value) => {
         if (!value) return 'You must enter an amount!';
@@ -901,7 +911,7 @@ export class SalesComponent implements OnInit, OnDestroy {
       showCancelButton: true,
       confirmButtonText: 'Confirm & Record Payment (₹' + amount.toLocaleString('en-IN') + ')',
       cancelButtonText: 'Cancel',
-      confirmButtonColor: '#10b981',
+      confirmButtonColor: '#065f46',
       cancelButtonColor: '#64748b'
     }).then((res) => {
       if (res.isConfirmed) {
@@ -953,15 +963,15 @@ export class SalesComponent implements OnInit, OnDestroy {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit', hour12: true
     });
-    
+
     Swal.fire({
       title: '',
       html: `
         <div style="text-align: left; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #ffffff; border-radius: 12px; padding: 4px 6px; color: #0f172a;">
           <!-- Voucher Header -->
-          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0B47D4; padding-bottom: 12px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #065F46; padding-bottom: 12px; margin-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0B47D4 0%, #0066FF 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
+              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
                 <i class="bi bi-receipt-cutoff"></i>
               </div>
               <div>
@@ -969,14 +979,14 @@ export class SalesComponent implements OnInit, OnDestroy {
                 <div style="font-size: 11px; color: #64748b; font-weight: 500;">Fruit Crate Moulding & Commercial Division</div>
               </div>
             </div>
-            <span style="background: rgba(11, 71, 212, 0.08); color: #0B47D4; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
+            <span style="background: rgba(6, 95, 70, 0.25); color: #065F46; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
           </div>
 
           <!-- Metadata Grid -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 12px; margin-bottom: 14px;">
             <div><span style="color: #64748b; font-size: 11px;">Receipt Number:</span><br><strong style="color: #0f172a; font-family: monospace; font-size: 12.5px;">RZP-${paymentId}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Date & Time:</span><br><strong style="color: #0f172a;">${dateFormatted}</strong></div>
-            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #0B47D4; font-family: monospace;">#${invoiceNum}</strong></div>
+            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #065F46; font-family: monospace;">#${invoiceNum}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Customer / Party:</span><br><strong style="color: #0f172a;">${sale.party?.partyName || 'Valued Customer'}</strong></div>
             <div style="grid-column: span 2;"><span style="color: #64748b; font-size: 11px;">Ordered Items:</span><br><strong style="color: #334155;">${sale.quantity} units • ${sale.crateType} (${sale.crateMaterial})</strong></div>
           </div>
@@ -1011,7 +1021,7 @@ export class SalesComponent implements OnInit, OnDestroy {
       cancelButtonText: 'Close',
       cancelButtonColor: '#94a3b8',
       confirmButtonText: '<i class="bi bi-printer-fill me-1"></i> Print Voucher',
-      confirmButtonColor: '#0B47D4',
+      confirmButtonColor: '#065F46',
       width: '540px',
       customClass: {
         popup: 'futane-dialog-popup futane-receipt-popup'
@@ -1097,6 +1107,7 @@ export class SalesComponent implements OnInit, OnDestroy {
   // Column Manager Dropdown
   toggleColDropdown() {
     this.showColDropdown = !this.showColDropdown;
+    if (this.showColDropdown) this.isFilterPopoverOpen = false;
   }
 
   toggleColumn(key: string) {
@@ -1395,4 +1406,9 @@ export class SalesComponent implements OnInit, OnDestroy {
   trackBySale(index: number, item: SaleItem): any {
     return item?.id ?? item?.saleId ?? index;
   }
+
+  trackById(index: number, item: any): any {
+    return item?.id ?? item?.key ?? item?.code ?? item?.name ?? item?.userId ?? item?.date ?? index;
+  }
 }
+

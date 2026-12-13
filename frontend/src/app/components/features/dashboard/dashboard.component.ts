@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ElementRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AutoSelectDirective } from '../../../directives/auto-select.directive';
@@ -16,6 +18,9 @@ import { UniversalImporterComponent } from '../../shared/universal-importer/univ
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
+Chart.defaults.devicePixelRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+Chart.defaults.animation = { duration: 250 };
+
 
 /**
  * Executive Telemetry & Plant Performance Dashboard.
@@ -38,6 +43,8 @@ Chart.register(...registerables);
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('dashboard').pipe(takeUntilDestroyed()).subscribe(() => this.loadDashboardData());
   private destroy$ = new Subject<void>();
   private sparklineCharts: any[] = [];
   @Input() currentLang: string = 'en';
@@ -62,7 +69,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   Math = Math;
-  stats: any = {};
+  stats: any = {
+    todayProduction: 0,
+    monthlyProduction: 0,
+    totalSales: 0,
+    totalSalesAmount: 0,
+    pendingAmount: 0,
+    inventoryStock: 0,
+    rawMaterialStock: 0,
+    employeeCount: 0,
+    transportCost: 0,
+    totalTransportCost: 0
+  };
   computedNetProfit = 0;
   systemHealth: any = null;
 
@@ -76,39 +94,65 @@ export class DashboardComponent implements OnInit, OnDestroy {
   showFabMenu = false;
   isRefreshing = false;
 
-  // Executive Plant Telemetry (V2)
-  plantTelemetry = {
-    shiftName: 'Shift 1 (Day)',
-    shiftTime: '08:00 - 16:00',
-    shiftProgress: 68,
-    activeLines: 26,
-    totalLines: 26,
-    fleetOee: 94.8,
-    warehouseMaxCap: 50000,
-    polymerBufferMax: 25000,
-    safePolymerThreshold: 10000
-  };
+  // Canonical Truth Summary & Period Selector
+  truthSummary: any = null;
+  fromDate: string = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+  toDate: string = new Date().toISOString().split('T')[0];
 
   get operatingMarginPct(): number {
     if (!this.stats?.totalSalesAmount || this.stats.totalSalesAmount === 0) return 0;
     return (this.computedNetProfit / this.stats.totalSalesAmount) * 100;
   }
 
-  get warehouseUtilizationPct(): number {
-    const stock = this.stats?.inventoryStock || 0;
-    return Math.min(100, Math.round((stock / this.plantTelemetry.warehouseMaxCap) * 100));
+  get recoveryRatePct(): number {
+    const totalSales = this.truthSummary?.financials?.totalSalesAllTime ?? this.stats?.totalSales ?? 0;
+    const pending = this.truthSummary?.financials?.outstandingReceivables ?? this.stats?.pendingAmount ?? 0;
+    if (!totalSales || totalSales <= 0) return 0;
+    return Math.max(0, Math.min(100, Math.round(((totalSales - pending) / totalSales) * 1000) / 10));
   }
 
-  get polymerBufferPct(): number {
-    const stock = this.stats?.rawMaterialStock || 0;
-    return Math.min(100, Math.round((stock / this.plantTelemetry.polymerBufferMax) * 100));
+  get settledAmount(): number {
+    const totalSales = this.truthSummary?.financials?.totalSalesAllTime ?? this.stats?.totalSales ?? 0;
+    const pending = this.truthSummary?.financials?.outstandingReceivables ?? this.stats?.pendingAmount ?? 0;
+    return Math.max(0, totalSales - pending);
+  }
+
+  get warehouseCapacityCrates(): number | null {
+    return this.truthSummary?.targets?.warehouseCapacityCrates?.value ?? null;
+  }
+
+  get warehouseUtilizationPct(): number | null {
+    const cap = this.warehouseCapacityCrates;
+    if (!cap || cap <= 0) return null;
+    const stock = this.stats?.inventoryStock || 0;
+    return Math.min(100, Math.round((stock / cap) * 100));
+  }
+
+  get safetyStockKg(): number | null {
+    return this.truthSummary?.targets?.safetyStockHdpeKg?.value ?? null;
+  }
+
+  get polymerBufferPct(): number | null {
+    const safe = this.safetyStockKg;
+    if (!safe || safe <= 0) return null;
+    const stock = this.truthSummary?.rawMaterials?.totalAvailableKg ?? this.stats?.rawMaterialStock ?? 0;
+    return Math.min(100, Math.round((stock / safe) * 100));
   }
 
   get currentPeriodLabel(): string {
-    const now = new Date();
-    const month = now.toLocaleString('en-US', { month: 'short' });
-    const year = now.getFullYear();
-    return `${month} ${year} MTD`;
+    if (this.truthSummary?.period?.label) return this.truthSummary.period.label;
+    return `${this.fromDate} - ${this.toDate}`;
+  }
+
+  get monthlyTargetPct(): number | null {
+    return this.truthSummary?.production?.targetAttainmentPct ?? null;
+  }
+
+  get unbilledPct(): number {
+    const totalSales = this.truthSummary?.financials?.totalSalesAllTime ?? this.stats?.totalSales ?? 0;
+    const pending = this.truthSummary?.financials?.outstandingReceivables ?? this.stats?.pendingAmount ?? 0;
+    if (!totalSales || totalSales <= 0) return 0;
+    return Math.round((pending / totalSales) * 1000) / 10;
   }
 
   // Excel Upload State
@@ -136,7 +180,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.recentActivities = [];
       return;
     }
-    this.apiService.getAuditLogs().pipe(takeUntil(this.destroy$)).subscribe({
+    this.apiService.getAuditLogs({ page: 0, size: 8 }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (logs: any[]) => {
         if (logs && Array.isArray(logs)) {
           this.recentActivities = logs.slice(0, 8);
@@ -187,13 +231,32 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (isManual) {
       this.isRefreshing = true;
     }
+    this.apiService.getTruthSummary(this.fromDate, this.toDate).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (truth: any) => {
+        this.truthSummary = truth;
+      },
+      error: () => {}
+    });
     // 1. Fetch Stats & recalculate net profit (pass isManual to force fresh read)
     this.apiService.getStats(isManual).pipe(takeUntil(this.destroy$)).subscribe({
       next: (stats: any) => {
-        this.stats = stats;
+        if (stats && typeof stats === 'object') {
+          this.stats = {
+            todayProduction: stats.todayProduction ?? this.stats.todayProduction ?? 0,
+            monthlyProduction: stats.monthlyProduction ?? this.stats.monthlyProduction ?? 0,
+            totalSales: stats.totalSales ?? this.stats.totalSales ?? 0,
+            totalSalesAmount: stats.totalSalesAmount ?? stats.totalSales ?? this.stats.totalSalesAmount ?? 0,
+            pendingAmount: stats.pendingAmount ?? this.stats.pendingAmount ?? 0,
+            inventoryStock: stats.inventoryStock ?? this.stats.inventoryStock ?? 0,
+            rawMaterialStock: stats.rawMaterialStock ?? this.stats.rawMaterialStock ?? 0,
+            employeeCount: stats.employeeCount ?? stats.totalEmployees ?? this.stats.employeeCount ?? 0,
+            transportCost: stats.transportCost ?? stats.totalTransportCost ?? this.stats.transportCost ?? 0,
+            ...stats
+          };
+        }
         this.apiService.getExpenses().pipe(takeUntil(this.destroy$)).subscribe({
           next: (expenses: any) => {
-            this.recalculateNetProfit(stats, expenses);
+            this.recalculateNetProfit(this.stats, expenses);
           }
         });
         if (isManual) {
@@ -201,10 +264,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.notificationService.showDataRefreshed('Dashboard Telemetry');
         }
       },
-      error: () => {
+      error: (err: any) => {
         if (isManual) {
           setTimeout(() => { this.isRefreshing = false; }, 600);
-          this.notificationService.showDataRefreshed('Dashboard Telemetry');
+          this.notificationService.error('Telemetry Sync Failed', 'Unable to retrieve live telemetry from server. Retaining cached metrics.');
         }
       }
     });
@@ -231,7 +294,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   loadCharts(isManual: boolean = false) {
     this.apiService.getCharts(isManual).pipe(takeUntil(this.destroy$)).subscribe((chartData: any) => {
-      const themeColors = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#ec4899'];
+      const themeColors = ['#0B6B50', '#0369A1', '#D97706', '#15803D', '#064E3B', '#64746D'];
 
       if (this.prodChart) this.prodChart.destroy();
       if (this.salesChart) this.salesChart.destroy();
@@ -251,8 +314,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
             datasets: [{
               label: 'Crates Produced',
               data: data,
-              backgroundColor: 'rgba(139, 92, 246, 0.75)',
-              borderColor: '#8b5cf6',
+              backgroundColor: 'rgba(11, 107, 80, 0.82)',
+              borderColor: '#064E3B',
               borderWidth: 1,
               borderRadius: 6
             }]
@@ -395,11 +458,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
         });
       }
 
-      // Render mini sparklines for KPI cards (D-01)
-      this.renderSparkline('sparkline-prod', [120, 145, 130, 165, 180, 150, 195], 'rgb(139, 92, 246)');
-      this.renderSparkline('sparkline-monthly', [2800, 3100, 3450, 3200, 3800, 4100, 4350], 'rgb(11, 71, 212)');
-      this.renderSparkline('sparkline-sales', [45000, 52000, 48000, 61000, 59000, 72000, 85000], 'rgb(16, 185, 129)');
-      this.renderSparkline('sparkline-pending', [25000, 22000, 29000, 21000, 18000, 19000, 15000], 'rgb(239, 68, 68)');
+      // Render mini sparklines from real chart series (zero hardcoded arrays)
+      const prodSeries = Object.values(chartData.productionData || {}).map(Number).slice(-7);
+      const salesSeries = Object.values(chartData.salesGrowthData || {}).map(Number).slice(-7);
+      if (prodSeries.length > 0) {
+        this.renderSparkline('sparkline-prod', prodSeries, 'rgb(139, 92, 246)');
+        this.renderSparkline('sparkline-monthly', prodSeries, 'rgb(6, 95, 70)');
+      }
+      if (salesSeries.length > 0) {
+        this.renderSparkline('sparkline-sales', salesSeries, 'rgb(16, 185, 129)');
+      }
     });
   }
 

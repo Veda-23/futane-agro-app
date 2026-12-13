@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
+import { TranslateService } from '../translate.service';
 import Swal from 'sweetalert2';
 
 /**
@@ -21,7 +22,11 @@ import Swal from 'sweetalert2';
 })
 export class NotificationService {
 
-  constructor() {}
+  constructor(@Optional() private translateService?: TranslateService) {}
+
+  private t(key: string, fallback: string): string {
+    return this.translateService ? this.translateService.translate(key) : fallback;
+  }
 
   /**
    * Enterprise Standard Top-Right Toast for Instant User Feedback
@@ -55,9 +60,11 @@ export class NotificationService {
 
     const closeBtnSvg = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
 
+    const headingColor = icon === 'success' ? '#064e3b' : (icon === 'error' ? '#881337' : (icon === 'warning' ? '#78350f' : '#075985'));
+
     const htmlContent = `
       <div class="futane-toast-body-wrapper">
-        <div class="futane-toast-heading">${title}</div>
+        <div class="futane-toast-heading" style="color: ${headingColor} !important; font-weight: 700 !important; font-size: 13.5px !important; display: block !important; visibility: visible !important; opacity: 1 !important;">${title}</div>
         ${text ? `<div class="futane-toast-message">${text}</div>` : ''}
       </div>
     `;
@@ -76,6 +83,21 @@ export class NotificationService {
       didOpen: (toast) => {
         toast.onmouseenter = Swal.stopTimer;
         toast.onmouseleave = Swal.resumeTimer;
+        // Bulletproof layout enforcement: prevents single-character vertical text wrapping
+        toast.style.display = 'flex';
+        toast.style.flexDirection = 'row';
+        toast.style.alignItems = 'center';
+        toast.style.width = '360px';
+        toast.style.maxWidth = '420px';
+        toast.style.minHeight = '52px';
+        toast.style.maxHeight = '100px';
+        const htmlContainer = toast.querySelector('.futane-toast-html-container') as HTMLElement;
+        if (htmlContainer) {
+          htmlContainer.style.display = 'flex';
+          htmlContainer.style.flexDirection = 'column';
+          htmlContainer.style.minWidth = '220px';
+          htmlContainer.style.flex = '1 1 auto';
+        }
       },
       customClass: {
         container: 'futane-toast-container-top',
@@ -146,8 +168,8 @@ export class NotificationService {
     }).then(res => res.isConfirmed);
   }
 
-  showSuccess(message: string = 'Operation completed.') {
-    this.success('Action completed', message);
+  showSuccess(message: string = '') {
+    this.success(this.t('toast.action_completed', 'Action completed'), message || this.t('toast.operation_completed', 'Operation completed.'));
   }
 
   showInfo(titleOrMessage: string = '', subtitle?: string) {
@@ -158,30 +180,34 @@ export class NotificationService {
     }
   }
 
-  showSaveSuccess(message: string = 'Record added to database.') {
-    this.success('Record saved', message);
+  showSaveSuccess(message: string = '') {
+    this.success(this.t('toast.record_saved', 'Record saved'), message || this.t('toast.record_added_db', 'Record added to database.'));
   }
 
-  showUpdateSuccess(message: string = 'Changes saved to database.') {
-    this.success('Record updated', message);
+  showUpdateSuccess(message: string = '') {
+    this.success(this.t('toast.record_updated', 'Record updated'), message || this.t('toast.changes_saved_db', 'Changes saved to database.'));
   }
 
-  async showDeleteConfirm(title: string = 'Delete record?', text: string = 'This action cannot be undone.'): Promise<boolean> {
-    return this.confirmAction(title, text, 'Yes, Delete');
+  async showDeleteConfirm(title?: string, text?: string): Promise<boolean> {
+    return this.confirmAction(
+      title || this.t('toast.delete_confirm_title', 'Delete record?'),
+      text || this.t('toast.delete_confirm_text', 'This action cannot be undone.'),
+      this.t('toast.yes_delete', 'Yes, Delete')
+    );
   }
 
-  showDeleteSuccess(message: string = 'Record removed from database.') {
-    this.success('Record deleted', message);
+  showDeleteSuccess(message: string = '') {
+    this.success(this.t('toast.record_deleted', 'Record deleted'), message || this.t('toast.record_removed_db', 'Record removed from database.'));
   }
 
   showValidationError(message: string, focusElementId?: string) {
     const isDark = document.body.classList.contains('dark-theme');
     Swal.fire({
       icon: 'warning',
-      title: 'Validation error',
+      title: this.t('toast.validation_error', 'Validation error'),
       text: message,
       confirmButtonColor: '#f59e0b',
-      confirmButtonText: 'Fix issue',
+      confirmButtonText: this.t('toast.fix_issue', 'Fix issue'),
       showCloseButton: true,
       background: isDark ? '#0f172a' : '#ffffff',
       color: isDark ? '#f8fafc' : '#0f172a',
@@ -212,21 +238,21 @@ export class NotificationService {
 
   handleApiError(error: any) {
     const status = error?.status;
-    let title = 'Error';
-    let message = error?.error?.message || error?.message || 'An unexpected error occurred.';
+    let title = this.t('error.title', 'Error');
+    let message = error?.error?.message || error?.message || this.t('error.unexpected', 'An unexpected error occurred.');
 
-    if (status === 400) { title = 'Bad request'; }
-    else if (status === 401) { title = 'Unauthorized'; message = 'Session expired. Please log in again.'; }
-    else if (status === 403) { title = 'Access denied'; message = 'You do not have permission to perform this action.'; }
-    else if (status === 404) { title = 'Not found'; message = 'The requested resource was not found.'; }
-    else if (status === 409) { title = 'Conflict'; message = 'A duplicate record already exists.'; }
-    else if (status === 422) { title = 'Validation failed'; }
-    else if (status >= 500) { title = 'Server error'; message = 'Server is currently unavailable. Please try again later.'; }
+    if (status === 400) { title = this.t('error.bad_request', 'Bad request'); }
+    else if (status === 401) { title = this.t('error.unauthorized', 'Unauthorized'); message = this.t('error.session_expired_msg', 'Session expired. Please log in again.'); }
+    else if (status === 403) { title = this.t('error.access_denied', 'Access denied'); message = this.t('error.access_denied_msg', 'You do not have permission to perform this action.'); }
+    else if (status === 404) { title = this.t('error.not_found', 'Not found'); message = this.t('error.not_found_msg', 'The requested resource was not found.'); }
+    else if (status === 409) { title = this.t('error.conflict', 'Conflict'); message = this.t('error.conflict_msg', 'A duplicate record already exists.'); }
+    else if (status === 422) { title = this.t('error.validation_failed', 'Validation failed'); }
+    else if (status >= 500) { title = this.t('error.server_error', 'Server error'); message = this.t('error.server_error_msg', 'Server is currently unavailable. Please try again later.'); }
 
     this.error(title, message);
   }
 
-  showLoading(title: string = 'Processing...', message: string = 'Please wait...') {
+  showLoading(title: string = this.t('toast.processing', 'Processing...'), message: string = this.t('toast.please_wait', 'Please wait...')) {
     const isDark = document.body.classList.contains('dark-theme');
     Swal.fire({
       title: title,
@@ -254,9 +280,9 @@ export class NotificationService {
     const isDark = document.body.classList.contains('dark-theme');
     Swal.fire({
       icon: 'warning',
-      title: 'Session expired',
-      text: 'Your session has expired due to inactivity. Please log in again.',
-      confirmButtonText: 'Login again',
+      title: this.t('toast.session_expired', 'Session expired'),
+      text: this.t('toast.session_expired_inactivity', 'Your session has expired due to inactivity. Please log in again.'),
+      confirmButtonText: this.t('toast.login_again', 'Login again'),
       confirmButtonColor: '#d97706',
       showCloseButton: true,
       allowOutsideClick: false,
@@ -274,19 +300,19 @@ export class NotificationService {
   }
 
   showExportStart(type: string = 'Export') {
-    this.info(`${type} started`, 'Generating document, please wait...');
+    this.info(this.t('toast.export_started', `${type} started`), this.t('toast.generating_doc', 'Generating document, please wait...'));
   }
 
   showExportSuccess(type: string = 'Export') {
-    this.success(`${type} completed`, 'File generated and downloaded to device.');
+    this.success(this.t('toast.export_completed', `${type} completed`), this.t('toast.file_downloaded', 'File generated and downloaded to device.'));
   }
 
   showExportFailed(type: string = 'Export', errorMsg: string = '') {
-    this.error(`${type} failed`, errorMsg || 'Could not complete export request.');
+    this.error(this.t('toast.export_failed', `${type} failed`), errorMsg || this.t('toast.export_failed_msg', 'Could not complete export request.'));
   }
 
-  showNoRecordsFound(message: string = 'No records found.') {
-    this.info('No data', message);
+  showNoRecordsFound(message: string = this.t('toast.no_records_found', 'No records found.')) {
+    this.info(this.t('toast.no_data', 'No data'), message);
   }
 
   showDataRefreshed(moduleName: string = 'Data', count?: number) {
@@ -294,7 +320,7 @@ export class NotificationService {
       this.showExecutiveTelemetryRefreshed();
       return;
     }
-    const text = count !== undefined ? `${count} records synchronized.` : 'Latest records pulled from server just now.';
-    this.success(`${moduleName} refreshed`, text);
+    const text = count !== undefined ? `${count} ${this.t('toast.records_synced', 'records synchronized.')}` : this.t('toast.records_synced', 'Latest records pulled from server just now.');
+    this.success(`${moduleName} ${this.t('toast.refreshed', 'refreshed')}`, text);
   }
 }

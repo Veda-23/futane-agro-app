@@ -328,4 +328,9 @@ export class GlobalFilterComponent implements OnInit {
       this.showAdvancedDrawer = false;
     }
   }
+
+  trackById(index: number, item: any): any {
+    return item?.id ?? item?.key ?? item?.code ?? item?.name ?? item?.userId ?? item?.date ?? index;
+  }
 }
+

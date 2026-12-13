@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
@@ -56,6 +58,8 @@ export interface VendorProcurementSummary {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class VendorsComponent implements OnInit, OnDestroy {
+  private readonly _liveSync = inject(LiveSyncService);
+  private readonly _liveSyncSub = this._liveSync.onModuleRefresh('vendors').pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'vendors';
   @Input() loggedInUser: any = null;
@@ -263,6 +267,15 @@ export class VendorsComponent implements OnInit, OnDestroy {
   getCleanVendorName(name: string | null | undefined): string {
     if (!name) return 'Unknown Vendor';
     return name.replace(/\s+\d{6,}\s*$/, '').trim();
+  }
+
+  formatVendorDocId(id: string | null | undefined): string {
+    if (!id) return 'VND-001';
+    let clean = String(id).replace(/^#?VND-?/i, '');
+    if (clean.length > 8) {
+      clean = clean.substring(0, 8).toUpperCase();
+    }
+    return 'VND-' + clean.toUpperCase();
   }
 
   // --- Telemetry Calculations ---

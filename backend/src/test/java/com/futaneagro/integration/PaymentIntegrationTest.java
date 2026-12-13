@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test") // Assuming there's a test profile or it falls back safely
+@ActiveProfiles("uat")
 public class PaymentIntegrationTest {
 
     @Autowired
@@ -28,7 +28,7 @@ public class PaymentIntegrationTest {
         mockMvc.perform(post("/api/webhooks/razorpay")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(payload))
-                .andExpect(status().isOk()); // Returns 200 "ignored" if signature is missing or invalid
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
