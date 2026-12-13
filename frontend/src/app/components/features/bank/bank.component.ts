@@ -345,6 +345,7 @@ export class BankComponent implements OnInit {
 
   toggleColDropdown(tableKey: string) {
     this.showColDropdown[tableKey] = !this.showColDropdown[tableKey];
+    if (this.showColDropdown[tableKey]) this.showFilterPopover = false;
   }
 
   isColumnVisible(tableKey: string, colName: string): boolean {

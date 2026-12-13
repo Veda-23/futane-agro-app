@@ -294,7 +294,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   loadCharts(isManual: boolean = false) {
     this.apiService.getCharts(isManual).pipe(takeUntil(this.destroy$)).subscribe((chartData: any) => {
-      const themeColors = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#ec4899'];
+      const themeColors = ['#0B6B50', '#0369A1', '#D97706', '#15803D', '#064E3B', '#64746D'];
 
       if (this.prodChart) this.prodChart.destroy();
       if (this.salesChart) this.salesChart.destroy();
@@ -314,8 +314,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
             datasets: [{
               label: 'Crates Produced',
               data: data,
-              backgroundColor: 'rgba(139, 92, 246, 0.75)',
-              borderColor: '#8b5cf6',
+              backgroundColor: 'rgba(11, 107, 80, 0.82)',
+              borderColor: '#064E3B',
               borderWidth: 1,
               borderRadius: 6
             }]

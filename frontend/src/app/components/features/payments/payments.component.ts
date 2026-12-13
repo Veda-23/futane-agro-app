@@ -335,6 +335,7 @@ export class PaymentsComponent implements OnInit, OnDestroy {
   // Filters Popover
   toggleFilterPopover() {
     this.isFilterPopoverOpen = !this.isFilterPopoverOpen;
+    if (this.isFilterPopoverOpen) this.showColDropdown = false;
   }
 
   closeFilterPopover() {

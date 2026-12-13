@@ -690,6 +690,7 @@ export class TransportsComponent implements OnInit, OnDestroy {
   toggleColDropdown(table: string, event?: Event) {
     if (event) event.stopPropagation();
     this.showColDropdown[table] = !this.showColDropdown[table];
+    if (this.showColDropdown[table]) this.showFilterPopover = false;
   }
 
   getTableColumns(table: string): string[] {

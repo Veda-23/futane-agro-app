@@ -67,8 +67,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   branding = {
     app_display_name: 'Futane Agro ERP',
     app_tagline: 'Quality Crates, Stronger Future',
-    brand_primary_color: '#065F46',
-    brand_primary_hover: '#093BB0',
+    brand_primary_color: '#064E3B',
+    brand_primary_hover: '#08563F',
     brand_logo_url: 'assets/logo.svg',
     default_theme: 'light',
     font_family: 'Inter',
@@ -76,7 +76,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     glass_intensity: 'subtle',
     enabled_languages: 'en,mr,hi'
   };
-  presetColors = ['#065F46', '#2563eb', '#059669', '#7c3aed', '#dc2626', '#0891b2', '#0f172a'];
+  presetColors = ['#064E3B', '#0B6B50', '#D97706', '#0369A1', '#15803D', '#B45309', '#172B24'];
   fontOptions = ['Inter', 'Plus Jakarta Sans', 'Outfit', 'Roboto', 'JetBrains Mono'];
   isUploadingLogo = false;
   isSavingBranding = false;
@@ -417,7 +417,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     showUpiQrCode: true,
     showCompanyLogo: true,
     showHsnSummary: true,
-    primaryColorHex: '#d97706',
+    primaryColorHex: '#064E3B',
     headerNotes: 'Goods supplied for Agricultural & Industrial Material Handling purposes.',
     footerNotes: 'Thank you for partnering with Futane Agro. Quality Crates for a Stronger Future.'
   };
@@ -1328,6 +1328,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!hex) return;
     document.documentElement.style.setProperty('--brand-primary', hex);
     document.documentElement.style.setProperty('--primary', hex);
+    document.documentElement.style.setProperty('--primary-active', hex);
+    document.documentElement.style.setProperty('--border-focus', hex);
+    document.documentElement.style.setProperty('--primary-gradient', `linear-gradient(135deg, ${hex} 0%, #0B6B50 100%)`);
     document.documentElement.style.setProperty('--doc-theme', hex);
   }
 

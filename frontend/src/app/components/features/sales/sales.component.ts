@@ -541,6 +541,7 @@ export class SalesComponent implements OnInit, OnDestroy {
   // Filter Popover Handlers
   toggleFilterPopover() {
     this.isFilterPopoverOpen = !this.isFilterPopoverOpen;
+    if (this.isFilterPopoverOpen) this.showColDropdown = false;
   }
 
   closeFilterPopover() {
@@ -1106,6 +1107,7 @@ export class SalesComponent implements OnInit, OnDestroy {
   // Column Manager Dropdown
   toggleColDropdown() {
     this.showColDropdown = !this.showColDropdown;
+    if (this.showColDropdown) this.isFilterPopoverOpen = false;
   }
 
   toggleColumn(key: string) {

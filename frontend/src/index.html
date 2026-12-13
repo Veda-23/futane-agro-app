@@ -36,6 +36,10 @@
     if (typeof global === 'undefined') {
       window.global = window;
     }
+    try {
+      var isDark = localStorage.getItem('erp_dark_mode_prod') === 'true' || localStorage.getItem('erp_dark_mode_uat') === 'true';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    } catch (e) {}
   </script>
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <style id="futane-universal-ui-protection">

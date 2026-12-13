@@ -385,6 +385,7 @@ export class ExpensesComponent implements OnInit {
 
   toggleColDropdown(table: string) {
     this.showColDropdown[table] = !this.showColDropdown[table];
+    if (this.showColDropdown[table]) this.showFilterPopover = false;
   }
 
   isColumnVisible(table: string, col: string): boolean {

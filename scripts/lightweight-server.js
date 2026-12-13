@@ -10,9 +10,16 @@ const rootDir = path.resolve(__dirname, '..');
 function getDistPath() {
   const pBrowser = path.join(rootDir, 'frontend', 'dist', 'frontend', 'browser');
   const pDirect = path.join(rootDir, 'frontend', 'dist', 'frontend');
-  if (fs.existsSync(path.join(pBrowser, 'index.html'))) return pBrowser;
-  if (fs.existsSync(path.join(pDirect, 'index.html'))) return pDirect;
-  return pBrowser;
+  const bIdx = path.join(pBrowser, 'index.html');
+  const dIdx = path.join(pDirect, 'index.html');
+  const hasB = fs.existsSync(bIdx);
+  const hasD = fs.existsSync(dIdx);
+  if (hasB && hasD) {
+    return fs.statSync(dIdx).mtimeMs >= fs.statSync(bIdx).mtimeMs ? pDirect : pBrowser;
+  }
+  if (hasD) return pDirect;
+  if (hasB) return pBrowser;
+  return pDirect;
 }
 
 
