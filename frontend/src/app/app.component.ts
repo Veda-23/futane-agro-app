@@ -1671,13 +1671,17 @@ export class AppComponent implements OnInit, OnDestroy {
         break;
     }
 
-    // Load other async ops
-    setTimeout(() => {
-      this.onBillTypeChange();
-      if (tab === 'settings' && this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
-        this.loadBackups();
-      }
-    }, 500);
+    // Load other async ops only for relevant tabs
+    if (tab === 'billinghub' || tab === 'settings') {
+      setTimeout(() => {
+        if (tab === 'billinghub') {
+          this.onBillTypeChange();
+        }
+        if (tab === 'settings' && this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
+          this.loadBackups();
+        }
+      }, 500);
+    }
   }
 
   // Automated Tab State Cleanup & Isolation (Dismiss dangling tasks, open modals, unsubmitted edit forms)
