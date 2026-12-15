@@ -31,6 +31,10 @@ export class BiAnalyticsV2Component implements OnInit {
         this.biEnabled = !!flag?.enabled;
         if (this.biEnabled) this.loadPersona();
         this.cdr.markForCheck();
+      },
+      error: () => {
+        this.biEnabled = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -66,7 +70,8 @@ export class BiAnalyticsV2Component implements OnInit {
   openDrillDown(metricKey: string, title: string): void {
     this.drillDownTitle = title;
     this.api.getBiDrillDown(metricKey, { fy: this.fy }).subscribe({
-      next: rows => { this.drillDownRows = rows || []; this.cdr.markForCheck(); }
+      next: rows => { this.drillDownRows = rows || []; this.cdr.markForCheck(); },
+      error: () => { this.drillDownRows = []; this.cdr.markForCheck(); }
     });
   }
 

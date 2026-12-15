@@ -109,6 +109,9 @@ export class ApiService {
 
   private setStorageCache(url: string, data: any): void {
     try {
+      // Avoid blocking the main UI thread or blowing sessionStorage quota on large arrays
+      if (Array.isArray(data) && data.length > 300) return;
+      if (data && Array.isArray(data.content) && data.content.length > 300) return;
       sessionStorage.setItem('swr_' + url, JSON.stringify({ data, timestamp: Date.now() }));
     } catch {}
   }
@@ -124,7 +127,8 @@ export class ApiService {
         },
         complete: () => this.inFlightRequests.delete(url),
         error: () => this.inFlightRequests.delete(url)
-      })
+      }),
+      shareReplay({ bufferSize: 1, refCount: true })
     );
     this.inFlightRequests.set(url, req$);
     req$.subscribe({ error: () => {} });
