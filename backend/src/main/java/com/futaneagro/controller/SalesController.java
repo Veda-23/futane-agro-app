@@ -316,9 +316,8 @@ public class SalesController {
                 inv.setSoldStock(Math.max(0, inv.getSoldStock() - sale.getQuantity()));
                 inventoryRepository.save(inv);
             });
-            // Soft-delete associated invoices
-            invoiceRepository.findAll().stream()
-                .filter(inv -> inv.getSale() != null && inv.getSale().getId().equals(id))
+            // Soft-delete associated invoices via indexed sale_id lookup (avoids loading 50k+ rows)
+            invoiceRepository.findBySaleId(id)
                 .forEach(inv -> {
                     inv.setIsActive(false);
                     inv.setUpdatedBy(getCurrentUser());

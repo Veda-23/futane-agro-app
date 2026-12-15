@@ -105,6 +105,7 @@ public class DashboardController {
      * @return 200 OK with key-value map of system financial, production, and stock indicators
      */
     @GetMapping("/stats")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Cacheable(value = "dashboard_stats", key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
     public ResponseEntity<Map<String, Object>> getStats() {
         Map<String, Object> stats = new HashMap<>();
@@ -160,6 +161,7 @@ public class DashboardController {
      * shared across Dashboard, Analytics/BI, Reports, Inventory Forecast, Raw Materials, and Machines.
      */
     @GetMapping("/truth-summary")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Cacheable(value = "dashboard_stats", key = "(T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon') + '_truth_' + (#fromDate ?: 'mtd') + '_' + (#toDate ?: 'today')")
     public ResponseEntity<Map<String, Object>> getTruthSummary(
             @RequestParam(required = false) String fromDate,

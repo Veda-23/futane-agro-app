@@ -223,6 +223,7 @@ public class AdminControlCenterController {
      * @return Key-value map of branding properties (display name, tagline, primary color, logo URL, default theme, languages).
      */
     @GetMapping("/branding")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
     @Cacheable(value = "branding", key = "'global'")
     public Map<String, String> getBrandingSettings() {
@@ -364,6 +365,7 @@ public class AdminControlCenterController {
      * @return List of department maps containing metadata, styling tokens, and live headcount statistics.
      */
     @GetMapping("/teams")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Cacheable(value = "teams", key = "'all'")
     public List<Map<String, Object>> getAllTeams() {
         List<Team> teams = teamRepo.findAllByOrderBySidebarOrderAsc();
@@ -702,6 +704,7 @@ public class AdminControlCenterController {
      * @return List of all {@link RolePermission} mappings.
      */
     @GetMapping("/permissions")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Cacheable(value = "permissions", key = "'all'")
     public List<RolePermission> getAllRolePermissions() {
         return rolePermRepo.findAll();
@@ -779,6 +782,7 @@ public class AdminControlCenterController {
      * @return List of {@link FeatureFlag} entities (e.g., WhatsApp integration, B2B storefront, automated forecasting).
      */
     @GetMapping("/features")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
     @Cacheable(value = "features", key = "'all'")
     public List<FeatureFlag> getAllFeatureFlags() {
