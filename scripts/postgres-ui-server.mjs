@@ -54,7 +54,7 @@ if (!DB_PASS) {
   console.error('[FATAL] DB_PASSWORD is not set in environment or .env. Refusing to start Database Studio without credentials.');
   process.exit(1);
 }
-const PORT = parseInt(process.env.UI_PORT || '5435', 10);
+const PORT = parseInt(process.env.UI_PORT || '5436', 10);
 const DEV_PIN = process.env.DEV_PIN || crypto.randomBytes(6).toString('hex');
 if (!process.env.DEV_PIN) {
   console.log(`[SECURITY] Generated ephemeral DEV_PIN for this Database Studio session: ${DEV_PIN}`);
@@ -106,7 +106,8 @@ const SECURITY_HEADERS = {
   'X-XSS-Protection': '1; mode=block',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Cross-Origin-Opener-Policy': 'same-origin',
-  'Cross-Origin-Resource-Policy': 'same-origin'
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 };
 
 function constantTimeCompare(a, b) {
@@ -1243,7 +1244,7 @@ const LOGIN_PAGE_HTML = `<!DOCTYPE html>
           loginCard.classList.add('shake');
 
           alertBox.className = resp.status === 429 ? 'auth-alert warning' : 'auth-alert error';
-          alertBox.innerHTML = '<span>⚠</span><span>' + (data.error || 'Access Denied: Invalid credentials.') + '</span>';
+          alertBox.textContent = '⚠ ' + (data.error || 'Access Denied: Invalid credentials.');
           alertBox.style.display = 'flex';
 
           submitBtn.disabled = false;
@@ -2643,7 +2644,7 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
         html += '</tbody></table>';
         container.innerHTML = html;
       } catch (e) {
-        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${e.message}</div>\`;
+        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${escapeHtml(e.message)}</div>\`;
       }
     }
 
@@ -2692,7 +2693,7 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
         html += '</tbody></table>';
         container.innerHTML = html;
       } catch (e) {
-        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${e.message}</div>\`;
+        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${escapeHtml(e.message)}</div>\`;
       }
     }
 
@@ -2899,7 +2900,7 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
         }
 
         if (result.error) {
-          container.innerHTML = \`<div style="padding: 24px; color: var(--rose); font-family: var(--mono); font-size: 13px; background: rgba(244, 63, 94, 0.08); margin: 16px; border-radius: 8px;">\${result.error}</div>\`;
+          container.innerHTML = \`<div style="padding: 24px; color: var(--rose); font-family: var(--mono); font-size: 13px; background: rgba(244, 63, 94, 0.08); margin: 16px; border-radius: 8px;">\${escapeHtml(result.error)}</div>\`;
           durationBadge.innerText = 'Blocked / Error';
           return;
         }
@@ -2931,11 +2932,11 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
           html += '</tbody></table>';
           container.innerHTML = html;
         } else {
-          container.innerHTML = \`<div style="padding: 24px; font-family: var(--mono); color: var(--primary); font-size: 13px; white-space: pre-wrap;">\${result.output || 'Query executed successfully.'}</div>\`;
+          container.innerHTML = \`<div style="padding: 24px; font-family: var(--mono); color: var(--primary); font-size: 13px; white-space: pre-wrap;">\${escapeHtml(result.output || 'Query executed successfully.')}</div>\`;
           showToast('Write query executed successfully.');
         }
       } catch (err) {
-        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${err.message}</div>\`;
+        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${escapeHtml(err.message)}</div>\`;
       }
     }
 
