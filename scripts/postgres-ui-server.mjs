@@ -31,14 +31,34 @@ import crypto from 'crypto';
 // -------------------------------------------------------------
 // ENVIRONMENT & CREDENTIAL CONFIGURATION
 // -------------------------------------------------------------
+// Load .env automatically if present (never hardcode DB_PASSWORD or DEV_PIN)
+const envPath = path.resolve('.env');
+if (fs.existsSync(envPath)) {
+  for (const rawLine of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#') || !line.includes('=')) continue;
+    const eq = line.indexOf('=');
+    const k = line.slice(0, eq).trim();
+    const v = line.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+    if (!(k in process.env)) process.env[k] = v;
+  }
+}
+
 const PSQL_EXE = process.env.PSQL_PATH || 'C:\\Users\\Vedant\\pgsql\\bin\\psql.exe';
 const PGDUMP_EXE = process.env.PGDUMP_PATH || 'C:\\Users\\Vedant\\pgsql\\bin\\pg_dump.exe';
 const DB_HOST = process.env.DB_HOST || 'localhost';
 const DB_PORT = process.env.DB_PORT || '5432';
 const DB_USER = process.env.DB_USERNAME || 'postgres';
-const DB_PASS = process.env.DB_PASSWORD || 'Vedant';
-const PORT = parseInt(process.env.UI_PORT || '5433', 10);
-const DEV_PIN = process.env.DEV_PIN || 'futane2026';
+const DB_PASS = process.env.DB_PASSWORD || '';
+if (!DB_PASS) {
+  console.error('[FATAL] DB_PASSWORD is not set in environment or .env. Refusing to start Database Studio without credentials.');
+  process.exit(1);
+}
+const PORT = parseInt(process.env.UI_PORT || '5435', 10);
+const DEV_PIN = process.env.DEV_PIN || crypto.randomBytes(6).toString('hex');
+if (!process.env.DEV_PIN) {
+  console.log(`[SECURITY] Generated ephemeral DEV_PIN for this Database Studio session: ${DEV_PIN}`);
+}
 const AUDIT_LOG_FILE = path.resolve('scripts', 'db_audit.log');
 const BACKUP_DIR = path.resolve('backups');
 
@@ -80,7 +100,7 @@ setInterval(() => {
 }, 30 * 1000).unref();
 
 const SECURITY_HEADERS = {
-  'Content-Security-Policy': "default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:5433 http://127.0.0.1:5433; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none';",
+  'Content-Security-Policy': `default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:${PORT} http://127.0.0.1:${PORT}; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none';`,
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'X-XSS-Protection': '1; mode=block',

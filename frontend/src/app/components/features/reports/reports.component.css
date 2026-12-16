@@ -205,25 +205,25 @@
 }
 
 /* ── 3. SUBTABS CLASSIFICATION BAR ───────────────────────────────────── */
-.subtabs-classification-bar {
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
-  padding: 2px 0 8px 0;
-  margin-bottom: 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+:host .subtabs-classification-bar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  border-bottom: 1px solid var(--border-color, #e2e8f0) !important;
+  padding: 4px 0 10px 0 !important;
+  margin-bottom: 14px !important;
+  overflow: visible !important;
 }
 
-.subtabs-classification-bar::-webkit-scrollbar {
-  display: none;
-}
-
-.subtabs-scroll-container {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+:host .subtabs-scroll-container {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+  overflow: visible !important;
+  margin-bottom: 0 !important;
+  padding: 2px 0 !important;
 }
 
 .subnav-tab-btn {
@@ -251,10 +251,15 @@
 }
 
 .subnav-tab-btn.active {
-  background: #ffffff;
-  border-color: var(--primary, #059669);
-  color: var(--primary, #059669);
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.15);
+  background: linear-gradient(135deg, #064E3B 0%, #0B6B50 100%);
+  border-color: #064E3B;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.22);
+}
+
+.subnav-tab-btn.active .tab-badge {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
 }
 
 .tab-badge {
@@ -1283,9 +1288,41 @@ body.theme-dark .report-table-responsive::-webkit-scrollbar {
 }
 
 /* ── 12. PRINT MEDIA STYLES ───────────────────────────────────────────── */
+.print-only-report-header {
+  display: none;
+}
+
 @media print {
+  :host,
+  #report-content {
+    display: block !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
   .no-print {
     display: none !important;
+  }
+
+  .print-only-report-header {
+    display: block !important;
+    text-align: center;
+    padding: 0 0 12px 0;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #064E3B;
+  }
+
+  .print-company-title {
+    font-size: 16pt;
+    font-weight: 800;
+    color: #064E3B !important;
+    margin-bottom: 3px;
+  }
+
+  .print-report-subtitle {
+    font-size: 10pt;
+    color: #334155 !important;
+    font-weight: 600;
   }
 
   body {
@@ -1293,19 +1330,40 @@ body.theme-dark .report-table-responsive::-webkit-scrollbar {
     color: #000000 !important;
   }
 
+  :host #report-content .report-table-card,
   .report-table-card {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
+    margin: 0 !important;
   }
 
   .report-table-responsive {
     overflow: visible !important;
     border: none !important;
+    max-height: none !important;
   }
 
   .enterprise-data-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
     border: 1px solid #000000 !important;
+    font-size: 9.5pt !important;
+  }
+
+  .enterprise-data-table .col-sticky-left {
+    position: static !important;
+    left: auto !important;
+  }
+
+  .enterprise-data-table tr {
+    page-break-inside: avoid !important;
   }
 
   .enterprise-data-table thead th {
