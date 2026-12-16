@@ -11,8 +11,8 @@
 
 <!-- 1. Stable Enterprise Page Header -->
 <header class="reports-page-header no-print">
-  <div class="header-main-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 14px;">
-    <div class="header-left-col">
+  <div class="header-main-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: nowrap; gap: 14px;">
+    <div class="header-left-col" style="flex: 1 1 auto; min-width: 0;">
       <div class="header-icon-box">
         <i class="bi bi-file-earmark-bar-graph-fill"></i>
       </div>
@@ -304,12 +304,26 @@
     <div class="report-table-header-strip no-print">
       <div class="header-strip-left">
         <div class="section-title-badge">
-          <span class="badge-icon"><i class="bi bi-table text-primary"></i></span>
+          <span class="badge-icon"><i class="bi bi-table"></i></span>
           <div class="badge-text">
             <h3>{{ getReportTitle() }}</h3>
             <p class="subtitle">{{ effectiveRecordCount }} records loaded &bull; Audit Certified</p>
           </div>
         </div>
+      </div>
+      <div class="header-strip-center">
+        <span class="strip-metric-chip">
+          <i class="bi bi-calendar3"></i>
+          <span>{{ reportFilter.fromDate ? (reportFilter.fromDate | indianDate) : 'All Dates' }}<ng-container *ngIf="reportFilter.toDate"> – {{ reportFilter.toDate | indianDate }}</ng-container></span>
+        </span>
+        <span class="strip-metric-chip accent-emerald" *ngIf="reportTotals.qty > 0 && ['production','production_monthly','sales','inventory'].includes(reportFilter.type)">
+          <i class="bi bi-boxes"></i>
+          <span>Total Qty: <strong>{{ reportTotals.qty | number }}</strong></span>
+        </span>
+        <span class="strip-metric-chip accent-emerald" *ngIf="reportTotals.amount > 0 && ['sales','salary','expense','transport'].includes(reportFilter.type)">
+          <i class="bi bi-currency-rupee"></i>
+          <span>Total Value: <strong>{{ reportTotals.amount | inr }}</strong></span>
+        </span>
       </div>
       <div class="header-strip-right">
         <!-- Density Toggle -->
@@ -335,25 +349,25 @@
       <table class="enterprise-data-table" appResizableTable [tableId]="'reports_table'" *ngIf="reportFilter.type === 'production'">
         <thead>
           <tr>
-            <th class="col-sticky-left" style="width:115px;">Date</th>
+            <th class="col-sticky-left" style="width:120px; text-align:center;">Date</th>
             <th>Crate Type</th>
-            <th style="width:130px; text-align:center;">Shift</th>
-            <th style="width:130px; text-align:right;">Total Produced</th>
-            <th style="width:120px; text-align:right;">Successful</th>
-            <th style="width:110px; text-align:right;">Rejected</th>
-            <th style="width:110px; text-align:center;">Efficiency</th>
+            <th style="width:140px; text-align:center;">Shift</th>
+            <th style="width:130px; text-align:center;">Total Produced</th>
+            <th style="width:130px; text-align:center;">Successful</th>
+            <th style="width:115px; text-align:center;">Rejected</th>
+            <th style="width:115px; text-align:center;">Efficiency</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let row of paginatedReportData; trackBy: trackById">
-            <td class="col-sticky-left cell-date">{{ row.date | indianDate }}</td>
-            <td class="cell-crate"><strong>{{ row.crateType }}</strong></td>
+            <td class="col-sticky-left cell-date" style="text-align:center;"><i class="bi bi-calendar3 me-1 text-muted"></i>{{ row.date | indianDate }}</td>
+            <td class="cell-crate"><i class="bi bi-box-seam me-1 text-success"></i><strong>{{ row.crateType }}</strong></td>
             <td style="text-align:center;">
-              <span class="report-shift-badge">{{ row.shift }}</span>
+              <span class="report-shift-badge"><i class="bi bi-clock me-1"></i>{{ row.shift }}</span>
             </td>
-            <td style="text-align:right;" class="cell-num cell-total">{{ row.totalProduction | number }}</td>
-            <td style="text-align:right;" class="cell-num cell-success">{{ row.successful | number }}</td>
-            <td style="text-align:right;" class="cell-num cell-rejected">{{ row.rejected | number }}</td>
+            <td style="text-align:center;" class="cell-num cell-total">{{ row.totalProduction | number }}</td>
+            <td style="text-align:center;" class="cell-num cell-success"><i class="bi bi-check-circle-fill me-1"></i>{{ row.successful | number }}</td>
+            <td style="text-align:center;" class="cell-num cell-rejected"><i class="bi bi-x-circle-fill me-1"></i>{{ row.rejected | number }}</td>
             <td style="text-align:center;">
               <span class="report-efficiency-pill"
                     [class.high]="(row.successful / (row.totalProduction || 1)) >= 0.9"
@@ -372,9 +386,9 @@
         <tfoot class="table-summary-tfoot" *ngIf="filteredReportData.length > 0">
           <tr>
             <td class="col-sticky-left" colspan="3">TOTAL ({{ filteredReportData.length }} records)</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ reportTotals.qty | number }}</td>
-            <td style="text-align:right;">—</td>
-            <td style="text-align:right;">—</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ reportTotals.qty | number }}</td>
+            <td style="text-align:center;">—</td>
+            <td style="text-align:center;">—</td>
             <td style="text-align:center;">—</td>
           </tr>
         </tfoot>
@@ -386,19 +400,19 @@
           <tr>
             <th class="col-sticky-left">Month</th>
             <th style="text-align:center; width:130px;">Days Active</th>
-            <th style="text-align:right; width:150px;">Total Produced</th>
-            <th style="text-align:right; width:130px;">Successful</th>
-            <th style="text-align:right; width:120px;">Rejected</th>
+            <th style="text-align:center; width:150px;">Total Produced</th>
+            <th style="text-align:center; width:130px;">Successful</th>
+            <th style="text-align:center; width:120px;">Rejected</th>
             <th style="text-align:center; width:130px;">Avg Efficiency</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let m of monthlyProductionSummary; trackBy: trackById">
-            <td class="col-sticky-left"><strong>{{ m.label }}</strong></td>
+            <td class="col-sticky-left"><i class="bi bi-calendar-check me-1 text-success"></i><strong>{{ m.label }}</strong></td>
             <td style="text-align:center;">{{ m.days }} days</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:700;">{{ m.totalProduction | number }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-success, #10b981); font-weight:600;">{{ m.successful | number }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-error, #ef4444);">{{ m.rejected | number }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:700;">{{ m.totalProduction | number }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--accent-success, #10b981); font-weight:600;"><i class="bi bi-check-circle-fill me-1"></i>{{ m.successful | number }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--accent-error, #ef4444);"><i class="bi bi-x-circle-fill me-1"></i>{{ m.rejected | number }}</td>
             <td style="text-align:center;">
               <span class="report-efficiency-pill high">
                 {{ m.efficiency }}
@@ -417,26 +431,26 @@
       <table class="enterprise-data-table" appResizableTable [tableId]="'reports_table'" *ngIf="reportFilter.type === 'sales'">
         <thead>
           <tr>
-            <th class="col-sticky-left" style="width:110px;">Date</th>
+            <th class="col-sticky-left" style="width:110px; text-align:center;">Date</th>
             <th>Customer</th>
             <th>Item / Material</th>
-            <th style="text-align:right; width:100px;">Qty</th>
-            <th style="text-align:right; width:110px;">Rate</th>
-            <th style="text-align:right; width:130px;">Total Amount</th>
-            <th style="text-align:right; width:120px;">Paid</th>
-            <th style="text-align:right; width:130px;">Outstanding</th>
+            <th style="text-align:center; width:95px;">Qty</th>
+            <th style="text-align:center; width:110px;">Rate</th>
+            <th style="text-align:center; width:130px;">Total Amount</th>
+            <th style="text-align:center; width:120px;">Paid</th>
+            <th style="text-align:center; width:130px;">Outstanding</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let s of paginatedReportData; trackBy: trackById">
-            <td class="col-sticky-left cell-date">{{ s.date | indianDate }}</td>
-            <td><strong>{{ s.party?.partyName || 'Customer' }}</strong></td>
+            <td class="col-sticky-left cell-date" style="text-align:center;">{{ s.date | indianDate }}</td>
+            <td><i class="bi bi-building me-1 text-muted"></i><strong>{{ s.party?.partyName || 'Customer' }}</strong></td>
             <td>{{ s.crateType }} <span class="text-muted" *ngIf="s.crateMaterial">({{ s.crateMaterial }})</span></td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ s.quantity | number }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ s.rate | inr }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:600;">{{ s.totalAmount | inr }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-success, #10b981);">{{ s.paid | inr }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-error, #ef4444); font-weight:600;">{{ s.remaining | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ s.quantity | number }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ s.rate | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:600;">{{ s.totalAmount | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--accent-success, #10b981);">{{ s.paid | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--accent-error, #ef4444); font-weight:600;">{{ s.remaining | inr }}</td>
           </tr>
           <tr *ngIf="filteredReportData.length === 0">
             <td colspan="8" class="cell-empty">
@@ -447,11 +461,11 @@
         <tfoot class="table-summary-tfoot" *ngIf="filteredReportData.length > 0">
           <tr>
             <td class="col-sticky-left" colspan="3">TOTAL ({{ filteredReportData.length }} records)</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ reportTotals.qty | number }}</td>
-            <td style="text-align:right;">—</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ getSalesTotals().total | inr }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-success, #10b981);">{{ getSalesTotals().paid | inr }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-error, #ef4444);">{{ getSalesTotals().outstanding | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ reportTotals.qty | number }}</td>
+            <td style="text-align:center;">—</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ getSalesTotals().total | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--accent-success, #10b981);">{{ getSalesTotals().paid | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--accent-error, #ef4444);">{{ getSalesTotals().outstanding | inr }}</td>
           </tr>
         </tfoot>
       </table>
@@ -520,18 +534,18 @@
         <thead>
           <tr>
             <th class="col-sticky-left">Item / Crate Type</th>
-            <th>Material</th>
-            <th style="text-align:right; width:150px;">Current Stock</th>
-            <th style="text-align:right; width:130px;">Min Level</th>
+            <th style="text-align:center;">Material</th>
+            <th style="text-align:center; width:150px;">Current Stock</th>
+            <th style="text-align:center; width:130px;">Min Level</th>
             <th style="text-align:center; width:130px;">{{ 'col.status' | translate:currentLang }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let item of paginatedReportData; trackBy: trackById">
-            <td class="col-sticky-left"><strong>{{ item.crateType }}</strong></td>
-            <td>{{ item.crateMaterial || 'Plastic' }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:700; font-size:14px;">{{ item.currentStock | number }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ item.minimumStockLevel || 10 }}</td>
+            <td class="col-sticky-left"><i class="bi bi-box-seam me-1 text-success"></i><strong>{{ item.crateType }}</strong></td>
+            <td style="text-align:center;">{{ item.crateMaterial || 'Plastic' }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:700; font-size:14px;">{{ item.currentStock | number }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ item.minimumStockLevel || 10 }}</td>
             <td style="text-align:center;">
               <span class="report-status-badge"
                     [class.status-danger]="(item.currentStock || 0) <= (item.minimumStockLevel || 10)"
@@ -568,17 +582,17 @@
               <th class="col-sticky-left">Employee</th>
               <th>Designation</th>
               <th style="text-align:center; width:130px;">Month / Year</th>
-              <th style="text-align:right; width:140px;">Salary Amount</th>
+              <th style="text-align:center; width:140px;">Salary Amount</th>
               <th style="text-align:center; width:110px;">{{ 'col.status' | translate:currentLang }}</th>
               <th style="text-align:center; width:130px;">Paid Date</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let sal of paginatedReportData; trackBy: trackById">
-              <td class="col-sticky-left"><strong>{{ sal.employee?.empName || 'Employee' }}</strong></td>
+              <td class="col-sticky-left"><i class="bi bi-person-badge me-1 text-success"></i><strong>{{ sal.employee?.empName || 'Employee' }}</strong></td>
               <td>{{ sal.employee?.designation }}</td>
               <td style="text-align:center;">{{ sal.month }} / {{ sal.year }}</td>
-              <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:600;">{{ sal.salaryAmount | inr }}</td>
+              <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:600;">{{ sal.salaryAmount | inr }}</td>
               <td style="text-align:center;">
                 <span class="report-status-badge" [class.status-success]="sal.status === 'Paid'" [class.status-warning]="sal.status !== 'Paid'">
                   {{ sal.status }}
@@ -595,7 +609,7 @@
           <tfoot class="table-summary-tfoot" *ngIf="filteredReportData.length > 0">
             <tr>
               <td class="col-sticky-left" colspan="3">TOTAL PAYROLL ({{ filteredReportData.length }} records)</td>
-              <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ reportTotals.amount | inr }}</td>
+              <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ reportTotals.amount | inr }}</td>
               <td colspan="2" style="text-align:center;">—</td>
             </tr>
           </tfoot>
@@ -617,20 +631,20 @@
         <table class="enterprise-data-table" appResizableTable [tableId]="'reports_table'">
           <thead>
             <tr>
-              <th class="col-sticky-left" style="width:115px;">Date</th>
-              <th style="width:150px;">Category</th>
+              <th class="col-sticky-left" style="width:115px; text-align:center;">Date</th>
+              <th style="width:150px; text-align:center;">Category</th>
               <th>Description</th>
-              <th style="width:120px;">Paid By</th>
-              <th style="text-align:right; width:140px;">Amount</th>
+              <th style="width:120px; text-align:center;">Paid By</th>
+              <th style="text-align:center; width:140px;">Amount</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let ex of paginatedReportData; trackBy: trackById">
-              <td class="col-sticky-left cell-date">{{ (ex.date || ex.expenseDate) | indianDate }}</td>
-              <td><span class="report-status-badge status-info">{{ ex.category }}</span></td>
+              <td class="col-sticky-left cell-date" style="text-align:center;">{{ (ex.date || ex.expenseDate) | indianDate }}</td>
+              <td style="text-align:center;"><span class="report-status-badge status-info">{{ ex.category }}</span></td>
               <td>{{ ex.description }}</td>
-              <td>{{ ex.paidBy || 'Cash' }}</td>
-              <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent-warning, #f59e0b);">{{ ex.amount | inr }}</td>
+              <td style="text-align:center;">{{ ex.paidBy || 'Cash' }}</td>
+              <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent-warning, #f59e0b);">{{ ex.amount | inr }}</td>
             </tr>
             <tr *ngIf="filteredReportData.length === 0">
               <td colspan="5" class="cell-empty">
@@ -641,7 +655,7 @@
           <tfoot class="table-summary-tfoot" *ngIf="filteredReportData.length > 0">
             <tr>
               <td class="col-sticky-left" colspan="4">TOTAL EXPENSES ({{ filteredReportData.length }} records)</td>
-              <td style="text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-warning, #f59e0b);">{{ reportTotals.amount | inr }}</td>
+              <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--accent-warning, #f59e0b);">{{ reportTotals.amount | inr }}</td>
             </tr>
           </tfoot>
         </table>
@@ -651,24 +665,24 @@
       <table class="enterprise-data-table" appResizableTable [tableId]="'reports_table'" *ngIf="reportFilter.type === 'transport'">
         <thead>
           <tr>
-            <th class="col-sticky-left" style="width:115px;">Date</th>
+            <th class="col-sticky-left" style="width:115px; text-align:center;">Date</th>
             <th>Truck No.</th>
             <th>Driver</th>
-            <th style="text-align:right; width:130px;">Rent (₹)</th>
-            <th style="text-align:right; width:130px;">Advance (₹)</th>
-            <th style="text-align:right; width:130px;">Due (₹)</th>
+            <th style="text-align:center; width:130px;">Rent (₹)</th>
+            <th style="text-align:center; width:130px;">Advance (₹)</th>
+            <th style="text-align:center; width:130px;">Due (₹)</th>
             <th style="text-align:center; width:120px;">{{ 'col.status' | translate:currentLang }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let t of paginatedReportData; trackBy: trackById"
               [class.row-overdue]="((t.rent || 0) - (t.advance || 0)) > 0">
-            <td class="col-sticky-left cell-date">{{ t.date | indianDate }}</td>
-            <td><strong>{{ t.truckNumber }}</strong></td>
+            <td class="col-sticky-left cell-date" style="text-align:center;">{{ t.date | indianDate }}</td>
+            <td><i class="bi bi-truck me-1 text-success"></i><strong>{{ t.truckNumber }}</strong></td>
             <td>{{ t.driver?.driverName || 'N/A' }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ t.rent | inr }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-success, #10b981);">{{ t.advance | inr }}</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums; font-weight:700;"
+            <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ t.rent | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--accent-success, #10b981);">{{ t.advance | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:700;"
                 [style.color]="((t.rent || 0) - (t.advance || 0)) > 0 ? 'var(--accent-error, #ef4444)' : 'var(--accent-success, #10b981)'">
               {{ ((t.rent || 0) - (t.advance || 0)) > 0 ? (((t.rent || 0) - (t.advance || 0)) | inr) : 'Cleared' }}
             </td>
@@ -693,7 +707,7 @@
         <tfoot class="table-summary-tfoot" *ngIf="filteredReportData.length > 0">
           <tr>
             <td class="col-sticky-left" colspan="3">TOTAL ({{ filteredReportData.length }} records)</td>
-            <td style="text-align:right; font-variant-numeric:tabular-nums;">{{ reportTotals.amount | inr }}</td>
+            <td style="text-align:center; font-variant-numeric:tabular-nums;">{{ reportTotals.amount | inr }}</td>
             <td colspan="3" style="text-align:center;">—</td>
           </tr>
         </tfoot>

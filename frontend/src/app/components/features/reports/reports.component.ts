@@ -273,7 +273,7 @@ export class ReportsComponent implements OnInit, OnChanges, OnDestroy {
       this.reportFilter.partyId = this.parties[0].id;
     }
     this.runReport();
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   getReportCount(type: string): number {
@@ -335,7 +335,11 @@ export class ReportsComponent implements OnInit, OnChanges, OnDestroy {
     };
 
     setTimeout(() => {
-      this.renderReportChart();
+      try {
+        this.renderReportChart();
+      } catch (err) {
+        console.warn('Chart render skipped:', err);
+      }
     }, 50);
 
     if (isManual) {
