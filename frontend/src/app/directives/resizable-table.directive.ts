@@ -48,6 +48,16 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
   private guideBeamElement: HTMLElement | null = null;
   private contextMenuElement: HTMLElement | null = null;
   private autoScrollInterval: any = null;
+  private printMediaQuery: MediaQueryList | null = null;
+  private onBeforePrintBound = () => this.applyPrintLayout();
+  private onAfterPrintBound = () => this.restoreScreenLayout();
+  private onPrintMediaChangeBound = (e: MediaQueryListEvent) => {
+    if (e.matches) {
+      this.applyPrintLayout();
+    } else {
+      this.restoreScreenLayout();
+    }
+  };
 
   constructor(
     private el: ElementRef, 
@@ -66,9 +76,25 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     }
     this.scheduleSetup();
     this.initMutationObserver();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeprint', this.onBeforePrintBound);
+      window.addEventListener('afterprint', this.onAfterPrintBound);
+      if (window.matchMedia) {
+        this.printMediaQuery = window.matchMedia('print');
+        this.printMediaQuery.addEventListener('change', this.onPrintMediaChangeBound);
+      }
+    }
   }
 
   ngOnDestroy() {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('beforeprint', this.onBeforePrintBound);
+      window.removeEventListener('afterprint', this.onAfterPrintBound);
+      if (this.printMediaQuery) {
+        this.printMediaQuery.removeEventListener('change', this.onPrintMediaChangeBound);
+        this.printMediaQuery = null;
+      }
+    }
     this.cleanupActiveDrag();
     this.removeContextMenu();
     if (this.mutationObserver) {
@@ -77,6 +103,26 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     }
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     if (this.autoScrollInterval) clearInterval(this.autoScrollInterval);
+  }
+
+  private applyPrintLayout() {
+    const table = this.el?.nativeElement as HTMLElement | undefined;
+    if (!table) return;
+    this.renderer.setStyle(table, 'width', '100%', RendererStyleFlags2.Important);
+    this.renderer.setStyle(table, 'min-width', '0', RendererStyleFlags2.Important);
+    this.renderer.setStyle(table, 'max-width', '100%', RendererStyleFlags2.Important);
+    this.renderer.setStyle(table, 'table-layout', 'fixed', RendererStyleFlags2.Important);
+    const headers = table.querySelectorAll('th');
+    headers.forEach((th: HTMLElement) => {
+      this.renderer.removeStyle(th, 'width', RendererStyleFlags2.Important);
+      this.renderer.removeStyle(th, 'min-width', RendererStyleFlags2.Important);
+      this.renderer.setStyle(th, 'width', 'auto', RendererStyleFlags2.Important);
+      this.renderer.setStyle(th, 'min-width', '0', RendererStyleFlags2.Important);
+    });
+  }
+
+  private restoreScreenLayout() {
+    this.setupResizableHeaders();
   }
 
   private findScrollContainer() {
