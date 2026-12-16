@@ -42,7 +42,7 @@
         type="button" 
         class="btn-header-action btn-secondary" 
         (click)="printReport()" 
-        [disabled]="filteredReportData.length === 0 && partyLedgerRows.length === 0" 
+        [disabled]="effectiveRecordCount === 0" 
         title="Print Document">
         <i class="bi bi-printer"></i>
         <span>Print</span>
@@ -52,7 +52,7 @@
         type="button" 
         class="btn-header-action btn-secondary" 
         (click)="exportReportToPdf()" 
-        [disabled]="filteredReportData.length === 0 && partyLedgerRows.length === 0" 
+        [disabled]="effectiveRecordCount === 0" 
         title="Download PDF Statement">
         <i class="bi bi-file-earmark-pdf"></i>
         <span>PDF</span>
@@ -281,7 +281,7 @@
   <div class="print-only-report-header">
     <div class="print-company-title">Futane Agro Industries Pvt. Ltd.</div>
     <div class="print-report-subtitle">
-      {{ getReportTitle() }} &bull; Period: {{ reportFilter.fromDate || 'All' }} to {{ reportFilter.toDate || 'All' }} &bull; {{ filteredReportData.length }} record(s)
+      {{ getReportTitle() }} &bull; Period: {{ reportFilter.fromDate || 'All' }} to {{ reportFilter.toDate || 'All' }} &bull; {{ effectiveRecordCount }} record(s)
     </div>
   </div>
 
@@ -307,7 +307,7 @@
           <span class="badge-icon"><i class="bi bi-table text-primary"></i></span>
           <div class="badge-text">
             <h3>{{ getReportTitle() }}</h3>
-            <p class="subtitle">{{ filteredReportData.length }} records loaded &bull; Audit Certified</p>
+            <p class="subtitle">{{ effectiveRecordCount }} records loaded &bull; Audit Certified</p>
           </div>
         </div>
       </div>
