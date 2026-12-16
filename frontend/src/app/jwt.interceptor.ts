@@ -97,7 +97,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
             error.error.message || 'System is in Read-Only Emergency Mode. Viewing and exports remain available.'
           );
         }
-      } else if ((error.status >= 500 || error.status === 0)
+      } else if ((error.status >= 500 || (error.status === 0 && isMutation))
                  && !req.url.includes('/api/feedback')
                  && !req.url.includes('/api/admin/adoption/')
                  && !req.url.includes('/api/system/emergency-status')) {

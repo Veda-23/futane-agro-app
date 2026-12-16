@@ -32,6 +32,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, String> {
     @EntityGraph(attributePaths = {"sale", "sale.party"})
     Optional<Invoice> findByInvoiceNo(String invoiceNo);
 
+    List<Invoice> findBySaleId(String saleId);
+
     @EntityGraph(attributePaths = {"sale", "sale.party"})
     @org.springframework.data.jpa.repository.Query("SELECT i FROM Invoice i WHERE LOWER(i.invoiceNo) LIKE LOWER(CONCAT('%', :query, '%'))")
     List<Invoice> searchByInvoiceNo(@org.springframework.data.repository.query.Param("query") String query, Pageable pageable);
