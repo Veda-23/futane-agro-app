@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnChanges, SimpleChanges, Input, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
@@ -14,7 +14,8 @@ import { Chart, registerables } from 'chart.js';
 Chart.register(...registerables);
 Chart.defaults.devicePixelRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
 Chart.defaults.animation = { duration: 250 };
-import { forkJoin, Subscription } from 'rxjs';
+import { forkJoin, Subscription, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { SearchableSelectComponent } from '../../shared/searchable-select/searchable-select.component';
 import { ThemeService } from '../../../services/theme.service';
@@ -52,7 +53,7 @@ import { ThemeService } from '../../../services/theme.service';
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.css']
 })
-export class ReportsComponent implements OnInit, OnDestroy {
+export class ReportsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() currentLang: string = 'en';
   @Input() activeTab: string = 'reports';
 
@@ -65,8 +66,10 @@ export class ReportsComponent implements OnInit, OnDestroy {
   @Input() expensesList: any[] = [];
   @Input() parties: any[] = [];
 
+  private cdr = inject(ChangeDetectorRef);
   isLoading = false;
   hasError = false;
+  isPrinting = false;
 
   reportFilter = {
     type: 'production',
@@ -94,8 +97,21 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   get pagedReportData(): any[] {
+    if (this.isPrinting) {
+      return this.filteredReportData || [];
+    }
     const start = (this.currentPage - 1) * this.pageSize;
     return (this.filteredReportData || []).slice(start, start + this.pageSize);
+  }
+
+  get effectiveRecordCount(): number {
+    if (this.reportFilter.type === 'production_monthly') {
+      return (this.monthlyProductionSummary || []).length;
+    }
+    if (this.reportFilter.type === 'party_ledger') {
+      return (this.partyLedgerRows || []).length;
+    }
+    return (this.filteredReportData || []).length;
   }
 
   get totalPages(): number {
@@ -116,6 +132,22 @@ export class ReportsComponent implements OnInit, OnDestroy {
     private notificationService: NotificationService,
     public themeService: ThemeService
   ) {}
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (
+      changes['ppdList'] ||
+      changes['salesList'] ||
+      changes['inventoryList'] ||
+      changes['salariesList'] ||
+      changes['transportsList'] ||
+      changes['paymentsList'] ||
+      changes['expensesList'] ||
+      changes['parties'] ||
+      changes['activeTab']
+    ) {
+      this.runReport();
+    }
+  }
 
   ngOnInit() {
     const saved = localStorage.getItem('futane_table_density');
@@ -152,14 +184,14 @@ export class ReportsComponent implements OnInit, OnDestroy {
     }
     this.hasError = false;
     forkJoin({
-      parties: this.apiService.getParties(),
-      ppd: this.apiService.getPpd(),
-      sales: this.apiService.getSales(),
-      inventory: this.apiService.getInventory(),
-      salaries: this.apiService.getSalaries(),
-      transports: this.apiService.getTransports(),
-      payments: this.apiService.getPayments(),
-      expenses: this.apiService.getExpenses()
+      parties: this.apiService.getParties().pipe(catchError(() => of(null))),
+      ppd: this.apiService.getPpd().pipe(catchError(() => of(null))),
+      sales: this.apiService.getSales().pipe(catchError(() => of(null))),
+      inventory: this.apiService.getInventory().pipe(catchError(() => of(null))),
+      salaries: this.apiService.getSalaries().pipe(catchError(() => of(null))),
+      transports: this.apiService.getTransports().pipe(catchError(() => of(null))),
+      payments: this.apiService.getPayments().pipe(catchError(() => of(null))),
+      expenses: this.apiService.getExpenses().pipe(catchError(() => of(null)))
     }).subscribe({
       next: (res: any) => {
         if (res.parties) this.parties = res.parties;
@@ -173,11 +205,13 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
         this.isLoading = false;
         this.runReport();
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
         this.hasError = true;
         this.notificationService.error('Load Failed', 'Could not load reporting datasets.');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -235,7 +269,11 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   setReportType(type: string) {
     this.reportFilter.type = type;
+    if (type === 'party_ledger' && !this.reportFilter.partyId && (this.parties || []).length > 0) {
+      this.reportFilter.partyId = this.parties[0].id;
+    }
     this.runReport();
+    this.cdr.detectChanges();
   }
 
   getReportCount(type: string): number {
@@ -259,6 +297,10 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
     if (filter.type === 'production') {
       this.filteredReportData = (this.ppdList || []).filter(d => this.inDateRange(d.date));
+    } else if (filter.type === 'production_monthly') {
+      this.filteredReportData = [...this.monthlyProductionSummary];
+    } else if (filter.type === 'party_ledger') {
+      this.filteredReportData = [...this.partyLedgerRows];
     } else if (filter.type === 'sales') {
       this.filteredReportData = (this.salesList || []).filter(s => {
         const inDate = this.inDateRange(s.date);
@@ -300,6 +342,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
       const count = this.reportFilter.type === 'party_ledger' ? this.partyLedgerRows.length : this.filteredReportData.length;
       this.notificationService.showDataRefreshed('Reports Dataset', count);
     }
+    this.cdr.markForCheck();
   }
 
   // Party Ledger (E-03)
@@ -360,6 +403,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         if (!grouped[key]) {
           grouped[key] = {
+            id: key,
             month: key,
             label: d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
             totalProduction: 0,
@@ -607,54 +651,184 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   // Print (E-07)
   printReport() {
-    window.print();
+    this.isPrinting = true;
+    this.cdr.detectChanges();
+    const restore = () => {
+      this.isPrinting = false;
+      this.cdr.markForCheck();
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    setTimeout(() => {
+      window.print();
+      setTimeout(restore, 1500);
+    }, 40);
   }
 
-  // PDF Export (E-09)
+  // PDF Export (E-09) — Crisp Vector Multi-Page PDF via jsPDF
   async exportReportToPdf() {
     const element = document.getElementById('report-content');
     if (!element) return;
 
     this.notificationService.info('Generating PDF', 'Please wait...');
+    this.isPrinting = true;
+    this.cdr.detectChanges();
     try {
-      const [{ jsPDF }, html2canvas] = await Promise.all([
-        import('jspdf'),
-        import('html2canvas').then(m => m.default)
-      ]);
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        logging: false
-      });
-
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const jspdfMod = await import('jspdf');
+      const JsPdfCtor = (jspdfMod as any).jsPDF || (jspdfMod as any).default;
+      const pdf = new JsPdfCtor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const ratio = canvas.height / canvas.width;
-      const imgH = (pageW - 20) * ratio;
+      const marginX = 10;
+      const usableW = pageW - marginX * 2;
+      const footerY = pageH - 6;
 
-      pdf.setFontSize(14);
-      pdf.setTextColor(40);
-      pdf.text('Futane Agro Industries Pvt. Ltd.', pageW / 2, 12, { align: 'center' });
-      pdf.setFontSize(10);
-      pdf.text(
-        `Report: ${this.reportFilter.type.toUpperCase()} | Period: ${this.reportFilter.fromDate || 'All'} to ${this.reportFilter.toDate || 'All'}`,
-        pageW / 2, 18, { align: 'center' }
-      );
+      const drawPageHeader = () => {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(13);
+        pdf.setTextColor(6, 78, 59);
+        pdf.text('Futane Agro Industries Pvt. Ltd.', pageW / 2, 11, { align: 'center' });
 
-      pdf.addImage(imgData, 'PNG', 10, 22, pageW - 20, Math.min(imgH, pageH - 30));
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(51, 65, 85);
+        const partySuffix = this.reportFilter.type === 'party_ledger' && this.selectedPartyName
+          ? ` | Party: ${this.selectedPartyName}`
+          : '';
+        pdf.text(
+          `${this.getReportTitle()}${partySuffix} | Period: ${this.reportFilter.fromDate || 'All'} to ${this.reportFilter.toDate || 'All'} | Records: ${this.effectiveRecordCount}`,
+          pageW / 2, 17, { align: 'center' }
+        );
 
-      pdf.setFontSize(8);
-      pdf.setTextColor(150);
-      pdf.text(`Generated: ${new Date().toLocaleString('en-IN')} | Futane ERP`, pageW / 2, pageH - 5, { align: 'center' });
+        pdf.setDrawColor(6, 78, 59);
+        pdf.setLineWidth(0.4);
+        pdf.line(marginX, 20, pageW - marginX, 20);
+      };
+
+      const tables = Array.from(element.querySelectorAll('table')) as HTMLTableElement[];
+      if (tables.length === 0) {
+        throw new Error('No printable report table available');
+      }
+
+      drawPageHeader();
+      let y = 24;
+
+      const sanitizeCell = (text: string): string =>
+        (text || '')
+          .replace(/\u20B9/g, 'Rs. ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+      for (const table of tables) {
+        const headerCells = Array.from(table.querySelectorAll('thead th')).map(th => sanitizeCell(th.textContent || ''));
+        const bodyRows = Array.from(table.querySelectorAll('tbody tr'))
+          .filter(tr => !tr.querySelector('.cell-empty'))
+          .map(tr => Array.from(tr.querySelectorAll('td')).map(td => ({
+            text: sanitizeCell(td.textContent || ''),
+            align: ((td.style.textAlign || getComputedStyle(td).textAlign || '').toLowerCase() === 'right') ? 'right' as const : 'left' as const
+          })));
+        const footRows = Array.from(table.querySelectorAll('tfoot tr'))
+          .map(tr => Array.from(tr.querySelectorAll('td')).map(td => ({
+            text: sanitizeCell(td.textContent || ''),
+            colSpan: Math.max(1, Number(td.getAttribute('colspan') || 1)),
+            align: (td.style.textAlign || '').toLowerCase() === 'right' ? 'right' as const : 'left' as const
+          })));
+
+        const colCount = Math.max(1, headerCells.length);
+        const colW = usableW / colCount;
+        const rowH = 7;
+
+        const drawTableHeader = () => {
+          pdf.setFillColor(6, 78, 59);
+          pdf.rect(marginX, y, usableW, rowH, 'F');
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8);
+          pdf.setTextColor(255, 255, 255);
+          headerCells.forEach((h, idx) => {
+            const label = pdf.splitTextToSize(h, colW - 3)[0] || '';
+            pdf.text(label, marginX + idx * colW + 1.5, y + 4.8);
+          });
+          y += rowH;
+        };
+
+        drawTableHeader();
+
+        bodyRows.forEach((row, rIdx) => {
+          if (y + rowH > footerY - 6) {
+            pdf.addPage();
+            drawPageHeader();
+            y = 24;
+            drawTableHeader();
+          }
+          if (rIdx % 2 === 1) {
+            pdf.setFillColor(248, 250, 252);
+            pdf.rect(marginX, y, usableW, rowH, 'F');
+          }
+          pdf.setDrawColor(226, 232, 240);
+          pdf.setLineWidth(0.15);
+          pdf.line(marginX, y + rowH, pageW - marginX, y + rowH);
+
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8);
+          pdf.setTextColor(15, 23, 42);
+          row.forEach((cell, cIdx) => {
+            const clipped = pdf.splitTextToSize(cell.text, colW - 3)[0] || '';
+            if (cell.align === 'right') {
+              pdf.text(clipped, marginX + (cIdx + 1) * colW - 1.5, y + 4.8, { align: 'right' });
+            } else {
+              pdf.text(clipped, marginX + cIdx * colW + 1.5, y + 4.8);
+            }
+          });
+          y += rowH;
+        });
+
+        footRows.forEach(frow => {
+          if (y + rowH > footerY - 4) {
+            pdf.addPage();
+            drawPageHeader();
+            y = 24;
+          }
+          pdf.setFillColor(241, 245, 249);
+          pdf.rect(marginX, y, usableW, rowH, 'F');
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8);
+          pdf.setTextColor(6, 78, 59);
+          let colOffset = 0;
+          frow.forEach(cell => {
+            const spanW = colW * cell.colSpan;
+            const clipped = pdf.splitTextToSize(cell.text, spanW - 3)[0] || '';
+            if (cell.align === 'right') {
+              pdf.text(clipped, marginX + (colOffset + cell.colSpan) * colW - 1.5, y + 4.8, { align: 'right' });
+            } else {
+              pdf.text(clipped, marginX + colOffset * colW + 1.5, y + 4.8);
+            }
+            colOffset += cell.colSpan;
+          });
+          y += rowH + 4;
+        });
+      }
+
+      const totalPages = pdf.getNumberOfPages();
+      for (let p = 1; p <= totalPages; p++) {
+        pdf.setPage(p);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8);
+        pdf.setTextColor(120, 130, 140);
+        pdf.text(
+          `Generated: ${new Date().toLocaleString('en-IN')} | Futane ERP | Page ${p} of ${totalPages}`,
+          pageW / 2, footerY, { align: 'center' }
+        );
+      }
 
       const filename = `${this.reportFilter.type}_report_${new Date().toISOString().split('T')[0]}.pdf`;
       pdf.save(filename);
       this.notificationService.success('PDF Ready', filename + ' downloaded.');
     } catch (e: any) {
-      this.notificationService.error('Export Error', 'Failed to generate PDF: ' + e.message);
+      this.notificationService.error('Export Error', 'Failed to generate PDF: ' + (e?.message || e));
+    } finally {
+      this.isPrinting = false;
+      this.cdr.markForCheck();
     }
   }
 
