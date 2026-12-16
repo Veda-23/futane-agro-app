@@ -31,14 +31,34 @@ import crypto from 'crypto';
 // -------------------------------------------------------------
 // ENVIRONMENT & CREDENTIAL CONFIGURATION
 // -------------------------------------------------------------
+// Load .env automatically if present (never hardcode DB_PASSWORD or DEV_PIN)
+const envPath = path.resolve('.env');
+if (fs.existsSync(envPath)) {
+  for (const rawLine of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#') || !line.includes('=')) continue;
+    const eq = line.indexOf('=');
+    const k = line.slice(0, eq).trim();
+    const v = line.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+    if (!(k in process.env)) process.env[k] = v;
+  }
+}
+
 const PSQL_EXE = process.env.PSQL_PATH || 'C:\\Users\\Vedant\\pgsql\\bin\\psql.exe';
 const PGDUMP_EXE = process.env.PGDUMP_PATH || 'C:\\Users\\Vedant\\pgsql\\bin\\pg_dump.exe';
 const DB_HOST = process.env.DB_HOST || 'localhost';
 const DB_PORT = process.env.DB_PORT || '5432';
 const DB_USER = process.env.DB_USERNAME || 'postgres';
-const DB_PASS = process.env.DB_PASSWORD || 'Vedant';
-const PORT = parseInt(process.env.UI_PORT || '5433', 10);
-const DEV_PIN = process.env.DEV_PIN || 'futane2026';
+const DB_PASS = process.env.DB_PASSWORD || '';
+if (!DB_PASS) {
+  console.error('[FATAL] DB_PASSWORD is not set in environment or .env. Refusing to start Database Studio without credentials.');
+  process.exit(1);
+}
+const PORT = parseInt(process.env.UI_PORT || '5436', 10);
+const DEV_PIN = process.env.DEV_PIN || crypto.randomBytes(6).toString('hex');
+if (!process.env.DEV_PIN) {
+  console.log(`[SECURITY] Generated ephemeral DEV_PIN for this Database Studio session: ${DEV_PIN}`);
+}
 const AUDIT_LOG_FILE = path.resolve('scripts', 'db_audit.log');
 const BACKUP_DIR = path.resolve('backups');
 
@@ -80,13 +100,14 @@ setInterval(() => {
 }, 30 * 1000).unref();
 
 const SECURITY_HEADERS = {
-  'Content-Security-Policy': "default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:5433 http://127.0.0.1:5433; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none';",
+  'Content-Security-Policy': `default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:${PORT} http://127.0.0.1:${PORT}; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none';`,
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'X-XSS-Protection': '1; mode=block',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Cross-Origin-Opener-Policy': 'same-origin',
-  'Cross-Origin-Resource-Policy': 'same-origin'
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 };
 
 function constantTimeCompare(a, b) {
@@ -1223,7 +1244,7 @@ const LOGIN_PAGE_HTML = `<!DOCTYPE html>
           loginCard.classList.add('shake');
 
           alertBox.className = resp.status === 429 ? 'auth-alert warning' : 'auth-alert error';
-          alertBox.innerHTML = '<span>⚠</span><span>' + (data.error || 'Access Denied: Invalid credentials.') + '</span>';
+          alertBox.textContent = '⚠ ' + (data.error || 'Access Denied: Invalid credentials.');
           alertBox.style.display = 'flex';
 
           submitBtn.disabled = false;
@@ -2623,7 +2644,7 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
         html += '</tbody></table>';
         container.innerHTML = html;
       } catch (e) {
-        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${e.message}</div>\`;
+        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${escapeHtml(e.message)}</div>\`;
       }
     }
 
@@ -2672,7 +2693,7 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
         html += '</tbody></table>';
         container.innerHTML = html;
       } catch (e) {
-        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${e.message}</div>\`;
+        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${escapeHtml(e.message)}</div>\`;
       }
     }
 
@@ -2879,7 +2900,7 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
         }
 
         if (result.error) {
-          container.innerHTML = \`<div style="padding: 24px; color: var(--rose); font-family: var(--mono); font-size: 13px; background: rgba(244, 63, 94, 0.08); margin: 16px; border-radius: 8px;">\${result.error}</div>\`;
+          container.innerHTML = \`<div style="padding: 24px; color: var(--rose); font-family: var(--mono); font-size: 13px; background: rgba(244, 63, 94, 0.08); margin: 16px; border-radius: 8px;">\${escapeHtml(result.error)}</div>\`;
           durationBadge.innerText = 'Blocked / Error';
           return;
         }
@@ -2911,11 +2932,11 @@ SELECT coalesce(sum(total_amount), 0) FROM t_fin_invoice WHERE status = 'PAID';
           html += '</tbody></table>';
           container.innerHTML = html;
         } else {
-          container.innerHTML = \`<div style="padding: 24px; font-family: var(--mono); color: var(--primary); font-size: 13px; white-space: pre-wrap;">\${result.output || 'Query executed successfully.'}</div>\`;
+          container.innerHTML = \`<div style="padding: 24px; font-family: var(--mono); color: var(--primary); font-size: 13px; white-space: pre-wrap;">\${escapeHtml(result.output || 'Query executed successfully.')}</div>\`;
           showToast('Write query executed successfully.');
         }
       } catch (err) {
-        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${err.message}</div>\`;
+        container.innerHTML = \`<div style="padding: 20px; color: var(--rose);">Error: \${escapeHtml(err.message)}</div>\`;
       }
     }
 
