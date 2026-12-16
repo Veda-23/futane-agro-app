@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MOBILE RESPONSIVE OVERRIDES (<= 1024px, <= 768px, <= 480px)
+   MOBILE RESPONSIVE & APP SHELL OVERRIDES (<= 1024px, <= 768px, <= 480px)
    STRICTLY SCOPED TO MEDIA QUERIES — ZERO DESKTOP (> 1024px) IMPACT
    ========================================================================== */
 
@@ -18,6 +18,22 @@
     box-sizing: border-box !important;
   }
 
+  /* Prevent any module wrapper or card from pushing past viewport width */
+  .tab-active-view > *,
+  .glass-panel,
+  .erp-card,
+  .table-panel-card,
+  .sales-table-card,
+  .payments-table-card,
+  .salaries-table-section,
+  .erp-table-panel,
+  [class*="-enterprise-container"],
+  [class*="-screen-wrapper"] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
   /* Constrain charts & canvas containers on tablet/mobile */
   .chart-card,
   .chart-card-wide,
@@ -25,48 +41,17 @@
   apx-chart {
     max-width: 100% !important;
     min-width: 0 !important;
+    overflow: hidden !important;
   }
 }
 
 @media (max-width: 768px) {
-  /* 1. Page Content Breathing Room */
+  /* 1. Page Content Breathing Room + Clear Bottom Nav Bar (56px) */
   .content-body {
-    padding: 10px 10px !important;
+    padding: 10px 10px 76px 10px !important;
   }
 
-  /* 2. Sticky Header Compact Fit */
-  .app-header {
-    padding: 0 10px !important;
-    gap: 8px !important;
-  }
-
-  .app-header .header-left {
-    min-width: 0 !important;
-    flex: 1 1 auto !important;
-    overflow: hidden !important;
-    gap: 8px !important;
-  }
-
-  .app-header .header-breadcrumb {
-    min-width: 0 !important;
-    max-width: 100% !important;
-    flex: 1 1 auto !important;
-    overflow: hidden !important;
-  }
-
-  .app-header .breadcrumb-current {
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    font-size: 13px !important;
-  }
-
-  .app-header .header-right {
-    flex-shrink: 0 !important;
-    gap: 6px !important;
-  }
-
-  /* 3. Horizontal Touch-Scroll Sub-Navigation Tabs */
+  /* 2. Horizontal Touch-Scroll Sub-Navigation Tabs */
   .subnav-tabs,
   .subnav-tabs-bar,
   .inv-subtabs,
@@ -101,19 +86,48 @@
     white-space: nowrap !important;
   }
 
-  /* 4. Data Table Containers — Smooth Internal Horizontal Scroll */
+  /* 3. Data Table Containers — Smooth Internal Horizontal Scroll */
   .table-container,
   .table-responsive,
   .table-responsive-wrapper,
+  .table-wrapper-custom,
   .erp-table-scroll,
+  .enterprise-table-container,
+  .inv-table-wrapper,
+  .report-table-responsive,
+  .users-table-container,
   .table-content-wrap {
+    width: 100% !important;
     max-width: 100% !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
     box-sizing: border-box !important;
   }
 
-  /* 5. Detached Pagination Footer Stacking */
+  /* Prevent sticky columns from overlapping scrolled table text on mobile */
+  .tab-active-view table th,
+  .tab-active-view table td {
+    position: static !important;
+  }
+
+  /* Prevent 44px action buttons from overlapping inside dense table action cells */
+  html body table tbody td button.btn-row-action,
+  html body table tbody td button.btn-action-icon,
+  html body table tbody td button.btn-icon-action,
+  html body table tbody td.td-actions button,
+  html body table tbody td.col-actions button,
+  html body table tbody td.cell-actions button,
+  html body table tbody td.table-action-col button,
+  html body table tbody td.table-actions-cell button {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+  }
+
+  /* 4. Detached Pagination Footer Stacking */
   .erp-table-footer {
     flex-direction: column !important;
     align-items: stretch !important;
@@ -133,7 +147,7 @@
     gap: 6px !important;
   }
 
-  /* 6. Multi-Column Dashboard / Analytics / Admin Grids */
+  /* 5. Multi-Column Dashboard / Analytics / Admin Grids */
   .bi-charts-grid,
   .analytics-charts-grid,
   .reports-grid,
@@ -148,7 +162,7 @@
     grid-template-columns: repeat(2, 1fr) !important;
   }
 
-  /* 7. Modals & Drawers — Scrollable Body & Safe Viewport Fit */
+  /* 6. Modals & Drawers — Scrollable Body & Safe Viewport Fit */
   .modal-content,
   .erp-modal-card,
   .drawer-panel {
@@ -166,7 +180,7 @@
     flex: 1 1 auto !important;
   }
 
-  /* 8. Filter Bars & Date Ranges */
+  /* 7. Filter Bars & Date Ranges */
   .filter-bar,
   .date-range-group,
   .search-filter-row {
@@ -180,39 +194,17 @@
     min-width: 0 !important;
     max-width: 100% !important;
   }
+
+  /* 8. Safe-area padding for mobile bottom nav */
+  .mobile-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
 
 @media (max-width: 480px) {
   .content-body {
-    padding: 8px 8px !important;
-  }
-
-  .app-header {
-    padding: 0 8px !important;
-    gap: 6px !important;
-  }
-
-  /* Keep header title readable on 360px-430px phones */
-  .app-header .breadcrumb-chip,
-  .app-header .breadcrumb-chevron {
-    display: none !important;
-  }
-
-  .app-header .live-sync-pill {
-    padding: 4px 7px !important;
-  }
-
-  .app-header .live-sync-pill .live-label {
-    display: none !important;
-  }
-
-  .app-header .header-icon-btn,
-  .app-header .notif-btn,
-  .app-header .lang-cycle-btn,
-  .app-header .mobile-toggle-btn {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
+    padding: 8px 8px 76px 8px !important;
   }
 
   .bi-kpi-grid,
@@ -222,14 +214,17 @@
 
   /* Modal footer buttons wrap cleanly */
   .modal-footer,
-  .erp-modal-footer {
+  .erp-modal-footer,
+  .invoice-modal-footer {
     flex-wrap: wrap !important;
     gap: 8px !important;
     justify-content: stretch !important;
+    padding: 12px !important;
   }
 
   .modal-footer button,
-  .erp-modal-footer button {
+  .erp-modal-footer button,
+  .invoice-modal-footer button {
     flex: 1 1 auto !important;
     min-height: 44px !important;
   }
