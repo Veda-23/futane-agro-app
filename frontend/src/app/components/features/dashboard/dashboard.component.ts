@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ElementRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ElementRef, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LiveSyncService } from '../../../services/live-sync.service';
 import { Subject } from 'rxjs';
@@ -19,7 +19,7 @@ import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
 Chart.defaults.devicePixelRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
-Chart.defaults.animation = { duration: 250 };
+Chart.defaults.animation = false as any;
 
 
 /**
@@ -40,9 +40,11 @@ Chart.defaults.animation = { duration: 250 };
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe, AutoSelectDirective, FormStateDirective, IndianDatePipe, InrPipe, UniversalImporterComponent],
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.css']
+  styleUrls: ['./dashboard.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
   private readonly _liveSync = inject(LiveSyncService);
   private readonly _liveSyncSub = this._liveSync.onModuleRefresh('dashboard').pipe(takeUntilDestroyed()).subscribe(() => this.loadDashboardData());
   private destroy$ = new Subject<void>();
@@ -184,6 +186,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: (logs: any[]) => {
         if (logs && Array.isArray(logs)) {
           this.recentActivities = logs.slice(0, 8);
+          this.cdr.markForCheck();
         }
       },
       error: () => {}
@@ -200,8 +203,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   checkSystemHealth() {
     if (this.loggedInUser && this.loggedInUser.role === 'SUPER_ADMIN') {
       this.apiService.getSystemHealth().pipe(takeUntil(this.destroy$)).subscribe({
-        next: (res: any) => this.systemHealth = res,
-        error: () => this.systemHealth = { status: 'UP', components: { db: { status: 'UP' } } }
+        next: (res: any) => { this.systemHealth = res; this.cdr.markForCheck(); },
+        error: () => { this.systemHealth = { status: 'UP', components: { db: { status: 'UP' } } }; this.cdr.markForCheck(); }
       });
     }
   }
@@ -234,6 +237,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.apiService.getTruthSummary(this.fromDate, this.toDate).pipe(takeUntil(this.destroy$)).subscribe({
       next: (truth: any) => {
         this.truthSummary = truth;
+        this.cdr.markForCheck();
+      },
+      error: () => {}
+    });
+    // Fetch expenses in parallel with stats instead of waiting for stats to finish
+    let latestExpenses: any[] = [];
+    this.apiService.getExpenses().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (expenses: any) => {
+        latestExpenses = expenses || [];
+        this.recalculateNetProfit(this.stats, latestExpenses);
+        this.cdr.markForCheck();
       },
       error: () => {}
     });
@@ -254,28 +268,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
             ...stats
           };
         }
-        this.apiService.getExpenses().pipe(takeUntil(this.destroy$)).subscribe({
-          next: (expenses: any) => {
-            this.recalculateNetProfit(this.stats, expenses);
-          }
-        });
+        this.recalculateNetProfit(this.stats, latestExpenses);
         if (isManual) {
-          setTimeout(() => { this.isRefreshing = false; }, 600);
+          setTimeout(() => { this.isRefreshing = false; this.cdr.markForCheck(); }, 600);
           this.notificationService.showDataRefreshed('Dashboard Telemetry');
         }
+        this.cdr.markForCheck();
       },
       error: (err: any) => {
         if (isManual) {
-          setTimeout(() => { this.isRefreshing = false; }, 600);
+          setTimeout(() => { this.isRefreshing = false; this.cdr.markForCheck(); }, 600);
           this.notificationService.error('Telemetry Sync Failed', 'Unable to retrieve live telemetry from server. Retaining cached metrics.');
         }
       }
     });
 
-    // 2. Fetch Charts Data
-    setTimeout(() => {
-      this.loadCharts(isManual);
-    }, 100);
+    // 2. Fetch Charts Data immediately in parallel
+    this.loadCharts(isManual);
   }
 
   recalculateNetProfit(stats: any, expenses: any[]) {
@@ -293,7 +302,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   loadCharts(isManual: boolean = false) {
-    this.apiService.getCharts(isManual).pipe(takeUntil(this.destroy$)).subscribe((chartData: any) => {
+    this.apiService.getCharts(isManual).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (chartData: any) => {
       const themeColors = ['#0B6B50', '#0369A1', '#D97706', '#15803D', '#064E3B', '#64746D'];
 
       if (this.prodChart) this.prodChart.destroy();
@@ -468,6 +478,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (salesSeries.length > 0) {
         this.renderSparkline('sparkline-sales', salesSeries, 'rgb(16, 185, 129)');
       }
+      this.cdr.markForCheck();
+    },
+    error: () => {}
     });
   }
 
