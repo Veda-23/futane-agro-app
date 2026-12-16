@@ -19294,19 +19294,99 @@ app-reports .subtabs-scroll-container {
   gap: 8px !important;
 }
 
-/* Print Layout Reset: Remove sidebar left-margin and overflow clipping so full report prints cleanly */
+/* Print Layout Reset: Remove sidebar left-margin, 1060px/1320px table min-widths, and sticky/overflow clipping across ALL tabs */
 @media print {
+  html,
+  body,
+  app-root,
   .app-container,
   .main-content,
   .content-body,
+  .tab-active-view,
+  [class*="-enterprise-container"],
+  [class*="-screen-wrapper"],
+  [class*="-table-card"],
+  [class*="-table-responsive"],
+  .table-responsive,
+  .table-responsive-wrapper,
+  .table-wrapper-custom,
+  .erp-table-scroll,
   app-reports,
   #report-content {
     display: block !important;
-    margin-left: 0 !important;
+    position: static !important;
+    left: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
+    transform: none !important;
+  }
+
+  html body table,
+  html body .tab-active-view table,
+  html body table.enterprise-data-table,
+  html body table.vendor-data-table,
+  html body table.inv-table,
+  html body table.enterprise-raw-table,
+  html body table.modern-table,
+  html body table.enterprise-machines-table,
+  html body table.enterprise-breakdowns-table,
+  html body table.enterprise-transports-table,
+  html body table.enterprise-drivers-table,
+  html body table.enterprise-sales-table,
+  html body table.enterprise-dispatch-table,
+  html body table.enterprise-expenses-table,
+  html body table.security-log-table {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+  }
+
+  html body table thead,
+  html body table thead th,
+  html body table tbody td,
+  html body table tfoot td,
+  html body .col-sticky-left,
+  html body .sticky-col {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    z-index: auto !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  html body .tab-active-view table thead th,
+  html body .tab-active-view table tbody td,
+  html body .tab-active-view table tfoot td,
+  html body table thead th,
+  html body table tbody td,
+  html body table tfoot td {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    font-size: 8pt !important;
+    line-height: 1.25 !important;
+    padding: 4px 5px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+  table thead th {
+    background: #064E3B !important;
+    background-color: #064E3B !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
