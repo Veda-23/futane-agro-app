@@ -172,6 +172,10 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
   private setupResizableHeaders() {
     const table = this.el.nativeElement as HTMLTableElement;
     if (!table) return;
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('print').matches) {
+      this.applyPrintLayout();
+      return;
+    }
 
     this.findScrollContainer();
 
