@@ -4476,18 +4476,10 @@ textarea:focus,
 .subnav-tabs-group {
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  overflow-x: auto !important;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-  scroll-behavior: smooth !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  overflow-x: visible !important;
   padding-bottom: 2px !important;
-
-  &::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-  }
 }
 
 .settings-nav-pill,
@@ -4495,12 +4487,12 @@ textarea:focus,
 .subtab-pill-btn,
 .subnav-tab-btn,
 .subtab-btn {
-  height: 36px !important;
+  height: 34px !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 7px !important;
-  padding: 0 14px !important;
-  font-size: 12.5px !important;
+  gap: 6px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   border-radius: 20px !important;
   border: 1px solid var(--border-color, #e2e8f0) !important;
@@ -7888,8 +7880,111 @@ body.dark-theme table tbody tr:hover {
 .enterprise-dispatch-table,
 .enterprise-expenses-table,
 .security-log-table {
-  min-width: 1060px !important;
+  min-width: 100% !important;
   width: 100% !important;
+}
+
+@media (max-width: 991px) {
+  .table-container>table,
+  .table-responsive>table,
+  .table-responsive-viewport>table,
+  .table-responsive-wrapper>table,
+  .table-wrapper-custom>table,
+  .erp-table-scroll>table,
+  .enterprise-table-container>table,
+  .inv-table-wrapper>table,
+  .report-table-responsive>table,
+  .users-table-container>table,
+  .table-content-wrap>table,
+  .enterprise-table,
+  .enterprise-sales-table,
+  .vendor-data-table,
+  .inv-table,
+  .enterprise-raw-table,
+  .modern-table,
+  .enterprise-data-table,
+  .enterprise-machines-table,
+  .enterprise-breakdowns-table,
+  .enterprise-transports-table,
+  .enterprise-dispatch-table,
+  .enterprise-expenses-table,
+  .security-log-table {
+    min-width: 860px !important;
+  }
+}
+
+/* Prevent unbroken ciphertext GSTINs, UUIDs, or long IDs from pushing ACTIONS column off-screen */
+.table-container>table th,
+.table-responsive>table th,
+.table-responsive-wrapper>table th,
+.erp-table-scroll>table th,
+.enterprise-table th,
+.enterprise-sales-table th,
+.vendor-data-table th,
+.inv-table th,
+.enterprise-raw-table th,
+.enterprise-data-table th,
+.enterprise-transports-table th,
+.enterprise-drivers-table th,
+.enterprise-dispatch-table th,
+.enterprise-expenses-table th,
+.security-log-table th {
+  white-space: nowrap;
+}
+
+.table-container>table td,
+.table-responsive>table td,
+.table-responsive-wrapper>table td,
+.erp-table-scroll>table td,
+.enterprise-table td,
+.enterprise-sales-table td,
+.vendor-data-table td,
+.inv-table td,
+.enterprise-raw-table td,
+.enterprise-data-table td,
+.enterprise-transports-table td,
+.enterprise-drivers-table td,
+.enterprise-dispatch-table td,
+.enterprise-expenses-table td,
+.security-log-table td {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-container>table th:last-child,
+.table-container>table td:last-child,
+.table-responsive>table th:last-child,
+.table-responsive>table td:last-child,
+.table-responsive-wrapper>table th:last-child,
+.table-responsive-wrapper>table td:last-child,
+.erp-table-scroll>table th:last-child,
+.erp-table-scroll>table td:last-child,
+.enterprise-table th:last-child,
+.enterprise-table td:last-child,
+.enterprise-sales-table th:last-child,
+.enterprise-sales-table td:last-child,
+.vendor-data-table th:last-child,
+.vendor-data-table td:last-child,
+.inv-table th:last-child,
+.inv-table td:last-child,
+.enterprise-raw-table th:last-child,
+.enterprise-raw-table td:last-child,
+.enterprise-data-table th:last-child,
+.enterprise-data-table td:last-child,
+.enterprise-transports-table th:last-child,
+.enterprise-transports-table td:last-child,
+.enterprise-drivers-table th:last-child,
+.enterprise-drivers-table td:last-child,
+.enterprise-dispatch-table th:last-child,
+.enterprise-dispatch-table td:last-child,
+.enterprise-expenses-table th:last-child,
+.enterprise-expenses-table td:last-child,
+.security-log-table th:last-child,
+.security-log-table td:last-child {
+  max-width: none !important;
+  white-space: nowrap !important;
+  width: 1% !important;
 }
 
 // Printable A4 document & invoice tables must NEVER have 1060px min-width!
@@ -19345,7 +19440,8 @@ app-reports .subtabs-scroll-container {
     min-width: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    table-layout: fixed !important;
+    table-layout: auto !important;
+    box-sizing: border-box !important;
     border-collapse: collapse !important;
     margin: 0 !important;
   }
@@ -19373,9 +19469,12 @@ app-reports .subtabs-scroll-container {
     white-space: normal !important;
     word-break: break-word !important;
     overflow-wrap: anywhere !important;
-    font-size: 8pt !important;
-    line-height: 1.25 !important;
-    padding: 4px 5px !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    box-sizing: border-box !important;
+    font-size: 7.5pt !important;
+    line-height: 1.22 !important;
+    padding: 4px 3px !important;
     height: auto !important;
     min-height: 0 !important;
     min-width: 0 !important;

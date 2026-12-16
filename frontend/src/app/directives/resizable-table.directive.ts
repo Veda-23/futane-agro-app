@@ -111,7 +111,7 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     this.renderer.setStyle(table, 'width', '100%', RendererStyleFlags2.Important);
     this.renderer.setStyle(table, 'min-width', '0', RendererStyleFlags2.Important);
     this.renderer.setStyle(table, 'max-width', '100%', RendererStyleFlags2.Important);
-    this.renderer.setStyle(table, 'table-layout', 'fixed', RendererStyleFlags2.Important);
+    this.renderer.setStyle(table, 'table-layout', 'auto', RendererStyleFlags2.Important);
     const headers = table.querySelectorAll('th');
     headers.forEach((th: HTMLElement) => {
       this.renderer.removeStyle(th, 'width', RendererStyleFlags2.Important);
