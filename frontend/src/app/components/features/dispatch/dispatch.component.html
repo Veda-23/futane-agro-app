@@ -203,7 +203,7 @@
           <div class="popover-content-body">
             <div class="filter-field-group">
               <label>Delivery Status</label>
-              <select [(ngModel)]="statusFilter" (ngModelChange)="currentPage = 1" class="filter-select">
+              <select [(ngModel)]="statusFilter" (ngModelChange)="currentPage = 1" class="filter-select" aria-label="Delivery Status">
                 <option value="ALL">All Delivery Statuses</option>
                 <option value="In Transit">In Transit</option>
                 <option value="Delivered">Delivered</option>
@@ -263,117 +263,111 @@
     </div>
   </section>
 
-  <!-- 4. Fixed Centered Modal Dialog for Manifest Registration / Edit -->
-  <div class="dispatch-modal-overlay no-print" *ngIf="isFormOpen && !isViewer()" (click)="toggleForm()">
-    <div class="dispatch-modal-dialog animate-scale-up" (click)="$event.stopPropagation()">
-      <div class="erp-panel-header">
-        <div class="erp-panel-title-group">
-          <span class="erp-panel-icon"><i class="bi bi-truck-flatbed"></i></span>
+  <!-- 4. Fixed Centered Modal Dialog for Manifest Registration / Edit (Page 13 Standard) -->
+  <div class="modal-backdrop-custom no-print" *ngIf="isFormOpen && !isViewer()" (click)="toggleForm()">
+    <div class="modal-dialog-box animate-scale-up" (click)="$event.stopPropagation()" style="max-width: 720px;">
+      <div class="modal-header-custom">
+        <div class="modal-title-group">
+          <div class="modal-icon-box"><i class="bi bi-truck-flatbed"></i></div>
           <div>
             <div class="d-flex align-items-center gap-2">
-              <h3 class="erp-panel-title">{{ editingDispatchId ? 'Edit Dispatch Manifest' : 'Create Dispatch Manifest'
-                }}</h3>
+              <h4 class="modal-title-text">{{ editingDispatchId ? 'Edit Dispatch Manifest' : 'Create Dispatch Manifest' }}</h4>
               <span *ngIf="editingDispatchId"
                 class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle font-mono fw-semibold px-2">{{
                 formatManifestId(editingDispatchId) }}</span>
             </div>
-            <p class="erp-panel-subtitle">Vehicle registration, driver assignment &amp; consignment notes</p>
+            <p class="modal-subtitle-text">Vehicle registration, driver assignment &amp; consignment notes</p>
           </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-          <button type="button" class="btn-close-modal" (click)="toggleForm()" title="Close Form" aria-label="Close">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
+        <button type="button" class="btn-modal-close" (click)="toggleForm()" title="Close Form" aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
 
-      <form (ngSubmit)="saveDispatch()" class="erp-form-grid">
-        <div class="erp-drawer-body">
-        <!-- Select Sale Order -->
-        <div class="erp-form-group">
-          <div class="d-flex justify-content-between align-items-center">
-            <label class="erp-label">
-              Customer Sales Order <span class="text-danger">*</span>
-            </label>
-            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" (click)="openScanner()"
-              title="Scan QR Code to identify sale">
-              <i class="bi bi-qr-code me-1"></i>Scan QR
+      <form (ngSubmit)="saveDispatch()" class="modal-body-custom">
+        <!-- Section 1: Order & Consignment Selection -->
+        <div class="modal-section-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="modal-section-title mb-0"><i class="bi bi-cart-check"></i> Order &amp; Consignment Selection</div>
+            <button type="button" class="btn btn-secondary btn-xs" (click)="openScanner()"
+              title="Scan QR Code to identify sale" style="height: 28px; padding: 0 10px; font-size: 12px;">
+              <i class="bi bi-qr-code me-1"></i> Scan QR
             </button>
           </div>
-          <app-searchable-select [items]="selectableSales" bindLabel="label" bindValue="id" subLabelKey="subLabel"
-            [(ngModel)]="dispatchForm.saleId" name="dSale" (ngModelChange)="onSaleSelected()"
-            placeholder="-- Select Sales Order --" searchPlaceholder="Type customer name or crate type..."
-            [allowClear]="true">
-          </app-searchable-select>
-          <small *ngIf="availableSales.length === 0 && !editingDispatchId" class="text-warning small mt-1">
-            <i class="bi bi-info-circle me-1"></i>All current sales orders have already been dispatched.
-          </small>
-        </div>
-
-        <div class="erp-form-row">
-          <!-- Dispatch Date -->
-          <div class="erp-form-group">
-            <label class="erp-label">Dispatch Date <span class="text-danger">*</span></label>
-            <div class="erp-input-group">
-              <i class="bi bi-calendar3 erp-input-icon"></i>
-              <input type="date" class="erp-input" [(ngModel)]="dispatchForm.dispatchDate" name="dDate" required />
-            </div>
-          </div>
-
-          <!-- Vehicle Number -->
-          <div class="erp-form-group">
-            <label class="erp-label">Vehicle Registration <span class="text-danger">*</span></label>
-            <div class="erp-input-group">
-              <i class="bi bi-truck erp-input-icon"></i>
-              <input appAutoSelect type="text" class="erp-input text-uppercase" [(ngModel)]="dispatchForm.vehicleNumber"
-                name="dVehicle" required placeholder="MH-12-RN-4819" />
+          <div class="form-field-col">
+            <label class="field-label">Customer Sales Order <span class="req-star">*</span></label>
+            <app-searchable-select [items]="selectableSales" bindLabel="label" bindValue="id" subLabelKey="subLabel"
+              [(ngModel)]="dispatchForm.saleId" name="dSale" (ngModelChange)="onSaleSelected()"
+              placeholder="-- Select Sales Order --" searchPlaceholder="Type customer name or crate type..."
+              [allowClear]="true">
+            </app-searchable-select>
+            <div *ngIf="availableSales.length === 0 && !editingDispatchId"
+              class="d-flex align-items-center gap-2 mt-2 px-2 py-1 rounded"
+              style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); font-size: 12px; color: var(--color-warning-text, #92400e);">
+              <i class="bi bi-info-circle-fill"></i>
+              <span>All current sales orders have already been dispatched.</span>
             </div>
           </div>
         </div>
 
-        <!-- Driver Name -->
-        <div class="erp-form-group">
-          <label class="erp-label">Assigned Driver <span class="text-danger">*</span></label>
-          <div class="erp-input-group">
-            <i class="bi bi-person-badge erp-input-icon"></i>
-            <input appAutoSelect type="text" class="erp-input" [(ngModel)]="dispatchForm.driverName" name="dDriver"
-              required placeholder="Driver full name" />
+        <!-- Section 2: Logistics, Driver & Destination -->
+        <div class="modal-section-card" style="margin-top: 12px;">
+          <div class="modal-section-title"><i class="bi bi-truck"></i> Logistics, Driver &amp; Destination</div>
+          <div class="form-fields-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+            <!-- Dispatch Date -->
+            <div class="form-field-col">
+              <label class="field-label">Dispatch Date <span class="req-star">*</span></label>
+              <input type="date" class="form-input-control font-mono" [(ngModel)]="dispatchForm.dispatchDate" name="dDate" required />
+            </div>
+
+            <!-- Vehicle Number -->
+            <div class="form-field-col">
+              <label class="field-label">Vehicle Registration <span class="req-star">*</span></label>
+              <input appAutoSelect type="text" class="form-input-control text-uppercase font-mono" [(ngModel)]="dispatchForm.vehicleNumber"
+                name="dVehicle" required placeholder="e.g. MH-12-RN-4819" />
+            </div>
+
+            <!-- Driver Name -->
+            <div class="form-field-col">
+              <label class="field-label">Assigned Driver <span class="req-star">*</span></label>
+              <input appAutoSelect type="text" class="form-input-control" [(ngModel)]="dispatchForm.driverName" name="dDriver"
+                required placeholder="Driver full name" />
+            </div>
+
+            <!-- Status -->
+            <div class="form-field-col">
+              <label class="field-label">Consignment Status</label>
+              <select class="form-input-control" [(ngModel)]="dispatchForm.dispatchStatus" name="dStatus">
+                <option value="Pending">Pending (Staged for Loading)</option>
+                <option value="In Transit">In Transit (Dispatched / On Route)</option>
+                <option value="Delivered">Delivered (Gate Entry Verified)</option>
+              </select>
+            </div>
+
+            <!-- Destination Address -->
+            <div class="form-field-col" style="grid-column: 1 / -1;">
+              <label class="field-label">Delivery Destination <span class="req-star">*</span></label>
+              <textarea appAutoSelect class="form-input-control" [(ngModel)]="dispatchForm.deliveryAddress" name="dAddress"
+                rows="2" style="height: auto; min-height: 64px; padding-top: 8px;" required placeholder="Consignee destination address & depot"></textarea>
+            </div>
+          </div>
+
+          <!-- Live Consignment Preview Card -->
+          <div *ngIf="selectedSaleDetails" class="erp-alert erp-alert-info mt-3 mb-0">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold"><i class="bi bi-box-seam me-1 text-primary"></i>Consignment Payload:</span>
+              <strong class="text-primary font-mono fs-5">
+                {{ selectedSaleDetails.quantity || selectedSaleDetails.cratesCount || 100 }} crates
+              </strong>
+            </div>
+            <div class="small text-muted">
+              Party: <strong>{{ selectedSaleDetails.party?.partyName || 'Customer' }}</strong> &bull; {{
+              selectedSaleDetails.crateType }}
+            </div>
           </div>
         </div>
 
-        <!-- Destination Address -->
-        <div class="erp-form-group">
-          <label class="erp-label">Delivery Destination <span class="text-danger">*</span></label>
-          <textarea appAutoSelect class="erp-textarea" [(ngModel)]="dispatchForm.deliveryAddress" name="dAddress"
-            rows="2" required placeholder="Consignee destination address & depot"></textarea>
-        </div>
-
-        <!-- Status -->
-        <div class="erp-form-group">
-          <label class="erp-label">Consignment Status</label>
-          <select class="erp-select" [(ngModel)]="dispatchForm.dispatchStatus" name="dStatus">
-            <option value="Pending">Pending (Staged for Loading)</option>
-            <option value="In Transit">In Transit (Dispatched / On Route)</option>
-            <option value="Delivered">Delivered (Gate Entry Verified)</option>
-          </select>
-        </div>
-
-        <!-- Live Consignment Preview Card -->
-        <div *ngIf="selectedSaleDetails" class="erp-alert erp-alert-info mt-2">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <span class="fw-bold"><i class="bi bi-box-seam me-1 text-primary"></i>Consignment Payload:</span>
-            <strong class="text-primary font-mono fs-5">
-              {{ selectedSaleDetails.quantity || selectedSaleDetails.cratesCount || 100 }} crates
-            </strong>
-          </div>
-          <div class="small text-muted">
-            Party: <strong>{{ selectedSaleDetails.party?.partyName || 'Customer' }}</strong> &bull; {{
-            selectedSaleDetails.crateType }}
-          </div>
-        </div>
-        </div>
-
-        <div class="erp-drawer-footer">
+        <div class="modal-footer-custom">
           <button type="button" class="btn btn-secondary"
             (click)="editingDispatchId ? cancelEditDispatch() : toggleForm()">
             Cancel
@@ -549,7 +543,7 @@
         <div class="erp-footer-controls">
           <div class="erp-rows-selector">
             <span>Rows:</span>
-            <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select">
+            <select [(ngModel)]="pageSize" (change)="currentPage = 1" class="erp-rows-select" aria-label="Rows per page">
               <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
             </select>
           </div>

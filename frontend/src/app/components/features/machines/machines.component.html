@@ -191,7 +191,9 @@
       
       <form (ngSubmit)="saveMachine()" class="d-flex flex-column h-100" style="overflow: hidden; min-height: 0; flex: 1 1 auto; margin: 0;">
         <div class="erp-drawer-body">
-          <div class="erp-fields-grid-2col">
+          <div class="modal-section-card">
+            <div class="modal-section-title"><i class="bi bi-tools"></i> Incident &amp; Downtime Details</div>
+            <div class="erp-fields-grid-2col">
             <div class="erp-form-group">
               <label class="erp-label required">Machine Name</label>
               <input type="text" class="erp-input" [(ngModel)]="machineForm.machineName" name="mName" required placeholder="e.g. KraussMaffei 650T Imm">
@@ -204,7 +206,7 @@
 
             <div class="erp-form-group">
               <label class="erp-label">OEM Manufacturer</label>
-              <select class="erp-input" [(ngModel)]="machineForm.manufacturer" name="mManufacturer">
+              <select class="erp-input" [(ngModel)]="machineForm.manufacturer" name="mManufacturer" aria-label="OEM Manufacturer">
                 <option value="Windsor Machines Ltd.">Windsor Machines Ltd.</option>
                 <option value="Haitian Precision">Haitian Precision (Mars II)</option>
                 <option value="Toshiba Machine">Toshiba Machine</option>
@@ -216,7 +218,7 @@
 
             <div class="erp-form-group">
               <label class="erp-label">Asset Classification</label>
-              <select class="erp-input" [(ngModel)]="machineForm.assetType" name="mAssetType">
+              <select class="erp-input" [(ngModel)]="machineForm.assetType" name="mAssetType" aria-label="Asset Classification">
                 <option value="MOULDING_MACHINE">Moulding Machine (Production)</option>
                 <option value="SORTING_PACKAGING">Sorting / Packaging Line</option>
                 <option value="AUXILIARY_UTILITY">Auxiliary Utility (Generator / Chiller)</option>
@@ -225,17 +227,17 @@
 
             <div class="erp-form-group">
               <label class="erp-label">Rated Capacity (Crates/hr)</label>
-              <input inputmode="numeric" type="number" class="erp-input font-mono" [(ngModel)]="machineForm.capacityPerHour" name="mCapacity" min="0" step="10">
+              <input inputmode="numeric" type="number" class="erp-input font-mono" [(ngModel)]="machineForm.capacityPerHour" name="mCapacity" min="0" step="10" aria-label="Rated Capacity (Crates/hr)">
             </div>
 
             <div class="erp-form-group">
               <label class="erp-label">Installation Date</label>
-              <input type="date" class="erp-input font-mono" [(ngModel)]="machineForm.installedDate" name="mDate">
+              <input type="date" class="erp-input font-mono" [(ngModel)]="machineForm.installedDate" name="mDate" aria-label="Installation Date">
             </div>
 
             <div class="erp-form-group">
               <label class="erp-label">Operating Status</label>
-              <select class="erp-input" [(ngModel)]="machineForm.status" name="mStatus">
+              <select class="erp-input" [(ngModel)]="machineForm.status" name="mStatus" aria-label="Operating Status">
                 <option value="Running">Running (Active Production)</option>
                 <option value="Idle">Idle (Ready / Standby)</option>
                 <option value="Under Maintenance">Under Maintenance (Servicing)</option>
@@ -248,6 +250,7 @@
               <span class="small"><i class="bi bi-lightning-charge-fill me-1 text-primary"></i> Daily Rated Output:</span>
               <strong class="font-mono text-primary">{{ (machineForm.capacityPerHour || 0) * 24 | number:'1.0-0' }} crates/day</strong>
             </div>
+          </div>
           </div>
         </div>
 
@@ -285,7 +288,9 @@
       
       <form (ngSubmit)="saveBreakdown()" class="d-flex flex-column h-100" style="overflow: hidden; min-height: 0; flex: 1 1 auto; margin: 0;">
         <div class="erp-drawer-body">
-          <div class="erp-fields-grid-2col">
+          <div class="modal-section-card">
+            <div class="modal-section-title"><i class="bi bi-tools"></i> Incident &amp; Downtime Details</div>
+            <div class="erp-fields-grid-2col">
             <div class="erp-form-group col-span-2">
               <label class="erp-label required">Affected Equipment</label>
               <select class="erp-input" [(ngModel)]="breakdownForm.machineId" name="bdMachine" required>
@@ -325,6 +330,7 @@
               <span class="small text-danger"><i class="bi bi-exclamation-octagon-fill me-1"></i> Fleet Disruption:</span>
               <strong class="font-mono text-danger">-{{ breakdownForm.downtimeHours * 450 | number:'1.0-0' }} crates lost</strong>
             </div>
+          </div>
           </div>
         </div>
 
