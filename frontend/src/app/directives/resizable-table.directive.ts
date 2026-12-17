@@ -333,7 +333,7 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
     this.renderer.setStyle(th, 'min-width', `${idealWidth}px`, RendererStyleFlags2.Important);
     this.saveColumnWidth(colIndex, idealWidth);
 
-    this.showFuturisticToast(`⚡ Auto-fitted: ${idealWidth}px`, 'success');
+    this.showFuturisticToast(`Auto-fitted: ${idealWidth}px`, 'success');
   }
 
   // =========================================================================
@@ -408,7 +408,7 @@ export class ResizableTableDirective implements OnInit, AfterViewInit, OnDestroy
       <div class="hud-body">
         <span class="hud-current-width">${initialWidth}px</span>
         <span class="hud-delta font-mono">0px</span>
-        <span class="hud-status">⚡ LIVE PERSIST</span>
+        <span class="hud-status"><i class="bi bi-lightning-charge-fill"></i> LIVE PERSIST</span>
       </div>
     `;
 

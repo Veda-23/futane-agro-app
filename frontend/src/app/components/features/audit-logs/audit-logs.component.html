@@ -201,22 +201,22 @@
        *ngIf="!isLoading"
        [class.table-compact]="tableDensity === 'compact'"
        [class.table-spacious]="tableDensity === 'spacious'">
-    <table class="table enterprise-table" appResizableTable [tableId]="'audit_logs_table'">
+    <table class="table enterprise-table" appResizableTable [tableId]="'audit_logs_table'" style="table-layout: fixed; width: 100%;">
       <thead>
         <tr>
-          <th style="width: 8%;">EVENT ID</th>
-          <th style="width: 14%;">TIMESTAMP</th>
+          <th style="width: 10%;">EVENT ID</th>
+          <th style="width: 13%;">TIMESTAMP</th>
           <th style="width: 14%;">SYSTEM ACTOR</th>
-          <th style="width: 14%;">ACTION TYPE</th>
-          <th style="width: 14%;">TARGET RESOURCE</th>
-          <th style="width: 12%;">SOURCE IP</th>
-          <th style="width: 20%;">EVENT PAYLOAD</th>
-          <th style="width: 4%; text-align: center;">DIFF</th>
+          <th style="width: 15%;">ACTION TYPE</th>
+          <th style="width: 12%;">TARGET RESOURCE</th>
+          <th style="width: 11%;">SOURCE IP</th>
+          <th style="width: 18%;">EVENT PAYLOAD</th>
+          <th style="width: 7%; text-align: center;">DIFF</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let log of paginatedAuditLogs; trackBy: trackById" (click)="openLogDetail(log)" class="cursor-pointer">
-          <td class="font-mono text-muted">
+          <td class="font-mono text-muted" [title]="log.id || log.auditId" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
             {{ log.id || log.auditId }}
           </td>
           <td class="font-mono">

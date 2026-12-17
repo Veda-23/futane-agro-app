@@ -276,6 +276,9 @@ export class PartyComponent implements OnInit, OnDestroy {
 
   toggleFilterPopover() {
     this.isFilterPopoverOpen = !this.isFilterPopoverOpen;
+    if (this.isFilterPopoverOpen) {
+      this.showColDropdown = false;
+    }
   }
 
   closeFilterPopover() {

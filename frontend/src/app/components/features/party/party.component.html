@@ -438,7 +438,7 @@
       <!-- Column Manager -->
       <div class="col-manager-dropdown-wrapper">
         <button type="button" class="btn btn-secondary btn-sm"
-          (click)="showColDropdown = !showColDropdown; $event.stopPropagation()" title="Customize columns">
+          (click)="showColDropdown = !showColDropdown; isFilterPopoverOpen = false; $event.stopPropagation()" title="Customize columns">
           <i class="bi bi-layout-three-columns me-1"></i> Columns ({{ getVisibleColCount() }})
         </button>
         <div class="col-manager-popover" *ngIf="showColDropdown" (click)="$event.stopPropagation()">
@@ -547,10 +547,13 @@
 
           <!-- GSTIN -->
           <td *ngIf="isColumnVisible('gstNumber')" class="td-gst">
-            <span *ngIf="isGstCompliant(party.gstNumber)" class="badge-gst-verified" title="Verified 15-digit GSTIN">
+            <span *ngIf="isGstCompliant(party.gstNumber)" class="badge-gst-verified" [title]="party.gstNumber"
+              style="max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;">
               <i class="bi bi-patch-check-fill me-1"></i>{{ party.gstNumber }}
             </span>
-            <span *ngIf="!isGstCompliant(party.gstNumber)" class="badge-gst-unregistered">
+            <span *ngIf="!isGstCompliant(party.gstNumber)" class="badge-gst-unregistered"
+              [title]="party.gstNumber || 'Regular / Unregistered'"
+              style="max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;">
               {{ party.gstNumber ? party.gstNumber : 'Regular / Unregistered' }}
             </span>
           </td>

@@ -599,7 +599,8 @@
             <!-- GSTIN Status -->
             <td *ngIf="isColumnVisible('GSTIN')" class="td-gst">
               <div class="gst-badge-wrapper" *ngIf="v.gstNumber && v.gstNumber.trim().length >= 10">
-                <span class="badge-gst-verified font-monospace" [title]="'Verified GSTIN: ' + v.gstNumber">
+                <span class="badge-gst-verified font-monospace" [title]="'Verified GSTIN: ' + v.gstNumber"
+                  style="max-width: 135px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;">
                   <i class="bi bi-patch-check-fill text-success me-1"></i>{{ v.gstNumber }}
                 </span>
               </div>
@@ -808,7 +809,7 @@
             <h5 class="section-title"><i class="bi bi-receipt-cutoff me-2 text-success"></i>Procurement Commercials</h5>
             <div class="detail-row">
               <span class="detail-key">GSTIN Number:</span>
-              <span class="detail-val font-mono text-uppercase">{{ selectedVendorForDossier.gstNumber || 'UNREGISTERED' }}</span>
+              <span class="detail-val font-mono text-uppercase" style="overflow-wrap: anywhere; word-break: break-word;">{{ selectedVendorForDossier.gstNumber || 'UNREGISTERED' }}</span>
             </div>
             <div class="detail-row">
               <span class="detail-key">Total Volume:</span>
@@ -817,7 +818,7 @@
             <div class="detail-row">
               <span class="detail-key">Materials Supplied:</span>
               <span class="detail-val">
-                <span class="badge bg-light text-dark me-1" *ngFor="let m of getVendorProcurementSummary(selectedVendorForDossier.id || selectedVendorForDossier.vendorId).materialsList">
+                <span class="badge erp-badge-neutral me-1" *ngFor="let m of getVendorProcurementSummary(selectedVendorForDossier.id || selectedVendorForDossier.vendorId).materialsList">
                   {{ m }}
                 </span>
                 <span *ngIf="getVendorProcurementSummary(selectedVendorForDossier.id || selectedVendorForDossier.vendorId).materialsList.length === 0" class="text-muted">None recorded</span>

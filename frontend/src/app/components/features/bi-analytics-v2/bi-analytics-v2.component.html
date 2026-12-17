@@ -6,8 +6,9 @@
     </div>
     <div *ngIf="data?.meta" class="flex flex-wrap items-center gap-2 text-xs">
       <span [class]="data.meta.reconciled ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
-            class="px-2.5 py-1 rounded-full font-semibold">
-        {{ data.meta.reconciled ? '✓ Reconciled' : '⚠ Stale / Unreconciled' }}
+            class="px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1">
+        <i class="bi" [ngClass]="data.meta.reconciled ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+        {{ data.meta.reconciled ? 'Reconciled' : 'Stale / Unreconciled' }}
       </span>
       <span class="text-slate-500">Data as of {{ data.meta.dataAsOf | date:'medium' }}</span>
       <button (click)="refreshNow()" class="px-2.5 py-1 border rounded-lg hover:bg-slate-50">Refresh Now</button>

@@ -1114,96 +1114,78 @@
     </div>
   </section>
 
-  <!-- 5. ADD / EDIT MONTHLY SUMMARY FORM (Collapsible 2-3 Column Card) -->
-  <div class="glass-panel form-expansion-panel animate-fade-in" *ngIf="!isViewer() && isPpmFormVisible"
-    [class.editing-mode]="ppmForm.id">
-    <div class="form-panel-header">
-      <div class="form-header-title">
-        <span class="form-icon-pill" [class.editing]="ppmForm.id">
-          <i class="bi" [ngClass]="ppmForm.id ? 'bi-pencil-square' : 'bi-plus-circle-fill'"></i>
-        </span>
-        <div>
-          <h4>{{ ppmForm.id ? 'Edit Monthly Production Summary' : ('ppm.add_title' | translate:currentLang) }}</h4>
-          <span class="form-header-hint">Record aggregate monthly crate volume and power utility bill</span>
+  <!-- 5. ADD / EDIT MONTHLY SUMMARY MODAL (Page 13 Master Standard) -->
+  <div class="modal-backdrop-custom" *ngIf="!isViewer() && isPpmFormVisible" (click)="togglePpmFormVisibility()">
+    <div class="modal-dialog-box" (click)="$event.stopPropagation()" style="max-width: 680px;">
+      <div class="modal-header-custom">
+        <div class="modal-title-group">
+          <div class="modal-icon-box">
+            <i class="bi" [ngClass]="ppmForm.id ? 'bi-pencil-square' : 'bi-calendar2-plus'"></i>
+          </div>
+          <div>
+            <h4 class="modal-title-text">{{ ppmForm.id ? 'Edit Monthly Production Summary' : ('ppm.add_title' | translate:currentLang) }}</h4>
+            <p class="modal-subtitle-text">Record aggregate monthly crate volume and power utility bill</p>
+          </div>
         </div>
-      </div>
-      <div class="form-header-actions">
-        <button *ngIf="ppmForm.id" type="button" class="btn btn-secondary btn-sm"
-          (click)="ppmForm = { id: '', month: 'May', year: 2026, cratesProduced: 0, electricityUnits: 0, electricityBill: 0 }">
-          <i class="bi bi-x-circle me-1"></i> Cancel Edit
-        </button>
-        <button type="button" class="btn-panel-close" (click)="togglePpmFormVisibility()" title="Collapse form"
-          aria-label="Collapse form">
-          <i class="bi bi-chevron-up"></i>
+        <button type="button" class="btn-modal-close" (click)="togglePpmFormVisibility()" aria-label="Close modal">
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
+
+      <form (submit)="savePpm()" class="modal-body-custom">
+        <div class="modal-section-card">
+          <div class="modal-section-title"><i class="bi bi-calendar3"></i> Period &amp; Output Volume</div>
+          <div class="form-fields-grid">
+            <div class="form-field-col">
+              <label class="field-label">{{ 'ppm.month' | translate:currentLang }} <span class="req-star">*</span></label>
+              <select [(ngModel)]="ppmForm.month" name="ppmMonth" required class="form-input-control" title="Select Month">
+                <option *ngFor="let m of months" [value]="m">{{ m }}</option>
+              </select>
+            </div>
+            <div class="form-field-col">
+              <label class="field-label">Year <span class="req-star">*</span></label>
+              <input appAutoSelect type="number" [(ngModel)]="ppmForm.year" name="ppmYear" required placeholder="2026"
+                class="form-input-control font-mono" title="Enter Year">
+            </div>
+            <div class="form-field-col">
+              <label class="field-label">{{ 'ppd.totalProduction' | translate:currentLang }} <span class="req-star">*</span></label>
+              <input appAutoSelect type="number" [(ngModel)]="ppmForm.cratesProduced" name="ppmCrates" required
+                placeholder="0" class="form-input-control font-mono" title="Crates Produced">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section-card" style="margin-top: 12px;">
+          <div class="modal-section-title"><i class="bi bi-lightning-charge"></i> Power Utility &amp; Unit Cost</div>
+          <div class="form-fields-grid">
+            <div class="form-field-col">
+              <label class="field-label">{{ 'ppm.units' | translate:currentLang }} (kWh) <span class="req-star">*</span></label>
+              <input appAutoSelect type="number" step="0.01" [(ngModel)]="ppmForm.electricityUnits" name="ppmUnits" required
+                placeholder="0.00" class="form-input-control font-mono" title="Electricity Units">
+            </div>
+            <div class="form-field-col">
+              <label class="field-label">{{ 'ppm.bill' | translate:currentLang }} (₹) <span class="req-star">*</span></label>
+              <input appAutoSelect type="number" step="0.01" [(ngModel)]="ppmForm.electricityBill" name="ppmBill" required
+                placeholder="0.00" class="form-input-control font-mono" title="Electricity Bill">
+            </div>
+            <div class="form-field-col">
+              <label class="field-label">Estimated Cost / Crate <span class="auto-badge">(Live)</span></label>
+              <input type="text"
+                [value]="'₹' + ((ppmForm.cratesProduced ? (ppmForm.electricityBill / ppmForm.cratesProduced) : 0) | number:'1.2-2')"
+                readonly class="form-input-control readonly-input font-mono">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-custom">
+          <button type="button" class="btn btn-secondary" (click)="togglePpmFormVisibility()">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-save-entry">
+            <i class="bi" [ngClass]="ppmForm.id ? 'bi-floppy-fill' : 'bi-check2-circle'"></i>
+            <span>{{ ppmForm.id ? 'Update Summary' : ('ppm.save_btn' | translate:currentLang) }}</span>
+          </button>
+        </div>
+      </form>
     </div>
-
-    <form (submit)="savePpm()" class="production-entry-form">
-      <div class="form-fields-grid">
-        <!-- Month -->
-        <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-calendar-month me-1 text-primary"></i>{{ 'ppm.month' |
-            translate:currentLang }} <span class="req-star">*</span></label>
-          <select [(ngModel)]="ppmForm.month" name="ppmMonth" required class="form-input-control" title="Select Month">
-            <option *ngFor="let m of months" [value]="m">{{ m }}</option>
-          </select>
-        </div>
-
-        <!-- Year -->
-        <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-calendar3 me-1 text-primary"></i>Year <span
-              class="req-star">*</span></label>
-          <input appAutoSelect type="number" [(ngModel)]="ppmForm.year" name="ppmYear" required placeholder="2026"
-            class="form-input-control font-mono" title="Enter Year">
-        </div>
-
-        <!-- Crates Produced -->
-        <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-boxes me-1 text-primary"></i>{{ 'ppd.totalProduction' |
-            translate:currentLang }} <span class="req-star">*</span></label>
-          <input appAutoSelect type="number" [(ngModel)]="ppmForm.cratesProduced" name="ppmCrates" required
-            placeholder="0" class="form-input-control font-mono" title="Crates Produced">
-        </div>
-
-        <!-- Electricity Units -->
-        <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-lightning-charge me-1 text-info"></i>{{ 'ppm.units' |
-            translate:currentLang }} (kWh) <span class="req-star">*</span></label>
-          <input appAutoSelect type="number" step="0.01" [(ngModel)]="ppmForm.electricityUnits" name="ppmUnits" required
-            placeholder="0.00" class="form-input-control font-mono" title="Electricity Units">
-        </div>
-
-        <!-- Electricity Bill -->
-        <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-currency-rupee me-1 text-warning"></i>{{ 'ppm.bill' |
-            translate:currentLang }} (₹) <span class="req-star">*</span></label>
-          <input appAutoSelect type="number" step="0.01" [(ngModel)]="ppmForm.electricityBill" name="ppmBill" required
-            placeholder="0.00" class="form-input-control font-mono" title="Electricity Bill">
-        </div>
-
-        <!-- Computed Factor Previews -->
-        <div class="form-field-col">
-          <label class="field-label"><i class="bi bi-calculator me-1 text-muted"></i>Estimated Cost / Crate <span
-              class="auto-badge">(Live)</span></label>
-          <input type="text"
-            [value]="'₹' + ((ppmForm.cratesProduced ? (ppmForm.electricityBill / ppmForm.cratesProduced) : 0) | number:'1.2-2')"
-            readonly class="form-input-control readonly-input font-mono">
-        </div>
-      </div>
-
-      <!-- Form Actions -->
-      <div class="form-actions-row">
-        <button type="button" class="btn btn-secondary"
-          (click)="ppmForm = { id: '', month: 'May', year: 2026, cratesProduced: 0, electricityUnits: 0, electricityBill: 0 }">
-          <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Fields
-        </button>
-        <button type="submit" class="btn btn-primary btn-save-entry">
-          <i class="bi" [ngClass]="ppmForm.id ? 'bi-floppy-fill' : 'bi-check2-circle'"></i>
-          <span>{{ ppmForm.id ? 'Update Summary' : ('ppm.save_btn' | translate:currentLang) }}</span>
-        </button>
-      </div>
-    </form>
   </div>
 
   <!-- 6. MONTHLY SUMMARY TABLE CARD -->
