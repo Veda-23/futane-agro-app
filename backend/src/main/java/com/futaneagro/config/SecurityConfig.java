@@ -203,7 +203,7 @@ public class SecurityConfig {
             "X-Gateway-Latency", "X-Gateway-Cache", "X-Idempotency-Status"
         ));
         configuration.setAllowCredentials(true);
-        configuration.setMaxAge(3600L); // Cache preflight OPTIONS for 1 hour
+        configuration.setMaxAge(86400L); // Cache preflight OPTIONS for 24 hours
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;

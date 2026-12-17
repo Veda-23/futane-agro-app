@@ -34,10 +34,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
   const lang = localStorage.getItem('lang') || 'en';
 
   const headersMap: { [key: string]: string } = {
-    'bypass-tunnel-reminder': 'true',
     'Cache-Control': 'no-store, no-cache',
-    'Pragma': 'no-cache',
-    'X-Request-Timestamp': Date.now().toString(),
     'Accept-Language': lang,
   };
 
@@ -129,8 +126,7 @@ function performSecureLogout(token: string | null): void {
     fetch(logoutUrl, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'bypass-tunnel-reminder': 'true'
+        'Authorization': `Bearer ${token}`
       }
     }).catch(() => {
       // Non-fatal — continue with client-side cleanup even if backend is unreachable
@@ -138,11 +134,19 @@ function performSecureLogout(token: string | null): void {
     });
   }
 
-  // Clear all client-side auth state
+  // Clear all client-side auth state & SWR session cache
   sessionStorage.removeItem('user');
   sessionStorage.removeItem('jwtToken');
   sessionStorage.removeItem('loginTime');
   sessionStorage.removeItem('activeTab');
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith('swr_')) {
+        sessionStorage.removeItem(k);
+      }
+    }
+  } catch {}
   localStorage.removeItem('user');
   localStorage.removeItem('jwtToken');
   localStorage.removeItem('erp_token');

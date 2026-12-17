@@ -110,6 +110,8 @@ export class ApiService {
 
   private setStorageCache(url: string, data: any): void {
     try {
+      // Never persist sensitive HR, payroll, bank, or user directory data in sessionStorage
+      if (/\/(employees|salaries|bank-transactions|users)(\/|$|\?)/i.test(url)) return;
       // Avoid blocking the main UI thread or blowing sessionStorage quota on large arrays
       if (Array.isArray(data) && data.length > 300) return;
       if (data && Array.isArray(data.content) && data.content.length > 300) return;
@@ -339,7 +341,7 @@ export class ApiService {
   // Dashboard (Cached with shareReplay & 8s/15s window to deduplicate concurrent calls)
   getStats(forceRefresh: boolean = false): Observable<any> {
     const now = Date.now();
-    if (forceRefresh || !this.cachedStats$ || (now - this.statsCacheTime > 8000)) {
+    if (forceRefresh || !this.cachedStats$ || (now - this.statsCacheTime > 30000)) {
       this.statsCacheTime = now;
       this.cachedStats$ = this.http.get(`${this.baseUrl}/dashboard/stats`).pipe(
         this.retryPolicy(1),
@@ -384,7 +386,7 @@ export class ApiService {
 
   getCharts(forceRefresh: boolean = false): Observable<any> {
     const now = Date.now();
-    if (forceRefresh || !this.cachedCharts$ || (now - this.chartsCacheTime > 15000)) {
+    if (forceRefresh || !this.cachedCharts$ || (now - this.chartsCacheTime > 45000)) {
       this.chartsCacheTime = now;
       this.cachedCharts$ = this.http.get(`${this.baseUrl}/dashboard/charts`).pipe(
         this.retryPolicy(1),
@@ -416,6 +418,11 @@ export class ApiService {
   }
 
   getGrafanaHealth(): Observable<any> {
+    const isLocal = typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    if (!isLocal) {
+      return of({ database: 'disabled' });
+    }
     return this.http.get('http://localhost:3000/api/health');
   }
 
