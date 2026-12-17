@@ -1063,6 +1063,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   // --- Auth Handlers ---
   completeLogin(res: any) {
+    this.apiService.clearAllReferenceCache();
     this.loggedInUser = res;
     this.isAuthenticated = true;
     sessionStorage.setItem('user', JSON.stringify(res));

@@ -75,10 +75,11 @@ export class ApiService {
     return retry<T>({
       count,
       delay: (err: any) => {
-        if (err && (err.status === 401 || err.status === 403 || err.status === 404)) {
+        const status = err?.status;
+        if (status !== 0 && status !== 502 && status !== 503 && status !== 504) {
           throw err;
         }
-        return timer(1000);
+        return timer(300);
       }
     });
   }
@@ -242,6 +243,14 @@ export class ApiService {
     this.cachedCharts$ = undefined;
     this.dataCache.clear();
     this.inFlightRequests.clear();
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith('swr_')) {
+          sessionStorage.removeItem(k);
+        }
+      }
+    } catch {}
   }
 
   // ==========================================
