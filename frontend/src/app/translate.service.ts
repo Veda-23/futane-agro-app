@@ -103,7 +103,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'header.all_caught_up': 'All caught up! No active alerts.',
     'header.executive_reports': 'Executive Reports',
     'header.system_settings': 'System Settings',
-    'header.database_studio': 'Database Studio (5436)',
+    'header.database_studio': 'Database Studio',
     'header.sign_out': 'Sign Out',
     'header.session': 'Session',
     // Standard Toasts & Confirmations
@@ -643,7 +643,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'header.all_caught_up': 'कोणत्याही नवीन सूचना नाहीत.',
     'header.executive_reports': 'कार्यकारी अहवाल',
     'header.system_settings': 'प्रणाली सेटिंग्ज',
-    'header.database_studio': 'डेटाबेस स्टुडिओ (5436)',
+    'header.database_studio': 'डेटाबेस स्टुडिओ',
     'header.sign_out': 'साइन आउट',
     'header.session': 'सत्र',
     // Standard Toasts & Confirmations
@@ -1183,7 +1183,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'header.all_caught_up': 'कोई नया अलर्ट नहीं है।',
     'header.executive_reports': 'कार्यकारी रिपोर्ट',
     'header.system_settings': 'सिस्टम सेटिंग्स',
-    'header.database_studio': 'डेटाबेस स्टूडियो (5436)',
+    'header.database_studio': 'डेटाबेस स्टूडियो',
     'header.sign_out': 'साइन आउट',
     'header.session': 'सत्र',
     // Standard Toasts & Confirmations

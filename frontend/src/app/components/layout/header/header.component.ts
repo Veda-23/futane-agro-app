@@ -131,6 +131,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     return titles[cleanKey] || tab.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   }
 
+  get databaseStudioUrl(): string {
+    if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      return 'http://localhost:5436';
+    }
+    return 'https://supabase.com/dashboard/project/pswmuffuhutyrhzakhkr/editor';
+  }
+
   private updateLiveClock() {
     const now = new Date();
     const day = now.toLocaleDateString('en-IN', { day: '2-digit' });
