@@ -203,7 +203,7 @@
       <!-- Consolidated Filter Popover -->
       <div class="filter-popover-wrapper" (click)="$event.stopPropagation()">
         <button type="button" class="filter-trigger-btn" [class.active-filters]="activeFilterCount > 0"
-          (click)="showFilterPopover = !showFilterPopover" title="Filter bank transactions">
+          (click)="showFilterPopover = !showFilterPopover; showColDropdown['bank'] = false" title="Filter bank transactions">
           <i class="bi bi-funnel"></i>
           <span>{{ 'btn.filters' | translate:currentLang }}</span>
           <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
@@ -434,94 +434,75 @@
 </div>
 
 <!-- ==========================================
-     SIDE DRAWER FOR BANK TRANSACTION FORM
+     BANK TRANSACTION MODAL (Page 13 Standard)
 =========================================== -->
-<div class="drawer-backdrop" *ngIf="isDrawerOpen && !isViewer()" (click)="cancelEdit()">
-  <div class="enterprise-drawer drawer-open" (click)="$event.stopPropagation()">
-    <div class="drawer-header-strip">
-      <div class="drawer-title-group">
-        <div class="drawer-icon-box">
+<div class="modal-backdrop-custom" *ngIf="isDrawerOpen && !isViewer()" (click)="cancelEdit()">
+  <div class="modal-dialog-box animate-scale-up" (click)="$event.stopPropagation()" style="max-width: 680px;">
+    <div class="modal-header-custom">
+      <div class="modal-title-group">
+        <div class="modal-icon-box">
           <i class="bi" [ngClass]="editingId ? 'bi-pencil-square' : 'bi-bank2'"></i>
         </div>
         <div>
-          <div class="drawer-heading-row">
-            <h3 class="drawer-heading">{{ editingId ? 'Edit Bank Entry' : 'Record Treasury Bank Transaction' }}</h3>
-            <span *ngIf="editingId" class="drawer-id-pill font-mono" [title]="editingId">#{{ formatTxnId(editingId)
-              }}</span>
+          <div class="d-flex align-items-center gap-2">
+            <h4 class="modal-title-text">{{ editingId ? 'Edit Bank Entry' : 'Record Treasury Bank Transaction' }}</h4>
+            <span *ngIf="editingId" class="drawer-id-pill font-mono" [title]="editingId">#{{ formatTxnId(editingId) }}</span>
           </div>
-          <p class="drawer-subheading">{{ editingId ? 'Modify recorded bank ledger transaction details' : 'Log official
-            bank credits, debits, contra or reconciliations' }}</p>
+          <p class="modal-subtitle-text">{{ editingId ? 'Modify recorded bank ledger transaction details' : 'Log official bank credits, debits, contra or reconciliations' }}</p>
         </div>
       </div>
-      <button type="button" class="btn-drawer-close" (click)="cancelEdit()" title="Close Drawer (Esc)">
+      <button type="button" class="btn-modal-close" (click)="cancelEdit()" title="Close Modal (Esc)" aria-label="Close">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
 
-    <form (submit)="saveBankTransaction()" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
-    <div class="drawer-scroll-body">
-      <div class="drawer-form-layout">
-
-        <!-- Date -->
-        <div class="form-field-group">
-          <label class="field-label required">{{ 'bank.date' | translate:currentLang }}</label>
-          <div class="field-input-wrap">
-            <i class="bi bi-calendar3 field-icon"></i>
-            <input type="date" [(ngModel)]="bankTxnForm.transactionDate" name="txnDate" class="field-input" required>
+    <form (submit)="saveBankTransaction()" class="modal-body-custom">
+      <!-- Section 1: Transaction Classification & Amount -->
+      <div class="modal-section-card">
+        <div class="modal-section-title"><i class="bi bi-bank"></i> Transaction Details</div>
+        <div class="form-fields-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+          <div class="form-field-col">
+            <label class="field-label">{{ 'bank.date' | translate:currentLang }} <span class="req-star">*</span></label>
+            <input type="date" [(ngModel)]="bankTxnForm.transactionDate" name="txnDate" class="form-input-control font-mono" required>
           </div>
-        </div>
-
-        <!-- Transaction Type -->
-        <div class="form-field-group">
-          <label class="field-label required">{{ 'bank.type' | translate:currentLang }}</label>
-          <div class="field-input-wrap">
-            <i class="bi bi-arrow-left-right field-icon"></i>
-            <select [(ngModel)]="bankTxnForm.transactionType" name="txnType" class="field-input field-select" required>
+          <div class="form-field-col">
+            <label class="field-label">{{ 'bank.type' | translate:currentLang }} <span class="req-star">*</span></label>
+            <select [(ngModel)]="bankTxnForm.transactionType" name="txnType" class="form-input-control" required>
               <option value="Credit">Credit (Deposit / Money Inflow)</option>
               <option value="Debit">Debit (Withdrawal / Money Outflow)</option>
             </select>
           </div>
-        </div>
-
-        <!-- Amount -->
-        <div class="form-field-group">
-          <label class="field-label required">{{ 'bank.amount' | translate:currentLang }}</label>
-          <div class="field-input-wrap">
-            <span class="currency-symbol">₹</span>
+          <div class="form-field-col">
+            <label class="field-label">{{ 'bank.amount' | translate:currentLang }} <span class="req-star">*</span></label>
             <input inputmode="decimal" type="number" step="0.01" min="0.01" [(ngModel)]="bankTxnForm.amount" name="txnAmt"
-              class="field-input font-mono font-bold" placeholder="0.00" required>
+              class="form-input-control font-mono font-bold" placeholder="0.00" required>
           </div>
-        </div>
-
-        <!-- Description -->
-        <div class="form-field-group">
-          <label class="field-label required">{{ 'bank.desc' | translate:currentLang }}</label>
-          <textarea [(ngModel)]="bankTxnForm.description" name="txnDesc" class="field-textarea" rows="3"
-            placeholder="e.g. RTGS Customer Receipt from Shree Sai Tr. / Machinery loan EMI" required></textarea>
-        </div>
-
-        <!-- Reference No -->
-        <div class="form-field-group">
-          <label class="field-label">{{ 'bank.reference' | translate:currentLang }}</label>
-          <div class="field-input-wrap">
-            <i class="bi bi-hash field-icon"></i>
-            <input type="text" [(ngModel)]="bankTxnForm.referenceNo" name="txnRef" class="field-input font-mono"
+          <div class="form-field-col">
+            <label class="field-label">{{ 'bank.reference' | translate:currentLang }}</label>
+            <input type="text" [(ngModel)]="bankTxnForm.referenceNo" name="txnRef" class="form-input-control font-mono"
               placeholder="UTR / Cheque No / IMPS Ref">
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Drawer Actions -->
-    <div class="drawer-action-footer">
-      <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
-        Cancel
-      </button>
-      <button type="submit" class="btn-header-action btn-primary flex-2">
-        <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
-        <span>{{ editingId ? 'Update Entry' : ('btn.save' | translate:currentLang) }}</span>
-      </button>
-    </div>
+      <!-- Section 2: Narration & Particulars -->
+      <div class="modal-section-card" style="margin-top: 12px;">
+        <div class="modal-section-title"><i class="bi bi-card-text"></i> Narration &amp; Particulars</div>
+        <div class="form-field-col">
+          <label class="field-label">{{ 'bank.desc' | translate:currentLang }} <span class="req-star">*</span></label>
+          <textarea [(ngModel)]="bankTxnForm.description" name="txnDesc" class="form-input-control" rows="2"
+            style="height: auto; min-height: 64px; padding-top: 8px;"
+            placeholder="e.g. RTGS Customer Receipt from Shree Sai Tr. / Machinery loan EMI" required></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
+          <span>{{ editingId ? 'Update Entry' : ('btn.save' | translate:currentLang) }}</span>
+        </button>
+      </div>
     </form>
   </div>
 </div>

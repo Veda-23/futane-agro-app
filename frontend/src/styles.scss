@@ -17317,6 +17317,8 @@ html body .waybill-modal-backdrop,
 html body .invoice-modal-overlay,
 html body .dispatch-modal-overlay,
 html body .sales-modal-backdrop,
+html body .party-modal-overlay,
+html body .cf-modal-backdrop,
 html body .erp-modal-backdrop {
   position: fixed !important;
   inset: 0 !important;
@@ -17325,9 +17327,9 @@ html body .erp-modal-backdrop {
   justify-content: center !important;
   padding: 16px !important;
   z-index: 1050 !important;
-  background: rgba(15, 23, 42, 0.50) !important;
-  -filter: none;
-  -filter: none;
+  background: rgba(15, 23, 42, 0.52) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
 }
 
 /* B. Card Shell: 3-part flex column so footer never clips */
@@ -17696,9 +17698,9 @@ html body .sales-dossier-overlay {
   justify-content: center !important;
   padding: 16px !important;
   z-index: 1050 !important;
-  background: rgba(15, 23, 42, 0.50) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
+  background: rgba(15, 23, 42, 0.52) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
 }
 
 /* Remaining Card Shells (3-part flex anatomy) */
@@ -18093,6 +18095,301 @@ html body .outward-modal-dialog {
   max-width: 720px !important;
 }
 
+/* =========================================================================
+   ENROLL COMMERCIAL DRIVER GOLD-STANDARD PARITY (ALL ADD/EDIT POP-CARDS)
+   ========================================================================= */
+
+/* Card Shell Parity for Party, Payments, Production, Settings & Custom Modals */
+html body .party-modal-dialog,
+html body .payments-modal-dialog,
+html body .production-modal-dialog,
+html body .cf-modal-dialog,
+html body .notif-modal-dialog,
+html body .modal-dialog-custom {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  max-height: 90vh !important;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  background: var(--bg-surface, #ffffff) !important;
+  border: 1px solid var(--border-color, #e2e8f0) !important;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.24) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+}
+
+/* Pure White Header & Footer in Light Mode (matches Enroll Commercial Driver) */
+html body .erp-drawer-header,
+html body .modal-header-toolbar,
+html body .erp-modal-header,
+html body .drawer-header-strip,
+html body .drawer-header,
+html body .outward-modal-header,
+html body .sales-form-card.sales-form-modal-dialog > .form-card-header,
+html body .party-modal-dialog > .form-header-banner,
+html body .payments-modal-dialog > .form-header-banner,
+html body .production-modal-dialog > .form-header-banner,
+html body .modal-dialog-box > .modal-header,
+html body .modal-dialog-custom > .modal-header-custom,
+html body .cf-modal-dialog > .cf-modal-header,
+html body .erp-drawer-footer,
+html body .modal-footer-toolbar,
+html body .modal-footer-custom,
+html body .drawer-action-footer,
+html body .drawer-footer,
+html body .outward-modal-footer,
+html body .party-modal-dialog .form-actions-footer,
+html body .payments-modal-dialog .form-actions-row,
+html body .production-modal-dialog .form-actions-row {
+  background: var(--bg-surface, #ffffff) !important;
+  border-color: var(--border-color, #e2e8f0) !important;
+}
+
+html body .sales-form-card.sales-form-modal-dialog > .form-card-header,
+html body .party-modal-dialog > .form-header-banner,
+html body .modal-dialog-box > .modal-header,
+html body .cf-modal-dialog > .cf-modal-header {
+  flex-shrink: 0 !important;
+  padding: 18px 24px !important;
+  border-bottom: 1px solid var(--border-color, #e2e8f0) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 0 !important;
+}
+
+/* Solid #064E3B 40x40 Squircle Icon Badge across ALL Pop-Cards */
+html body .erp-drawer-header .drawer-header-icon,
+html body .modal-header-toolbar .modal-icon-badge,
+html body .drawer-icon-box,
+html body .drawer-icon-badge,
+html body .drawer-header-icon,
+html body .modal-squircle-icon,
+html body .party-header-squircle,
+html body .header-squircle-icon,
+html body .sales-form-card.sales-form-modal-dialog .form-icon-pill,
+html body .production-modal-dialog > .form-header-banner .form-icon-pill {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #064E3B !important;
+  color: #ffffff !important;
+  border: none !important;
+  flex-shrink: 0 !important;
+  font-size: 18px !important;
+}
+
+/* Crisp 34x34 Square Close Button across ALL Pop-Cards */
+html body .party-modal-dialog > .form-header-banner .btn-close-modal,
+html body .sales-form-card.sales-form-modal-dialog > .form-card-header .btn-close-form,
+html body .modal-dialog-custom > .modal-header-custom .btn-close-modal,
+html body .cf-modal-dialog > .cf-modal-header .btn-close-modal,
+html body .drawer-header .btn-drawer-close,
+html body .drawer-header .drawer-close-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  border-radius: 8px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--bg-surface, #ffffff) !important;
+  border: 1px solid var(--border-color, #e2e8f0) !important;
+  color: var(--text-secondary, #64748b) !important;
+  flex-shrink: 0 !important;
+}
+
+/* Party Flex Form & Scroll Body */
+html body .party-modal-dialog > form.party-form-container {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html body .party-modal-dialog .party-modal-scroll-body,
+html body .sales-form-card.sales-form-modal-dialog .sales-form-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 20px 24px !important;
+}
+
+/* Emerald Focus Ring (#0B6B50) on ALL Pop-Card Inputs & Selects */
+html body .slide-drawer input:focus,
+html body .slide-drawer select:focus,
+html body .slide-drawer textarea:focus,
+html body .erp-drawer.open input:focus,
+html body .erp-drawer.open select:focus,
+html body .erp-drawer.open textarea:focus,
+html body .party-modal-dialog input:focus,
+html body .party-modal-dialog select:focus,
+html body .party-modal-dialog textarea:focus,
+html body .payments-modal-dialog input:focus,
+html body .payments-modal-dialog select:focus,
+html body .payments-modal-dialog textarea:focus,
+html body .production-modal-dialog input:focus,
+html body .production-modal-dialog select:focus,
+html body .production-modal-dialog textarea:focus,
+html body .sales-form-card.sales-form-modal-dialog input:focus,
+html body .sales-form-card.sales-form-modal-dialog select:focus,
+html body .sales-form-card.sales-form-modal-dialog textarea:focus,
+html body .modal-dialog-custom input:focus,
+html body .modal-dialog-custom select:focus,
+html body .modal-dialog-custom textarea:focus {
+  border-color: #0B6B50 !important;
+  box-shadow: 0 0 0 3px rgba(11, 107, 80, 0.14) !important;
+  outline: none !important;
+}
+
+/* Status / Summary Callout Cards inside Pop-Cards */
+html body .slide-drawer .compliance-banner,
+html body .slide-drawer .drawer-readiness-banner,
+html body .party-modal-dialog .drawer-readiness-banner,
+html body .sales-form-card.sales-form-modal-dialog .sales-summary-strip,
+html body .erp-drawer.open .modal-summary-strip {
+  background: #F4F7F5 !important;
+  border: 1px solid #DCE5DF !important;
+  border-radius: 10px !important;
+}
+
+html body[data-theme="dark"] .slide-drawer .compliance-banner,
+html body.dark-mode .slide-drawer .compliance-banner,
+html body[data-theme="dark"] .slide-drawer .drawer-readiness-banner,
+html body.dark-mode .slide-drawer .drawer-readiness-banner,
+html body[data-theme="dark"] .party-modal-dialog .drawer-readiness-banner,
+html body.dark-mode .party-modal-dialog .drawer-readiness-banner,
+html body[data-theme="dark"] .sales-form-card.sales-form-modal-dialog .sales-summary-strip,
+html body.dark-mode .sales-form-card.sales-form-modal-dialog .sales-summary-strip {
+  background: #1E342D !important;
+  border-color: #2C4439 !important;
+}
+
+/* Compact Right-Aligned Footer Buttons (#064E3B Primary + White Cancel) */
+html body .party-modal-dialog .form-actions-footer,
+html body .modal-dialog-custom .modal-footer-custom {
+  flex-shrink: 0 !important;
+  padding: 14px 24px !important;
+  border-top: 1px solid var(--border-color, #e2e8f0) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  margin: 0 !important;
+}
+
+html body .erp-drawer-footer .btn-primary,
+html body .erp-drawer-footer .cta-primary-btn,
+html body .erp-drawer-footer .btn-submit-drawer,
+html body .erp-drawer-footer button[type="submit"],
+html body .drawer-footer .btn-primary,
+html body .drawer-footer .btn-drawer-primary,
+html body .drawer-footer button[type="submit"],
+html body .drawer-action-footer .btn-primary,
+html body .drawer-action-footer button[type="submit"],
+html body .modal-footer-toolbar .btn-primary,
+html body .modal-footer-custom .btn-primary,
+html body .modal-footer-custom button[type="submit"],
+html body .party-modal-dialog .form-actions-footer .btn-primary,
+html body .party-modal-dialog .form-actions-footer button[type="submit"],
+html body .production-modal-dialog .form-actions-row .btn-primary,
+html body .payments-modal-dialog .form-actions-row .btn-primary,
+html body .sales-form-card.sales-form-modal-dialog .form-actions-cell .btn-primary,
+html body .sales-form-card.sales-form-modal-dialog .form-actions-cell button[type="submit"] {
+  background: #064E3B !important;
+  color: #ffffff !important;
+  border: none !important;
+  height: 38px !important;
+  padding: 0 18px !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.22) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: auto !important;
+}
+
+html body .erp-drawer-footer .btn-primary:hover,
+html body .drawer-footer .btn-primary:hover,
+html body .drawer-footer button[type="submit"]:hover,
+html body .modal-footer-custom .btn-primary:hover,
+html body .party-modal-dialog .form-actions-footer button[type="submit"]:hover,
+html body .production-modal-dialog .form-actions-row .btn-primary:hover,
+html body .payments-modal-dialog .form-actions-row .btn-primary:hover,
+html body .sales-form-card.sales-form-modal-dialog .form-actions-cell button[type="submit"]:hover {
+  background: #08563F !important;
+}
+
+html body .party-modal-dialog .form-actions-footer .btn-secondary,
+html body .modal-dialog-custom .modal-footer-custom .btn-secondary,
+html body .sales-form-card.sales-form-modal-dialog .form-actions-cell .btn-secondary {
+  background: var(--bg-surface, #ffffff) !important;
+  border: 1px solid var(--border-color, #CBD5E1) !important;
+  color: var(--text-primary, #334155) !important;
+  height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+}
+
+/* Dark Mode Parity for Party, Payments, Production & Settings Pop-Cards */
+html body[data-theme="dark"] .party-modal-dialog,
+html body.dark-mode .party-modal-dialog,
+html body[data-theme="dark"] .payments-modal-dialog,
+html body.dark-mode .payments-modal-dialog,
+html body[data-theme="dark"] .production-modal-dialog,
+html body.dark-mode .production-modal-dialog,
+html body[data-theme="dark"] .cf-modal-dialog,
+html body.dark-mode .cf-modal-dialog,
+html body[data-theme="dark"] .modal-dialog-custom,
+html body.dark-mode .modal-dialog-custom {
+  background: var(--bg-surface, #0f172a) !important;
+  border-color: var(--border-color, #334155) !important;
+}
+
+html body[data-theme="dark"] .party-modal-dialog > .form-header-banner,
+html body.dark-mode .party-modal-dialog > .form-header-banner,
+html body[data-theme="dark"] .payments-modal-dialog > .form-header-banner,
+html body.dark-mode .payments-modal-dialog > .form-header-banner,
+html body[data-theme="dark"] .production-modal-dialog > .form-header-banner,
+html body.dark-mode .production-modal-dialog > .form-header-banner,
+html body[data-theme="dark"] .sales-form-card.sales-form-modal-dialog > .form-card-header,
+html body.dark-mode .sales-form-card.sales-form-modal-dialog > .form-card-header,
+html body[data-theme="dark"] .party-modal-dialog .form-actions-footer,
+html body.dark-mode .party-modal-dialog .form-actions-footer,
+html body[data-theme="dark"] .payments-modal-dialog .form-actions-row,
+html body.dark-mode .payments-modal-dialog .form-actions-row,
+html body[data-theme="dark"] .production-modal-dialog .form-actions-row,
+html body.dark-mode .production-modal-dialog .form-actions-row {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
 html body .payments-modal-dialog .header-id-pill,
 html body .outward-modal-header .badge,
 html body .dossier-header-bar .badge-code-pill {
@@ -18188,9 +18485,9 @@ html body .modal-backdrop-custom {
   justify-content: center !important;
   padding: 16px !important;
   z-index: 1050 !important;
-  background: rgba(15, 23, 42, 0.50) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
+  background: rgba(15, 23, 42, 0.52) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
 }
 
 /* Settings Dialog Shells */
@@ -19498,6 +19795,8 @@ html body.dark-theme .admin-control-center .settings-subtabs-wrapper,
 html body.dark-theme .table-unified-toolbar,
 html body.dark-theme .table-unified-toolbar.no-print,
 html body.dark-theme .tab-active-view .table-unified-toolbar,
+html body.dark-theme .tab-active-view .filter-trigger-btn,
+html body.dark-theme .tab-active-view button.filter-trigger-btn,
 html body.dark-theme .btn-filter,
 html body.dark-theme .filter-btn,
 html body.dark-theme .btn-filters,
@@ -19509,6 +19808,19 @@ html body.dark-theme button[title*="Filter"] {
   color: #A8BBB0 !important;
 }
 
+html body.dark-theme .bg-white,
+html body.dark-theme .bg-light {
+  background-color: #172823 !important;
+  color: #F0F6F2 !important;
+  border-color: #2C4439 !important;
+}
+
+html body.dark-theme .text-dark {
+  color: #F0F6F2 !important;
+}
+
+html body.dark-theme .bar-label,
+html body.dark-theme .bar-label strong,
 html body.dark-theme .shift-count,
 html body.dark-theme .shift-val,
 html body.dark-theme .shift-metric,

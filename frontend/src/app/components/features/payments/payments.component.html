@@ -194,7 +194,9 @@
     </div>
 
     <form (ngSubmit)="savePayment()" class="payments-form-content">
-      <div class="payments-enterprise-grid">
+      <div class="modal-section-card mb-3">
+        <div class="modal-section-title"><i class="bi bi-cash-coin"></i> Customer Receipt &amp; Payment Allocation</div>
+        <div class="payments-enterprise-grid">
         <!-- Row 1: Customer (Cols 1-2) | Linked Invoice (Col 3) -->
         <div class="form-group party-select-group col-span-2">
           <label class="form-label" for="payParty">
@@ -325,6 +327,7 @@
             <span class="prev-val">{{ paymentsForm.paymentMode || 'UPI / QR' }}</span>
           </div>
         </div>
+      </div>
       </div>
 
       <div class="form-actions-row">
@@ -494,7 +497,7 @@
         <button 
           type="button" 
           class="btn-toolbar-tool" 
-          (click)="showColDropdown = !showColDropdown; $event.stopPropagation()"
+          (click)="showColDropdown = !showColDropdown; isFilterPopoverOpen = false; $event.stopPropagation()"
           title="Manage visible columns">
           <i class="bi bi-layout-three-columns"></i>
           <span>{{ 'btn.columns' | translate:currentLang }} ({{ getVisibleColCount() }})</span>

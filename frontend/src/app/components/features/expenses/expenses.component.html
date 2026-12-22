@@ -285,7 +285,7 @@
             type="button" 
             class="filter-trigger-btn"
             [class.active-filters]="activeFilterCount > 0"
-            (click)="showFilterPopover = !showFilterPopover"
+            (click)="showFilterPopover = !showFilterPopover; showColDropdown['expenses'] = false"
             title="Filter expense vouchers">
             <i class="bi bi-funnel"></i>
             <span>{{ 'btn.filters' | translate:currentLang }}</span>
@@ -532,112 +532,81 @@
   </div>
 
 <!-- ==========================================
-     SIDE DRAWER FOR EXPENSE FORM
+     EXPENSE VOUCHER MODAL (Page 13 Standard)
 =========================================== -->
-<div class="drawer-backdrop" *ngIf="isDrawerOpen && !isViewer()" (click)="cancelEdit()">
-<div class="enterprise-drawer drawer-open" (click)="$event.stopPropagation()">
-  <div class="drawer-header-strip">
-    <div class="drawer-title-group">
-      <div class="drawer-icon-box">
-        <i class="bi" [ngClass]="editingId ? 'bi-pencil-square' : 'bi-receipt-cutoff'"></i>
+<div class="modal-backdrop-custom" *ngIf="isDrawerOpen && !isViewer()" (click)="cancelEdit()">
+  <div class="modal-dialog-box animate-scale-up" (click)="$event.stopPropagation()" style="max-width: 680px;">
+    <div class="modal-header-custom">
+      <div class="modal-title-group">
+        <div class="modal-icon-box">
+          <i class="bi" [ngClass]="editingId ? 'bi-pencil-square' : 'bi-receipt-cutoff'"></i>
+        </div>
+        <div>
+          <h4 class="modal-title-text">{{ editingId ? 'Edit Expense Voucher #' + editingId : 'Log New Expense Voucher' }}</h4>
+          <p class="modal-subtitle-text">{{ editingId ? 'Modify cost allocation and financial payment details' : 'Record operational costs, consumables, utilities & overheads' }}</p>
+        </div>
       </div>
-      <div>
-        <h3 class="drawer-heading">{{ editingId ? 'Edit Expense Voucher #' + editingId : 'Log New Expense Voucher' }}</h3>
-        <p class="drawer-subheading">{{ editingId ? 'Modify cost allocation and financial payment details' : 'Record operational costs, consumables, utilities & overheads' }}</p>
-      </div>
+      <button type="button" class="btn-modal-close" (click)="cancelEdit()" title="Close Modal (Esc)" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
+      </button>
     </div>
-    <button type="button" class="btn-drawer-close" (click)="cancelEdit()" title="Close Drawer">
-      <i class="bi bi-x-lg"></i>
-    </button>
+
+    <form (submit)="saveExpense()" class="modal-body-custom">
+      <!-- Section 1: Voucher Classification & Amount -->
+      <div class="modal-section-card">
+        <div class="modal-section-title"><i class="bi bi-receipt"></i> Voucher Classification &amp; Amount</div>
+        <div class="form-fields-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+          <div class="form-field-col">
+            <label class="field-label">{{ 'label.date' | translate:currentLang }} <span class="req-star">*</span></label>
+            <input type="date" [(ngModel)]="expenseForm.expenseDate" name="expDate" class="form-input-control font-mono" required>
+          </div>
+          <div class="form-field-col">
+            <label class="field-label">{{ 'expense.category' | translate:currentLang }} <span class="req-star">*</span></label>
+            <select [(ngModel)]="expenseForm.category" name="expCat" class="form-input-control" required>
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+          <div class="form-field-col">
+            <label class="field-label">{{ 'label.amount' | translate:currentLang }} <span class="req-star">*</span></label>
+            <input inputmode="decimal" type="number" step="0.01" min="0.01" [(ngModel)]="expenseForm.amount" name="expAmt"
+              class="form-input-control font-mono font-bold" placeholder="0.00" required>
+          </div>
+          <div class="form-field-col">
+            <label class="field-label">Payment Mode</label>
+            <select [(ngModel)]="expenseForm.paymentMode" name="expMode" class="form-input-control">
+              <option *ngFor="let mode of paymentModes" [value]="mode">{{ mode }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Allocation & Narration -->
+      <div class="modal-section-card" style="margin-top: 12px;">
+        <div class="modal-section-title"><i class="bi bi-card-text"></i> Allocation &amp; Particulars</div>
+        <div class="form-fields-grid" style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 12px;">
+          <div class="form-field-col">
+            <label class="field-label">{{ 'expense.paidBy' | translate:currentLang }}</label>
+            <input type="text" [(ngModel)]="expenseForm.paidBy" name="expPaidBy" class="form-input-control"
+              placeholder="Staff, supervisor or department name">
+          </div>
+          <div class="form-field-col">
+            <label class="field-label">{{ 'expense.description' | translate:currentLang }} <span class="req-star">*</span></label>
+            <textarea [(ngModel)]="expenseForm.description" name="expDesc" class="form-input-control" rows="2"
+              style="height: auto; min-height: 64px; padding-top: 8px;"
+              placeholder="e.g. Machine Oil Lubricant batch / Electricity bill for Aug" required></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
+          <span>{{ editingId ? 'Update Voucher' : ('btn.save' | translate:currentLang) }}</span>
+        </button>
+      </div>
+    </form>
   </div>
-  
-  <form (submit)="saveExpense()" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
-  <div class="drawer-scroll-body">
-    <div class="drawer-form-layout">
-      
-      <!-- Date -->
-      <div class="form-field-group">
-        <label class="field-label required">{{ 'label.date' | translate:currentLang }}</label>
-        <div class="field-input-wrap">
-          <i class="bi bi-calendar3 field-icon"></i>
-          <input type="date" [(ngModel)]="expenseForm.expenseDate" name="expDate" class="field-input" required>
-        </div>
-      </div>
-
-      <!-- Category -->
-      <div class="form-field-group">
-        <label class="field-label required">{{ 'expense.category' | translate:currentLang }}</label>
-        <div class="field-input-wrap">
-          <i class="bi bi-tag field-icon"></i>
-          <select [(ngModel)]="expenseForm.category" name="expCat" class="field-input field-select" required>
-            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Amount -->
-      <div class="form-field-group">
-        <label class="field-label required">{{ 'label.amount' | translate:currentLang }}</label>
-        <div class="field-input-wrap">
-          <span class="currency-symbol">₹</span>
-          <input inputmode="decimal" 
-            type="number" 
-            step="0.01" 
-            min="0.01" 
-            [(ngModel)]="expenseForm.amount" 
-            name="expAmt" 
-            class="field-input font-mono font-bold" 
-            placeholder="0.00" 
-            required>
-        </div>
-      </div>
-
-      <!-- Description -->
-      <div class="form-field-group">
-        <label class="field-label required">{{ 'expense.description' | translate:currentLang }}</label>
-        <textarea 
-          [(ngModel)]="expenseForm.description" 
-          name="expDesc" 
-          class="field-textarea" 
-          rows="3" 
-          placeholder="e.g. Machine Oil Lubricant batch / Electricity bill for Aug" 
-          required></textarea>
-      </div>
-
-      <!-- Paid By -->
-      <div class="form-field-group">
-        <label class="field-label">{{ 'expense.paidBy' | translate:currentLang }}</label>
-        <div class="field-input-wrap">
-          <i class="bi bi-person field-icon"></i>
-          <input type="text" [(ngModel)]="expenseForm.paidBy" name="expPaidBy" class="field-input" placeholder="Staff, supervisor or department name">
-        </div>
-      </div>
-
-      <!-- Payment Mode -->
-      <div class="form-field-group">
-        <label class="field-label">Payment Mode</label>
-        <div class="field-input-wrap">
-          <i class="bi bi-credit-card field-icon"></i>
-          <select [(ngModel)]="expenseForm.paymentMode" name="expMode" class="field-input field-select">
-            <option *ngFor="let mode of paymentModes" [value]="mode">{{ mode }}</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Drawer Actions -->
-  <div class="drawer-action-footer">
-    <button type="button" class="btn-header-action btn-secondary flex-1" (click)="cancelEdit()">
-      Cancel
-    </button>
-    <button type="submit" class="btn-header-action btn-primary flex-2">
-      <i class="bi me-1" [ngClass]="editingId ? 'bi-check2-circle' : 'bi-plus-lg'"></i>
-      <span>{{ editingId ? 'Update Voucher' : ('btn.save' | translate:currentLang) }}</span>
-    </button>
-  </div>
-  </form>
-</div>
 </div>
 
 <!-- ── 5. OFFICIAL EXPENSE VOUCHER & DISBURSEMENT SLIP MODAL ───────── -->
