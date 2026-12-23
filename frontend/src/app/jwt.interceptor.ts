@@ -96,7 +96,9 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
         }
       } else if ((error.status >= 500 || (error.status === 0 && isMutation))
                  && !req.url.includes('/api/feedback')
+                 && !req.url.includes('/api/adoption/')
                  && !req.url.includes('/api/admin/adoption/')
+                 && !req.url.includes('/api/audit-logs')
                  && !req.url.includes('/api/system/emergency-status')) {
         const ref = corrId || `HTTP-${error.status || 'NET'}`;
         console.error('[HTTP_ERR]', req.method, req.url, error.status, ref);

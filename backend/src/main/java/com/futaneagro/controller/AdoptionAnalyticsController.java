@@ -41,8 +41,12 @@ public class AdoptionAnalyticsController {
         Boolean success = body.get("success") instanceof Boolean ? (Boolean) body.get("success") : Boolean.TRUE;
         String appVersion = asStr(body.get("appVersion"));
 
-        service.recordEvent(eventType, role, screenName, fieldName, durationMs, success, appVersion);
-        return ResponseEntity.ok(Map.of("recorded", true));
+        try {
+            service.recordEvent(eventType, role, screenName, fieldName, durationMs, success, appVersion);
+            return ResponseEntity.ok(Map.of("recorded", true));
+        } catch (Exception ex) {
+            return ResponseEntity.ok(Map.of("recorded", false, "reason", "TELEMETRY_SKIPPED"));
+        }
     }
 
     @GetMapping("/api/admin/adoption/summary")

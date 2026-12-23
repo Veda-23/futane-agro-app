@@ -53,6 +53,19 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
 
     private static final int CBC_IV_LEN   = 16;  // AES block size
     private static final String GCM_MARKER = "GCM:";
+    private static final byte[] GCM_MARKER_BYTES = GCM_MARKER.getBytes(StandardCharsets.US_ASCII);
+
+    private static final ThreadLocal<Cipher> GCM_CIPHER = ThreadLocal.withInitial(() -> createCipher(GCM_ALGO));
+    private static final ThreadLocal<Cipher> CBC_CIPHER = ThreadLocal.withInitial(() -> createCipher(CBC_ALGO));
+    private static final ThreadLocal<Cipher> ECB_CIPHER = ThreadLocal.withInitial(() -> createCipher(ECB_ALGO));
+
+    private static Cipher createCipher(String algo) {
+        try {
+            return Cipher.getInstance(algo);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to initialize cipher for " + algo, e);
+        }
+    }
 
     private final SecretKey key;
     private final List<SecretKey> fallbackKeys = new ArrayList<>();
@@ -96,14 +109,13 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
             byte[] iv = new byte[GCM_IV_LEN];
             secureRandom.nextBytes(iv);
 
-            Cipher cipher = Cipher.getInstance(GCM_ALGO);
+            Cipher cipher = GCM_CIPHER.get();
             cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
             byte[] encrypted = cipher.doFinal(attribute.getBytes(StandardCharsets.UTF_8));
 
             // Layout: GCM_MARKER + iv (12) + ciphertext+tag (N+16)
-            byte[] marker = GCM_MARKER.getBytes(StandardCharsets.US_ASCII);
-            ByteBuffer buf = ByteBuffer.allocate(marker.length + iv.length + encrypted.length);
-            buf.put(marker);
+            ByteBuffer buf = ByteBuffer.allocate(GCM_MARKER_BYTES.length + iv.length + encrypted.length);
+            buf.put(GCM_MARKER_BYTES);
             buf.put(iv);
             buf.put(encrypted);
 
@@ -118,14 +130,15 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
 
     @Override
     public String convertToEntityAttribute(String dbData) {
-        if (dbData == null || dbData.trim().isEmpty()) return null;
+        if (dbData == null) return null;
+        String trimmed = dbData.trim();
+        if (trimmed.isEmpty() || !isLikelyBase64Ciphertext(trimmed)) return dbData;
         try {
-            byte[] raw = Base64.getDecoder().decode(dbData);
+            byte[] raw = Base64.getDecoder().decode(trimmed);
 
             // Check for GCM marker
-            byte[] marker = GCM_MARKER.getBytes(StandardCharsets.US_ASCII);
-            if (raw.length > marker.length && startsWith(raw, marker)) {
-                return decryptGcmWithFallbacks(raw, marker.length, dbData);
+            if (raw.length > GCM_MARKER_BYTES.length && startsWith(raw, GCM_MARKER_BYTES)) {
+                return decryptGcmWithFallbacks(raw, GCM_MARKER_BYTES.length, dbData);
             }
 
             // Fallback: try legacy CBC (IV in first 16 bytes)
@@ -138,6 +151,22 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
             logger.warn("Attribute decryption failed: {}. Falling back to raw value.", e.getMessage());
             return dbData;
         }
+    }
+
+    /** Fast O(N) check to avoid throwing exceptions on plaintext DB values. */
+    private static boolean isLikelyBase64Ciphertext(String s) {
+        int len = s.length();
+        // Minimum AES-ECB block (16 bytes) encodes to 24 Base64 chars; anything shorter or unpadded % 4 is plaintext
+        if (len < 24 || (len & 3) != 0) return false;
+        for (int i = 0; i < len; i++) {
+            char c = s.charAt(i);
+            boolean ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/';
+            if (!ok) {
+                if (c == '=' && i >= len - 2) continue;
+                return false;
+            }
+        }
+        return true;
     }
 
     // ─── Private Helpers ──────────────────────────────────────────────────────
@@ -163,7 +192,7 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
     }
 
     private String decryptGcmSingleKey(SecretKey k, byte[] iv, byte[] ciphertext) throws Exception {
-        Cipher cipher = Cipher.getInstance(GCM_ALGO);
+        Cipher cipher = GCM_CIPHER.get();
         cipher.init(Cipher.DECRYPT_MODE, k, new GCMParameterSpec(GCM_TAG_BITS, iv));
         return new String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8);
     }
@@ -189,7 +218,7 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
     }
 
     private String decryptCbcSingleKey(SecretKey k, byte[] iv, byte[] ciphertext) throws Exception {
-        Cipher cipher = Cipher.getInstance(CBC_ALGO);
+        Cipher cipher = CBC_CIPHER.get();
         cipher.init(Cipher.DECRYPT_MODE, k, new javax.crypto.spec.IvParameterSpec(iv));
         return new String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8);
     }
@@ -197,13 +226,13 @@ public class AttributeEncryptor implements AttributeConverter<String, String> {
     /** Legacy ECB decryption — read-only, only for very old data. */
     private String decryptEcbWithFallbacks(byte[] cipherBytes, String rawDbData) {
         try {
-            Cipher cipher = Cipher.getInstance(ECB_ALGO);
+            Cipher cipher = ECB_CIPHER.get();
             cipher.init(Cipher.DECRYPT_MODE, key);
             return new String(cipher.doFinal(cipherBytes), StandardCharsets.UTF_8);
         } catch (Exception e) {
             for (SecretKey fk : fallbackKeys) {
                 try {
-                    Cipher cipher = Cipher.getInstance(ECB_ALGO);
+                    Cipher cipher = ECB_CIPHER.get();
                     cipher.init(Cipher.DECRYPT_MODE, fk);
                     return new String(cipher.doFinal(cipherBytes), StandardCharsets.UTF_8);
                 } catch (Exception ignored) {}

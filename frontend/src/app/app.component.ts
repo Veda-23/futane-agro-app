@@ -1362,6 +1362,7 @@ export class AppComponent implements OnInit, OnDestroy {
    * @param notify When true, displays a visual toast confirming successful data refresh.
    */
   private _lastStatsLoad = 0;
+  private _alertCheckTimer: any = null;
 
   loadAllData(notify: boolean = false) {
     this.loadDataForTab(this.activeTab, notify);
@@ -1383,34 +1384,45 @@ export class AppComponent implements OnInit, OnDestroy {
     }
 
     // Stagger non-urgent alert checks by 4000ms so the active tab gets 100% of HikariCP pool on initial load
-    setTimeout(() => {
-      if (!this.isAuthenticated) return;
-      this.apiService.getMachines().subscribe({
-        next: (m) => {
-          if (Array.isArray(m) && m.length > 0) {
-            this.machinesList = m;
-            this.cdr.markForCheck();
-          }
-        },
-        error: () => { }
-      });
-      this.apiService.getInventory().subscribe({
-        next: (inv) => {
-          this.inventoryList = inv || [];
-          this.checkAndPushNotifications();
-          this.cdr.markForCheck();
-        },
-        error: () => { }
-      });
-      this.apiService.getTransports().subscribe({
-        next: (tr) => {
-          this.transportsList = tr || [];
-          this.checkAndPushNotifications();
-          this.cdr.markForCheck();
-        },
-        error: () => { }
-      });
-    }, 4000);
+    if (this._alertCheckTimer) {
+      clearTimeout(this._alertCheckTimer);
+    }
+    if (notify || !this.machinesList?.length || !this.inventoryList?.length || !this.transportsList?.length) {
+      this._alertCheckTimer = setTimeout(() => {
+        if (!this.isAuthenticated) return;
+        if (notify || !this.machinesList?.length) {
+          this.apiService.getMachines().subscribe({
+            next: (m) => {
+              if (Array.isArray(m) && m.length > 0) {
+                this.machinesList = m;
+                this.cdr.markForCheck();
+              }
+            },
+            error: () => { }
+          });
+        }
+        if (notify || !this.inventoryList?.length) {
+          this.apiService.getInventory().subscribe({
+            next: (inv) => {
+              this.inventoryList = inv || [];
+              this.checkAndPushNotifications();
+              this.cdr.markForCheck();
+            },
+            error: () => { }
+          });
+        }
+        if (notify || !this.transportsList?.length) {
+          this.apiService.getTransports().subscribe({
+            next: (tr) => {
+              this.transportsList = tr || [];
+              this.checkAndPushNotifications();
+              this.cdr.markForCheck();
+            },
+            error: () => { }
+          });
+        }
+      }, 4000);
+    }
   }
 
   /**
@@ -1524,29 +1536,45 @@ export class AppComponent implements OnInit, OnDestroy {
         this.loadedTabsSet.add('monthly-production');
         this.apiService.getPpd().subscribe({ next: list => { this.ppdList = list || []; this.cdr.markForCheck(); }, error: safeErr });
         this.apiService.getPpm().subscribe({ next: list => { this.ppmList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getInventory().subscribe({ next: list => { this.inventoryList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getMachines().subscribe({ next: list => { this.machinesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getRawMaterials().subscribe({ next: list => { this.rawMaterialsList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.inventoryList?.length) {
+          this.apiService.getInventory().subscribe({ next: list => { this.inventoryList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.machinesList?.length) {
+          this.apiService.getMachines().subscribe({ next: list => { this.machinesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.rawMaterialsList?.length) {
+          this.apiService.getRawMaterials().subscribe({ next: list => { this.rawMaterialsList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
         break;
       case 'sales':
         this.apiService.getSales().subscribe({ next: list => { this.salesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.parties?.length) {
+          this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); }, error: safeErr });
+        }
         break;
       case 'payments':
         this.apiService.getPayments().subscribe({ next: list => { this.paymentsList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getInvoices().subscribe({ next: list => { this.invoicesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.invoicesList?.length) {
+          this.apiService.getInvoices().subscribe({ next: list => { this.invoicesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
         break;
       case 'raw-materials':
         this.apiService.getRawMaterials().subscribe({ next: list => { this.rawMaterialsList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getVendors().subscribe({ next: list => { this.vendors = list || []; this.loadedTabsSet.add('vendors'); this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.vendors?.length) {
+          this.apiService.getVendors().subscribe({ next: list => { this.vendors = list || []; this.loadedTabsSet.add('vendors'); this.cdr.markForCheck(); }, error: safeErr });
+        }
         break;
       case 'transports':
         this.apiService.getTransports().subscribe({ next: list => { this.transportsList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getDrivers().subscribe({ next: list => { this.drivers = list || []; this.loadedTabsSet.add('drivers'); this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.drivers?.length) {
+          this.apiService.getDrivers().subscribe({ next: list => { this.drivers = list || []; this.loadedTabsSet.add('drivers'); this.cdr.markForCheck(); }, error: safeErr });
+        }
         break;
       case 'salaries':
         this.apiService.getSalaries().subscribe({ next: list => { this.salariesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getEmployees().subscribe({ next: list => { this.employees = list || []; this.loadedTabsSet.add('employees'); this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.employees?.length) {
+          this.apiService.getEmployees().subscribe({ next: list => { this.employees = list || []; this.loadedTabsSet.add('employees'); this.cdr.markForCheck(); }, error: safeErr });
+        }
         break;
       case 'inventory':
         forkJoin({
@@ -1582,8 +1610,8 @@ export class AppComponent implements OnInit, OnDestroy {
       case 'dispatch':
         forkJoin({
           disp: this.apiService.getDispatches().pipe(catchError(() => of([]))),
-          sales: this.apiService.getSales().pipe(catchError(() => of([]))),
-          parties: this.apiService.getParties().pipe(catchError(() => of([])))
+          sales: (notify || !this.salesList?.length) ? this.apiService.getSales().pipe(catchError(() => of([]))) : of(this.salesList),
+          parties: (notify || !this.parties?.length) ? this.apiService.getParties().pipe(catchError(() => of([]))) : of(this.parties)
         }).subscribe({
           next: (res) => {
             this.salesList = res.sales || [];
@@ -1617,22 +1645,46 @@ export class AppComponent implements OnInit, OnDestroy {
         this.loadedTabsSet.add('invoices');
         this.loadedTabsSet.add('billinghub');
         this.apiService.getInvoices().subscribe({ next: list => { this.invoicesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getSales().subscribe({ next: list => { this.salesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.salesList?.length) {
+          this.apiService.getSales().subscribe({ next: list => { this.salesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.parties?.length) {
+          this.apiService.getParties().subscribe({ next: list => { this.parties = list || []; this.loadedTabsSet.add('parties'); this.cdr.markForCheck(); }, error: safeErr });
+        }
         break;
       case 'reports':
-        this.apiService.getInvoices().subscribe({ next: list => { this.invoicesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getSales().subscribe({ next: list => { this.salesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getPpd().subscribe({ next: list => { this.ppdList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getPayments().subscribe({ next: list => { this.paymentsList = list || []; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getExpenses().subscribe({ next: list => { this.expensesList = list || []; this.loadedTabsSet.add('expenses'); this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getSalaries().subscribe({ next: list => { this.salariesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.invoicesList?.length) {
+          this.apiService.getInvoices().subscribe({ next: list => { this.invoicesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.salesList?.length) {
+          this.apiService.getSales().subscribe({ next: list => { this.salesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.ppdList?.length) {
+          this.apiService.getPpd().subscribe({ next: list => { this.ppdList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.paymentsList?.length) {
+          this.apiService.getPayments().subscribe({ next: list => { this.paymentsList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.expensesList?.length) {
+          this.apiService.getExpenses().subscribe({ next: list => { this.expensesList = list || []; this.loadedTabsSet.add('expenses'); this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.salariesList?.length) {
+          this.apiService.getSalaries().subscribe({ next: list => { this.salariesList = list || []; this.cdr.markForCheck(); }, error: safeErr });
+        }
         break;
       case 'analytics':
-        this.apiService.getSales().subscribe({ next: list => { if (list) this.salesList = list; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getPpd().subscribe({ next: list => { if (list) this.ppdList = list; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getMachines().subscribe({ next: list => { if (list) this.machinesList = list; this.cdr.markForCheck(); }, error: safeErr });
-        this.apiService.getExpenses().subscribe({ next: list => { if (list) this.expensesList = list; this.cdr.markForCheck(); }, error: safeErr });
+        if (notify || !this.salesList?.length) {
+          this.apiService.getSales().subscribe({ next: list => { if (list) this.salesList = list; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.ppdList?.length) {
+          this.apiService.getPpd().subscribe({ next: list => { if (list) this.ppdList = list; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.machinesList?.length) {
+          this.apiService.getMachines().subscribe({ next: list => { if (list) this.machinesList = list; this.cdr.markForCheck(); }, error: safeErr });
+        }
+        if (notify || !this.expensesList?.length) {
+          this.apiService.getExpenses().subscribe({ next: list => { if (list) this.expensesList = list; this.cdr.markForCheck(); }, error: safeErr });
+        }
         this.apiService.getStats().subscribe({ next: res => { if (res) this.stats = { ...this.stats, ...res }; this.cdr.markForCheck(); }, error: safeErr });
         break;
       case 'settings':
@@ -1752,11 +1804,10 @@ export class AppComponent implements OnInit, OnDestroy {
    * @param tab Destination module identifier (e.g. 'dashboard', 'sales', 'production', 'billinghub').
    */
 
-  prefetchTab(tab: string) {
-    if (!this.isAuthenticated || this.renderedTabs[tab]) return;
-    this.renderedTabs[tab] = true;
-    this.adoptionAnalytics?.track('screen_opened', tab);
-    this.loadDataForTab(tab);
+  prefetchTab(_tab: string) {
+    // Disabled eager hover-mounting & API storms on mouseenter to keep RAM/CPU low and DB pool fast;
+    // tabs hydrate on actual click in switchTab().
+    return;
   }
 
   switchTab(tab: string) {
@@ -1783,6 +1834,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.activeTab = tab;
       this.liveSync.setActiveTab(tab);
       this.renderedTabs[tab] = true;
+      this.adoptionAnalytics?.track('screen_opened', tab);
       sessionStorage.setItem('activeTab', tab);
       this.currentPage = 1;
       if (tab === 'reports') {
