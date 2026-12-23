@@ -1030,22 +1030,24 @@ export class SalesComponent implements OnInit, OnDestroy {
       if (result.isConfirmed) {
         const iframe = document.createElement('iframe');
         iframe.style.position = 'fixed';
-        iframe.style.right = '0';
-        iframe.style.bottom = '0';
-        iframe.style.width = '0';
-        iframe.style.height = '0';
+        iframe.style.left = '-9999px';
+        iframe.style.top = '0';
+        iframe.style.width = '210mm';
+        iframe.style.height = '297mm';
         iframe.style.border = '0';
         document.body.appendChild(iframe);
-        const doc = iframe.contentWindow?.document;
-        if (doc) {
+        const win = iframe.contentWindow;
+        const doc = win?.document;
+        if (win && doc) {
           doc.open();
-          doc.write(`<!DOCTYPE html><html><head><title>Payment Voucher - RZP-${paymentId}</title><style>@page{size:A4 portrait;margin:14mm;}body{margin:0;background:#fff;font-family:system-ui,-apple-system,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.sheet{max-width:680px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;padding:24px;}</style></head><body><div class="sheet">${voucherHtml}</div></body></html>`);
+          doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Payment Voucher - RZP-${paymentId}</title><style>@page{size:A4 portrait;margin:14mm;}*{box-sizing:border-box;}body{margin:0;padding:0;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.sheet{max-width:680px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;padding:24px;background:#fff;}</style></head><body><div class="sheet">${voucherHtml}</div></body></html>`);
           doc.close();
+          win.onafterprint = () => setTimeout(() => iframe.remove(), 300);
           setTimeout(() => {
-            iframe.contentWindow?.focus();
-            iframe.contentWindow?.print();
-            setTimeout(() => iframe.remove(), 1000);
-          }, 150);
+            win.focus();
+            win.print();
+            setTimeout(() => { if (document.body.contains(iframe)) iframe.remove(); }, 60000);
+          }, 250);
         }
       }
     });
