@@ -192,17 +192,25 @@ export class EmployeesComponent implements OnInit {
     });
   }
 
+  showUnmaskedPii = false;
+
   loadData(forceRefresh: boolean = false) {
     if (this.employees.length === 0) this.isLoading = true;
     this.hasError = false;
 
-    this.apiService.getEmployees(forceRefresh).subscribe({
+    const shouldUnmask = this.showUnmaskedPii && this.canRevealSensitiveData();
+    this.apiService.getEmployees(forceRefresh, shouldUnmask).subscribe({
       next: (res: any[]) => {
         this.employees = res || [];
         this.tableFilteredCounts['employees'] = this.filteredEmployees.length;
         this.isLoading = false;
         if (forceRefresh) {
-          this.notificationService.success('Directory Refreshed', 'Factory workforce roster synchronized with server.');
+          this.notificationService.success(
+            shouldUnmask ? 'Sensitive Data Revealed' : 'Directory Refreshed',
+            shouldUnmask
+              ? 'Showing full mobile, Aadhaar & bank numbers (access logged in audit trail).'
+              : 'Factory workforce roster synchronized with server.'
+          );
         }
       },
       error: () => {
@@ -211,6 +219,16 @@ export class EmployeesComponent implements OnInit {
         this.notificationService.error('Load Failed', 'Could not load employees directory data.');
       }
     });
+  }
+
+  toggleSensitiveData(): void {
+    if (!this.canRevealSensitiveData()) return;
+    this.showUnmaskedPii = !this.showUnmaskedPii;
+    this.loadData(true);
+  }
+
+  canRevealSensitiveData(): boolean {
+    return !!this.loggedInUser && (this.loggedInUser.role === 'SUPER_ADMIN' || this.loggedInUser.role === 'ADMIN');
   }
 
   // Permission Checks

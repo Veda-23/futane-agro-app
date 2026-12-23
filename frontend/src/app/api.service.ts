@@ -675,7 +675,10 @@ export class ApiService {
   }
 
   // Employees (Cached with SWR)
-  getEmployees(forceRefresh: boolean = false): Observable<any> {
+  getEmployees(forceRefresh: boolean = false, unmask: boolean = false): Observable<any> {
+    if (unmask) {
+      return this.http.get(`${this.baseUrl}/employees?unmask=true`);
+    }
     return this.getCachedOrFetch(`${this.baseUrl}/employees`, forceRefresh);
   }
   createEmployee(employee: any): Observable<any> {

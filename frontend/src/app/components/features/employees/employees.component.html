@@ -315,8 +315,21 @@
         <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Filters
       </button>
 
-      <!-- Right Controls: Density & Columns -->
+      <!-- Right Controls: Reveal PII (Admin), Density & Columns -->
       <div class="toolbar-right-controls d-flex align-items-center gap-2 ms-auto">
+        <button
+          *ngIf="canRevealSensitiveData()"
+          type="button"
+          class="btn btn-sm d-inline-flex align-items-center gap-1"
+          [ngClass]="showUnmaskedPii ? 'btn-warning' : 'btn-secondary'"
+          [disabled]="isLoading"
+          (click)="toggleSensitiveData()"
+          [title]="showUnmaskedPii ? 'Hide full mobile, Aadhaar and bank account numbers' : 'Reveal full mobile, Aadhaar and bank account numbers (Admin audited)'"
+          style="height: 34px; border-radius: 8px; font-weight: 600; white-space: nowrap;">
+          <i class="bi" [ngClass]="showUnmaskedPii ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
+          <span>{{ showUnmaskedPii ? 'Hide Numbers' : 'Show Numbers' }}</span>
+        </button>
+
         <!-- Density Switcher -->
         <div class="density-group" role="group" aria-label="Table Density">
           <button 
