@@ -964,35 +964,33 @@ export class SalesComponent implements OnInit, OnDestroy {
       hour: '2-digit', minute: '2-digit', hour12: true
     });
 
-    Swal.fire({
-      title: '',
-      html: `
+    const voucherHtml = `
         <div style="text-align: left; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #ffffff; border-radius: 12px; padding: 4px 6px; color: #0f172a;">
           <!-- Voucher Header -->
-          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #065F46; padding-bottom: 12px; margin-bottom: 14px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid #064E3B; padding-bottom: 12px; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+              <div style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: #064E3B; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
                 <i class="bi bi-receipt-cutoff"></i>
               </div>
-              <div>
-                <div style="font-weight: 800; font-size: 14px; color: #0f172a; letter-spacing: -0.01em;">FUTANE AGRO INDUSTRIES PVT. LTD.</div>
-                <div style="font-size: 11px; color: #64748b; font-weight: 500;">Fruit Crate Moulding & Commercial Division</div>
+              <div style="min-width: 0;">
+                <div style="font-weight: 800; font-size: 13.5px; color: #0f172a; letter-spacing: -0.01em; line-height: 1.25;">FUTANE AGRO INDUSTRIES PVT. LTD.</div>
+                <div style="font-size: 11px; color: #64748b; font-weight: 500;">Fruit Crate Moulding &amp; Commercial Division</div>
               </div>
             </div>
-            <span style="background: rgba(6, 95, 70, 0.25); color: #065F46; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
+            <span style="flex-shrink: 0; white-space: nowrap; background: #ECFDF5; color: #064E3B; border: 1px solid #A7F3D0; font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;">Payment Voucher</span>
           </div>
 
           <!-- Metadata Grid -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 12px; margin-bottom: 14px;">
-            <div><span style="color: #64748b; font-size: 11px;">Receipt Number:</span><br><strong style="color: #0f172a; font-family: monospace; font-size: 12.5px;">RZP-${paymentId}</strong></div>
-            <div><span style="color: #64748b; font-size: 11px;">Date & Time:</span><br><strong style="color: #0f172a;">${dateFormatted}</strong></div>
-            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #065F46; font-family: monospace;">#${invoiceNum}</strong></div>
+            <div><span style="color: #64748b; font-size: 11px;">Receipt Number:</span><br><strong style="color: #0f172a; font-family: monospace; font-size: 12px;">RZP-${paymentId}</strong></div>
+            <div><span style="color: #64748b; font-size: 11px;">Date &amp; Time:</span><br><strong style="color: #0f172a;">${dateFormatted}</strong></div>
+            <div><span style="color: #64748b; font-size: 11px;">Order Reference:</span><br><strong style="color: #064E3B; font-family: monospace; font-size: 11.5px; word-break: break-all;">#${invoiceNum}</strong></div>
             <div><span style="color: #64748b; font-size: 11px;">Customer / Party:</span><br><strong style="color: #0f172a;">${sale.party?.partyName || 'Valued Customer'}</strong></div>
             <div style="grid-column: span 2;"><span style="color: #64748b; font-size: 11px;">Ordered Items:</span><br><strong style="color: #334155;">${sale.quantity} units • ${sale.crateType} (${sale.crateMaterial})</strong></div>
           </div>
 
           <!-- Financial Summary Strip -->
-          <div style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;">
+          <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
               <span style="font-size: 12px; color: #475569;">Gross Order Value</span>
               <span style="font-size: 13px; font-weight: 700; color: #1e293b;">₹${(Number(sale.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
@@ -1014,21 +1012,41 @@ export class SalesComponent implements OnInit, OnDestroy {
             <span><i class="bi bi-shield-check text-success me-1"></i>Verified Gateway Transaction</span>
             <span>Computer-Generated Receipt</span>
           </div>
-        </div>
-      `,
+        </div>`;
+
+    Swal.fire({
+      html: voucherHtml,
       showCancelButton: true,
       showCloseButton: true,
       cancelButtonText: 'Close',
       cancelButtonColor: '#94a3b8',
       confirmButtonText: '<i class="bi bi-printer-fill me-1"></i> Print Voucher',
-      confirmButtonColor: '#065F46',
-      width: '540px',
+      confirmButtonColor: '#064E3B',
+      width: '560px',
       customClass: {
         popup: 'futane-dialog-popup futane-receipt-popup'
       }
     }).then((result) => {
       if (result.isConfirmed) {
-        window.print();
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+        const doc = iframe.contentWindow?.document;
+        if (doc) {
+          doc.open();
+          doc.write(`<!DOCTYPE html><html><head><title>Payment Voucher - RZP-${paymentId}</title><style>@page{size:A4 portrait;margin:14mm;}body{margin:0;background:#fff;font-family:system-ui,-apple-system,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.sheet{max-width:680px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;padding:24px;}</style></head><body><div class="sheet">${voucherHtml}</div></body></html>`);
+          doc.close();
+          setTimeout(() => {
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+            setTimeout(() => iframe.remove(), 1000);
+          }, 150);
+        }
       }
     });
   }

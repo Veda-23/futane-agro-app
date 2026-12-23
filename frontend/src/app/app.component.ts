@@ -2516,14 +2516,50 @@ export class AppComponent implements OnInit, OnDestroy {
       cancelButtonText: 'Close',
       cancelButtonColor: '#94a3b8',
       confirmButtonText: '<i class="bi bi-printer-fill me-1"></i> Print Voucher',
-      confirmButtonColor: '#065F46',
-      width: '540px',
+      confirmButtonColor: '#064E3B',
+      width: '560px',
       customClass: {
         popup: 'futane-dialog-popup futane-receipt-popup'
       }
     }).then((result) => {
       if (result.isConfirmed) {
-        window.print();
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+        const doc = iframe.contentWindow?.document;
+        if (doc) {
+          doc.open();
+          doc.write(`<!DOCTYPE html><html><head><title>Payment Voucher - RZP-${paymentId}</title><style>@page{size:A4 portrait;margin:14mm;}body{margin:0;background:#fff;font-family:system-ui,-apple-system,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.sheet{max-width:680px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;padding:24px;}</style></head><body><div class="sheet">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #064E3B;padding-bottom:12px;margin-bottom:14px;">
+              <div><div style="font-weight:800;font-size:15px;color:#0f172a;">FUTANE AGRO INDUSTRIES PVT. LTD.</div><div style="font-size:11px;color:#64748b;">Fruit Crate Moulding &amp; Commercial Division</div></div>
+              <span style="white-space:nowrap;background:#ECFDF5;color:#064E3B;border:1px solid #A7F3D0;font-size:10px;font-weight:700;padding:4px 9px;border-radius:6px;text-transform:uppercase;">Payment Voucher</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;background:#f8fafc;padding:12px 14px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px;margin-bottom:14px;">
+              <div><span style="color:#64748b;font-size:11px;">Receipt Number:</span><br><strong style="font-family:monospace;">RZP-${paymentId}</strong></div>
+              <div><span style="color:#64748b;font-size:11px;">Date &amp; Time:</span><br><strong>${dateFormatted}</strong></div>
+              <div><span style="color:#64748b;font-size:11px;">Order Reference:</span><br><strong style="color:#064E3B;font-family:monospace;">#${invoiceNum}</strong></div>
+              <div><span style="color:#64748b;font-size:11px;">Customer / Party:</span><br><strong>${sale.party?.partyName || 'Valued Customer'}</strong></div>
+              <div style="grid-column:span 2;"><span style="color:#64748b;font-size:11px;">Ordered Items:</span><br><strong>${sale.quantity || 0} units • ${sale.crateType || 'Agricultural Crates'}</strong></div>
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;"><span>Gross Order Value</span><strong>₹${(Number(sale.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px dashed #86efac;margin-bottom:6px;font-size:14px;color:#15803d;"><strong>Amount Received</strong><strong>₹${paidAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px dashed #86efac;font-size:12px;"><span>Remaining Due</span><strong style="color:${balanceRemaining > 0 ? '#dc2626' : '#15803d'};">₹${balanceRemaining.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;"><span>Verified Gateway Transaction</span><span>Computer-Generated Receipt</span></div>
+          </div></body></html>`);
+          doc.close();
+          setTimeout(() => {
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+            setTimeout(() => iframe.remove(), 1000);
+          }, 150);
+        }
       }
     });
   }
