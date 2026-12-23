@@ -336,8 +336,7 @@ public class AuthController {
             }
 
             // ── Fast Direct Authentication (when MFA is not enabled on account) ──
-            user.setLastLoginAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
-            userRepository.save(user);
+            userRepository.updateLastLoginAt(user.getId(), java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
             String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
             String refreshToken = java.util.UUID.randomUUID().toString();
             refreshTokenCache.put(refreshToken, new RefreshTokenDetails(user.getUsername(), LocalDateTime.now().plusDays(7)));

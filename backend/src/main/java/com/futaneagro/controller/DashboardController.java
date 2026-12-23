@@ -79,6 +79,9 @@ public class DashboardController {
     @Autowired
     private com.futaneagro.service.PlantAnalyticsService plantAnalyticsService;
 
+    @Autowired(required = false)
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
     /**
      * <b>GET /api/dashboard/stats</b> - Computes high-level KPI metrics for the executive overview.
      * <p>
@@ -109,9 +112,47 @@ public class DashboardController {
     @Cacheable(value = "dashboard_stats", key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
     public ResponseEntity<Map<String, Object>> getStats() {
         Map<String, Object> stats = new HashMap<>();
+        LocalDate today = LocalDate.now();
+        LocalDate monthStart = today.withDayOfMonth(1);
+        LocalDate nextMonthStart = monthStart.plusMonths(1);
+
+        if (jdbcTemplate != null) {
+            try {
+                Map<String, Object> row = jdbcTemplate.queryForMap(
+                    "SELECT " +
+                    "(SELECT COALESCE(SUM(successful), 0) FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date = ?) AS today_prod, " +
+                    "(SELECT COALESCE(SUM(successful), 0) FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date >= ? AND date < ?) AS monthly_prod, " +
+                    "(SELECT COALESCE(SUM(total_amount), 0) FROM t_sal_sales WHERE is_active = true AND is_deleted = false) AS total_sales, " +
+                    "(SELECT COALESCE(SUM(remaining), 0) FROM t_sal_sales WHERE is_active = true AND is_deleted = false) AS pending_amount, " +
+                    "(SELECT COALESCE(SUM(current_stock), 0) FROM t_inv_inventory WHERE is_active = true AND is_deleted = false) AS inv_stock, " +
+                    "(SELECT COALESCE(SUM(weight), 0) FROM t_inv_raw_material WHERE is_active = true AND is_deleted = false) AS rm_stock, " +
+                    "(SELECT COUNT(*) FROM t_hr_employee WHERE is_active = true AND is_deleted = false) AS emp_count, " +
+                    "(SELECT COALESCE(SUM(rent), 0) FROM t_log_transport WHERE is_active = true AND is_deleted = false) AS transport_cost, " +
+                    "(SELECT COALESCE(SUM(amount), 0) FROM t_inv_raw_material WHERE is_active = true AND is_deleted = false) AS rm_cost, " +
+                    "(SELECT COALESCE(SUM(salary_amount), 0) FROM t_hr_salary WHERE is_active = true AND is_deleted = false) AS total_salaries",
+                    today, monthStart, nextMonthStart
+                );
+                stats.put("todayProduction", ((Number) row.get("today_prod")).intValue());
+                stats.put("monthlyProduction", ((Number) row.get("monthly_prod")).intValue());
+                BigDecimal totalSales = new BigDecimal(String.valueOf(row.get("total_sales")));
+                stats.put("totalSales", totalSales);
+                stats.put("totalSalesAmount", totalSales);
+                stats.put("pendingAmount", new BigDecimal(String.valueOf(row.get("pending_amount"))));
+                stats.put("inventoryStock", ((Number) row.get("inv_stock")).intValue());
+                stats.put("rawMaterialStock", new BigDecimal(String.valueOf(row.get("rm_stock"))));
+                stats.put("employeeCount", ((Number) row.get("emp_count")).longValue());
+                BigDecimal transportCost = new BigDecimal(String.valueOf(row.get("transport_cost")));
+                stats.put("transportCost", transportCost);
+                stats.put("totalTransportCost", transportCost);
+                stats.put("totalRawMaterialCost", new BigDecimal(String.valueOf(row.get("rm_cost"))));
+                stats.put("totalSalaries", new BigDecimal(String.valueOf(row.get("total_salaries"))));
+                return ResponseEntity.ok(stats);
+            } catch (Exception ignored) {
+                // Fall back to JPA queries if native SQL fails on a non-standard test schema
+            }
+        }
 
         // 1. Today's Production (Ultra-fast direct SQL SUM)
-        LocalDate today = LocalDate.now();
         Integer todayProduction = ppdRepository.sumSuccessfulByDate(today);
         stats.put("todayProduction", todayProduction != null ? todayProduction : 0);
 

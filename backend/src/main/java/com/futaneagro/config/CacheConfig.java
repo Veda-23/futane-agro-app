@@ -39,15 +39,15 @@ public class CacheConfig {
                 .recordStats() // enables Actuator cache metrics
         );
 
-        // Specialized 60-second TTL cache for real-time dashboard KPIs and visual charts
+        // Specialized 3-minute TTL cache for real-time dashboard KPIs and visual charts
         cacheManager.registerCustomCache("dashboard_stats", Caffeine.newBuilder()
                 .maximumSize(100)
-                .expireAfterWrite(60, TimeUnit.SECONDS)
+                .expireAfterWrite(180, TimeUnit.SECONDS)
                 .recordStats()
                 .build());
         cacheManager.registerCustomCache("dashboard_charts", Caffeine.newBuilder()
                 .maximumSize(100)
-                .expireAfterWrite(60, TimeUnit.SECONDS)
+                .expireAfterWrite(180, TimeUnit.SECONDS)
                 .recordStats()
                 .build());
 
