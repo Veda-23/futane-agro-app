@@ -192,25 +192,18 @@ export class EmployeesComponent implements OnInit {
     });
   }
 
-  showUnmaskedPii = false;
-
   loadData(forceRefresh: boolean = false) {
     if (this.employees.length === 0) this.isLoading = true;
     this.hasError = false;
+    const unmask = this.showSensitiveData && this.canViewSensitiveData();
 
-    const shouldUnmask = this.showUnmaskedPii && this.canRevealSensitiveData();
-    this.apiService.getEmployees(forceRefresh, shouldUnmask).subscribe({
+    this.apiService.getEmployees(forceRefresh, unmask).subscribe({
       next: (res: any[]) => {
         this.employees = res || [];
         this.tableFilteredCounts['employees'] = this.filteredEmployees.length;
         this.isLoading = false;
         if (forceRefresh) {
-          this.notificationService.success(
-            shouldUnmask ? 'Sensitive Data Revealed' : 'Directory Refreshed',
-            shouldUnmask
-              ? 'Showing full mobile, Aadhaar & bank numbers (access logged in audit trail).'
-              : 'Factory workforce roster synchronized with server.'
-          );
+          this.notificationService.success('Directory Refreshed', 'Factory workforce roster synchronized with server.');
         }
       },
       error: () => {
@@ -221,14 +214,22 @@ export class EmployeesComponent implements OnInit {
     });
   }
 
-  toggleSensitiveData(): void {
-    if (!this.canRevealSensitiveData()) return;
-    this.showUnmaskedPii = !this.showUnmaskedPii;
-    this.loadData(true);
+  showSensitiveData: boolean = false;
+
+  canViewSensitiveData(): boolean {
+    const role = (this.loggedInUser?.role || '').toUpperCase();
+    return role === 'SUPER_ADMIN' || role === 'ADMIN';
   }
 
-  canRevealSensitiveData(): boolean {
-    return !!this.loggedInUser && (this.loggedInUser.role === 'SUPER_ADMIN' || this.loggedInUser.role === 'ADMIN');
+  toggleSensitiveData() {
+    if (!this.canViewSensitiveData()) return;
+    this.showSensitiveData = !this.showSensitiveData;
+    this.loadData(false);
+    if (this.showSensitiveData) {
+      this.notificationService.info('Sensitive Data Visible', 'Showing full contact, Aadhaar & bank numbers (audited read).');
+    } else {
+      this.notificationService.info('Sensitive Data Masked', 'Contact, Aadhaar & bank numbers are masked again.');
+    }
   }
 
   // Permission Checks
