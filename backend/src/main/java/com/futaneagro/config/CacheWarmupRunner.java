@@ -36,6 +36,7 @@ public class CacheWarmupRunner {
                 if (dashboardController != null) {
                     dashboardController.getStats();
                     dashboardController.getCharts();
+                    dashboardController.getTruthSummary(null, null);
                 }
                 logger.info("Background cache warmup completed in {} ms", System.currentTimeMillis() - start);
             } catch (Exception e) {

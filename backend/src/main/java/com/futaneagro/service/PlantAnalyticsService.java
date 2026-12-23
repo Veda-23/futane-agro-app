@@ -103,33 +103,35 @@ public class PlantAnalyticsService {
         Integer warehouseCapacityCrates = parseNullableInt(cfg.get("warehouse_capacity_crates"));
         Integer monthlyTargetCrates = parseNullableInt(cfg.get("target_monthly_crates"));
 
-        // Direct SQL Financial Aggregations (< 5ms, zero entity heap)
-        Map<String, Object> salesAll = jdbcTemplate.queryForMap(
-                "SELECT COALESCE(SUM(total_amount), 0) AS total_sales, COALESCE(SUM(remaining), 0) AS pending FROM t_sal_sales WHERE is_active = true AND is_deleted = false");
-        BigDecimal totalAllTimeSales = toBd(salesAll.get("total_sales"));
-        BigDecimal totalOutstanding = toBd(salesAll.get("pending"));
-
-        BigDecimal periodSalesTotal = toBd(jdbcTemplate.queryForObject(
-                "SELECT COALESCE(SUM(total_amount), 0) FROM t_sal_sales WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?",
-                BigDecimal.class, start, end));
-        BigDecimal totalAllTimeCollected = toBd(jdbcTemplate.queryForObject(
-                "SELECT COALESCE(SUM(amount_received), 0) FROM t_fin_payment WHERE is_active = true AND is_deleted = false",
-                BigDecimal.class));
-        BigDecimal periodCollectedTotal = toBd(jdbcTemplate.queryForObject(
-                "SELECT COALESCE(SUM(amount_received), 0) FROM t_fin_payment WHERE is_active = true AND is_deleted = false AND payment_date BETWEEN ? AND ?",
-                BigDecimal.class, start, end));
-        BigDecimal periodOperatingExpense = toBd(jdbcTemplate.queryForObject(
-                "SELECT COALESCE(SUM(amount), 0) FROM t_fin_expense WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?",
-                BigDecimal.class, start, end));
-        BigDecimal periodRawMaterialCost = toBd(jdbcTemplate.queryForObject(
-                "SELECT COALESCE(SUM(amount), 0) FROM t_inv_raw_material WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?",
-                BigDecimal.class, start, end));
-        BigDecimal periodTransportCost = toBd(jdbcTemplate.queryForObject(
-                "SELECT COALESCE(SUM(rent), 0) FROM t_log_transport WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?",
-                BigDecimal.class, start, end));
-        BigDecimal periodSalaryCost = toBd(jdbcTemplate.queryForObject(
-                "SELECT COALESCE(SUM(salary_amount), 0) FROM t_hr_salary WHERE is_active = true AND is_deleted = false AND paid_date BETWEEN ? AND ?",
-                BigDecimal.class, start, end));
+        // Single-roundtrip SQL Financial, PPD, and Inventory Aggregations (eliminates 9 WAN roundtrips)
+        Map<String, Object> finAndProd = jdbcTemplate.queryForMap(
+                "SELECT " +
+                "(SELECT COALESCE(SUM(total_amount), 0) FROM t_sal_sales WHERE is_active = true AND is_deleted = false) AS total_all_sales, " +
+                "(SELECT COALESCE(SUM(remaining), 0) FROM t_sal_sales WHERE is_active = true AND is_deleted = false) AS total_outstanding, " +
+                "(SELECT COALESCE(SUM(total_amount), 0) FROM t_sal_sales WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS period_sales, " +
+                "(SELECT COALESCE(SUM(amount_received), 0) FROM t_fin_payment WHERE is_active = true AND is_deleted = false) AS total_all_collected, " +
+                "(SELECT COALESCE(SUM(amount_received), 0) FROM t_fin_payment WHERE is_active = true AND is_deleted = false AND payment_date BETWEEN ? AND ?) AS period_collected, " +
+                "(SELECT COALESCE(SUM(amount), 0) FROM t_fin_expense WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS period_expense, " +
+                "(SELECT COALESCE(SUM(amount), 0) FROM t_inv_raw_material WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS period_rm_cost, " +
+                "(SELECT COALESCE(SUM(rent), 0) FROM t_log_transport WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS period_transport, " +
+                "(SELECT COALESCE(SUM(salary_amount), 0) FROM t_hr_salary WHERE is_active = true AND is_deleted = false AND paid_date BETWEEN ? AND ?) AS period_salary, " +
+                "(SELECT COALESCE(SUM(total_production), 0) FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS total_prod, " +
+                "(SELECT COALESCE(SUM(successful), 0) FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS good_prod, " +
+                "(SELECT COALESCE(SUM(rejected), 0) FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS rej_prod, " +
+                "(SELECT COUNT(*) FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS log_cnt, " +
+                "(SELECT COUNT(DISTINCT date) FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?) AS active_days",
+                start, end, start, end, start, end, start, end, start, end, start, end,
+                start, end, start, end, start, end, start, end, start, end
+        );
+        BigDecimal totalAllTimeSales = toBd(finAndProd.get("total_all_sales"));
+        BigDecimal totalOutstanding = toBd(finAndProd.get("total_outstanding"));
+        BigDecimal periodSalesTotal = toBd(finAndProd.get("period_sales"));
+        BigDecimal totalAllTimeCollected = toBd(finAndProd.get("total_all_collected"));
+        BigDecimal periodCollectedTotal = toBd(finAndProd.get("period_collected"));
+        BigDecimal periodOperatingExpense = toBd(finAndProd.get("period_expense"));
+        BigDecimal periodRawMaterialCost = toBd(finAndProd.get("period_rm_cost"));
+        BigDecimal periodTransportCost = toBd(finAndProd.get("period_transport"));
+        BigDecimal periodSalaryCost = toBd(finAndProd.get("period_salary"));
 
         Map<String, Object> financials = new LinkedHashMap<>();
         financials.put("periodSalesTotal", periodSalesTotal);
@@ -146,14 +148,11 @@ public class PlantAnalyticsService {
         financials.put("periodNetMargin", periodSalesTotal.subtract(totalPeriodCost));
 
         // Direct SQL Production, Shift Split, Crate Split
-        Map<String, Object> ppdAgg = jdbcTemplate.queryForMap(
-                "SELECT COALESCE(SUM(total_production), 0) AS total_prod, COALESCE(SUM(successful), 0) AS good_prod, COALESCE(SUM(rejected), 0) AS rej_prod, COUNT(*) AS log_cnt, COUNT(DISTINCT date) AS active_days FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ?",
-                start, end);
-        int periodTotalCrates = ((Number) ppdAgg.get("total_prod")).intValue();
-        int periodGoodCrates = ((Number) ppdAgg.get("good_prod")).intValue();
-        int periodRejectedCrates = ((Number) ppdAgg.get("rej_prod")).intValue();
-        int ppdLogCount = ((Number) ppdAgg.get("log_cnt")).intValue();
-        long activeDays = ((Number) ppdAgg.get("active_days")).longValue();
+        int periodTotalCrates = ((Number) finAndProd.get("total_prod")).intValue();
+        int periodGoodCrates = ((Number) finAndProd.get("good_prod")).intValue();
+        int periodRejectedCrates = ((Number) finAndProd.get("rej_prod")).intValue();
+        int ppdLogCount = ((Number) finAndProd.get("log_cnt")).intValue();
+        long activeDays = ((Number) finAndProd.get("active_days")).longValue();
 
         List<Map<String, Object>> shiftRows = jdbcTemplate.queryForList(
                 "SELECT COALESCE(NULLIF(TRIM(shift), ''), 'Unassigned') AS shift_name, COALESCE(SUM(successful), 0) AS crates FROM t_prd_ppd WHERE is_active = true AND is_deleted = false AND date BETWEEN ? AND ? GROUP BY shift_name ORDER BY crates DESC",
