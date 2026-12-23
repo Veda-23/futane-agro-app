@@ -969,8 +969,8 @@ export class SalesComponent implements OnInit, OnDestroy {
           <!-- Voucher Header -->
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid #064E3B; padding-bottom: 12px; margin-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-              <div style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: #064E3B; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
-                <i class="bi bi-receipt-cutoff"></i>
+              <div style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px; background: #ffffff; border: 1px solid #e2e8f0; padding: 4px; display: flex; align-items: center; justify-content: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="34" height="34" style="display:block;"><path d="M 22,100 L 22,55 L 100,10 L 178,55 L 178,100" fill="none" stroke="#D97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M 100,125 C 96,110 96,90 99,65 C 100,55 102,45 106,32 C 108,45 110,65 111,80 C 112,95 108,112 100,125 Z" fill="#14532D"/><path d="M 75,115 C 65,110 50,95 48,80 C 47,70 52,60 60,52 C 63,65 72,82 77,95 C 80,105 78,112 75,115 Z" fill="#14532D"/><path d="M 125,115 C 135,110 150,95 152,80 C 153,70 148,60 140,52 C 137,65 128,82 123,95 C 120,105 122,112 125,115 Z" fill="#14532D"/><path d="M 22,100 L 60,135 L 100,125 L 140,135 L 178,100 L 178,145 L 100,190 L 22,145 Z" fill="#16A34A" stroke="#16A34A" stroke-width="2" stroke-linejoin="round"/></svg>
               </div>
               <div style="min-width: 0;">
                 <div style="font-weight: 800; font-size: 13.5px; color: #0f172a; letter-spacing: -0.01em; line-height: 1.25;">FUTANE AGRO INDUSTRIES PVT. LTD.</div>
