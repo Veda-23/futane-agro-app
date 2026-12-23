@@ -2114,7 +2114,7 @@ select.form-control {
 
   @page {
     size: A4 portrait;
-    margin: 12mm 15mm;
+    margin: 10mm;
   }
 }
 
@@ -3148,7 +3148,7 @@ body.dark-mode .btn-page,
 .company-logo-fallback {
   width: 100% !important;
   height: 100% !important;
-  display: flex !important;
+  display: flex;
   align-items: center !important;
   justify-content: center !important;
   font-size: 26px !important;
@@ -3676,7 +3676,7 @@ body.dark-mode .btn-page,
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm 15mm;
+    margin: 10mm;
   }
 
   body {
@@ -3813,7 +3813,7 @@ body.dark-mode .btn-page,
   /* body visibility reset */
   .receipt-voucher-dialog,
   .receipt-voucher-dialog { visibility: visible !important; }
-  .payments-container > *:not(.receipt-voucher-dialog):not(.receipt-voucher-backdrop),
+  .payments-container:has(.receipt-voucher-dialog) > *:not(.receipt-voucher-dialog):not(.receipt-voucher-backdrop),
   .table-container,
   .table-unified-toolbar,
   .erp-table-footer,
@@ -3826,21 +3826,28 @@ body.dark-mode .btn-page,
     height: 0 !important;
   }
   .receipt-voucher-backdrop {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
+    position: static !important;
+    display: block !important;
+    left: auto !important;
+    top: auto !important;
     width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
-    background: transparent !important;
-    background-color: transparent !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
+    overflow: visible !important;
   }
-  .receipt-voucher-dialog {
+  .receipt-voucher-dialog,
+  .voucher-printable-sheet,
+  .voucher-sheet-body,
+  .voucher-body {
+    display: block !important;
+    visibility: visible !important;
     position: static !important;
     transform: none !important;
     -webkit-transform: none !important;
@@ -3854,7 +3861,6 @@ body.dark-mode .btn-page,
     height: auto !important;
     max-height: none !important;
     margin: 0 !important;
-    padding: 0 !important;
     background: #ffffff !important;
     background-color: #ffffff !important;
     overflow: visible !important;
