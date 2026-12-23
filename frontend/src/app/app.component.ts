@@ -657,8 +657,8 @@ export class AppComponent implements OnInit, OnDestroy {
     (window as any).notificationService = this.notificationService;
 
     this.updateGrafanaUrl();
-    this.telemetrySub = interval(30000).subscribe(() => {
-      if (!document.hidden && this.isAuthenticated) {
+    this.telemetrySub = interval(120000).subscribe(() => {
+      if (!document.hidden && this.isAuthenticated && (this.activeTab === 'dashboard' || this.activeTab === 'analytics')) {
         this.pollTelemetryHealth();
       }
     });
@@ -2537,7 +2537,7 @@ export class AppComponent implements OnInit, OnDestroy {
           doc.open();
           doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Payment Voucher - RZP-${paymentId}</title><style>@page{size:A4 portrait;margin:14mm;}*{box-sizing:border-box;}body{margin:0;padding:0;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.sheet{max-width:680px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;padding:24px;background:#fff;}</style></head><body><div class="sheet">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #064E3B;padding-bottom:12px;margin-bottom:14px;">
-              <div><div style="font-weight:800;font-size:15px;color:#0f172a;">FUTANE AGRO INDUSTRIES PVT. LTD.</div><div style="font-size:11px;color:#64748b;">Fruit Crate Moulding &amp; Commercial Division</div></div>
+              <div style="display:flex;align-items:center;gap:10px;"><div style="width:42px;height:42px;flex-shrink:0;border-radius:10px;background:#fff;border:1px solid #e2e8f0;padding:4px;display:flex;align-items:center;justify-content:center;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="34" height="34" style="display:block;"><path d="M 22,100 L 22,55 L 100,10 L 178,55 L 178,100" fill="none" stroke="#D97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M 100,125 C 96,110 96,90 99,65 C 100,55 102,45 106,32 C 108,45 110,65 111,80 C 112,95 108,112 100,125 Z" fill="#14532D"/><path d="M 75,115 C 65,110 50,95 48,80 C 47,70 52,60 60,52 C 63,65 72,82 77,95 C 80,105 78,112 75,115 Z" fill="#14532D"/><path d="M 125,115 C 135,110 150,95 152,80 C 153,70 148,60 140,52 C 137,65 128,82 123,95 C 120,105 122,112 125,115 Z" fill="#14532D"/><path d="M 22,100 L 60,135 L 100,125 L 140,135 L 178,100 L 178,145 L 100,190 L 22,145 Z" fill="#16A34A" stroke="#16A34A" stroke-width="2" stroke-linejoin="round"/></svg></div><div><div style="font-weight:800;font-size:15px;color:#0f172a;">FUTANE AGRO INDUSTRIES PVT. LTD.</div><div style="font-size:11px;color:#64748b;">Fruit Crate Moulding &amp; Commercial Division</div></div></div>
               <span style="white-space:nowrap;background:#ECFDF5;color:#064E3B;border:1px solid #A7F3D0;font-size:10px;font-weight:700;padding:4px 9px;border-radius:6px;text-transform:uppercase;">Payment Voucher</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;background:#f8fafc;padding:12px 14px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px;margin-bottom:14px;">

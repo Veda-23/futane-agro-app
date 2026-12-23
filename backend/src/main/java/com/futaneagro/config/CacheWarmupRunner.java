@@ -2,6 +2,7 @@ package com.futaneagro.config;
 
 import com.futaneagro.controller.AdminControlCenterController;
 import com.futaneagro.controller.DashboardController;
+import com.futaneagro.controller.PartyController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,9 @@ public class CacheWarmupRunner {
     @Autowired(required = false)
     private DashboardController dashboardController;
 
+    @Autowired(required = false)
+    private PartyController partyController;
+
     @EventListener(ApplicationReadyEvent.class)
     public void warmupAsync() {
         Thread t = new Thread(() -> {
@@ -37,6 +41,9 @@ public class CacheWarmupRunner {
                     dashboardController.getStats();
                     dashboardController.getCharts();
                     dashboardController.getTruthSummary(null, null);
+                }
+                if (partyController != null) {
+                    partyController.getAllParties();
                 }
                 logger.info("Background cache warmup completed in {} ms", System.currentTimeMillis() - start);
             } catch (Exception e) {
