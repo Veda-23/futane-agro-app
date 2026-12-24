@@ -79,6 +79,8 @@ public class StorefrontPublicController {
             error.put("message", ex.getMessage());
             return ResponseEntity.badRequest().body(error);
         } catch (Exception ex) {
+            org.slf4j.LoggerFactory.getLogger(StorefrontPublicController.class)
+                    .error("Storefront order creation failed", ex);
             Map<String, Object> error = new HashMap<>();
             error.put("success", false);
             error.put("message", "Unable to submit order. Please verify your details and try again.");

@@ -214,9 +214,16 @@ public class StorefrontService {
         order.setOrderDate(LocalDate.now());
         order.setNotes(req.getNotes());
 
-        // Sync or register Customer into ERP Parties (t_crm_party)
+        // Sync or register Customer into ERP Parties (t_crm_party) in isolated tx so it never rolls back the order
         try {
-            syncCustomerWithParty(order);
+            if (txManager != null) {
+                org.springframework.transaction.support.TransactionTemplate tpl =
+                        new org.springframework.transaction.support.TransactionTemplate(txManager);
+                tpl.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+                tpl.executeWithoutResult(status -> syncCustomerWithParty(order));
+            } else {
+                syncCustomerWithParty(order);
+            }
         } catch (Exception ex) {
             log.warn("Non-fatal party auto-sync notice: {}", ex.getMessage());
         }
@@ -313,8 +320,36 @@ public class StorefrontService {
         result.put("deliveryAddress", order.getDeliveryAddress());
         result.put("city", order.getCity());
         result.put("state", order.getState());
-        result.put("items", order.getItems());
-        result.put("trackingEvents", events);
+        List<Map<String, Object>> itemDtos = new ArrayList<>();
+        if (order.getItems() != null) {
+            for (OrderItem it : order.getItems()) {
+                Map<String, Object> im = new LinkedHashMap<>();
+                im.put("id", it.getId());
+                im.put("crateType", it.getCrateType());
+                im.put("materialType", it.getMaterialType());
+                im.put("color", it.getColor());
+                im.put("embossingText", it.getEmbossingText());
+                im.put("quantity", it.getQuantity());
+                im.put("unitPrice", it.getUnitPrice());
+                im.put("grossAmount", it.getGrossAmount());
+                itemDtos.add(im);
+            }
+        }
+        List<Map<String, Object>> eventDtos = new ArrayList<>();
+        for (OrderTrackingEvent ev : events) {
+            Map<String, Object> em = new LinkedHashMap<>();
+            em.put("id", ev.getId());
+            em.put("stepKey", ev.getStepKey());
+            em.put("title", ev.getTitle());
+            em.put("description", ev.getDescription());
+            em.put("vehicleNumber", ev.getVehicleNumber());
+            em.put("driverName", ev.getDriverName());
+            em.put("driverMobile", ev.getDriverMobile());
+            em.put("eventTime", ev.getEventTime());
+            eventDtos.add(em);
+        }
+        result.put("items", itemDtos);
+        result.put("trackingEvents", eventDtos);
         result.put("erpSaleId", order.getErpSaleId());
         result.put("erpDispatchId", order.getErpDispatchId());
 
@@ -333,7 +368,13 @@ public class StorefrontService {
     @Transactional(readOnly = true)
     public Page<CustomerOrder> getOrdersForErp(String status, Pageable pageable) {
         String queryStatus = (status != null && !status.equalsIgnoreCase("ALL")) ? status : null;
-        return customerOrderRepo.findOrdersFiltered(queryStatus, pageable);
+        Page<CustomerOrder> page = customerOrderRepo.findOrdersFiltered(queryStatus, pageable);
+        // Eagerly initialize lazy collections while transaction is open (open-in-view=false)
+        page.getContent().forEach(o -> {
+            if (o.getItems() != null) o.getItems().size();
+            if (o.getTrackingEvents() != null) o.getTrackingEvents().size();
+        });
+        return page;
     }
 
     /**
@@ -502,6 +543,14 @@ public class StorefrontService {
      * @param order the customer order containing buyer metadata
      * @return the existing or newly created and saved {@link Party} entity
      */
+    @Autowired(required = false)
+    private org.springframework.transaction.PlatformTransactionManager txManager;
+
+    private static String clamp(String val, int max) {
+        if (val == null) return null;
+        return val.length() <= max ? val : val.substring(0, max);
+    }
+
     private Party syncCustomerWithParty(CustomerOrder order) {
         Optional<Party> existingParty = partyRepo.findFirstByPartyContact(order.getCustomerMobile());
         if (existingParty.isPresent()) {
@@ -510,19 +559,20 @@ public class StorefrontService {
         }
 
         Party newParty = new Party();
-        newParty.setPartyName(order.getCompanyName() != null && !order.getCompanyName().trim().isEmpty()
+        String pName = order.getCompanyName() != null && !order.getCompanyName().trim().isEmpty()
                 ? order.getCompanyName().trim()
-                : order.getCustomerName() + " (Direct Web)");
-        newParty.setPartyContact(order.getCustomerMobile());
-        newParty.setPartyAddress(order.getDeliveryAddress() != null ? order.getDeliveryAddress() : "Direct Storefront Online Order");
-        newParty.setCity(order.getCity() != null ? order.getCity() : "Pune");
-        newParty.setState(order.getState() != null ? order.getState() : "Maharashtra");
-        newParty.setEmail(order.getCustomerEmail() != null ? order.getCustomerEmail() : order.getCustomerMobile() + "@futaneagro.in");
-        newParty.setGstNumber(order.getGstNumber());
+                : order.getCustomerName() + " (Direct Web)";
+        newParty.setPartyName(clamp(pName, 100));
+        newParty.setPartyContact(clamp(order.getCustomerMobile(), 20));
+        newParty.setPartyAddress(clamp(order.getDeliveryAddress() != null ? order.getDeliveryAddress() : "Direct Storefront Online Order", 255));
+        newParty.setCity(clamp(order.getCity() != null ? order.getCity() : "Pune", 100));
+        newParty.setState(clamp(order.getState() != null ? order.getState() : "Maharashtra", 100));
+        newParty.setEmail(clamp(order.getCustomerEmail() != null ? order.getCustomerEmail() : order.getCustomerMobile() + "@futaneagro.in", 100));
+        newParty.setGstNumber(clamp(order.getGstNumber(), 25));
         newParty.setIsActive(true);
         newParty.setCreatedDate(LocalDate.now());
 
-        Party savedParty = partyRepo.save(newParty);
+        Party savedParty = partyRepo.saveAndFlush(newParty);
         order.setPartyId(savedParty.getId());
         return savedParty;
     }
