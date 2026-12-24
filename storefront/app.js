@@ -13,7 +13,11 @@ const STATE = {
   currentCustomizerItem: null,
   activeOrder: null,
   truckloadCapacity: 1200, // Eicher 14ft benchmark
-  apiBaseUrl: '/api/v1/storefront'
+  apiBaseUrl: (window.__FUTANE_API_BASE__ || (
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? '/api/v1/storefront'
+      : 'https://futane-uat-api.duckdns.org/api/v1/storefront'
+  ))
 };
 
 // Default Products (used as immediate rich catalog & fallback)
