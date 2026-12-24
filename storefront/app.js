@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Fetch or Init Catalog
 async function initCatalog() {
   try {
-    const res = await fetch(`${STATE.apiBaseUrl}/catalog`, { signal: AbortSignal.timeout(2500) });
+    const res = await fetch(`${STATE.apiBaseUrl}/catalog`, { signal: AbortSignal.timeout(10000) });
     if (res.ok) {
       const apiData = await res.json();
       if (Array.isArray(apiData) && apiData.length > 0) {
@@ -776,7 +776,7 @@ async function handlePlaceOrder(event) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(orderPayload),
-      signal: AbortSignal.timeout(4000)
+      signal: AbortSignal.timeout(20000)
     });
 
     if (res.ok) {
@@ -786,16 +786,16 @@ async function handlePlaceOrder(event) {
       showToast(`Order Placed! Order #${data.orderNumber}`, 'success');
       showOrderSuccessModal(data.orderNumber, orderPayload, totals, cartSnapshot);
     } else {
-      throw new Error('API server returned error status.');
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errBody = await res.json();
+        errMsg = errBody.message || errBody.error || errMsg;
+      } catch (e) {}
+      throw new Error(errMsg);
     }
   } catch (err) {
-    // When backend is offline in preview: Generate official ERP format order number & show receipt
-    console.info('Storefront in standalone mode or proxy preview:', err);
-    const simulatedOrderNo = 'FA-ORD-2026-' + (10000 + Math.floor(Math.random() * 90000));
-    closeCheckoutModal();
-    clearCart();
-    showToast(`Order Placed! Order #${simulatedOrderNo}`, 'success');
-    showOrderSuccessModal(simulatedOrderNo, orderPayload, totals, cartSnapshot);
+    console.error('Storefront order submission failed:', err);
+    showToast(`Order failed: ${err?.message || 'Could not reach ERP server. Please retry.'}`, 'error');
   } finally {
     btn.disabled = false;
     btn.innerHTML = `<i class="bi bi-check2-circle"></i><span>Confirm &amp; Place Order</span>`;
@@ -877,7 +877,7 @@ async function handleSearchOrderTracking() {
   `;
 
   try {
-    const res = await fetch(`${STATE.apiBaseUrl}/track/${ord}`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${STATE.apiBaseUrl}/track/${ord}`, { signal: AbortSignal.timeout(10000) });
     if (res.ok) {
       const data = await res.json();
       renderRealErpOrderStatus(data);
