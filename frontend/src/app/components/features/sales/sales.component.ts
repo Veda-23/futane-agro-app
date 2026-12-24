@@ -101,6 +101,8 @@ export class SalesComponent implements OnInit, OnDestroy {
   // Customer Web Orders (Storefront Integration Bridge)
   webOrdersList: any[] = [];
   webOrdersLoading: boolean = false;
+  webOrdersSearch: string = '';
+  webOrdersPaymentFilter: 'ALL' | 'PAID' | 'PENDING' | 'COD' | 'ONLINE' | 'CARD' | 'CREDIT' = 'ALL';
   selectedWebOrder: any = null;
   showWebOrderDossier: boolean = false;
 
@@ -327,6 +329,92 @@ export class SalesComponent implements OnInit, OnDestroy {
 
   getWebOrdersCount(): number {
     return this.webOrdersList.length;
+  }
+
+  getFilteredWebOrders(): any[] {
+    const q = (this.webOrdersSearch || '').trim().toLowerCase();
+    return this.webOrdersList.filter((o) => {
+      if (this.webOrdersPaymentFilter !== 'ALL') {
+        const payStatus = String(o.paymentStatus || 'PENDING').toUpperCase();
+        const payMethod = String(o.paymentMethod || '').toUpperCase();
+        if (this.webOrdersPaymentFilter === 'PAID' && payStatus !== 'PAID') return false;
+        if (this.webOrdersPaymentFilter === 'PENDING' && payStatus === 'PAID') return false;
+        if (this.webOrdersPaymentFilter === 'COD' && !payMethod.includes('COD') && !payMethod.includes('CASH')) return false;
+        if (this.webOrdersPaymentFilter === 'ONLINE' && !payMethod.includes('UPI') && !payMethod.includes('ONLINE') && !payMethod.includes('NET')) return false;
+        if (this.webOrdersPaymentFilter === 'CARD' && !payMethod.includes('CARD')) return false;
+        if (this.webOrdersPaymentFilter === 'CREDIT' && !payMethod.includes('CREDIT_ACCOUNT') && !payMethod.includes('ADVANCE')) return false;
+      }
+      if (!q) return true;
+      return (
+        String(o.orderNumber || '').toLowerCase().includes(q) ||
+        String(o.customerName || '').toLowerCase().includes(q) ||
+        String(o.customerMobile || '').toLowerCase().includes(q) ||
+        String(o.city || '').toLowerCase().includes(q) ||
+        String(o.companyName || '').toLowerCase().includes(q)
+      );
+    });
+  }
+
+  getWebOrdersPaidCount(): number {
+    return this.webOrdersList.filter((o) => String(o.paymentStatus || '').toUpperCase() === 'PAID').length;
+  }
+
+  getWebOrdersPendingPayCount(): number {
+    return this.webOrdersList.filter((o) => String(o.paymentStatus || 'PENDING').toUpperCase() !== 'PAID').length;
+  }
+
+  getWebOrdersTotalValue(): number {
+    return this.webOrdersList.reduce((sum, o) => sum + (Number(o.grandTotal) || 0), 0);
+  }
+
+  getPaymentMethodLabel(method: string): string {
+    const m = String(method || 'ONLINE_UPI').toUpperCase();
+    if (m.includes('CASH') || m === 'COD') return 'Cash on Delivery';
+    if (m.includes('CARD')) return 'Credit / Debit Card';
+    if (m.includes('UPI') || m.includes('ONLINE') || m.includes('NET')) return 'Online / UPI';
+    if (m === 'ADVANCE_25') return '25% Advance + COD';
+    if (m === 'CREDIT_ACCOUNT') return '30-Day Credit';
+    return m.replace(/_/g, ' ');
+  }
+
+  getPaymentMethodIcon(method: string): string {
+    const m = String(method || 'ONLINE_UPI').toUpperCase();
+    if (m.includes('CASH') || m === 'COD') return 'bi-cash-coin';
+    if (m.includes('CARD')) return 'bi-credit-card-2-front';
+    if (m.includes('UPI') || m.includes('ONLINE') || m.includes('NET')) return 'bi-phone';
+    if (m === 'ADVANCE_25') return 'bi-percent';
+    if (m === 'CREDIT_ACCOUNT') return 'bi-briefcase';
+    return 'bi-wallet2';
+  }
+
+  getPaymentStatusLabel(status: string): string {
+    const s = String(status || 'PENDING').toUpperCase();
+    if (s === 'PAID') return 'Paid';
+    if (s === 'PARTIALLY_PAID' || s === 'PARTIAL') return 'Partial';
+    if (s === 'FAILED') return 'Failed';
+    return 'Unpaid';
+  }
+
+  getPaymentStatusClass(status: string): string {
+    const s = String(status || 'PENDING').toUpperCase();
+    if (s === 'PAID') return 'is-paid';
+    if (s === 'PARTIALLY_PAID' || s === 'PARTIAL') return 'is-partial';
+    if (s === 'FAILED') return 'is-failed';
+    return 'is-unpaid';
+  }
+
+  getWebOrderStatusLabel(status: string): string {
+    const s = String(status || 'NEW_ORDER').toUpperCase();
+    const map: Record<string, string> = {
+      NEW_ORDER: 'New Order',
+      APPROVED: 'Approved',
+      IN_PRODUCTION: 'In Production',
+      PACKED: 'Packed',
+      DISPATCHED: 'Dispatched',
+      DELIVERED: 'Delivered',
+      CANCELLED: 'Cancelled'
+    };
+    return map[s] || s.replace(/_/g, ' ');
   }
 
   openWebOrderDossier(order: any): void {

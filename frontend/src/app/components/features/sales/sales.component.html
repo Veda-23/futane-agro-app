@@ -114,8 +114,8 @@
         <span class="tab-badge-pill">{{ getAwaitingOutwardCount() }}</span>
       </button>
       <button type="button" role="tab" class="subnav-tab-btn" [class.active]="subTab === 'web_orders'" (click)="setSubTab('web_orders')">
-        <i class="bi bi-globe2 text-warning"></i>
-        <span>Online Storefront Orders</span>
+        <i class="bi bi-globe2"></i>
+        <span>Online Orders</span>
         <span class="tab-badge-pill" [class.warning]="getWebOrdersCount() > 0">{{ getWebOrdersCount() }}</span>
       </button>
     </div>
@@ -980,7 +980,60 @@
   </section>
 
   <!-- 7B. STOREFRONT CUSTOMER WEB ORDERS TABLE (SUBTAB: WEB_ORDERS) -->
-  <section class="sales-table-card" [class.print-hidden-on-modal]="showSalesDossierModal || showWebOrderDossier" *ngIf="subTab === 'web_orders'">
+  <section class="sales-table-card web-orders-section" [class.print-hidden-on-modal]="showSalesDossierModal || showWebOrderDossier" *ngIf="subTab === 'web_orders'">
+    <!-- Toolbar: Summary Pills + Payment Filter + Search + Refresh -->
+    <div class="web-orders-toolbar no-print" *ngIf="!webOrdersLoading && webOrdersList.length > 0">
+      <div class="web-toolbar-left">
+        <div class="web-search-box">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            [(ngModel)]="webOrdersSearch"
+            placeholder="Search order #, buyer, mobile, city..."
+            aria-label="Search online orders"
+          />
+          <button *ngIf="webOrdersSearch" type="button" class="web-search-clear" (click)="webOrdersSearch = ''" aria-label="Clear search">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+
+        <div class="web-filter-pills" role="group" aria-label="Filter by payment status or method">
+          <button type="button" class="web-filter-chip" [class.active]="webOrdersPaymentFilter === 'ALL'" (click)="webOrdersPaymentFilter = 'ALL'">
+            All ({{ webOrdersList.length }})
+          </button>
+          <button type="button" class="web-filter-chip" [class.active]="webOrdersPaymentFilter === 'PAID'" (click)="webOrdersPaymentFilter = 'PAID'">
+            <i class="bi bi-check-circle"></i> Paid ({{ getWebOrdersPaidCount() }})
+          </button>
+          <button type="button" class="web-filter-chip" [class.active]="webOrdersPaymentFilter === 'PENDING'" (click)="webOrdersPaymentFilter = 'PENDING'">
+            <i class="bi bi-clock"></i> Unpaid ({{ getWebOrdersPendingPayCount() }})
+          </button>
+          <button type="button" class="web-filter-chip" [class.active]="webOrdersPaymentFilter === 'COD'" (click)="webOrdersPaymentFilter = 'COD'">
+            <i class="bi bi-cash-coin"></i> COD
+          </button>
+          <button type="button" class="web-filter-chip" [class.active]="webOrdersPaymentFilter === 'ONLINE'" (click)="webOrdersPaymentFilter = 'ONLINE'">
+            <i class="bi bi-phone"></i> UPI / Online
+          </button>
+          <button type="button" class="web-filter-chip" [class.active]="webOrdersPaymentFilter === 'CARD'" (click)="webOrdersPaymentFilter = 'CARD'">
+            <i class="bi bi-credit-card-2-front"></i> Card
+          </button>
+          <button type="button" class="web-filter-chip" [class.active]="webOrdersPaymentFilter === 'CREDIT'" (click)="webOrdersPaymentFilter = 'CREDIT'">
+            <i class="bi bi-briefcase"></i> Credit
+          </button>
+        </div>
+      </div>
+
+      <div class="web-toolbar-right">
+        <div class="web-total-chip" title="Total Gross Value of Incoming Web Orders">
+          <span class="web-total-label">Web Total</span>
+          <strong class="font-mono tabular-nums">{{ getWebOrdersTotalValue() | inr }}</strong>
+        </div>
+        <button type="button" class="web-refresh-btn" (click)="loadWebOrders()" title="Refresh Online Orders">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Loading -->
     <div *ngIf="webOrdersLoading" class="table-loading-container">
       <div class="loading-spinner"></div>
@@ -990,7 +1043,7 @@
     <!-- Empty State -->
     <div *ngIf="!webOrdersLoading && webOrdersList.length === 0" class="table-empty-container">
       <div class="empty-icon-circle">
-        <i class="bi bi-globe2 text-warning"></i>
+        <i class="bi bi-globe2"></i>
       </div>
       <h3>No Incoming Web Orders</h3>
       <p>Customer orders placed on the Futane Direct storefront will appear here with live notifications.</p>
@@ -1001,73 +1054,108 @@
       </div>
     </div>
 
+    <!-- Filtered Empty State -->
+    <div *ngIf="!webOrdersLoading && webOrdersList.length > 0 && getFilteredWebOrders().length === 0" class="table-empty-container web-filtered-empty">
+      <i class="bi bi-funnel text-muted fs-2"></i>
+      <h3>No Matching Online Orders</h3>
+      <p>Try clearing your search or choosing a different payment filter.</p>
+      <button type="button" class="web-refresh-btn" (click)="webOrdersSearch = ''; webOrdersPaymentFilter = 'ALL'">
+        Reset Filters
+      </button>
+    </div>
+
     <!-- Web Orders Table Viewport -->
-    <div *ngIf="!webOrdersLoading && webOrdersList.length > 0" class="table-responsive-viewport density-comfortable">
-      <table class="enterprise-sales-table" aria-label="Customer Web Orders">
+    <div *ngIf="!webOrdersLoading && getFilteredWebOrders().length > 0" class="table-responsive-viewport density-comfortable">
+      <table class="enterprise-sales-table web-orders-table" aria-label="Customer Web Orders">
         <thead>
           <tr>
             <th>Order Ref #</th>
             <th>Order Date</th>
             <th>Customer &amp; Contact</th>
             <th>Delivery Destination</th>
-            <th>Items &amp; Quantity</th>
-            <th class="th-right">Grand Total (Incl. GST)</th>
+            <th>Items &amp; Qty</th>
+            <th>Payment Mode &amp; Status</th>
+            <th class="th-right">Grand Total</th>
             <th>Order Status</th>
-            <th class="text-center">Operations &amp; Actions</th>
+            <th class="text-center">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let order of webOrdersList; trackBy: trackById">
+          <tr *ngFor="let order of getFilteredWebOrders(); trackBy: trackById">
             <td>
               <span class="badge-order-id font-mono">{{ order.orderNumber }}</span>
+              <div *ngIf="order.erpSaleId" class="web-invoiced-tag">
+                <i class="bi bi-receipt"></i> Invoiced
+              </div>
             </td>
-            <td>{{ order.orderDate || order.createdAt | indianDate }}</td>
+            <td class="web-date-cell">{{ order.orderDate || order.createdAt | indianDate }}</td>
             <td>
               <div class="party-name-primary font-bold">{{ order.customerName }}</div>
-              <div class="party-meta-secondary text-muted"><i class="bi bi-telephone me-1"></i>{{ order.customerMobile }}</div>
-              <div *ngIf="order.companyName" class="text-xs text-info">{{ order.companyName }}</div>
+              <div class="party-meta-secondary text-muted">
+                <i class="bi bi-telephone me-1"></i>{{ order.customerMobile }}
+              </div>
+              <div *ngIf="order.customerEmail" class="web-meta-line text-muted" [title]="order.customerEmail">
+                <i class="bi bi-envelope me-1"></i>{{ order.customerEmail }}
+              </div>
+              <div *ngIf="order.companyName" class="web-company-tag">{{ order.companyName }}</div>
             </td>
             <td>
-              <div class="text-sm">{{ order.city }}, {{ order.state }}</div>
-              <div class="text-xs text-muted" [title]="order.deliveryAddress">{{ (order.deliveryAddress || '').substring(0, 32) }}...</div>
+              <div class="web-city-line">{{ order.city }}, {{ order.state }}<span *ngIf="order.pincode"> - {{ order.pincode }}</span></div>
+              <div class="web-address-line text-muted" [title]="order.deliveryAddress">
+                {{ order.deliveryAddress && order.deliveryAddress.length > 36 ? order.deliveryAddress.substring(0, 36) + '…' : (order.deliveryAddress || '—') }}
+              </div>
             </td>
             <td>
-              <span *ngIf="order.items && order.items.length > 0">
-                <span class="badge bg-secondary me-1">{{ order.items[0].quantity }}x</span> {{ order.items[0].crateType }}
-                <span *ngIf="order.items.length > 1" class="text-xs text-muted">(+{{ order.items.length - 1 }} more)</span>
-              </span>
+              <div *ngIf="order.items && order.items.length > 0" class="web-item-cell">
+                <span class="web-qty-pill">{{ order.items[0].quantity }}x</span>
+                <span class="web-item-name">{{ order.items[0].crateType }}</span>
+                <div *ngIf="order.items.length > 1" class="web-more-items">+{{ order.items.length - 1 }} more item(s)</div>
+              </div>
               <span *ngIf="!order.items || order.items.length === 0" class="text-muted">Crates order</span>
             </td>
+            <td>
+              <div class="web-pay-stack">
+                <span class="web-pay-method-badge" [title]="order.paymentMethod">
+                  <i class="bi" [ngClass]="getPaymentMethodIcon(order.paymentMethod)"></i>
+                  {{ getPaymentMethodLabel(order.paymentMethod) }}
+                </span>
+                <span class="web-pay-status-pill" [ngClass]="getPaymentStatusClass(order.paymentStatus)">
+                  <span class="web-pay-dot"></span>
+                  {{ getPaymentStatusLabel(order.paymentStatus) }}
+                </span>
+              </div>
+            </td>
             <td class="th-right cell-numeric">
-              <strong class="text-warning font-mono">{{ order.grandTotal | inr }}</strong>
-              <div class="text-xs text-muted">18% GST incl.</div>
+              <strong class="web-grand-total font-mono tabular-nums">{{ order.grandTotal | inr }}</strong>
+              <div class="web-gst-note">Incl. 18% GST</div>
             </td>
             <td>
-              <span class="status-pill" [ngClass]="{
-                'pending': order.orderStatus === 'NEW_ORDER',
-                'partial': order.orderStatus === 'APPROVED' || order.orderStatus === 'IN_PRODUCTION',
-                'settled': order.orderStatus === 'PACKED' || order.orderStatus === 'DELIVERED',
-                'dispatched': order.orderStatus === 'DISPATCHED'
+              <span class="web-order-status-pill" [ngClass]="{
+                'st-new': order.orderStatus === 'NEW_ORDER',
+                'st-approved': order.orderStatus === 'APPROVED' || order.orderStatus === 'IN_PRODUCTION',
+                'st-packed': order.orderStatus === 'PACKED' || order.orderStatus === 'DELIVERED',
+                'st-dispatched': order.orderStatus === 'DISPATCHED',
+                'st-cancelled': order.orderStatus === 'CANCELLED'
               }">
-                {{ order.orderStatus }}
+                {{ getWebOrderStatusLabel(order.orderStatus) }}
               </span>
             </td>
             <td class="cell-actions">
-              <div class="row-actions-group">
+              <div class="row-actions-group web-actions-row">
                 <!-- 1. Approve & Reserve Stock -->
-                <button *ngIf="order.orderStatus === 'NEW_ORDER'" type="button" class="btn-row-action btn-action-view" (click)="approveWebOrder(order)" title="Approve & Reserve Stock in Warehouse">
-                  <i class="bi bi-check-circle-fill text-success"></i>
+                <button *ngIf="order.orderStatus === 'NEW_ORDER'" type="button" class="btn-row-action web-act-approve" (click)="approveWebOrder(order)" title="Approve & Reserve Stock in Warehouse">
+                  <i class="bi bi-check-circle-fill"></i>
                 </button>
                 <!-- 2. Convert to ERP Sales & Invoice -->
-                <button *ngIf="order.orderStatus === 'APPROVED' && !order.erpSaleId" type="button" class="btn-row-action btn-action-pay" (click)="convertWebOrderToSale(order)" title="Generate Official Sales Entry & GST Tax Invoice">
-                  <i class="bi bi-receipt text-warning"></i>
+                <button *ngIf="order.orderStatus === 'APPROVED' && !order.erpSaleId" type="button" class="btn-row-action web-act-invoice" (click)="convertWebOrderToSale(order)" title="Generate Official Sales Entry & GST Tax Invoice">
+                  <i class="bi bi-receipt"></i>
                 </button>
                 <!-- 3. Dispatch Fleet -->
-                <button *ngIf="order.orderStatus !== 'DISPATCHED' && order.orderStatus !== 'DELIVERED'" type="button" class="btn-row-action btn-action-edit" (click)="dispatchWebOrder(order)" title="Dispatch with Vehicle & Driver (Updates Live Customer Tracker)">
-                  <i class="bi bi-truck text-info"></i>
+                <button *ngIf="order.orderStatus !== 'DISPATCHED' && order.orderStatus !== 'DELIVERED'" type="button" class="btn-row-action web-act-dispatch" (click)="dispatchWebOrder(order)" title="Dispatch with Vehicle & Driver (Updates Live Customer Tracker)">
+                  <i class="bi bi-truck"></i>
                 </button>
                 <!-- 4. Inspect Dossier -->
-                <button type="button" class="btn-row-action btn-action-view" (click)="openWebOrderDossier(order)" title="View Order Dossier & Tracking History">
+                <button type="button" class="btn-row-action web-act-view" (click)="openWebOrderDossier(order)" title="View Order Dossier & Payment Details">
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
@@ -1619,7 +1707,7 @@
             </div>
             <span class="web-dossier-status-pill" [class.is-approved]="selectedWebOrder.orderStatus === 'APPROVED'" [class.is-new]="selectedWebOrder.orderStatus === 'NEW_ORDER'">
               <i class="bi" [ngClass]="selectedWebOrder.orderStatus === 'APPROVED' ? 'bi-check-circle-fill' : 'bi-clock-fill'"></i>
-              {{ selectedWebOrder.orderStatus }}
+              {{ getWebOrderStatusLabel(selectedWebOrder.orderStatus) }}
             </span>
           </div>
 
@@ -1639,6 +1727,27 @@
             <div class="web-dossier-meta-item">
               <span class="web-dossier-meta-label"><i class="bi bi-building"></i> Delivery Address</span>
               <strong class="web-dossier-meta-value">{{ selectedWebOrder.deliveryAddress }}</strong>
+            </div>
+            <div class="web-dossier-meta-item">
+              <span class="web-dossier-meta-label"><i class="bi" [ngClass]="getPaymentMethodIcon(selectedWebOrder.paymentMethod)"></i> Payment Mode</span>
+              <strong class="web-dossier-meta-value">{{ getPaymentMethodLabel(selectedWebOrder.paymentMethod) }}</strong>
+            </div>
+            <div class="web-dossier-meta-item">
+              <span class="web-dossier-meta-label"><i class="bi bi-shield-check"></i> Payment Status</span>
+              <div>
+                <span class="web-pay-status-pill" [ngClass]="getPaymentStatusClass(selectedWebOrder.paymentStatus)">
+                  <span class="web-pay-dot"></span>
+                  {{ getPaymentStatusLabel(selectedWebOrder.paymentStatus) }}
+                </span>
+              </div>
+            </div>
+            <div class="web-dossier-meta-item" *ngIf="selectedWebOrder.customerEmail">
+              <span class="web-dossier-meta-label"><i class="bi bi-envelope"></i> Email</span>
+              <strong class="web-dossier-meta-value">{{ selectedWebOrder.customerEmail }}</strong>
+            </div>
+            <div class="web-dossier-meta-item" *ngIf="selectedWebOrder.notes">
+              <span class="web-dossier-meta-label"><i class="bi bi-chat-left-text"></i> Buyer Notes</span>
+              <strong class="web-dossier-meta-value">{{ selectedWebOrder.notes }}</strong>
             </div>
           </div>
         </div>
