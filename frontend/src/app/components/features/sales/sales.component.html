@@ -1586,94 +1586,131 @@
 
   <!-- 11. WEB ORDER INSPECTION DOSSIER MODAL -->
   <div *ngIf="showWebOrderDossier && selectedWebOrder" class="sales-modal-backdrop" (click)="closeWebOrderDossier()">
-    <div class="sales-dossier-modal" (click)="$event.stopPropagation()">
-      <div class="sales-dossier-header no-print">
-        <div class="header-left">
-          <div class="dossier-badge"><i class="bi bi-globe2 text-warning"></i> ONLINE STOREFRONT ORDER</div>
-          <h2 class="dossier-title">Customer Web Order Dossier</h2>
-          <span class="dossier-doc-no font-mono">{{ selectedWebOrder.orderNumber }}</span>
+    <div class="sales-dossier-modal web-order-dossier-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Customer Web Order Dossier">
+      <!-- Standardized Master Modal Header -->
+      <div class="sales-dossier-header web-dossier-header no-print">
+        <div class="web-dossier-header-left">
+          <div class="web-dossier-icon-badge" aria-hidden="true">
+            <i class="bi bi-globe2"></i>
+          </div>
+          <div class="web-dossier-title-group">
+            <h2 class="web-dossier-title">Customer Web Order Dossier</h2>
+            <p class="web-dossier-subtitle">
+              Online Storefront Order
+              <span class="web-dossier-dot">&bull;</span>
+              <span class="web-dossier-order-code font-mono">{{ selectedWebOrder.orderNumber }}</span>
+            </p>
+          </div>
         </div>
-        <div class="header-actions">
-          <button type="button" class="btn-dossier-close" (click)="closeWebOrderDossier()" aria-label="Close">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
+        <button type="button" class="web-dossier-close-btn" (click)="closeWebOrderDossier()" aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
 
-      <div class="sales-dossier-body">
-        <div class="dossier-party-card">
-          <div class="party-card-header">
+      <!-- Body -->
+      <div class="sales-dossier-body web-dossier-body">
+        <!-- Section 1: Buyer Details Card -->
+        <div class="web-dossier-card">
+          <div class="web-dossier-buyer-top">
             <div>
-              <span class="text-xs uppercase text-muted font-bold">Buyer Details</span>
-              <h3 class="party-name">{{ selectedWebOrder.customerName }}</h3>
-              <p *ngIf="selectedWebOrder.companyName" class="text-sm font-semibold text-primary">{{ selectedWebOrder.companyName }}</p>
+              <span class="web-dossier-eyebrow">Buyer Details</span>
+              <h3 class="web-dossier-buyer-name">{{ selectedWebOrder.customerName }}</h3>
+              <p *ngIf="selectedWebOrder.companyName" class="web-dossier-company">{{ selectedWebOrder.companyName }}</p>
             </div>
-            <span class="status-pill settled">{{ selectedWebOrder.orderStatus }}</span>
+            <span class="web-dossier-status-pill" [class.is-approved]="selectedWebOrder.orderStatus === 'APPROVED'" [class.is-new]="selectedWebOrder.orderStatus === 'NEW_ORDER'">
+              <i class="bi" [ngClass]="selectedWebOrder.orderStatus === 'APPROVED' ? 'bi-check-circle-fill' : 'bi-clock-fill'"></i>
+              {{ selectedWebOrder.orderStatus }}
+            </span>
           </div>
-          <div class="party-grid">
-            <div><span class="label">Mobile:</span> <strong>{{ selectedWebOrder.customerMobile }}</strong></div>
-            <div><span class="label">GSTIN:</span> <strong>{{ selectedWebOrder.gstNumber || 'Unregistered Buyer' }}</strong></div>
-            <div><span class="label">Delivery Location:</span> <strong>{{ selectedWebOrder.city }}, {{ selectedWebOrder.state }} ({{ selectedWebOrder.pincode }})</strong></div>
-            <div><span class="label">Address:</span> <span>{{ selectedWebOrder.deliveryAddress }}</span></div>
+
+          <div class="web-dossier-meta-grid">
+            <div class="web-dossier-meta-item">
+              <span class="web-dossier-meta-label"><i class="bi bi-telephone"></i> Mobile</span>
+              <strong class="web-dossier-meta-value font-mono">{{ selectedWebOrder.customerMobile }}</strong>
+            </div>
+            <div class="web-dossier-meta-item">
+              <span class="web-dossier-meta-label"><i class="bi bi-receipt-cutoff"></i> GSTIN</span>
+              <strong class="web-dossier-meta-value">{{ selectedWebOrder.gstNumber || 'Unregistered Buyer' }}</strong>
+            </div>
+            <div class="web-dossier-meta-item">
+              <span class="web-dossier-meta-label"><i class="bi bi-geo-alt"></i> Delivery Location</span>
+              <strong class="web-dossier-meta-value">{{ selectedWebOrder.city }}, {{ selectedWebOrder.state }} ({{ selectedWebOrder.pincode }})</strong>
+            </div>
+            <div class="web-dossier-meta-item">
+              <span class="web-dossier-meta-label"><i class="bi bi-building"></i> Delivery Address</span>
+              <strong class="web-dossier-meta-value">{{ selectedWebOrder.deliveryAddress }}</strong>
+            </div>
           </div>
         </div>
 
-        <!-- Items Table -->
-        <table class="dossier-items-table mt-3" *ngIf="selectedWebOrder.items && selectedWebOrder.items.length > 0">
-          <thead>
-            <tr>
-              <th>Crate Item</th>
-              <th>Polymer / Grade</th>
-              <th>Color</th>
-              <th>Custom Stamp</th>
-              <th class="th-right">Qty</th>
-              <th class="th-right">Rate</th>
-              <th class="th-right">Gross (₹)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let it of selectedWebOrder.items; trackBy: trackById">
-              <td><strong>{{ it.crateType }}</strong></td>
-              <td>{{ it.materialType }}</td>
-              <td>{{ it.color }}</td>
-              <td><span class="badge bg-light text-dark font-mono">{{ it.embossingText || 'None' }}</span></td>
-              <td class="th-right font-mono">{{ it.quantity }}</td>
-              <td class="th-right font-mono">{{ it.unitPrice | inr }}</td>
-              <td class="th-right font-mono font-bold">{{ it.grossAmount | inr }}</td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="6" class="th-right">Subtotal:</td>
-              <td class="th-right font-mono">{{ selectedWebOrder.subtotal | inr }}</td>
-            </tr>
-            <tr>
-              <td colspan="6" class="th-right">CGST (9%) + SGST (9%):</td>
-              <td class="th-right font-mono">{{ (selectedWebOrder.cgst + selectedWebOrder.sgst) | inr }}</td>
-            </tr>
-            <tr>
-              <td colspan="6" class="th-right">Logistics / Freight:</td>
-              <td class="th-right font-mono">{{ selectedWebOrder.freightCharges | inr }}</td>
-            </tr>
-            <tr class="tfoot-total-row">
-              <td colspan="6" class="th-right font-bold">GRAND TOTAL:</td>
-              <td class="th-right font-mono font-bold text-warning">{{ selectedWebOrder.grandTotal | inr }}</td>
-            </tr>
-          </tfoot>
-        </table>
+        <!-- Section 2: Ordered Items Table -->
+        <div class="web-dossier-table-card" *ngIf="selectedWebOrder.items && selectedWebOrder.items.length > 0">
+          <div class="web-dossier-table-scroll">
+            <table class="dossier-items-table web-dossier-table">
+              <thead>
+                <tr>
+                  <th>Crate Item</th>
+                  <th>Polymer / Grade</th>
+                  <th>Color</th>
+                  <th>Custom Stamp</th>
+                  <th class="th-right">Qty</th>
+                  <th class="th-right">Rate</th>
+                  <th class="th-right">Gross (&#8377;)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let it of selectedWebOrder.items; trackBy: trackById">
+                  <td class="web-cell-item"><strong>{{ it.crateType }}</strong></td>
+                  <td class="web-cell-muted">{{ it.materialType }}</td>
+                  <td>{{ it.color }}</td>
+                  <td><span class="web-stamp-pill font-mono">{{ it.embossingText || 'None' }}</span></td>
+                  <td class="th-right font-mono tabular-nums">{{ it.quantity }}</td>
+                  <td class="th-right font-mono tabular-nums">{{ it.unitPrice | inr }}</td>
+                  <td class="th-right font-mono tabular-nums web-cell-gross">{{ it.grossAmount | inr }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Right-Aligned Totals Summary Panel -->
+        <div class="web-dossier-summary-wrap" *ngIf="selectedWebOrder.items && selectedWebOrder.items.length > 0">
+          <div class="web-dossier-summary-card">
+            <div class="web-summary-row">
+              <span>Subtotal</span>
+              <strong class="font-mono tabular-nums">{{ selectedWebOrder.subtotal | inr }}</strong>
+            </div>
+            <div class="web-summary-row">
+              <span>CGST (9%) + SGST (9%)</span>
+              <strong class="font-mono tabular-nums">{{ (selectedWebOrder.cgst + selectedWebOrder.sgst) | inr }}</strong>
+            </div>
+            <div class="web-summary-row">
+              <span>Logistics / Freight</span>
+              <strong class="font-mono tabular-nums">{{ selectedWebOrder.freightCharges | inr }}</strong>
+            </div>
+            <div class="web-summary-divider"></div>
+            <div class="web-summary-row web-summary-grand">
+              <span>Grand Total</span>
+              <strong class="font-mono tabular-nums">{{ selectedWebOrder.grandTotal | inr }}</strong>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="sales-dossier-footer no-print">
-        <button type="button" class="btn btn-secondary" (click)="closeWebOrderDossier()">
+      <!-- Standardized Footer -->
+      <div class="sales-dossier-footer web-dossier-footer no-print">
+        <button type="button" class="web-dossier-btn-secondary" (click)="closeWebOrderDossier()">
           Close
         </button>
-        <button *ngIf="selectedWebOrder.orderStatus === 'NEW_ORDER'" type="button" class="btn-primary" (click)="approveWebOrder(selectedWebOrder); closeWebOrderDossier()">
-          <i class="bi bi-check-circle-fill me-1"></i> Approve &amp; Reserve Stock
+        <button *ngIf="selectedWebOrder.orderStatus === 'NEW_ORDER'" type="button" class="web-dossier-btn-primary" (click)="approveWebOrder(selectedWebOrder); closeWebOrderDossier()">
+          <i class="bi bi-check-circle-fill"></i>
+          <span>Approve &amp; Reserve Stock</span>
         </button>
-        <button *ngIf="selectedWebOrder.orderStatus === 'APPROVED' && !selectedWebOrder.erpSaleId" type="button" class="btn-primary" style="background: var(--color-warning, #d97706);" (click)="convertWebOrderToSale(selectedWebOrder); closeWebOrderDossier()">
-          <i class="bi bi-receipt me-1"></i> Generate Tax Invoice
+        <button *ngIf="selectedWebOrder.orderStatus === 'APPROVED' && !selectedWebOrder.erpSaleId" type="button" class="web-dossier-btn-primary web-dossier-btn-amber" (click)="convertWebOrderToSale(selectedWebOrder); closeWebOrderDossier()">
+          <i class="bi bi-receipt"></i>
+          <span>Generate Tax Invoice</span>
         </button>
-        </div>
+      </div>
     </div>
   </div>
 
