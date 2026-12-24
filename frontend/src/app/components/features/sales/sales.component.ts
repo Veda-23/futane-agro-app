@@ -311,13 +311,16 @@ export class SalesComponent implements OnInit, OnDestroy {
   // Load Storefront Web Orders
   loadWebOrders(): void {
     this.webOrdersLoading = true;
+    this.cdr.markForCheck();
     this.apiService.getWebOrders().pipe(catchError(() => of({ content: [] }))).subscribe({
       next: (res: any) => {
         this.webOrdersList = res?.content || (Array.isArray(res) ? res : []);
         this.webOrdersLoading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.webOrdersLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
