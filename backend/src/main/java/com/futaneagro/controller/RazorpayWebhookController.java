@@ -100,8 +100,11 @@ public class RazorpayWebhookController {
 
         // Rate limit check: prevent volumetric webhook flooding
         if (request != null && rateLimitingService.isRateLimited(request, com.futaneagro.security.RateLimitingService.Action.WEBHOOK)) {
+            long retryAfter = rateLimitingService.getRetryAfterSeconds(request, com.futaneagro.security.RateLimitingService.Action.WEBHOOK);
             log.warn("[WEBHOOK] Volumetric flood blocked from IP: {}", rateLimitingService.getClientIp(request));
-            return ResponseEntity.status(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS).body("Too many requests");
+            return ResponseEntity.status(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", String.valueOf(retryAfter))
+                    .body("Too many requests");
         }
 
         // 0. Body size guard — reject oversized payloads early

@@ -107,6 +107,21 @@ public class RateLimitingService {
     }
 
     /**
+     * Compute the remaining seconds in the active rate-limit window for a standard Retry-After header.
+     */
+    public long getRetryAfterSeconds(HttpServletRequest request, Action action) {
+        String identifier = getClientIp(request);
+        String key = action.name() + ":" + identifier;
+        RateLimitEntry entry = rateLimitMap.get(key);
+        if (entry == null) {
+            return Math.max(1L, action.windowMs / 1000L);
+        }
+        long elapsedMs = System.currentTimeMillis() - entry.windowStartTime;
+        long remainingMs = Math.max(1000L, action.windowMs - elapsedMs);
+        return (remainingMs + 999L) / 1000L;
+    }
+
+    /**
      * Reset rate limit for a specific identifier and action (e.g. on successful login).
      */
     public void reset(String identifier, Action action) {

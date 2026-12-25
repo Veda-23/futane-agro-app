@@ -32,7 +32,15 @@ import java.util.Map;
 public class WhatsAppCloudApiService {
 
     private static final Logger log = LoggerFactory.getLogger(WhatsAppCloudApiService.class);
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = createTimedRestTemplate(5_000, 8_000);
+
+    private static RestTemplate createTimedRestTemplate(int connectTimeoutMs, int readTimeoutMs) {
+        org.springframework.http.client.SimpleClientHttpRequestFactory factory =
+                new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(connectTimeoutMs);
+        factory.setReadTimeout(readTimeoutMs);
+        return new RestTemplate(factory);
+    }
 
     @Value("${whatsapp.api.token:}")
     private String apiToken;

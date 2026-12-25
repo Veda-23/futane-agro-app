@@ -1,6 +1,7 @@
 package com.futaneagro.config;
 
 import com.futaneagro.security.JwtRequestFilter;
+import com.futaneagro.security.UpgradingPasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,7 +12,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -58,12 +58,35 @@ public class SecurityConfig {
     @org.springframework.beans.factory.annotation.Value("${app.cors.allowed-origins:http://localhost:4300,http://127.0.0.1:4300}")
     private String corsAllowedOrigins;
 
+    @org.springframework.beans.factory.annotation.Value("${app.security.argon2.salt-length:16}")
+    private int argon2SaltLength;
+
+    @org.springframework.beans.factory.annotation.Value("${app.security.argon2.hash-length:32}")
+    private int argon2HashLength;
+
+    @org.springframework.beans.factory.annotation.Value("${app.security.argon2.parallelism:1}")
+    private int argon2Parallelism;
+
+    // OWASP minimum for Argon2id (t=2, p=1) — safe for 8 GB RAM dev laptops (-Xmx512m)
+    @org.springframework.beans.factory.annotation.Value("${app.security.argon2.memory-kib:19456}")
+    private int argon2MemoryKiB;
+
+    @org.springframework.beans.factory.annotation.Value("${app.security.argon2.iterations:2}")
+    private int argon2Iterations;
+
     /**
-     * Standard BCrypt password hashing bean with default cryptographic work factor.
+     * Zero-downtime Argon2id password encoder that seamlessly verifies legacy BCrypt hashes
+     * and flags them for transparent upgrade on next successful login.
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12);
+        return new UpgradingPasswordEncoder(
+            argon2SaltLength,
+            argon2HashLength,
+            argon2Parallelism,
+            argon2MemoryKiB,
+            argon2Iterations
+        );
     }
 
     /**
@@ -102,7 +125,10 @@ public class SecurityConfig {
             .antMatchers(HttpMethod.GET, "/api/admin/branding", "/api/admin/features", "/api/system/maintenance").permitAll()
             .antMatchers(HttpMethod.GET, "/api/admin/billing/companies", "/api/admin/custom-fields/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
             .antMatchers("/api/admin/**").hasRole("SUPER_ADMIN")
-            // Self-service user actions (logout, change password) open to all authenticated roles
+            // Self-service MFA verification during login (protected by signed preAuthToken + rate limit)
+            .antMatchers(HttpMethod.POST, "/api/users/mfa/verify-firebase-otp", "/api/users/mfa/verify-recovery-code").permitAll()
+            // Self-service user & MFA management actions open to all authenticated roles
+            .antMatchers("/api/users/mfa/status", "/api/users/mfa/enroll", "/api/users/mfa/disable", "/api/users/mfa/regenerate-recovery-codes").authenticated()
             .antMatchers("/api/users/logout", "/api/users/change-password").authenticated()
             .antMatchers("/api/users/**").hasRole("SUPER_ADMIN")
             .antMatchers(HttpMethod.GET, "/api/settings/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "ACCOUNTANT", "OPERATOR", "VIEWER")
@@ -200,7 +226,7 @@ public class SecurityConfig {
         ));
         configuration.setExposedHeaders(Arrays.asList(
             "Authorization", "Content-Disposition", "ETag", "Server-Timing",
-            "X-Gateway-Latency", "X-Gateway-Cache", "X-Idempotency-Status"
+            "X-Gateway-Latency", "X-Gateway-Cache", "X-Idempotency-Status", "Retry-After"
         ));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(86400L); // Cache preflight OPTIONS for 24 hours

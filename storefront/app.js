@@ -309,20 +309,26 @@ function filterCatalog(category, btnElement) {
   renderProductGrid();
 }
 
-// Search Filter
+// Search Filter (debounced to prevent excessive DOM re-renders on fast typing)
+let _catalogSearchTimer = null;
 function handleCatalogSearch(query) {
-  const term = query.toLowerCase().trim();
-  if (!term) {
-    filterCatalog(STATE.activeCategory);
-    return;
+  if (_catalogSearchTimer) {
+    clearTimeout(_catalogSearchTimer);
   }
-  STATE.filteredCatalog = STATE.catalog.filter(item => 
-    item.crateType.toLowerCase().includes(term) ||
-    item.categoryName.toLowerCase().includes(term) ||
-    item.shortDescription.toLowerCase().includes(term) ||
-    item.dimensions.toLowerCase().includes(term)
-  );
-  renderProductGrid();
+  _catalogSearchTimer = setTimeout(() => {
+    const term = (query || '').toLowerCase().trim();
+    if (!term) {
+      filterCatalog(STATE.activeCategory);
+      return;
+    }
+    STATE.filteredCatalog = STATE.catalog.filter(item => 
+      item.crateType.toLowerCase().includes(term) ||
+      item.categoryName.toLowerCase().includes(term) ||
+      item.shortDescription.toLowerCase().includes(term) ||
+      item.dimensions.toLowerCase().includes(term)
+    );
+    renderProductGrid();
+  }, 250);
 }
 
 // Hero 3D Crate Color Switcher

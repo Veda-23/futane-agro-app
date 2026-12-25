@@ -103,8 +103,10 @@ public class MfaAuthController {
     @PostMapping("/verify-firebase-otp")
     public ResponseEntity<?> verifyFirebaseOtp(@Valid @RequestBody MfaVerifyFirebaseRequest req, HttpServletRequest request) {
         if (rateLimitingService.isRateLimited(request, RateLimitingService.Action.OTP_VERIFY)) {
+            long retryAfter = rateLimitingService.getRetryAfterSeconds(request, RateLimitingService.Action.OTP_VERIFY);
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-                    .body(error("Too Many Requests", "Too many verification attempts. Please wait 60 seconds.", 429));
+                    .header("Retry-After", String.valueOf(retryAfter))
+                    .body(error("Too Many Requests", "Too many verification attempts. Please wait " + retryAfter + " seconds.", 429));
         }
 
         try {

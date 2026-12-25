@@ -246,8 +246,10 @@ public class AuthController {
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials, HttpServletRequest request) {
         try {
             if (rateLimitingService.isRateLimited(request, com.futaneagro.security.RateLimitingService.Action.LOGIN)) {
-                return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(
-                        createErrorResponse("Too Many Requests", "Too many login attempts. Please wait 60 seconds.", 429));
+                long retryAfter = rateLimitingService.getRetryAfterSeconds(request, com.futaneagro.security.RateLimitingService.Action.LOGIN);
+                return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                        .header("Retry-After", String.valueOf(retryAfter))
+                        .body(createErrorResponse("Too Many Requests", "Too many login attempts. Please wait " + retryAfter + " seconds.", 429));
             }
 
             String rawUsername = credentials.get("username");
@@ -306,6 +308,7 @@ public class AuthController {
         boolean passwordMatches = passwordEncoder.matches(password, user.getPassword());
 
         if (passwordMatches) {
+            boolean needsSave = false;
             // Reset attempts on successful password verification only if previously failed or locked
             if ((user.getFailedAttempts() != null && user.getFailedAttempts() > 0)
                     || Boolean.TRUE.equals(user.getAccountLocked())
@@ -313,6 +316,15 @@ public class AuthController {
                 user.setFailedAttempts(0);
                 user.setAccountLocked(false);
                 user.setLockTime(null);
+                needsSave = true;
+            }
+            // Transparent zero-downtime upgrade from legacy BCrypt to Argon2id on successful login
+            if (passwordEncoder.upgradeEncoding(user.getPassword())) {
+                user.setPassword(passwordEncoder.encode(password));
+                needsSave = true;
+                logger.info("Upgraded password hash to Argon2id for user '{}'.", user.getUsername());
+            }
+            if (needsSave) {
                 userRepository.save(user);
             }
 

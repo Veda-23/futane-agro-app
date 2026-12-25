@@ -53,7 +53,15 @@ public class AiResearchAgentService {
     @Autowired(required = false)
     private SettingsRepository settingsRepo;
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = createTimedRestTemplate(5_000, 15_000);
+
+    private static RestTemplate createTimedRestTemplate(int connectTimeoutMs, int readTimeoutMs) {
+        org.springframework.http.client.SimpleClientHttpRequestFactory factory =
+                new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(connectTimeoutMs);
+        factory.setReadTimeout(readTimeoutMs);
+        return new RestTemplate(factory);
+    }
 
     /**
      * Post-construct initialization hook. Validates Google Gemini API credentials

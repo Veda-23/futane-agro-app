@@ -61,7 +61,10 @@ public class StorefrontPublicController {
     public ResponseEntity<?> placeOrder(@RequestBody StorefrontOrderRequest orderRequest,
                                         javax.servlet.http.HttpServletRequest request) {
         if (rateLimitingService.isRateLimited(request, com.futaneagro.security.RateLimitingService.Action.STOREFRONT_ORDER)) {
-            return ResponseEntity.status(429).body(Map.of("success", false, "message", "Too many order requests. Please wait a minute."));
+            long retryAfter = rateLimitingService.getRetryAfterSeconds(request, com.futaneagro.security.RateLimitingService.Action.STOREFRONT_ORDER);
+            return ResponseEntity.status(429)
+                    .header("Retry-After", String.valueOf(retryAfter))
+                    .body(Map.of("success", false, "message", "Too many order requests. Please wait " + retryAfter + " seconds."));
         }
         try {
             CustomerOrder order = storefrontService.createOrder(orderRequest);
@@ -98,7 +101,10 @@ public class StorefrontPublicController {
     public ResponseEntity<?> trackOrder(@PathVariable String orderNumber,
                                         javax.servlet.http.HttpServletRequest request) {
         if (rateLimitingService.isRateLimited(request, com.futaneagro.security.RateLimitingService.Action.STOREFRONT_TRACK)) {
-            return ResponseEntity.status(429).body(Map.of("success", false, "message", "Too many tracking requests. Please wait a minute."));
+            long retryAfter = rateLimitingService.getRetryAfterSeconds(request, com.futaneagro.security.RateLimitingService.Action.STOREFRONT_TRACK);
+            return ResponseEntity.status(429)
+                    .header("Retry-After", String.valueOf(retryAfter))
+                    .body(Map.of("success", false, "message", "Too many tracking requests. Please wait " + retryAfter + " seconds."));
         }
         try {
             Map<String, Object> tracking = storefrontService.getOrderTracking(orderNumber);
