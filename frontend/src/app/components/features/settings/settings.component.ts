@@ -128,7 +128,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
       };
     });
 
-    // Bidirectional sync: sync saved tenant white-label into branding model
+    // Bidirectional sync: sync saved tenant white-label & active template into branding model
+    if (saved['brand.industry_template']) {
+      this.selectedIndustryId = saved['brand.industry_template'];
+    } else if (this.terminologyService.current.industryId) {
+      this.selectedIndustryId = this.terminologyService.current.industryId;
+    }
     const appTitle = saved['brand.app_title'] || this.branding.app_display_name || this.terminologyService.current.appName || 'Futane Agro ERP';
     this.branding.app_display_name = appTitle;
     const titleOpt = this.customizationsCatalog.find(c => c.key === 'brand.app_title');
@@ -201,7 +206,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   persistCustomizations() {
-    const cfg: { [key: string]: any } = {};
+    const cfg: { [key: string]: any } = { 'brand.industry_template': this.selectedIndustryId };
     this.customizationsCatalog.forEach(c => {
       cfg[c.key] = c.value;
     });
@@ -223,9 +228,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     if (tpl.overrides['brand.app_title']) {
       this.branding.app_display_name = tpl.overrides['brand.app_title'];
-      this.terminologyService.setDictionary({ appName: tpl.overrides['brand.app_title'] });
       if (typeof document !== 'undefined') {
-        document.title = `${tpl.overrides['brand.app_title']} [Futane Agro ERP]`;
+        document.title = tpl.overrides['brand.app_title'];
       }
     }
     if (tpl.overrides['brand.primary_color']) {
@@ -236,7 +240,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.persistCustomizations();
     this.filterCustomizations();
     this.terminologyService.applyIndustryPreset(templateId);
-    this.notificationService.success(`Applied ${tpl.name} industry template with custom presets!`);
+    this.terminologyService.setDictionary({
+      industryId: templateId,
+      appName: tpl.overrides['brand.app_title'] || this.branding.app_display_name,
+      primaryColor: tpl.overrides['brand.primary_color'] || tpl.badgeColor
+    });
+    this.notificationService.success(`Applied ${tpl.name} — theme, brand title, and terminology updated!`);
   }
 
   getTemplateGradient(tpl: any): string {
@@ -251,7 +260,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   exportCustomizationsJson() {
-    const cfg: { [key: string]: any } = {};
+    const cfg: { [key: string]: any } = { 'brand.industry_template': this.selectedIndustryId };
     this.customizationsCatalog.forEach(c => {
       cfg[c.key] = c.value;
     });
@@ -1326,12 +1335,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   applyBrandColorLocally(hex: string) {
     if (!hex) return;
-    document.documentElement.style.setProperty('--brand-primary', hex);
-    document.documentElement.style.setProperty('--primary', hex);
-    document.documentElement.style.setProperty('--primary-active', hex);
-    document.documentElement.style.setProperty('--border-focus', hex);
-    document.documentElement.style.setProperty('--primary-gradient', `linear-gradient(135deg, ${hex} 0%, #0B6B50 100%)`);
-    document.documentElement.style.setProperty('--doc-theme', hex);
+    this.terminologyService.applyBrandColor(hex);
   }
 
   onLogoFileSelected(event: any) {
