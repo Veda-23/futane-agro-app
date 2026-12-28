@@ -1172,7 +1172,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.apiService.getAdminBranding().subscribe({
       next: (b) => {
         if (b) {
-          this.branding = { ...this.branding, ...b };
+          const savedLocal = getSavedTenantConfig();
+          this.branding = {
+            ...this.branding,
+            ...b,
+            ...(savedLocal['brand.app_title'] ? { app_display_name: savedLocal['brand.app_title'] } : {}),
+            ...(savedLocal['brand.primary_color'] ? { brand_primary_color: savedLocal['brand.primary_color'] } : {})
+          };
           this.applyBrandColorLocally(this.branding.brand_primary_color);
         }
       },

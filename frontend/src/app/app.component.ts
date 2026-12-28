@@ -820,12 +820,24 @@ export class AppComponent implements OnInit, OnDestroy {
   loadEnterpriseBrandingAndFeatures() {
     this.apiService.getAdminBranding().subscribe({
       next: (b) => {
-        if (b && b.brand_primary_color) {
-          document.documentElement.style.setProperty('--brand-primary', b.brand_primary_color);
-          document.documentElement.style.setProperty('--doc-theme', b.brand_primary_color);
+        let localCfg: any = {};
+        try {
+          const raw = localStorage.getItem('futane_tenant_config');
+          if (raw) localCfg = JSON.parse(raw);
+        } catch {}
+        const effectiveColor = localCfg['brand.primary_color'] || (b && b.brand_primary_color);
+        const effectiveTitle = localCfg['brand.app_title'] || (b && b.app_display_name);
+        if (effectiveColor) {
+          document.documentElement.style.setProperty('--brand-primary', effectiveColor);
+          document.documentElement.style.setProperty('--primary', effectiveColor);
+          document.documentElement.style.setProperty('--primary-active', effectiveColor);
+          document.documentElement.style.setProperty('--bs-primary', effectiveColor);
+          document.documentElement.style.setProperty('--bg-sidebar-active', effectiveColor);
+          document.documentElement.style.setProperty('--border-focus', effectiveColor);
+          document.documentElement.style.setProperty('--doc-theme', effectiveColor);
         }
-        if (b && b.app_display_name) {
-          this.titleService.setTitle(`${b.app_display_name} [UAT]`);
+        if (effectiveTitle) {
+          this.titleService.setTitle(`${effectiveTitle} [UAT]`);
         }
       },
       error: () => { }
