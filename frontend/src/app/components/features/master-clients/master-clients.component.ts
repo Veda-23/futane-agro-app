@@ -16,6 +16,7 @@ export interface MasterClientRecord {
 }
 
 const STORAGE_KEY = 'futane_master_clients_v1';
+const ACTIVE_KEY = 'futane_active_master_client_id';
 
 @Component({
   selector: 'app-master-clients',
@@ -41,7 +42,7 @@ const STORAGE_KEY = 'futane_master_clients_v1';
             <option *ngFor="let t of templates" [value]="t.id">{{ t.name }}</option>
           </select>
           <button type="button" class="btn btn-sm"
-                  (click)="showAddForm = !showAddForm"
+                  (click)="toggleAddForm()"
                   style="height: 34px; font-size: 12.5px; font-weight: 600; background: var(--brand-primary, #0B6B50); color: #ffffff; border: none; border-radius: 7px; padding: 0 12px;">
             <i class="bi" [ngClass]="showAddForm ? 'bi-x-lg' : 'bi-plus-lg'"></i>
             {{ showAddForm ? ' Close' : ' New Client Project' }}
@@ -49,8 +50,11 @@ const STORAGE_KEY = 'futane_master_clients_v1';
         </div>
       </div>
 
-      <!-- Inline Add Client Form -->
+      <!-- Inline Add / Edit Client Form -->
       <div *ngIf="showAddForm" style="background: var(--surface-secondary, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--text-primary, #0f172a); margin-bottom: 8px;">
+          {{ editingId ? 'Edit Client Project' : 'Create Client Project' }}
+        </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end;">
           <div>
             <label style="font-size: 11.5px; font-weight: 600; color: var(--text-secondary, #64748b); display: block; margin-bottom: 4px;">Client / Company Name *</label>
@@ -76,9 +80,9 @@ const STORAGE_KEY = 'futane_master_clients_v1';
           </div>
           <div>
             <button type="button" class="btn btn-sm w-100"
-                    (click)="addClient()"
+                    (click)="saveClientForm()"
                     style="height: 36px; font-weight: 600; background: var(--brand-primary, #0B6B50); color: #ffffff; border: none; border-radius: 7px;">
-              <i class="bi bi-check2 me-1"></i> Create Client
+              <i class="bi bi-check2 me-1"></i> {{ editingId ? 'Save Changes' : 'Create Client' }}
             </button>
           </div>
         </div>
@@ -87,7 +91,9 @@ const STORAGE_KEY = 'futane_master_clients_v1';
       <!-- Client Projects Grid -->
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
         <div *ngFor="let c of filteredClients"
-             style="border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; padding: 12px 14px; background: var(--surface-secondary, #f8fafc); display: flex; flex-direction: column; gap: 8px;">
+             [style.border-color]="c.id === activeClientId ? (getTemplate(c.industryId)?.badgeColor || '#0B6B50') : 'var(--border-color, #e2e8f0)'"
+             [style.border-width]="c.id === activeClientId ? '1.5px' : '1px'"
+             style="border-style: solid; border-radius: 10px; padding: 12px 14px; background: var(--surface-secondary, #f8fafc); display: flex; flex-direction: column; gap: 8px;">
           <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
             <div style="min-width: 0;">
               <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary, #0f172a); overflow-wrap: anywhere;">{{ c.companyName }}</div>
@@ -95,7 +101,12 @@ const STORAGE_KEY = 'futane_master_clients_v1';
                 {{ getTemplate(c.industryId)?.name || c.industryId }}
               </div>
             </div>
-            <span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(15,23,42,0.08); color: var(--text-primary, #0f172a);">{{ c.status }}</span>
+            <div style="display: flex; gap: 4px; flex-shrink: 0;">
+              <span *ngIf="c.id === activeClientId"
+                    [style.background]="getTemplate(c.industryId)?.badgeColor || '#0B6B50'"
+                    style="font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: #ffffff;">CURRENT</span>
+              <span style="font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(15,23,42,0.08); color: var(--text-primary, #0f172a);">{{ c.status }}</span>
+            </div>
           </div>
 
           <div *ngIf="c.domain" style="font-size: 11.5px; color: var(--text-secondary, #64748b); overflow-wrap: anywhere;">
@@ -107,7 +118,22 @@ const STORAGE_KEY = 'futane_master_clients_v1';
                     (click)="switchToClient(c)"
                     [style.background]="getTemplate(c.industryId)?.badgeColor || '#0B6B50'"
                     style="height: 32px; font-size: 12px; font-weight: 600; color: #ffffff; border: none; border-radius: 6px;">
-              <i class="bi bi-box-arrow-in-right me-1"></i> Switch Workspace
+              <i class="bi" [ngClass]="c.id === activeClientId ? 'bi-check2-circle' : 'bi-box-arrow-in-right'"></i>
+              {{ c.id === activeClientId ? ' Active' : ' Switch' }}
+            </button>
+            <button type="button" class="btn btn-sm"
+                    (click)="editClient(c)"
+                    title="Edit client project"
+                    aria-label="Edit client project"
+                    style="height: 32px; width: 32px; padding: 0; border-radius: 6px; border: 1px solid var(--border-color, #cbd5e1); background: var(--surface-card, #ffffff); color: var(--text-primary, #0f172a);">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button type="button" class="btn btn-sm"
+                    (click)="exportClient(c)"
+                    title="Export client configuration JSON"
+                    aria-label="Export client configuration JSON"
+                    style="height: 32px; width: 32px; padding: 0; border-radius: 6px; border: 1px solid var(--border-color, #cbd5e1); background: var(--surface-card, #ffffff); color: var(--text-primary, #0f172a);">
+              <i class="bi bi-download"></i>
             </button>
             <button type="button" class="btn btn-sm"
                     (click)="removeClient(c.id)"
@@ -130,8 +156,10 @@ export class MasterClientHubComponent implements OnInit {
 
   templates: IndustryTemplate[] = INDUSTRY_TEMPLATES;
   clients: MasterClientRecord[] = [];
+  activeClientId = '';
   filterIndustryId = 'ALL';
   showAddForm = false;
+  editingId: string | null = null;
 
   newClient: { companyName: string; industryId: string; status: 'ACTIVE' | 'TRIAL' | 'PAUSED'; domain: string } = {
     companyName: '',
@@ -153,28 +181,66 @@ export class MasterClientHubComponent implements OnInit {
     return this.templates.find(t => t.id === id);
   }
 
-  addClient(): void {
+  toggleAddForm(): void {
+    if (this.showAddForm) {
+      this.showAddForm = false;
+      this.editingId = null;
+      this.newClient = { companyName: '', industryId: 'textiles_garments', status: 'ACTIVE', domain: '' };
+    } else {
+      this.editingId = null;
+      this.showAddForm = true;
+    }
+  }
+
+  editClient(c: MasterClientRecord): void {
+    this.editingId = c.id;
+    this.newClient = {
+      companyName: c.companyName,
+      industryId: c.industryId,
+      status: c.status,
+      domain: c.domain || ''
+    };
+    this.showAddForm = true;
+  }
+
+  saveClientForm(): void {
     const name = (this.newClient.companyName || '').trim();
     if (!name) {
       this.notificationService.warning('Missing Name', 'Please enter a client company name.');
       return;
     }
-    const rec: MasterClientRecord = {
-      id: 'cli_' + Date.now(),
-      companyName: name,
-      industryId: this.newClient.industryId,
-      status: this.newClient.status,
-      domain: (this.newClient.domain || '').trim(),
-      createdAt: new Date().toISOString()
-    };
-    this.clients = [rec, ...this.clients];
+    if (this.editingId) {
+      this.clients = this.clients.map(c =>
+        c.id === this.editingId
+          ? { ...c, companyName: name, industryId: this.newClient.industryId, status: this.newClient.status, domain: (this.newClient.domain || '').trim() }
+          : c
+      );
+      if (this.activeClientId === this.editingId) {
+        const updated = this.clients.find(c => c.id === this.editingId);
+        if (updated) this.switchToClient(updated);
+      }
+      this.notificationService.success(`Updated client "${name}".`);
+    } else {
+      const rec: MasterClientRecord = {
+        id: 'cli_' + Date.now(),
+        companyName: name,
+        industryId: this.newClient.industryId,
+        status: this.newClient.status,
+        domain: (this.newClient.domain || '').trim(),
+        createdAt: new Date().toISOString()
+      };
+      this.clients = [rec, ...this.clients];
+      this.notificationService.success(`Added client "${name}" to Master Client Hub.`);
+    }
     this.saveClients();
     this.newClient = { companyName: '', industryId: this.newClient.industryId, status: 'ACTIVE', domain: '' };
+    this.editingId = null;
     this.showAddForm = false;
-    this.notificationService.success(`Added client "${name}" to Master Client Hub.`);
   }
 
   switchToClient(c: MasterClientRecord): void {
+    this.activeClientId = c.id;
+    try { localStorage.setItem(ACTIVE_KEY, c.id); } catch {}
     this.selectTemplate.emit(c.industryId);
     const tpl = this.getTemplate(c.industryId);
     this.terminologyService.setDictionary({
@@ -185,8 +251,25 @@ export class MasterClientHubComponent implements OnInit {
     this.notificationService.success(`Switched workspace branding to "${c.companyName}" (${tpl?.name || c.industryId}).`);
   }
 
+  exportClient(c: MasterClientRecord): void {
+    const tpl = this.getTemplate(c.industryId);
+    const payload = { client: c, template: tpl ?? null, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${c.companyName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_config.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.notificationService.success(`Exported config for "${c.companyName}".`);
+  }
+
   removeClient(id: string): void {
     this.clients = this.clients.filter(c => c.id !== id);
+    if (this.activeClientId === id) {
+      this.activeClientId = this.clients[0]?.id || '';
+      try { localStorage.setItem(ACTIVE_KEY, this.activeClientId); } catch {}
+    }
     this.saveClients();
   }
 
@@ -197,6 +280,7 @@ export class MasterClientHubComponent implements OnInit {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
           this.clients = parsed;
+          this.activeClientId = localStorage.getItem(ACTIVE_KEY) || this.clients[0].id;
           return;
         }
       }
@@ -211,6 +295,7 @@ export class MasterClientHubComponent implements OnInit {
         createdAt: new Date().toISOString()
       }
     ];
+    this.activeClientId = this.clients[0].id;
     this.saveClients();
   }
 
