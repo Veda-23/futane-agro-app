@@ -102,7 +102,7 @@
       <div class="alert-top-row">
         <div class="alert-headline-box">
           <span class="alert-icon"><i class="bi bi-droplet-half text-info"></i></span>
-          <span class="alert-text"><strong>Polymer Buffer:</strong> {{ (truthSummary?.rawMaterials?.totalAvailableKg ?? stats?.rawMaterialStock ?? 0) | number:'1.0-1' }} kg available</span>
+          <span class="alert-text"><strong>{{ 'rawMaterialSingular' | term }} Buffer:</strong> {{ (truthSummary?.rawMaterials?.totalAvailableKg ?? stats?.rawMaterialStock ?? 0) | number:'1.0-1' }} kg available</span>
         </div>
         <span class="alert-action">Details &rarr;</span>
       </div>
@@ -141,7 +141,7 @@
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.todayProduction' | translate:currentLang }}</div>
         <div class="kpi-value-row">
-          <div class="kpi-value text-purple">{{ (stats?.todayProduction || 0) | number }} <span class="kpi-unit">crates</span></div>
+          <div class="kpi-value text-purple">{{ (stats?.todayProduction || 0) | number }} <span class="kpi-unit">{{ 'itemUnitPlural' | term | lowercase }}</span></div>
           <div class="kpi-sparkline-wrap">
             <canvas id="sparkline-prod"></canvas>
           </div>
@@ -161,7 +161,7 @@
       <div class="kpi-body">
         <div class="kpi-label">{{ 'dashboard.monthlyProduction' | translate:currentLang }}</div>
         <div class="kpi-value-row">
-          <div class="kpi-value text-blue">{{ (stats?.monthlyProduction || 0) | number }} <span class="kpi-unit">crates</span></div>
+          <div class="kpi-value text-blue">{{ (stats?.monthlyProduction || 0) | number }} <span class="kpi-unit">{{ 'itemUnitPlural' | term | lowercase }}</span></div>
           <div class="kpi-sparkline-wrap">
             <canvas id="sparkline-monthly"></canvas>
           </div>
@@ -267,7 +267,7 @@
       </div>
       <div class="tpc-content">
         <div class="tpc-title">{{ 'dashboard.inventoryStock' | translate:currentLang }}</div>
-        <div class="tpc-val">{{ (stats?.inventoryStock || 0) | number }} <span class="tpc-unit">crates</span></div>
+        <div class="tpc-val">{{ (stats?.inventoryStock || 0) | number }} <span class="tpc-unit">{{ 'itemUnitPlural' | term | lowercase }}</span></div>
         <div class="tpc-progress-bar" role="progressbar" [attr.aria-valuenow]="warehouseUtilizationPct ?? 0" aria-valuemin="0" aria-valuemax="100">
           <div class="tpc-progress-fill warning-fill" [style.width.%]="warehouseUtilizationPct ?? 0"></div>
         </div>

@@ -152,7 +152,7 @@ export class MasterClientHubComponent implements OnInit {
   private terminologyService = inject(TerminologyService);
   private notificationService = inject(NotificationService);
 
-  @Output() selectTemplate = new EventEmitter<string>();
+  @Output() selectTemplate = new EventEmitter<{ industryId: string; companyName: string }>();
 
   templates: IndustryTemplate[] = INDUSTRY_TEMPLATES;
   clients: MasterClientRecord[] = [];
@@ -241,7 +241,7 @@ export class MasterClientHubComponent implements OnInit {
   switchToClient(c: MasterClientRecord): void {
     this.activeClientId = c.id;
     try { localStorage.setItem(ACTIVE_KEY, c.id); } catch {}
-    this.selectTemplate.emit(c.industryId);
+    this.selectTemplate.emit({ industryId: c.industryId, companyName: c.companyName });
     const tpl = this.getTemplate(c.industryId);
     this.terminologyService.setDictionary({
       industryId: c.industryId,

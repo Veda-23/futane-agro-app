@@ -9,6 +9,7 @@ import { FormValidationService } from '../../../services/form-validation.service
 import { NotificationService } from '../../../services/notification.service';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
 import { InrPipe } from '../../../pipes/inr-currency.pipe';
+import { TermPipe } from '../../../pipes/term.pipe';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -38,7 +39,7 @@ Chart.defaults.animation = false as any;
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, AutoSelectDirective, FormStateDirective, IndianDatePipe, InrPipe, UniversalImporterComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, TermPipe, AutoSelectDirective, FormStateDirective, IndianDatePipe, InrPipe, UniversalImporterComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

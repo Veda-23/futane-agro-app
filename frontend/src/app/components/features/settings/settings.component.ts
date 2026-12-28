@@ -215,7 +215,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.hasUnsavedChanges = false;
   }
 
-  applyIndustryTemplate(templateId: string) {
+  applyIndustryTemplate(templateId: string, overrideTitle?: string) {
     const tpl = this.industryTemplates.find(t => t.id === templateId);
     if (!tpl) return;
     this.selectedIndustryId = templateId;
@@ -227,10 +227,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
       }
     });
 
-    if (tpl.overrides['brand.app_title']) {
-      this.branding.app_display_name = tpl.overrides['brand.app_title'];
+    const effectiveTitle = overrideTitle || tpl.overrides['brand.app_title'];
+    if (effectiveTitle) {
+      this.branding.app_display_name = effectiveTitle;
+      const titleOpt = this.customizationsCatalog.find(c => c.key === 'brand.app_title');
+      if (titleOpt) titleOpt.value = effectiveTitle;
       if (typeof document !== 'undefined') {
-        document.title = tpl.overrides['brand.app_title'];
+        document.title = effectiveTitle;
       }
     }
     if (tpl.overrides['brand.primary_color']) {
@@ -243,7 +246,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.terminologyService.applyIndustryPreset(templateId);
     this.terminologyService.setDictionary({
       industryId: templateId,
-      appName: tpl.overrides['brand.app_title'] || this.branding.app_display_name,
+      appName: effectiveTitle || this.branding.app_display_name,
       primaryColor: tpl.overrides['brand.primary_color'] || tpl.badgeColor
     });
     this.notificationService.success(`Applied ${tpl.name} — theme, brand title, and terminology updated!`);
