@@ -51,7 +51,7 @@ public final class SsrfGuard {
         }
     }
 
-    private static boolean isBlockedAddress(InetAddress addr) {
+    static boolean isBlockedAddress(InetAddress addr) {
         if (addr.isAnyLocalAddress()
                 || addr.isLoopbackAddress()
                 || addr.isLinkLocalAddress()

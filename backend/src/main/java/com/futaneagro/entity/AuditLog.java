@@ -68,12 +68,8 @@ public class AuditLog {
         this.createdAt = now;
     }
 
-    public String getIpAddress() {
-        return ipAddress;
-    }
-
-    public void setIpAddress(String ipAddress) {
-        this.ipAddress = ipAddress;
+    public String getId() {
+        return id;
     }
 
     public String getPrevHash() {
