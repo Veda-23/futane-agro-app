@@ -6609,8 +6609,8 @@ button.btn-toolbar-action,
 .security-header-wrapper button,
 .crm-header button,
 .crm-header-card button,
-.table-unified-toolbar button:not(.density-btn):not(.btn-clear-search),
-.table-toolbar button:not(.density-btn):not(.btn-clear-search),
+.table-unified-toolbar button:not(.density-btn):not(.btn-clear-search):not(.btn-link-sm):not(.col-dropdown-reset),
+.table-toolbar button:not(.density-btn):not(.btn-clear-search):not(.btn-link-sm):not(.col-dropdown-reset),
 .filters-right-group button,
 .toolbar-right-group button,
 .filters-left-group button.btn-reset-filters,
@@ -8073,6 +8073,9 @@ body.dark-mode,
 .erp-control-bar,
 .users-toolbar,
 .transports-ledger-section .table-unified-toolbar {
+  position: relative !important;
+  z-index: 40 !important;
+  overflow: visible !important;
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
@@ -18893,8 +18896,7 @@ html body[data-theme="dark"] .content-body table:not(.preview-table) tbody tr:nt
    Promotes sticky/fixed shell layers to GPU compositor and isolates card
    reflows without bloating VRAM on hundreds of idle table rows.
    ========================================================================== */
-html body .app-header,
-html body .content-body table:not(.preview-table) thead th {
+html body .app-header {
   transform: translateZ(0);
   backface-visibility: hidden;
 }
@@ -20595,6 +20597,55 @@ body.dark-theme details.advanced-options-panel,
 body.dark-theme details.advanced-options-panel > summary,
 [data-theme="dark"] details.advanced-options-panel > summary {
   color: #F0F6F2;
+}
+
+/* Guarantee toolbar dropdowns (Columns, Filters, Export) ALWAYS render above sticky table headers */
+html body .content-body .table-unified-toolbar,
+html body .content-body .table-toolbar,
+html body .content-body .table-toolbar-container,
+html body .content-body .toolbar-unified-card,
+html body .content-body .feature-toolbar {
+  position: relative !important;
+  z-index: 100 !important;
+  overflow: visible !important;
+}
+
+html body .content-body .columns-dropdown-wrap,
+html body .content-body .col-manager-dropdown-wrapper,
+html body .content-body .export-dropdown-wrapper,
+html body .content-body .filter-popover-wrap {
+  position: relative !important;
+  z-index: 110 !important;
+}
+
+html body .content-body .columns-dropdown-menu,
+html body .content-body .col-manager-popover,
+html body .content-body .filter-popover-panel,
+html body .content-body .export-menu {
+  z-index: 1500 !important;
+}
+
+html body .content-body table:not(.preview-table) thead,
+html body .content-body table:not(.preview-table) thead th {
+  transform: none !important;
+  backface-visibility: visible !important;
+  z-index: 5 !important;
+}
+
+html body .content-body .columns-dropdown-menu .col-dropdown-header button,
+html body .content-body .columns-dropdown-menu .btn-link-sm {
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
+  padding: 0 8px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--brand-emerald, #0B6B50) !important;
+  white-space: nowrap !important;
 }
 
 @import './styles/mobile-responsive';
