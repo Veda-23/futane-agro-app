@@ -289,13 +289,16 @@ public class AuthController {
             User user = userOpt.get();
 
         // Check User Lifecycle Status (Approval / Leaver Disablement)
+        // SECURITY: Always return unified generic error to prevent account-state enumeration
         if ("PENDING_APPROVAL".equalsIgnoreCase(user.getStatus())) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                    createErrorResponse("Forbidden", "Account is pending Super Admin approval.", 403));
+            securityAuditService.logLoginFailed(username, "Account pending Super Admin approval", request);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                    createErrorResponse("Unauthorized", "Invalid username or password.", 401));
         }
         if ("DISABLED".equalsIgnoreCase(user.getStatus())) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                    createErrorResponse("Forbidden", "Account has been disabled. Contact Super Admin.", 403));
+            securityAuditService.logLoginFailed(username, "Account disabled", request);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                    createErrorResponse("Unauthorized", "Invalid username or password.", 401));
         }
 
         // Check Brute Force Lockout
@@ -307,9 +310,9 @@ public class AuthController {
                 user.setLockTime(null);
                 userRepository.save(user);
             } else {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                        createErrorResponse("Forbidden",
-                                "Account is locked due to 5 failed attempts. Locked for 30 minutes.", 403));
+                securityAuditService.logLoginFailed(username, "Account temporarily locked (brute-force)", request);
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                        createErrorResponse("Unauthorized", "Invalid username or password.", 401));
             }
         }
 
@@ -390,14 +393,8 @@ public class AuthController {
             }
             userRepository.save(user);
 
-            if (attempts >= 5) {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                        createErrorResponse("Forbidden",
-                                "Too many failed attempts. Account has been locked for 30 minutes.", 403));
-            }
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-                    createErrorResponse("Unauthorized",
-                            "Invalid username or password. Attempts remaining: " + (5 - attempts), 401));
+                    createErrorResponse("Unauthorized", "Invalid username or password.", 401));
             }
         } catch (Throwable t) {
             logger.error("Error during login for {}: {}", credentials.get("username"), t.getMessage(), t);
@@ -479,23 +476,19 @@ public class AuthController {
             }
             if (!userOpt.isPresent()) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-                        createErrorResponse("Unauthorized", "User not found.", 401));
+                        createErrorResponse("Unauthorized", "Invalid username or password.", 401));
             }
             User user = userOpt.get();
 
         // Check User Lifecycle Status (Approval / Leaver Disablement)
-        if ("PENDING_APPROVAL".equalsIgnoreCase(user.getStatus())) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                    createErrorResponse("Forbidden", "Account is pending Super Admin approval.", 403));
-        }
-        if ("DISABLED".equalsIgnoreCase(user.getStatus())) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                    createErrorResponse("Forbidden", "Account has been disabled. Contact Super Admin.", 403));
+        if ("PENDING_APPROVAL".equalsIgnoreCase(user.getStatus()) || "DISABLED".equalsIgnoreCase(user.getStatus())) {
+            securityAuditService.logLoginFailed(user.getUsername(), "OTP login blocked due to account status: " + user.getStatus(), request);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                    createErrorResponse("Unauthorized", "Invalid username or password.", 401));
         }
 
             // Generate JWT Token
-            user.setLastLoginAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
-            userRepository.save(user);
+            userRepository.updateLastLoginAt(user.getId(), java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
             String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
 
             // Log successful login audit

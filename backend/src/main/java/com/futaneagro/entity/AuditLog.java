@@ -50,6 +50,12 @@ public class AuditLog {
     @Column(name = "ip_address", length = 50)
     private String ipAddress;
 
+    @Column(name = "prev_hash", length = 64)
+    private String prevHash;
+
+    @Column(name = "entry_hash", length = 64)
+    private String entryHash;
+
     public AuditLog() {}
 
     @PrePersist
@@ -62,8 +68,28 @@ public class AuditLog {
         this.createdAt = now;
     }
 
-    public String getId() {
-        return id;
+    public String getIpAddress() {
+        return ipAddress;
+    }
+
+    public void setIpAddress(String ipAddress) {
+        this.ipAddress = ipAddress;
+    }
+
+    public String getPrevHash() {
+        return prevHash;
+    }
+
+    public void setPrevHash(String prevHash) {
+        this.prevHash = prevHash;
+    }
+
+    public String getEntryHash() {
+        return entryHash;
+    }
+
+    public void setEntryHash(String entryHash) {
+        this.entryHash = entryHash;
     }
 
     public void setId(String id) {

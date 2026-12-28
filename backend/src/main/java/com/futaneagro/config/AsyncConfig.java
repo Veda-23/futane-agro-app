@@ -31,10 +31,42 @@ public class AsyncConfig {
     @Bean(name = "taskExecutor")
     public Executor taskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(4);
-        executor.setMaxPoolSize(16);
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(6);
         executor.setQueueCapacity(100);
+        executor.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
         executor.setThreadNamePrefix("FutaneAsync-");
+        executor.initialize();
+        return executor;
+    }
+
+    /**
+     * High-priority bounded pool for auth, OTP, security audits, and real-time alerts.
+     */
+    @Bean(name = "criticalTaskExecutor")
+    public Executor criticalTaskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(50);
+        executor.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setThreadNamePrefix("FutaneCritical-");
+        executor.initialize();
+        return executor;
+    }
+
+    /**
+     * Low-priority bounded pool for heavy exports, digests, and archival so they never starve auth/alerts.
+     */
+    @Bean(name = "bulkTaskExecutor")
+    public Executor bulkTaskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(2);
+        executor.setQueueCapacity(25);
+        executor.setThreadPriority(Thread.MIN_PRIORITY);
+        executor.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setThreadNamePrefix("FutaneBulk-");
         executor.initialize();
         return executor;
     }

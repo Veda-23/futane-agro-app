@@ -31,5 +31,9 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, String> {
            "OR (:username IS NOT NULL AND :username <> '' AND a.username = :username) " +
            "ORDER BY a.timestamp DESC")
     List<AuditLog> findByCorrelationOrUsername(@Param("correlationId") String correlationId, @Param("username") String username, Pageable pageable);
+
+    java.util.Optional<AuditLog> findTopByOrderByTimestampDescIdDesc();
+
+    List<AuditLog> findTop200ByEntryHashIsNotNullOrderByTimestampAscIdAsc();
 }
 

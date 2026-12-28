@@ -34,6 +34,9 @@ public class AuditLogController {
     @Autowired
     private AuditLogRepository auditLogRepository;
 
+    @Autowired
+    private com.futaneagro.service.AuditService auditService;
+
     /**
      * <b>GET /api/audit-logs</b> - Retrieves audit trail records with keyset & server-side pagination.
      */
@@ -71,7 +74,28 @@ public class AuditLogController {
      */
     @PostMapping
     public AuditLog createAuditLog(@RequestBody AuditLog log) {
+        auditService.stampHashChain(log);
         return auditLogRepository.save(log);
+    }
+
+    /**
+     * <b>GET /api/audit-logs/verify-chain</b> - Verifies SHA-256 hash chain integrity of recent chained audit logs.
+     */
+    @GetMapping("/verify-chain")
+    public java.util.Map<String, Object> verifyHashChain() {
+        List<AuditLog> chained = auditLogRepository.findTop200ByEntryHashIsNotNullOrderByTimestampAscIdAsc();
+        String expectedPrev = null;
+        for (AuditLog entry : chained) {
+            if (expectedPrev != null && !expectedPrev.equals(entry.getPrevHash())) {
+                return java.util.Map.of("valid", false, "checkedCount", chained.size(), "brokenId", entry.getId(), "reason", "prevHash mismatch");
+            }
+            String recomputed = com.futaneagro.service.AuditService.computeEntryHash(entry.getPrevHash(), entry);
+            if (!recomputed.equals(entry.getEntryHash())) {
+                return java.util.Map.of("valid", false, "checkedCount", chained.size(), "brokenId", entry.getId(), "reason", "entryHash mismatch");
+            }
+            expectedPrev = entry.getEntryHash();
+        }
+        return java.util.Map.of("valid", true, "checkedCount", chained.size());
     }
 }
 

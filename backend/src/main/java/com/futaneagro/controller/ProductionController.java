@@ -533,7 +533,7 @@ public class ProductionController {
 
     @GetMapping("/raw-materials/reconciliation")
     @Transactional(readOnly = true)
-    @Cacheable(value = "dashboard_stats", key = "'rm_reconciliation'")
+    @Cacheable(value = "dashboard_stats", sync = true, key = "'rm_reconciliation'")
     @SuppressWarnings("unchecked")
     public Map<String, Object> getRawMaterialReconciliation() {
         Map<String, Object> truth = plantAnalyticsService.buildTruthSummary(null, null);

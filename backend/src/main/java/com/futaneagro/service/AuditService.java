@@ -96,6 +96,7 @@ public class AuditService {
             log.setOldValue(oldValue);
             log.setNewValue(newValue);
             log.setIpAddress(getClientIp());
+            stampHashChain(log);
             auditLogRepository.save(log);
         } catch (Exception e) {
             log.error("Failed to write audit log: type={} message={}", e.getClass().getSimpleName(), e.getMessage());
@@ -117,9 +118,47 @@ public class AuditService {
             log.setTableName(resourceName);
             log.setNewValue(details != null ? (details instanceof String ? (String) details : toJson(details)) : null);
             log.setIpAddress(getClientIp());
+            stampHashChain(log);
             auditLogRepository.save(log);
         } catch (Exception e) {
             log.error("Failed to write audit log: type={} message={}", e.getClass().getSimpleName(), e.getMessage());
+        }
+    }
+
+    public synchronized void stampHashChain(AuditLog entry) {
+        if (entry == null) return;
+        if (entry.getId() == null) {
+            entry.setId(java.util.UUID.randomUUID().toString());
+        }
+        if (entry.getTimestamp() == null) {
+            entry.setTimestamp(java.time.LocalDateTime.now());
+        }
+        String prev = auditLogRepository.findTopByOrderByTimestampDescIdDesc()
+                .map(AuditLog::getEntryHash)
+                .filter(h -> h != null && !h.isBlank())
+                .orElse("GENESIS");
+        entry.setPrevHash(prev);
+        entry.setEntryHash(computeEntryHash(prev, entry));
+    }
+
+    public static String computeEntryHash(String prevHash, AuditLog entry) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            String payload = String.join("|",
+                    prevHash != null ? prevHash : "GENESIS",
+                    entry.getId() != null ? entry.getId() : "",
+                    entry.getUsername() != null ? entry.getUsername() : "",
+                    entry.getAction() != null ? entry.getAction() : "",
+                    entry.getTableName() != null ? entry.getTableName() : "",
+                    entry.getNewValue() != null ? entry.getNewValue() : "");
+            byte[] digest = md.digest(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "HASH_ERR";
         }
     }
 

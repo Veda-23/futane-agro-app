@@ -109,7 +109,7 @@ public class DashboardController {
      */
     @GetMapping("/stats")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
-    @Cacheable(value = "dashboard_stats", key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
+    @Cacheable(value = "dashboard_stats", sync = true, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
     public ResponseEntity<Map<String, Object>> getStats() {
         Map<String, Object> stats = new HashMap<>();
         LocalDate today = LocalDate.now();
@@ -203,7 +203,7 @@ public class DashboardController {
      */
     @GetMapping("/truth-summary")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
-    @Cacheable(value = "dashboard_stats", key = "(T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon') + '_truth_' + (#fromDate ?: 'mtd') + '_' + (#toDate ?: 'today')")
+    @Cacheable(value = "dashboard_stats", sync = true, key = "(T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon') + '_truth_' + (#fromDate ?: 'mtd') + '_' + (#toDate ?: 'today')")
     public ResponseEntity<Map<String, Object>> getTruthSummary(
             @RequestParam(required = false) String fromDate,
             @RequestParam(required = false) String toDate) {
@@ -234,7 +234,7 @@ public class DashboardController {
      */
     @GetMapping("/charts")
     @Transactional(readOnly = true)
-    @Cacheable(value = "dashboard_charts", key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
+    @Cacheable(value = "dashboard_charts", sync = true, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication() != null ? T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() : 'anon'")
     public ResponseEntity<Map<String, Object>> getCharts() {
         Map<String, Object> charts = new HashMap<>();
 

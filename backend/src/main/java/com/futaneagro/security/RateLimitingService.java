@@ -74,6 +74,18 @@ public class RateLimitingService {
     }
 
     /**
+     * Enforce per-tenant / per-customer fairness limit in addition to IP rate limits.
+     */
+    public boolean isTenantOrUserRateLimited(String tenantOrUser, HttpServletRequest request, Action action) {
+        if (tenantOrUser != null && !tenantOrUser.isBlank()) {
+            if (isRateLimited("tenant:" + tenantOrUser.trim().toLowerCase(), action, request)) {
+                return true;
+            }
+        }
+        return isRateLimited(request, action);
+    }
+
+    /**
      * Check if an identifier (IP or username) exceeds the rate limit.
      */
     public boolean isRateLimited(String identifier, Action action, HttpServletRequest request) {

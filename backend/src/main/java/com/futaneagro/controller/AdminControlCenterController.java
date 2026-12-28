@@ -225,7 +225,7 @@ public class AdminControlCenterController {
     @GetMapping("/branding")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
-    @Cacheable(value = "branding", key = "'global'")
+    @Cacheable(value = "branding", sync = true, key = "'global'")
     public Map<String, String> getBrandingSettings() {
         Map<String, String> branding = new HashMap<>();
         List<Settings> all = settingsRepo.findAll();
@@ -366,7 +366,7 @@ public class AdminControlCenterController {
      */
     @GetMapping("/teams")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
-    @Cacheable(value = "teams", key = "'all'")
+    @Cacheable(value = "teams", sync = true, key = "'all'")
     public List<Map<String, Object>> getAllTeams() {
         List<Team> teams = teamRepo.findAllByOrderBySidebarOrderAsc();
         List<User> users = userRepo.findAll();
@@ -705,7 +705,7 @@ public class AdminControlCenterController {
      */
     @GetMapping("/permissions")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
-    @Cacheable(value = "permissions", key = "'all'")
+    @Cacheable(value = "permissions", sync = true, key = "'all'")
     public List<RolePermission> getAllRolePermissions() {
         return rolePermRepo.findAll();
     }
@@ -784,7 +784,7 @@ public class AdminControlCenterController {
     @GetMapping("/features")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
-    @Cacheable(value = "features", key = "'all'")
+    @Cacheable(value = "features", sync = true, key = "'all'")
     public List<FeatureFlag> getAllFeatureFlags() {
         return featureFlagRepo.findAll();
     }
@@ -833,7 +833,7 @@ public class AdminControlCenterController {
      */
     @GetMapping("/custom-fields/{entityName}")
     @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR', 'VIEWER')")
-    @Cacheable(value = "customFields", key = "#entityName")
+    @Cacheable(value = "customFields", sync = true, key = "#entityName")
     public List<CustomFieldDefinition> getCustomFieldDefinitions(@PathVariable("entityName") String entityName) {
         return customFieldDefRepo.findByEntityName(entityName.toUpperCase());
     }
@@ -1066,34 +1066,7 @@ public class AdminControlCenterController {
      */
 
     private boolean isSafeExternalWebhookUrl(String rawUrl) {
-        try {
-            java.net.URI uri = new java.net.URI(rawUrl.trim());
-            String scheme = uri.getScheme();
-            if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
-                return false;
-            }
-            String host = uri.getHost();
-            if (host == null || host.isBlank()) {
-                return false;
-            }
-            String lowerHost = host.toLowerCase();
-            if (lowerHost.equals("localhost") || lowerHost.endsWith(".local") || lowerHost.endsWith(".internal")) {
-                return false;
-            }
-            java.net.InetAddress[] addresses = java.net.InetAddress.getAllByName(host);
-            for (java.net.InetAddress addr : addresses) {
-                if (addr.isAnyLocalAddress()
-                        || addr.isLoopbackAddress()
-                        || addr.isLinkLocalAddress()
-                        || addr.isSiteLocalAddress()
-                        || addr.isMulticastAddress()) {
-                    return false;
-                }
-            }
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return com.futaneagro.security.SsrfGuard.isSafeExternalUrl(rawUrl);
     }
 
     @PostMapping("/webhooks")

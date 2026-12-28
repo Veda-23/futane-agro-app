@@ -70,6 +70,9 @@ public class UploadController {
     @Autowired
     private com.futaneagro.security.RateLimitingService rateLimitingService;
 
+    @Autowired
+    private com.futaneagro.security.SignedUrlService signedUrlService;
+
     /**
      * <b>POST /api/uploads/upload</b> - Receives and securely stores an uploaded multipart file.
      * <p>
@@ -156,12 +159,34 @@ public class UploadController {
      * @param filename Targeted filename on disk
      * @return 200 OK with binary stream resource, or 403/404 on invalid path or missing file
      */
+    @GetMapping("/sign/{filename:.+}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR')")
+    public ResponseEntity<Map<String, String>> createSignedUrl(
+            @PathVariable String filename,
+            @RequestParam(defaultValue = "900") long ttlSeconds) {
+        String safeFilename = fileSecurityService.sanitizeFilename(filename);
+        String query = signedUrlService.signResource(safeFilename, ttlSeconds);
+        return ResponseEntity.ok(Map.of(
+                "filename", safeFilename,
+                "signedUrl", "/api/uploads/" + safeFilename + "?" + query
+        ));
+    }
+
     @GetMapping("/{filename:.+}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT', 'OPERATOR', 'VIEWER')")
-    public ResponseEntity<Resource> getFile(@PathVariable String filename) {
+    public ResponseEntity<Resource> getFile(
+            @PathVariable String filename,
+            @RequestParam(required = false) Long expires,
+            @RequestParam(required = false) String sig) {
         try {
             // Sanitize requested filename (prevent path traversal)
             String safeFilename = fileSecurityService.sanitizeFilename(filename);
+            if (expires != null || sig != null) {
+                if (!signedUrlService.verifyResource(safeFilename, expires, sig)) {
+                    log.warn("Expired or invalid signed upload URL rejected for {}", safeFilename);
+                    return ResponseEntity.status(403).build();
+                }
+            }
             Path baseDir  = Paths.get(UPLOAD_DIR).toAbsolutePath().normalize();
             Path filePath = baseDir.resolve(safeFilename).toAbsolutePath().normalize();
 
