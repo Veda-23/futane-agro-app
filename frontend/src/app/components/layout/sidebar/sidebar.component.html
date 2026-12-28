@@ -8,7 +8,7 @@
       </div>
       <div class="brand-text" *ngIf="!isCollapsed">
         <span class="brand-name">{{ (terminologyService.terms$ | async)?.appName || 'FUTANE AGRO' }}</span>
-        <span class="brand-sub">Manufacturing ERP</span>
+        <span class="brand-sub">{{ (terminologyService.terms$ | async)?.itemUnitPlural || 'Manufacturing' }} ERP</span>
       </div>
     </div>
     <button class="mobile-close-btn" (click)="toggleSidebar()" aria-label="Close navigation">
@@ -82,7 +82,7 @@
             <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41M19.07 19.07l-1.41-1.41M6.34 6.34L4.93 4.93M21 12h-2M5 12H3M12 21v-2M12 5V3"/>
           </svg>
         </span>
-        <span class="nav-label" *ngIf="!isCollapsed">{{ 'nav.production' | translate:currentLang }}</span>
+        <span class="nav-label" *ngIf="!isCollapsed">{{ (terminologyService.terms$ | async)?.batchLabel || ('nav.production' | translate:currentLang) }}</span>
       </li>
       <li *ngIf="accessibleTabs['monthly-production']"
           [attr.data-tab]="'monthly-production'"
@@ -109,7 +109,7 @@
             <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
           </svg>
         </span>
-        <span class="nav-label" *ngIf="!isCollapsed">{{ 'nav.inventory' | translate:currentLang }}</span>
+        <span class="nav-label" *ngIf="!isCollapsed">{{ (terminologyService.terms$ | async)?.itemUnitPlural ? ((terminologyService.terms$ | async)?.itemUnitPlural + ' Stock') : ('nav.inventory' | translate:currentLang) }}</span>
       </li>
       <li *ngIf="accessibleTabs['machines']"
           [attr.data-tab]="'machines'"
@@ -122,7 +122,7 @@
             <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M12 12v4M10 14h4"/>
           </svg>
         </span>
-        <span class="nav-label" *ngIf="!isCollapsed">{{ 'nav.machines' | translate:currentLang }}</span>
+        <span class="nav-label" *ngIf="!isCollapsed">{{ (terminologyService.terms$ | async)?.toolLabel || ('nav.machines' | translate:currentLang) }}</span>
       </li>
     </ul>
 
@@ -141,7 +141,7 @@
             <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
           </svg>
         </span>
-        <span class="nav-label" *ngIf="!isCollapsed">{{ 'nav.raw-materials' | translate:currentLang }}</span>
+        <span class="nav-label" *ngIf="!isCollapsed">{{ (terminologyService.terms$ | async)?.rawMaterialPlural || ('nav.raw-materials' | translate:currentLang) }}</span>
       </li>
       <li *ngIf="accessibleTabs['vendors']"
           [attr.data-tab]="'vendors'"
@@ -222,7 +222,7 @@
             <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
         </span>
-        <span class="nav-label" *ngIf="!isCollapsed">{{ 'nav.parties' | translate:currentLang }}</span>
+        <span class="nav-label" *ngIf="!isCollapsed">{{ (terminologyService.terms$ | async)?.clientLabel || ('nav.parties' | translate:currentLang) }}</span>
       </li>
     </ul>
 
