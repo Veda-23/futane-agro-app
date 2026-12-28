@@ -66,6 +66,12 @@ public class StorefrontPublicController {
                     .header("Retry-After", String.valueOf(retryAfter))
                     .body(Map.of("success", false, "message", "Too many order requests. Please wait " + retryAfter + " seconds."));
         }
+        // Zero-friction honeypot bot detection
+        if (orderRequest != null && orderRequest.getWebsite() != null && !orderRequest.getWebsite().trim().isEmpty()) {
+            org.slf4j.LoggerFactory.getLogger(StorefrontPublicController.class)
+                    .warn("[BOT_BLOCKED] Storefront order honeypot triggered from IP {}", rateLimitingService.getClientIp(request));
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Unable to submit order."));
+        }
         try {
             CustomerOrder order = storefrontService.createOrder(orderRequest);
             Map<String, Object> resp = new HashMap<>();

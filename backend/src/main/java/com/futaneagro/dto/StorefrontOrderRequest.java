@@ -25,6 +25,8 @@ public class StorefrontOrderRequest {
     private String pincode;
     private String paymentMethod;
     private String notes;
+    // Invisible honeypot field for zero-friction bot detection (must remain empty)
+    private String website;
     private List<ItemRequest> items;
 
     public static class ItemRequest {
@@ -90,6 +92,9 @@ public class StorefrontOrderRequest {
 
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+
+    public String getWebsite() { return website; }
+    public void setWebsite(String website) { this.website = website; }
 
     public List<ItemRequest> getItems() { return items; }
     public void setItems(List<ItemRequest> items) { this.items = items; }

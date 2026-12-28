@@ -48,6 +48,9 @@ public class WhatsAppCloudApiService {
     @Value("${whatsapp.phone.number.id:}")
     private String phoneNumberId;
 
+    @Value("${whatsapp.template.invoice:invoice_alert}")
+    private String invoiceTemplateName;
+
     /**
      * Dispatches an official WhatsApp template message containing invoice details and total payable amount.
      *
@@ -63,16 +66,20 @@ public class WhatsAppCloudApiService {
         }
 
         String cleanPhone = recipientPhone.replaceAll("[^0-9]", "");
+        // Meta Cloud API requires country code (default to +91 for 10-digit Indian mobile numbers)
+        if (cleanPhone.length() == 10) {
+            cleanPhone = "91" + cleanPhone;
+        }
         if (apiToken == null || apiToken.trim().isEmpty() || phoneNumberId == null || phoneNumberId.trim().isEmpty()) {
             log.info("WhatsApp Cloud API credentials not configured. Simulated dispatch to {}: Invoice {} for ₹{}", cleanPhone, invoiceNo, amount);
             return;
         }
 
-        String url = "https://graph.facebook.com/v19.0/" + phoneNumberId + "/messages";
+        String url = "https://graph.facebook.com/v19.0/" + phoneNumberId.trim() + "/messages";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(apiToken);
+        headers.setBearerAuth(apiToken.trim());
 
         Map<String, Object> body = new HashMap<>();
         body.put("messaging_product", "whatsapp");
@@ -80,7 +87,7 @@ public class WhatsAppCloudApiService {
         body.put("type", "template");
 
         Map<String, Object> template = new HashMap<>();
-        template.put("name", "invoice_alert");
+        template.put("name", invoiceTemplateName);
         template.put("language", Map.of("code", "en"));
 
         Map<String, Object> bodyComponent = new HashMap<>();

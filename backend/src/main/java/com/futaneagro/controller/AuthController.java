@@ -135,8 +135,17 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> payload, HttpServletRequest request) {
         if (rateLimitingService.isRateLimited(request, com.futaneagro.security.RateLimitingService.Action.REGISTER)) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(
-                    createErrorResponse("Too Many Requests", "Too many registration attempts. Please wait 60 seconds.", 429));
+            long retryAfter = rateLimitingService.getRetryAfterSeconds(request, com.futaneagro.security.RateLimitingService.Action.REGISTER);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", String.valueOf(retryAfter))
+                    .body(createErrorResponse("Too Many Requests", "Too many registration attempts. Please wait " + retryAfter + " seconds.", 429));
+        }
+
+        // Zero-friction honeypot bot detection (real users leave hidden 'website' field empty)
+        String honeypot = payload != null ? payload.get("website") : null;
+        if (honeypot != null && !honeypot.trim().isEmpty()) {
+            logger.warn("[BOT_BLOCKED] Registration honeypot triggered from IP {}", rateLimitingService.getClientIp(request));
+            return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", "Registration request rejected.", 400));
         }
 
         try {
