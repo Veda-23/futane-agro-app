@@ -4,6 +4,7 @@ import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
+import { TermPipe } from '../../../pipes/term.pipe';
 import { ApiService } from '../../../api.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
@@ -51,6 +52,7 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
     CommonModule,
     FormsModule,
     TranslatePipe,
+    TermPipe,
     ResizableTableDirective,
     IndianDatePipe,
     SearchableSelectComponent

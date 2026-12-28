@@ -828,13 +828,16 @@ export class AppComponent implements OnInit, OnDestroy {
         const effectiveColor = localCfg['brand.primary_color'] || (b && b.brand_primary_color);
         const effectiveTitle = localCfg['brand.app_title'] || (b && b.app_display_name);
         if (effectiveColor) {
-          document.documentElement.style.setProperty('--brand-primary', effectiveColor);
-          document.documentElement.style.setProperty('--primary', effectiveColor);
-          document.documentElement.style.setProperty('--primary-active', effectiveColor);
-          document.documentElement.style.setProperty('--bs-primary', effectiveColor);
-          document.documentElement.style.setProperty('--bg-sidebar-active', effectiveColor);
-          document.documentElement.style.setProperty('--border-focus', effectiveColor);
-          document.documentElement.style.setProperty('--doc-theme', effectiveColor);
+          for (const s of [document.documentElement.style, document.body?.style].filter(Boolean) as CSSStyleDeclaration[]) {
+            s.setProperty('--brand-primary', effectiveColor);
+            s.setProperty('--brand-primary-hover', effectiveColor);
+            s.setProperty('--primary', effectiveColor);
+            s.setProperty('--primary-active', effectiveColor);
+            s.setProperty('--bs-primary', effectiveColor);
+            s.setProperty('--bg-sidebar-active', effectiveColor);
+            s.setProperty('--border-focus', effectiveColor);
+            s.setProperty('--doc-theme', effectiveColor);
+          }
         }
         if (effectiveTitle) {
           this.titleService.setTitle(`${effectiveTitle} [UAT]`);

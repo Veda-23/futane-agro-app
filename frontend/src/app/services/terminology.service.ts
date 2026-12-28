@@ -218,15 +218,21 @@ export class TerminologyService {
 
   applyBrandColor(hex?: string) {
     if (!hex || typeof document === 'undefined') return;
-    const s = document.documentElement.style;
-    s.setProperty('--brand-primary', hex);
-    s.setProperty('--primary', hex);
-    s.setProperty('--primary-active', hex);
-    s.setProperty('--bs-primary', hex);
-    s.setProperty('--bg-sidebar-active', hex);
-    s.setProperty('--border-focus', hex);
-    s.setProperty('--doc-theme', hex);
-    s.setProperty('--primary-gradient', `linear-gradient(135deg, ${hex} 0%, ${hex}dd 100%)`);
+    const targets: CSSStyleDeclaration[] = [document.documentElement.style];
+    if (document.body) {
+      targets.push(document.body.style);
+    }
+    for (const s of targets) {
+      s.setProperty('--brand-primary', hex);
+      s.setProperty('--brand-primary-hover', hex);
+      s.setProperty('--primary', hex);
+      s.setProperty('--primary-active', hex);
+      s.setProperty('--bs-primary', hex);
+      s.setProperty('--bg-sidebar-active', hex);
+      s.setProperty('--border-focus', hex);
+      s.setProperty('--doc-theme', hex);
+      s.setProperty('--primary-gradient', `linear-gradient(135deg, ${hex} 0%, ${hex}dd 100%)`);
+    }
   }
 
   get current(): TerminologyDictionary {

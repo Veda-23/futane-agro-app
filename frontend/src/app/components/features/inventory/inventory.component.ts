@@ -4,6 +4,7 @@ import { LiveSyncService } from '../../../services/live-sync.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
+import { TermPipe } from '../../../pipes/term.pipe';
 import { ApiService } from '../../../api.service';
 import { NotificationService } from '../../../services/notification.service';
 import { AutoSelectDirective } from '../../../directives/auto-select.directive';
@@ -38,7 +39,7 @@ export interface InventoryItem {
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, AutoSelectDirective, ResizableTableDirective],
+  imports: [CommonModule, FormsModule, TranslatePipe, TermPipe, AutoSelectDirective, ResizableTableDirective],
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.css']
 })
