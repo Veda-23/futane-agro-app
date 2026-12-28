@@ -36,6 +36,7 @@ import { AuditLogsComponent } from './components/features/audit-logs/audit-logs.
 import { FeedbackReportsComponent } from './components/features/feedback-reports/feedback-reports.component';
 import { AdoptionComponent } from './components/features/adoption/adoption.component';
 import { ReportProblemModalComponent } from './components/shared/report-problem-modal/report-problem-modal.component';
+import { OnboardingTourComponent } from './components/shared/onboarding-tour/onboarding-tour.component';
 import { BillingHubComponent } from './components/features/billing-hub/billing-hub.component';
 import { SettingsComponent } from './components/features/settings/settings.component';
 import { HeaderComponent } from './components/layout/header/header.component';
@@ -68,7 +69,7 @@ import { PaymentService } from './services/payment.service';
   selector: 'app-root',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, P2pTraceabilityComponent, BiAnalyticsV2Component, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, FeedbackReportsComponent, AdoptionComponent, ReportProblemModalComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, HeaderComponent, SidebarComponent, DashboardComponent, ProductionComponent, PartyComponent, SalesComponent, PaymentsComponent, RawMaterialsComponent, VendorsComponent, P2pTraceabilityComponent, BiAnalyticsV2Component, InventoryComponent, EmployeesComponent, SalariesComponent, TransportsComponent, DriversComponent, InvoicesComponent, ReportsComponent, MachinesComponent, DispatchComponent, ExpensesComponent, BankComponent, AnalyticsComponent, AuditLogsComponent, FeedbackReportsComponent, AdoptionComponent, ReportProblemModalComponent, OnboardingTourComponent, BillingHubComponent, SettingsComponent, LoginComponent, GlobalFilterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -703,7 +704,8 @@ export class AppComponent implements OnInit, OnDestroy {
             this.liveSync.setAuthenticated(true);
             this.wsService.connect();
             this.updateAccessibleTabs();
-            const savedTab = sessionStorage.getItem('activeTab');
+            const urlTab = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
+            const savedTab = (urlTab && this.accessibleTabs[urlTab]) ? urlTab : sessionStorage.getItem('activeTab');
             if (savedTab && this.accessibleTabs[savedTab]) {
               this.activeTab = savedTab;
               this.renderedTabs[savedTab] = true;
@@ -1836,6 +1838,13 @@ export class AppComponent implements OnInit, OnDestroy {
       this.renderedTabs[tab] = true;
       this.adoptionAnalytics?.track('screen_opened', tab);
       sessionStorage.setItem('activeTab', tab);
+      if (typeof window !== 'undefined' && window.history?.replaceState) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('tab', tab);
+          window.history.replaceState(null, '', url.toString());
+        } catch {}
+      }
       this.currentPage = 1;
       if (tab === 'reports') {
         this.runReport();

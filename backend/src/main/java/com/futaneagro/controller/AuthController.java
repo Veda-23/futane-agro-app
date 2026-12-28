@@ -364,6 +364,7 @@ public class AuthController {
             String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
             String refreshToken = java.util.UUID.randomUUID().toString();
             refreshTokenCache.put(refreshToken, new RefreshTokenDetails(user.getUsername(), LocalDateTime.now().plusDays(7)));
+            recordActiveSession(user.getUsername(), token, request);
 
             securityAuditService.logLoginSuccess(user.getUsername(), request);
             if (rateLimitingService != null) {
@@ -839,5 +840,94 @@ public class AuthController {
         res.put("message", "Logged out successfully.");
         res.put("tokenInvalidated", authHeader != null);
         return ResponseEntity.ok(res);
+    }
+
+    private static class ActiveSessionRecord {
+        final String sessionId;
+        final String token;
+        final String ip;
+        final String userAgent;
+        final String loginAt;
+        ActiveSessionRecord(String sessionId, String token, String ip, String userAgent, String loginAt) {
+            this.sessionId = sessionId;
+            this.token = token;
+            this.ip = ip;
+            this.userAgent = userAgent;
+            this.loginAt = loginAt;
+        }
+    }
+
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.List<ActiveSessionRecord>> activeSessions =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private void recordActiveSession(String username, String token, HttpServletRequest request) {
+        if (username == null || token == null) return;
+        String key = username.toLowerCase();
+        String ip = rateLimitingService != null ? rateLimitingService.getClientIp(request) : request.getRemoteAddr();
+        String ua = request.getHeader("User-Agent");
+        if (ua == null || ua.isBlank()) ua = "Unknown Browser / Device";
+        if (ua.length() > 140) ua = ua.substring(0, 140);
+        String sid = java.util.UUID.randomUUID().toString().substring(0, 8);
+        ActiveSessionRecord rec = new ActiveSessionRecord(sid, token, ip, ua, LocalDateTime.now().toString());
+        activeSessions.compute(key, (k, list) -> {
+            java.util.List<ActiveSessionRecord> updated = (list == null) ? new java.util.ArrayList<>() : new java.util.ArrayList<>(list);
+            updated.removeIf(r -> tokenBlacklistService != null && tokenBlacklistService.isBlacklisted(r.token));
+            updated.add(0, rec);
+            if (updated.size() > 10) updated = updated.subList(0, 10);
+            return updated;
+        });
+    }
+
+    @GetMapping("/sessions")
+    public ResponseEntity<?> getMyActiveSessions(HttpServletRequest request) {
+        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Unauthorized"));
+        }
+        String authHeader = request.getHeader("Authorization");
+        String currentToken = (authHeader != null && authHeader.startsWith("Bearer ")) ? authHeader.substring(7).trim() : "";
+        java.util.List<ActiveSessionRecord> list = activeSessions.getOrDefault(auth.getName().toLowerCase(), java.util.Collections.emptyList());
+        java.util.List<Map<String, Object>> result = new java.util.ArrayList<>();
+        for (ActiveSessionRecord r : list) {
+            if (tokenBlacklistService != null && tokenBlacklistService.isBlacklisted(r.token)) continue;
+            Map<String, Object> item = new java.util.LinkedHashMap<>();
+            item.put("sessionId", r.sessionId);
+            item.put("ip", r.ip);
+            item.put("userAgent", r.userAgent);
+            item.put("loginAt", r.loginAt);
+            item.put("current", r.token.equals(currentToken));
+            result.add(item);
+        }
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/sessions/revoke-others")
+    public ResponseEntity<?> revokeOtherSessions(HttpServletRequest request) {
+        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Unauthorized"));
+        }
+        String authHeader = request.getHeader("Authorization");
+        String currentToken = (authHeader != null && authHeader.startsWith("Bearer ")) ? authHeader.substring(7).trim() : "";
+        String key = auth.getName().toLowerCase();
+        java.util.List<ActiveSessionRecord> list = activeSessions.getOrDefault(key, java.util.Collections.emptyList());
+        int revoked = 0;
+        java.util.List<ActiveSessionRecord> remaining = new java.util.ArrayList<>();
+        for (ActiveSessionRecord r : list) {
+            if (!r.token.equals(currentToken)) {
+                if (tokenBlacklistService != null) {
+                    try {
+                        tokenBlacklistService.blacklistToken(r.token, jwtUtils.getTokenExpiryMs(r.token));
+                    } catch (Exception ignored) {
+                        tokenBlacklistService.blacklistToken(r.token);
+                    }
+                }
+                revoked++;
+            } else {
+                remaining.add(r);
+            }
+        }
+        activeSessions.put(key, remaining);
+        return ResponseEntity.ok(Map.of("revokedCount", revoked, "message", "Signed out " + revoked + " other device(s)."));
     }
 }

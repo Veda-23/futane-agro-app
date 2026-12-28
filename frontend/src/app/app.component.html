@@ -70,6 +70,12 @@
       <span>New version available, click to reload</span>
     </div>
 
+    <app-onboarding-tour
+      *ngIf="isAuthenticated && !isVerifyingSession"
+      [username]="loggedInUser?.username || ''"
+      (navigateTab)="switchTab($event)">
+    </app-onboarding-tour>
+
     <div class="content-body animated-fade">
       <!-- 1. Dashboard Tab -->
       @if (renderedTabs['dashboard']) {
