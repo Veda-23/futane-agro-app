@@ -735,6 +735,10 @@ export class InvoicesComponent implements OnInit, OnDestroy {
   // ── Column & Page Management ──────────────────────────────────────────────────
   toggleColDropdown(table: string) {
     this.showColDropdown[table] = !this.showColDropdown[table];
+    if (this.showColDropdown[table]) {
+      this.showFilterPopover = false;
+      this.showExportDropdown = false;
+    }
   }
 
   getTableColumns(table: string): string[] {

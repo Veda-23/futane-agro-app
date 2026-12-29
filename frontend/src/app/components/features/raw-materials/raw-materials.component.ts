@@ -526,6 +526,10 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
 
   toggleColDropdown(): void {
     this.showColDropdown = !this.showColDropdown;
+    if (this.showColDropdown) {
+      this.showFilterPopover = false;
+      this.showExportDropdown = false;
+    }
   }
 
   isColumnVisible(col: string): boolean {
@@ -761,6 +765,10 @@ export class RawMaterialsComponent implements OnInit, OnDestroy {
   // --- Export Functionality ---
   toggleExportDropdown(): void {
     this.showExportDropdown = !this.showExportDropdown;
+    if (this.showExportDropdown) {
+      this.showFilterPopover = false;
+      this.showColDropdown = false;
+    }
   }
 
   exportTableToCSV(): void {
