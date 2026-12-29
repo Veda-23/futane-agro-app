@@ -56,29 +56,25 @@
       scrollbar-gutter: stable;
     }
 
-    /* Subtle, GPU-composited (160ms) page/view transition — respects prefers-reduced-motion */
+    /* Subtle opacity-only (160ms) page/view transition — never uses transform/will-change so position:fixed pop-cards stay anchored to the viewport */
     @keyframes futane-page-enter {
       from {
         opacity: 0.01;
-        transform: translate3d(0, 4px, 0);
       }
       to {
         opacity: 1;
-        transform: translate3d(0, 0, 0);
       }
     }
 
     .futane-page-enter,
-    main > *:not(router-outlet) {
-      animation: futane-page-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      will-change: opacity, transform;
+    main > *:not(router-outlet):not(.content-body):not(app-header) {
+      animation: futane-page-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @media (prefers-reduced-motion: reduce) {
       .futane-page-enter,
-      main > *:not(router-outlet) {
+      main > *:not(router-outlet):not(.content-body):not(app-header) {
         animation: none !important;
-        will-change: auto;
       }
     }
 
