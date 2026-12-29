@@ -713,6 +713,134 @@
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
     height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
   }
+
+  /* 11. Lock background scroll & hide mobile bottom nav while any pop-card is open */
+  body:has(.modal-backdrop),
+  body:has(.modal-backdrop-custom),
+  body:has(.erp-drawer-overlay),
+  body:has(.drawer-backdrop),
+  body:has(.dossier-modal-backdrop),
+  body:has(.voucher-modal-backdrop),
+  body:has(.invoice-modal-overlay),
+  body:has(.party-modal-overlay),
+  body:has(.payments-modal-overlay),
+  body:has(.production-modal-overlay),
+  body:has(.dispatch-modal-overlay),
+  body:has(.sales-dossier-overlay),
+  body:has(.sales-outward-backdrop),
+  body:has(.grn-voucher-backdrop),
+  body:has(.receipt-voucher-backdrop),
+  body:has([class*="-modal-overlay"]),
+  body:has([class*="-modal-backdrop"]) {
+    overflow: hidden !important;
+    touch-action: none;
+  }
+
+  body:has(.modal-backdrop) .mobile-bottom-nav,
+  body:has(.modal-backdrop-custom) .mobile-bottom-nav,
+  body:has(.erp-drawer-overlay) .mobile-bottom-nav,
+  body:has(.drawer-backdrop) .mobile-bottom-nav,
+  body:has(.dossier-modal-backdrop) .mobile-bottom-nav,
+  body:has(.voucher-modal-backdrop) .mobile-bottom-nav,
+  body:has(.invoice-modal-overlay) .mobile-bottom-nav,
+  body:has(.party-modal-overlay) .mobile-bottom-nav,
+  body:has(.payments-modal-overlay) .mobile-bottom-nav,
+  body:has(.production-modal-overlay) .mobile-bottom-nav,
+  body:has(.dispatch-modal-overlay) .mobile-bottom-nav,
+  body:has(.sales-dossier-overlay) .mobile-bottom-nav,
+  body:has(.sales-outward-backdrop) .mobile-bottom-nav,
+  body:has(.grn-voucher-backdrop) .mobile-bottom-nav,
+  body:has(.receipt-voucher-backdrop) .mobile-bottom-nav,
+  body:has([class*="-modal-overlay"]) .mobile-bottom-nav,
+  body:has([class*="-modal-backdrop"]) .mobile-bottom-nav {
+    display: none !important;
+  }
+
+  /* 12. Prevent Mobile Chrome auto-zoom on input focus inside pop-cards */
+  html body [role="dialog"] input,
+  html body [role="dialog"] select,
+  html body [role="dialog"] textarea,
+  html body .modal-body input,
+  html body .modal-body select,
+  html body .modal-body textarea,
+  html body .modal-body-custom input,
+  html body .modal-body-custom select,
+  html body .modal-body-custom textarea,
+  html body .erp-drawer-body input,
+  html body .erp-drawer-body select,
+  html body .erp-drawer-body textarea,
+  html body .drawer-body input,
+  html body .drawer-body select,
+  html body .drawer-body textarea {
+    font-size: 16px !important;
+  }
+
+  /* 13. Stack Module Page Headers & Action Buttons cleanly across all tabs */
+  html body .content-body .page-header,
+  html body .content-body [class*="-page-header"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  html body .content-body .header-right-actions,
+  html body .content-body .header-actions,
+  html body .content-body [class*="-header-actions"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  html body .content-body .header-right-actions button,
+  html body .content-body .header-actions button {
+    max-width: 100% !important;
+    white-space: nowrap !important;
+  }
+
+  /* 14. Normalize all KPI / Stat grids across all 23 tabs */
+  html body .content-body [class*="-kpi-grid"],
+  html body .content-body .kpi-grid,
+  html body .content-body .kpi-row,
+  html body .content-body .stats-grid,
+  html body .content-body .summary-grid,
+  html body .content-body .metrics-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 15. Keep Columns / Filter / Export dropdowns inside mobile viewport */
+  html body .content-body .columns-dropdown-menu,
+  html body .content-body .col-manager-popover,
+  html body .content-body .filter-popover-panel,
+  html body .content-body .export-menu {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 68px !important;
+    top: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 68dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    z-index: 99980 !important;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.32) !important;
+    border-radius: 14px !important;
+  }
 }
 
 @media (max-width: 480px) {
@@ -724,7 +852,13 @@
   .analytics-kpi-grid,
   .monthly-kpi-grid,
   .ppm-kpi-grid,
-  .kpi-cards-grid {
+  .kpi-cards-grid,
+  html body .content-body [class*="-kpi-grid"],
+  html body .content-body .kpi-grid,
+  html body .content-body .kpi-row,
+  html body .content-body .stats-grid,
+  html body .content-body .summary-grid,
+  html body .content-body .metrics-grid {
     grid-template-columns: 1fr !important;
   }
 
