@@ -352,8 +352,11 @@ export class AppComponent implements OnInit, OnDestroy {
   dbRolePermissions: any[] = [];
   dbFeatureFlags: any[] = [];
 
-  // Idle Timer
-  private readonly IDLE_TIMEOUT = 600000; // 10 minutes in ms
+  // Idle Timer (12 hours in UAT, stricter defaults in production)
+  private readonly IDLE_TIMEOUT = this.isUat ? 43200000 : 600000; // 12h in UAT, 10m in prod
+  private readonly INACTIVITY_WATCHDOG_MS = this.isUat ? 43200000 : 900000; // 12h in UAT, 15m in prod
+  private readonly BACKGROUND_TIMEOUT_MS = this.isUat ? 43200000 : 300000; // 12h in UAT, 5m in prod
+  private readonly CHECK_IDLE_MINUTES = this.isUat ? 720 : 30; // 12h in UAT, 30m in prod
   lastActivityTime = Date.now();
   logoutCountdown = '';
   lastVisibleTime = Date.now();
@@ -754,9 +757,9 @@ export class AppComponent implements OnInit, OnDestroy {
         window.addEventListener(event, () => this.resetIdleTimer(), { passive: true });
       });
 
-      // Active In-App Inactivity Watchdog: triggers if laptop left unattended for 15 minutes
+      // Active In-App Inactivity Watchdog: triggers if laptop left unattended (12h in UAT, 15m in prod)
       setInterval(() => {
-        if (this.isAuthenticated && (Date.now() - this.lastActivityTime >= 900000)) { // 15 minutes
+        if (this.isAuthenticated && (Date.now() - this.lastActivityTime >= this.INACTIVITY_WATCHDOG_MS)) {
           this.ngZone.run(() => this.logoutDueToInactivity());
         }
       }, 30000);
@@ -775,7 +778,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.lastVisibleTime = Date.now();
     } else {
       const hiddenDuration = Date.now() - this.lastVisibleTime;
-      if (hiddenDuration >= 300000) { // 5 minutes in ms
+      if (hiddenDuration >= this.BACKGROUND_TIMEOUT_MS) {
         this.logoutDueToInactivity();
       } else {
         this.resetIdleTimer();
@@ -1004,7 +1007,7 @@ export class AppComponent implements OnInit, OnDestroy {
       // Live Inactivity/Auto-logout Ticker
       if (document.hidden) {
         const hiddenDuration = now.getTime() - this.lastVisibleTime;
-        if (hiddenDuration >= 300000) { // 5 minutes background limit
+        if (hiddenDuration >= this.BACKGROUND_TIMEOUT_MS) {
           this.logoutDueToInactivity();
         }
       }
@@ -1028,7 +1031,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!this.isAuthenticated) return;
     const now = Date.now();
     const idleDuration = (now - this.lastActivityTime) / 1000 / 60; // in minutes
-    if (idleDuration >= 30) {
+    if (idleDuration >= this.CHECK_IDLE_MINUTES) {
       this.notificationService.showSessionExpired(() => this.handleLogout());
     }
   }
@@ -1090,7 +1093,8 @@ export class AppComponent implements OnInit, OnDestroy {
       sessionStorage.setItem('jwtToken', res.token);
       localStorage.setItem('jwtToken', res.token);
       const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
-      document.cookie = `erp_session_cookie=${res.token}; path=/; SameSite=Strict${isHttps ? '; Secure' : ''}`;
+      const maxAgeAttr = this.isUat ? '; max-age=43200' : '';
+      document.cookie = `erp_session_cookie=${res.token}; path=/; SameSite=Strict${maxAgeAttr}${isHttps ? '; Secure' : ''}`;
     }
     const timeStr = new Date().toString();
     this.loginTime = timeStr;
