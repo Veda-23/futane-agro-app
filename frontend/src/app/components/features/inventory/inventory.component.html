@@ -7,7 +7,7 @@
     <span class="sep">/</span>
     <span>Inventory &amp; Warehouse</span>
     <span class="sep">/</span>
-    <span class="active">Finished Goods Crates Warehouse Stock</span>
+    <span class="active">{{ 'inventorySectionName' | term }}</span>
   </div>
 
   <!-- ── LAYER 2: MASTER PAGE HEADER CARD ── -->
@@ -67,7 +67,7 @@
                 (click)="openAddForm()" 
                 title="Register a new finished goods crate SKU entry">
           <i class="bi bi-plus-lg"></i>
-          <span>Log Crate Entry</span>
+          <span>Log {{ 'itemUnitSingular' | term }} Entry</span>
         </button>
       </div>
     </div>
@@ -125,7 +125,7 @@
       <div class="inv-kpi-body">
         <div class="inv-kpi-label">Finished SKUs</div>
         <div class="inv-kpi-value">{{ inventoryList.length }}</div>
-        <div class="inv-kpi-sub">Active Crate Profiles</div>
+        <div class="inv-kpi-sub">Active {{ 'itemUnitSingular' | term }} Profiles</div>
       </div>
     </div>
 
@@ -135,7 +135,7 @@
         <i class="bi bi-box-seam-fill"></i>
       </div>
       <div class="inv-kpi-body">
-        <div class="inv-kpi-label">Available Crates</div>
+        <div class="inv-kpi-label">Available {{ 'itemUnitPlural' | term }}</div>
         <div class="inv-kpi-value">{{ totalAvailableStock | number:'1.0-0' }}</div>
         <div class="inv-kpi-sub">Units ready in warehouse</div>
       </div>
@@ -237,14 +237,14 @@
           <!-- Filter Popover Panel -->
           <div class="filter-popover-panel shadow-lg animate-fade-in" *ngIf="showFilterPopover">
             <div class="popover-title-row">
-              <strong><i class="bi bi-sliders me-1 text-primary"></i> Refine Crate Inventory</strong>
+              <strong><i class="bi bi-sliders me-1 text-primary"></i> Refine {{ 'itemUnitSingular' | term }} Inventory</strong>
               <button type="button" class="btn-text" (click)="resetFilters(); setSubtab('all')">{{ 'btn.reset_all' | translate:currentLang }}</button>
             </div>
 
             <div class="popover-content-body">
               <!-- Filter 1: Crate Stock State / Classification -->
               <div class="filter-field-group">
-                <label>Crate Stock State</label>
+                <label>{{ 'itemUnitSingular' | term }} Stock State</label>
                 <select class="filter-select" [(ngModel)]="selectedSubtab" (ngModelChange)="currentPage = 1">
                   <option value="all">All Crates ({{ getSubtabCount('all') }})</option>
                   <option value="in-stock">In Stock ({{ getSubtabCount('in-stock') }})</option>
@@ -257,7 +257,7 @@
 
               <!-- Filter 2: Polymer Material -->
               <div class="filter-field-group">
-                <label>Polymer Material</label>
+                <label>{{ 'rawMaterialSingular' | term }} Material</label>
                 <select class="filter-select" [(ngModel)]="filterMaterial">
                   <option value="">All Materials</option>
                   <option value="Plastic">Plastic</option>
@@ -407,7 +407,7 @@
 
             <th *ngIf="isColumnVisible('Crate Type')" class="col-crate" (click)="setSort('crateType')">
               <div class="th-content">
-                <span>Crate Profile</span>
+                <span>{{ 'itemUnitSingular' | term }} Profile</span>
                 <i class="bi sort-icon" *ngIf="sortField === 'crateType'" [ngClass]="sortAsc ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
               </div>
             </th>
@@ -707,7 +707,7 @@
             <div class="form-grid-2col">
               <!-- Crate Type Name -->
               <div class="form-group">
-                <label class="form-label">Crate Type / Name <span class="text-danger">*</span></label>
+                <label class="form-label">{{ 'itemUnitSingular' | term }} Type / Name <span class="text-danger">*</span></label>
                 <input inputmode="decimal" appAutoSelect 
                        type="text" 
                        class="form-control" 
@@ -720,7 +720,7 @@
 
               <!-- Polymer Material -->
               <div class="form-group">
-                <label class="form-label">Polymer Material <span class="text-danger">*</span></label>
+                <label class="form-label">{{ 'rawMaterialSingular' | term }} Material <span class="text-danger">*</span></label>
                 <select class="form-control" [(ngModel)]="formData.materialType" name="materialType">
                   <option value="HDPE Plastic">HDPE Virgin Plastic</option>
                   <option value="PP Copolymer">PP Copolymer</option>
