@@ -360,7 +360,7 @@ public class MfaAuthController {
     }
 
     private ResponseEntity<?> completeLogin(User user, String factor, HttpServletRequest request) {
-        String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
+        String token = jwtUtils.generateToken(user.getUsername(), user.getRole(), user.getTenantId());
         String refreshToken = UUID.randomUUID().toString();
         AuthController.storeRefreshToken(refreshToken, user.getUsername(), LocalDateTime.now().plusDays(7));
 

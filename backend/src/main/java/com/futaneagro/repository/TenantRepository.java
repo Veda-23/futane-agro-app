@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface TenantRepository extends JpaRepository<Tenant, String> {
     List<Tenant> findByIsActiveTrueOrderByCreatedAtDesc();
     Optional<Tenant> findByIdAndIsActiveTrue(String id);
+    Optional<Tenant> findBySlug(String slug);
     boolean existsBySlugIgnoreCase(String slug);
     long countByIsActiveTrue();
 }

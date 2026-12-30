@@ -7,7 +7,7 @@ import java.util.UUID;
 /**
  * Persistent Tenant / Client Project registry for the Master Client Hub.
  * Stores white-label branding & industry template metadata per client company.
- * Does NOT alter any existing GST, invoice, ledger, or transactional tables.
+ * Used as the canonical tenant ID source for shared-schema multi-tenant isolation.
  */
 @Entity
 @Table(name = "t_core_tenant", indexes = {
@@ -15,6 +15,9 @@ import java.util.UUID;
     @Index(name = "idx_tenant_active", columnList = "is_active")
 })
 public class Tenant {
+
+    public static final String DEFAULT_TENANT_ID = "futane_agro_default";
+    public static final String DEFAULT_TENANT_SLUG = "futane-agro-default";
 
     @Id
     @Column(name = "id", length = 64, nullable = false)

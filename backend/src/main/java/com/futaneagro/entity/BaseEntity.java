@@ -7,6 +7,11 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
+import com.futaneagro.security.TenantContext;
+
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,12 +21,16 @@ import java.util.UUID;
  *
  * Statutory architectural patterns:
  * - High-Entropy Primary Key: Generates random UUID v4 string (`id`) to prevent sequential enumeration attacks (IDOR).
+ * - Multi-Tenant Discriminator: `tenant_id` column stamped automatically from {@link TenantContext} and filtered via
+ *   Hibernate {@code tenantFilter} when {@code app.multitenancy.enabled=true}.
  * - Automatic JPA Auditing: `@EntityListeners(AuditingEntityListener.class)` populates `createdAt`, `updatedAt`,
  *   and user principals (`createdBy`, `updatedBy`) resolved by `AuditorAwareImpl`.
  * - Optimistic Locking Sentinel: `@Version private Integer version` prevents concurrent write race conditions.
  * - Soft-Deletion Invariant: `isActive = true` and `isDeleted = false` with audit tracking (`deletedBy`, `deletedDate`).
  */
 @MappedSuperclass
+@FilterDef(name = "tenantFilter", parameters = @ParamDef(name = "tenantId", type = "string"))
+@Filter(name = "tenantFilter", condition = "tenant_id = :tenantId")
 @JsonIgnoreProperties(value = {"hibernateLazyInitializer", "handler"}, ignoreUnknown = true)
 @EntityListeners(AuditingEntityListener.class)
 public abstract class BaseEntity {
@@ -29,6 +38,9 @@ public abstract class BaseEntity {
     @Id
     @Column(name = "id", columnDefinition = "CHAR(36)")
     private String id = UUID.randomUUID().toString();
+
+    @Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+    private String tenantId = Tenant.DEFAULT_TENANT_ID;
 
     @CreatedDate
     @Column(name = "created_at", updatable = false)
@@ -62,9 +74,21 @@ public abstract class BaseEntity {
     @Column(name = "deleted_date")
     private java.time.LocalDateTime deletedDate;
 
+    @PrePersist
+    protected void applyTenantOnPersist() {
+        String activeTenant = TenantContext.getTenantId();
+        if (activeTenant != null && !activeTenant.isBlank() && !TenantContext.isPlatformBypass()) {
+            this.tenantId = activeTenant;
+        } else if (this.tenantId == null || this.tenantId.isBlank()) {
+            this.tenantId = Tenant.DEFAULT_TENANT_ID;
+        }
+    }
+
     // Getters and Setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
+    public String getTenantId() { return tenantId; }
+    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

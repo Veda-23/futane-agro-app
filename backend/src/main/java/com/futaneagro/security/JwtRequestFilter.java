@@ -86,22 +86,37 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             }
         }
 
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            if (jwtUtils.validateToken(jwt, username)) {
-                String role = jwtUtils.extractClaim(jwt, claims -> claims.get("role", String.class));
-                if (role != null && !role.isBlank()) {
-                    String sanitizedRole = role.trim().toUpperCase();
-                    if (sanitizedRole.startsWith("ROLE_")) {
-                        sanitizedRole = sanitizedRole.substring(5);
+        try {
+            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                if (jwtUtils.validateToken(jwt, username)) {
+                    String role = jwtUtils.extractClaim(jwt, claims -> claims.get("role", String.class));
+                    if (role != null && !role.isBlank()) {
+                        String sanitizedRole = role.trim().toUpperCase();
+                        if (sanitizedRole.startsWith("ROLE_")) {
+                            sanitizedRole = sanitizedRole.substring(5);
+                        }
+                        String tenantId = jwtUtils.extractTenantId(jwt);
+                        String headerTenant = request.getHeader("X-Tenant-ID");
+                        boolean isPlatformAdmin = "PLATFORM_ADMIN".equals(sanitizedRole);
+                        if (headerTenant != null && !headerTenant.isBlank()
+                                && !headerTenant.trim().equals(tenantId) && !isPlatformAdmin) {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"error\": \"Tenant mismatch: X-Tenant-ID header does not match authenticated user tenant.\"}");
+                            return;
+                        }
+                        TenantContext.setTenantId(tenantId);
+                        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                                username, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + sanitizedRole))
+                        );
+                        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authToken);
                     }
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            username, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + sanitizedRole))
-                    );
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
+            chain.doFilter(request, response);
+        } finally {
+            TenantContext.clear();
         }
-        chain.doFilter(request, response);
     }
 }

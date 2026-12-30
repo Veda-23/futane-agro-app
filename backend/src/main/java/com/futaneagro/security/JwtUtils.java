@@ -75,9 +75,29 @@ public class JwtUtils {
     }
 
     public String generateToken(String username, String role) {
+        return generateToken(username, role, com.futaneagro.entity.Tenant.DEFAULT_TENANT_ID);
+    }
+
+    public String generateToken(String username, String role, String tenantId) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", role);
+        String resolvedTenant = (tenantId != null && !tenantId.isBlank())
+                ? tenantId.trim()
+                : com.futaneagro.entity.Tenant.DEFAULT_TENANT_ID;
+        claims.put("tenantId", resolvedTenant);
         return createToken(claims, username);
+    }
+
+    public String extractTenantId(String token) {
+        try {
+            Claims claims = extractAllClaims(token);
+            String tenantId = claims.get("tenantId", String.class);
+            return (tenantId != null && !tenantId.isBlank())
+                    ? tenantId.trim()
+                    : com.futaneagro.entity.Tenant.DEFAULT_TENANT_ID;
+        } catch (Exception e) {
+            return com.futaneagro.entity.Tenant.DEFAULT_TENANT_ID;
+        }
     }
 
     private String createToken(Map<String, Object> claims, String subject) {

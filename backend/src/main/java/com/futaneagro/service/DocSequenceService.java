@@ -40,15 +40,24 @@ public class DocSequenceService {
      */
     @Transactional(propagation = Propagation.REQUIRED)
     public String nextNumber(String docType, LocalDate date) {
+        String tenantId = com.futaneagro.security.TenantContext.getTenantIdOrDefault();
+        return nextNumberForTenant(tenantId, docType, date);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
+    public String nextNumberForTenant(String tenantId, String docType, LocalDate date) {
+        String resolvedTenant = (tenantId != null && !tenantId.isBlank())
+                ? tenantId.trim()
+                : com.futaneagro.entity.Tenant.DEFAULT_TENANT_ID;
         String fyCode = computeFyCode(date);
-        DocSequence seq = docSequenceRepository.findForUpdate(docType, fyCode).orElse(null);
+        DocSequence seq = docSequenceRepository.findForUpdateByTenant(resolvedTenant, docType, fyCode).orElse(null);
         if (seq == null) {
             jdbcTemplate.update(
-                    "INSERT INTO t_sys_doc_sequence (id, doc_type, fy_code, next_val, is_active, is_deleted, version, created_at) " +
-                    "VALUES (?, ?, ?, 1, true, false, 0, NOW()) ON CONFLICT (doc_type, fy_code) DO NOTHING",
-                    UUID.randomUUID().toString(), docType, fyCode);
-            seq = docSequenceRepository.findForUpdate(docType, fyCode)
-                    .orElseThrow(() -> new IllegalStateException("Failed to initialize DocSequence for " + docType + "/" + fyCode));
+                    "INSERT INTO t_sys_doc_sequence (id, tenant_id, doc_type, fy_code, next_val, is_active, is_deleted, version, created_at) " +
+                    "VALUES (?, ?, ?, ?, 1, true, false, 0, NOW()) ON CONFLICT (tenant_id, doc_type, fy_code) DO NOTHING",
+                    UUID.randomUUID().toString(), resolvedTenant, docType, fyCode);
+            seq = docSequenceRepository.findForUpdateByTenant(resolvedTenant, docType, fyCode)
+                    .orElseThrow(() -> new IllegalStateException("Failed to initialize DocSequence for " + resolvedTenant + "/" + docType + "/" + fyCode));
         }
         long assigned = seq.getNextVal();
         seq.setNextVal(assigned + 1L);

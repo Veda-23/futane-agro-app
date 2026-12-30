@@ -361,7 +361,7 @@ public class AuthController {
 
             // ── Fast Direct Authentication (when MFA is not enabled on account) ──
             userRepository.updateLastLoginAt(user.getId(), java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
-            String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
+            String token = jwtUtils.generateToken(user.getUsername(), user.getRole(), user.getTenantId());
             String refreshToken = java.util.UUID.randomUUID().toString();
             refreshTokenCache.put(refreshToken, new RefreshTokenDetails(user.getUsername(), LocalDateTime.now().plusDays(7)));
             recordActiveSession(user.getUsername(), token, request);
@@ -490,7 +490,7 @@ public class AuthController {
 
             // Generate JWT Token
             userRepository.updateLastLoginAt(user.getId(), java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
-            String token = jwtUtils.generateToken(user.getUsername(), user.getRole());
+            String token = jwtUtils.generateToken(user.getUsername(), user.getRole(), user.getTenantId());
 
             // Log successful login audit
             securityAuditService.logLoginSuccess(user.getUsername(), request);
@@ -701,7 +701,7 @@ public class AuthController {
         }
 
         User user = userOpt.get();
-        String newJwt = jwtUtils.generateToken(user.getUsername(), user.getRole());
+        String newJwt = jwtUtils.generateToken(user.getUsername(), user.getRole(), user.getTenantId());
         String newRefreshToken = java.util.UUID.randomUUID().toString();
         refreshTokenCache.put(newRefreshToken, new RefreshTokenDetails(user.getUsername(), LocalDateTime.now().plusDays(7)));
 

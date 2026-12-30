@@ -8,7 +8,7 @@ import javax.persistence.*;
  */
 @Entity
 @Table(name = "t_sys_doc_sequence", uniqueConstraints = {
-    @UniqueConstraint(name = "uk_doc_seq_type_fy", columnNames = {"doc_type", "fy_code"})
+    @UniqueConstraint(name = "uk_doc_seq_tenant_type_fy", columnNames = {"tenant_id", "doc_type", "fy_code"})
 })
 public class DocSequence extends BaseEntity {
 

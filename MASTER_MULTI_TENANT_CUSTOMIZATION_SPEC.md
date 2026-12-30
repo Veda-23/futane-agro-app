@@ -1,7 +1,13 @@
 # MASTER MULTI-TENANT & ENTERPRISE CUSTOMIZATION SPECIFICATION
-*Document Version: 4.0 | Architectural Standard for Company-Agnostic, Multi-Tenant White-Label Deployment*  
+*Document Version: 4.1 | Shared-Schema Discriminator Architecture (In Progress — Master Prompt #16)*  
 *Futane Agro ERP Engine & Industrial Manufacturing Platform*  
 *Author: Lead Enterprise Software Architect & DeepMind Antigravity Engineering*
+
+> [!WARNING]
+> **Actual Implementation Status (do not assume full isolation is live until all items are checked):**
+> - **Implemented on `uat` (Part 1 Foundation, behind `app.multitenancy.enabled=false`):** `Tenant` entity (`t_core_tenant`), `TenantRepository`, `TenantContext` (`ThreadLocal`), `tenant_id` column + Hibernate `@FilterDef`/`@Filter` + `@PrePersist` on `BaseEntity`, JWT `tenantId` claim in `JwtUtils`/`AuthController`/`MfaAuthController`, `JwtRequestFilter` cross-check rejecting spoofed `X-Tenant-ID` with `403`, `TenantFilterInterceptor`/`TenantWebConfig`, `(tenant_id, doc_type, fy_code)` scoping on `DocSequence`/`DocSequenceService`, and Liquibase expand + rollback SQL (`releases/v1.6/01-multi-tenant-expand.sql`).
+> - **NOT YET implemented (Parts 2–5):** `PLATFORM_ADMIN` role & provisioning API, rebuilding `master-clients.component.ts` (currently `localStorage`-only UI skinning), explicit `tenant_id` scoping on the 76 `jdbcTemplate` queries & 2 WebSocket/STOMP paths, tenant-scoped file upload paths, full cross-tenant integration tests against PostgreSQL, and running the v1.6 migration on UAT/Prod.
+> - **DO NOT enable `APP_MULTITENANCY_ENABLED=true` in UAT/Prod until the v1.6 migration has been applied and verified.**
 
 ---
 
