@@ -9,7 +9,6 @@ import { AutoSelectDirective } from '../../../directives/auto-select.directive';
 import { FormStateDirective } from '../../../directives/form-state.directive';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { PasswordStrengthComponent } from '../../shared/password-strength/password-strength.component';
-import { MasterClientHubComponent } from '../master-clients/master-clients.component';
 import {
   INDUSTRY_TEMPLATES,
   MASTER_CUSTOMIZATIONS_CATALOG,
@@ -38,7 +37,7 @@ import { TermPipe } from '../../../pipes/term.pipe';
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, TermPipe, AutoSelectDirective, FormStateDirective, ResizableTableDirective, PasswordStrengthComponent, MasterClientHubComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, TermPipe, AutoSelectDirective, FormStateDirective, ResizableTableDirective, PasswordStrengthComponent],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.css']
 })
