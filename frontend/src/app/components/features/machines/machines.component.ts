@@ -7,6 +7,7 @@ import { forkJoin, of, catchError } from 'rxjs';
 import { ApiService } from '../../../api.service';
 import { NotificationService } from '../../../services/notification.service';
 import { TranslatePipe } from '../../../translate.service';
+import { TermPipe } from '../../../pipes/term.pipe';
 import { AutoSelectDirective } from '../../../directives/auto-select.directive';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
@@ -30,6 +31,7 @@ import { EmptyStateComponent } from '../../shared/empty-state/empty-state.compon
     CommonModule,
     FormsModule,
     TranslatePipe,
+    TermPipe,
     AutoSelectDirective,
     ResizableTableDirective,
     IndianDatePipe,

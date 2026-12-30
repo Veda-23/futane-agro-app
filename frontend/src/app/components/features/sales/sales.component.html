@@ -165,7 +165,7 @@
         <i class="bi bi-box-seam"></i>
       </div>
       <div class="sales-kpi-body">
-        <span class="sales-kpi-label">TOTAL CRATES SOLD</span>
+        <span class="sales-kpi-label">TOTAL {{ 'itemUnitPlural' | term | uppercase }} SOLD</span>
         <div class="sales-kpi-value">{{ getTotalCratesSold() | number }}</div>
         <div class="sales-kpi-sub">{{ getDispatchedCount() }} dispatched units</div>
       </div>
@@ -471,9 +471,9 @@
 
             <!-- Filter: Crate Type -->
             <div class="filter-field-group">
-              <label class="filter-field-label">Crate Model</label>
+              <label class="filter-field-label">{{ 'itemUnitSingular' | term }} Model</label>
               <select class="form-select-filter" [(ngModel)]="filterCrateType" (change)="currentPage = 1">
-                <option value="">All Crate Types</option>
+                <option value="">All {{ 'itemUnitSingular' | term }} Types</option>
                 <option *ngFor="let ct of crateTypes" [value]="ct">{{ ct }}</option>
               </select>
             </div>
@@ -671,7 +671,7 @@
             <!-- Crate Specs -->
             <th *ngIf="isColVisible('crateSpecs')" class="sortable-th th-specs" (click)="setSort('crateType')">
               <div class="th-content">
-                <span>Crate Model & Material</span>
+                <span>{{ 'itemUnitSingular' | term }} Model & Material</span>
                 <i class="bi" [ngClass]="sortField === 'crateType' ? (sortAsc ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up'"></i>
               </div>
             </th>
@@ -1268,7 +1268,7 @@
 
         <div class="drawer-field-row">
           <div class="drawer-field">
-            <label for="drwCrateType">Crate Type</label>
+            <label for="drwCrateType">{{ 'itemUnitSingular' | term }} Type</label>
             <select id="drwCrateType" class="drawer-input" [(ngModel)]="drawerSaleForm.crateType">
               <option *ngIf="drawerSaleForm.crateType && !crateTypes.includes(drawerSaleForm.crateType)" [value]="drawerSaleForm.crateType">{{ drawerSaleForm.crateType }}</option>
               <option *ngFor="let ct of crateTypes" [value]="ct">{{ ct }}</option>

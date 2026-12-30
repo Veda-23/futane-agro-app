@@ -10,6 +10,7 @@ import Swal from 'sweetalert2';
 import { ApiService } from '../../../api.service';
 import { NotificationService } from '../../../services/notification.service';
 import { TranslatePipe } from '../../../translate.service';
+import { TermPipe } from '../../../pipes/term.pipe';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
 import { InrPipe } from '../../../pipes/inr-currency.pipe';
 import { AutoSelectDirective } from '../../../directives/auto-select.directive';
@@ -59,6 +60,7 @@ export interface SaleItem {
     CommonModule,
     FormsModule,
     TranslatePipe,
+    TermPipe,
     IndianDatePipe,
     InrPipe,
     AutoSelectDirective,

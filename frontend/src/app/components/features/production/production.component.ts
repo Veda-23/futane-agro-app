@@ -7,6 +7,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../translate.service';
+import { TermPipe } from '../../../pipes/term.pipe';
 import { ApiService } from '../../../api.service';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
@@ -34,7 +35,7 @@ export interface ColumnConfig {
 @Component({
   selector: 'app-production',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, AutoSelectDirective, FormStateDirective, ResizableTableDirective, IndianDatePipe, UniversalImporterComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, TermPipe, AutoSelectDirective, FormStateDirective, ResizableTableDirective, IndianDatePipe, UniversalImporterComponent],
   templateUrl: './production.component.html',
   styleUrls: ['./production.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
