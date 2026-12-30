@@ -4879,42 +4879,12 @@ app-settings {
   will-change: auto !important;
 }
 
-/* Elevate content-body and app components above sticky app-header when any modal/drawer is open */
-.content-body:has(.modal-backdrop),
-.content-body:has(.drawer-backdrop),
-.content-body:has(.erp-drawer-overlay),
-.content-body:has(.dossier-modal-backdrop),
-.content-body:has([role="dialog"]),
-.content-body:has(.erp-drawer.open),
-.content-body:has(.slide-in-drawer),
-body:has(.modal-backdrop) .content-body,
-body:has(.drawer-backdrop) .content-body,
-body:has(.erp-drawer.open) .content-body,
-body:has(.dossier-modal-backdrop) .content-body,
-body:has([role="dialog"]) .content-body {
-  position: relative !important;
-  z-index: 1500 !important;
-}
-
-body:has(.modal-backdrop) app-header,
-body:has(.drawer-backdrop) app-header,
-body:has(.erp-drawer.open) app-header,
-body:has(.dossier-modal-backdrop) app-header,
-body:has(.sales-outward-backdrop) app-header,
-body:has(.sales-dossier-overlay) app-header,
-body:has(.dispatch-modal-overlay) app-header,
-body:has(.dispatch-dossier-overlay) app-header,
-body:has(.receipt-voucher-backdrop) app-header,
-body:has(.payments-modal-overlay) app-header,
-body:has(.invoice-modal-overlay) app-header,
-body:has([class*="-backdrop"]) app-header,
-body:has([class*="-overlay"]) app-header,
-body:has([role="dialog"]) app-header,
-.main-content:has(.modal-backdrop) app-header,
-.main-content:has(.drawer-backdrop) app-header,
-.main-content:has(.erp-drawer.open) app-header,
-.main-content:has(.dossier-modal-backdrop) app-header {
-  z-index: 10 !important;
+/* Keep sticky app-header and its dropdowns above sticky page sub-bars; fixed modals (z-index 10000+) naturally sit above app-header */
+app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  display: block;
 }
 
 @media screen {
