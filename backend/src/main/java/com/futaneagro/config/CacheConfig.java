@@ -50,6 +50,12 @@ public class CacheConfig {
                 .expireAfterWrite(180, TimeUnit.SECONDS)
                 .recordStats()
                 .build());
+        // 5-minute TTL cache for public storefront catalog (eliminates repeated cross-region DB RTT)
+        cacheManager.registerCustomCache("storefront_catalog", Caffeine.newBuilder()
+                .maximumSize(20)
+                .expireAfterWrite(300, TimeUnit.SECONDS)
+                .recordStats()
+                .build());
 
         return cacheManager;
     }

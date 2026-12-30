@@ -89,6 +89,7 @@ public class StorefrontService {
      * @return List of {@link StorefrontCatalogItemDTO} ready for frontend rendering
      */
     @Transactional(readOnly = true)
+    @org.springframework.cache.annotation.Cacheable(value = "storefront_catalog", sync = true, key = "'all'")
     public List<StorefrontCatalogItemDTO> getCatalog() {
         List<Inventory> inventoryList = inventoryRepo.findAll();
         List<StorefrontCatalogItemDTO> catalog = new ArrayList<>();

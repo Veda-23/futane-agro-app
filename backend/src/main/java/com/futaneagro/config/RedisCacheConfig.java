@@ -46,6 +46,7 @@ public class RedisCacheConfig {
         Map<String, RedisCacheConfiguration> perCacheConfigs = new HashMap<>();
         perCacheConfigs.put("dashboard_stats", dashboardConfig);
         perCacheConfigs.put("dashboard_charts", dashboardConfig);
+        perCacheConfigs.put("storefront_catalog", defaultConfig.entryTtl(Duration.ofSeconds(300)));
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
