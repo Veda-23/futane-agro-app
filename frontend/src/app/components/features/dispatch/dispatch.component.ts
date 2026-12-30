@@ -10,6 +10,7 @@ import { TranslatePipe } from '../../../translate.service';
 import { AutoSelectDirective } from '../../../directives/auto-select.directive';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
+import { TermPipe } from '../../../pipes/term.pipe';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { QrScannerModalComponent } from '../../shared/qr-scanner-modal/qr-scanner-modal.component';
 
@@ -33,6 +34,7 @@ import { SearchableSelectComponent } from '../../shared/searchable-select/search
     CommonModule,
     FormsModule,
     TranslatePipe,
+    TermPipe,
     AutoSelectDirective,
     ResizableTableDirective,
     IndianDatePipe,

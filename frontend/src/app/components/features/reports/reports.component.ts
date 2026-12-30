@@ -8,6 +8,7 @@ import { FormStateDirective } from '../../../directives/form-state.directive';
 import { NotificationService } from '../../../services/notification.service';
 import { InrPipe } from '../../../pipes/inr-currency.pipe';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
+import { TermPipe } from '../../../pipes/term.pipe';
 import { ResizableTableDirective } from '../../../directives/resizable-table.directive';
 import { Chart, registerables } from 'chart.js';
 
@@ -47,6 +48,7 @@ import { ThemeService } from '../../../services/theme.service';
     FormStateDirective,
     InrPipe,
     IndianDatePipe,
+    TermPipe,
     ResizableTableDirective,
     SearchableSelectComponent
   ],
