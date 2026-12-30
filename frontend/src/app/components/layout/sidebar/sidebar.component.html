@@ -71,7 +71,7 @@
     <div class="nav-group-label" *ngIf="!isCollapsed">{{ 'nav.group.operations' | translate:currentLang }}</div>
     <div class="nav-group-divider" *ngIf="isCollapsed" title="Operations"></div>
     <ul class="nav-menu-list">
-      <li *ngIf="accessibleTabs['production']"
+      <li *ngIf="isModuleVisible('production')"
           [attr.data-tab]="'production'"
           [class.active]="activeTab === 'production'"
           (mouseenter)="prefetchTab('production')" (click)="switchTab('production')"
@@ -82,7 +82,7 @@
             <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41M19.07 19.07l-1.41-1.41M6.34 6.34L4.93 4.93M21 12h-2M5 12H3M12 21v-2M12 5V3"/>
           </svg>
         </span>
-        <span class="nav-label" *ngIf="!isCollapsed">{{ (terminologyService.terms$ | async)?.batchLabel || ('nav.production' | translate:currentLang) }}</span>
+        <span class="nav-label" *ngIf="!isCollapsed">{{ getTabLabel('production', (terminologyService.terms$ | async)?.batchLabel || ('nav.production' | translate:currentLang)) }}</span>
       </li>
       <li *ngIf="accessibleTabs['monthly-production']"
           [attr.data-tab]="'monthly-production'"
@@ -97,7 +97,7 @@
         </span>
         <span class="nav-label" *ngIf="!isCollapsed">{{ 'nav.monthly-production' | translate:currentLang }}</span>
       </li>
-      <li *ngIf="accessibleTabs['inventory']"
+      <li *ngIf="isModuleVisible('inventory')"
           [attr.data-tab]="'inventory'"
           [class.active]="activeTab === 'inventory'"
           (mouseenter)="prefetchTab('inventory')" (click)="switchTab('inventory')"
@@ -109,9 +109,9 @@
             <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
           </svg>
         </span>
-        <span class="nav-label" *ngIf="!isCollapsed">{{ (terminologyService.terms$ | async)?.itemUnitPlural ? ((terminologyService.terms$ | async)?.itemUnitPlural + ' Stock') : ('nav.inventory' | translate:currentLang) }}</span>
+        <span class="nav-label" *ngIf="!isCollapsed">{{ getTabLabel('inventory', (terminologyService.terms$ | async)?.itemUnitPlural ? ((terminologyService.terms$ | async)?.itemUnitPlural + ' Stock') : ('nav.inventory' | translate:currentLang)) }}</span>
       </li>
-      <li *ngIf="accessibleTabs['machines']"
+      <li *ngIf="isModuleVisible('machines')"
           [attr.data-tab]="'machines'"
           [class.active]="activeTab === 'machines'"
           (mouseenter)="prefetchTab('machines')" (click)="switchTab('machines')"

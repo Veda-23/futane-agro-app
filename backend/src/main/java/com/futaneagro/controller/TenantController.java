@@ -39,6 +39,28 @@ public class TenantController {
         return ResponseEntity.ok(tenants);
     }
 
+    /**
+     * Returns the configuration metadata for a single active tenant (used by template switching).
+     */
+    @GetMapping("/{id}/config")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> getTenantConfig(@PathVariable String id) {
+        Optional<Tenant> opt = tenantRepository.findByIdAndIsActiveTrue(id);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Tenant not found"));
+        }
+        Tenant t = opt.get();
+        return ResponseEntity.ok(Map.of(
+                "id", t.getId(),
+                "slug", t.getSlug(),
+                "companyName", t.getCompanyName(),
+                "industryId", t.getIndustryId(),
+                "status", t.getStatus(),
+                "domain", t.getDomain() != null ? t.getDomain() : "",
+                "primaryColor", t.getPrimaryColor() != null ? t.getPrimaryColor() : "#0B6B50"
+        ));
+    }
+
     @PostMapping
     @Transactional
     public ResponseEntity<?> createTenant(@Valid @RequestBody TenantRequestDTO dto) {

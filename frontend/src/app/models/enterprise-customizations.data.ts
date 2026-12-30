@@ -38,6 +38,18 @@ export interface IndustryTemplate {
     toolLabel: string;
     rawMaterialLabel: string;
   };
+  /** Optional per-industry sidebar tab label overrides (used by Step 2 reactive sidebar). */
+  tabs?: { [tabKey: string]: string };
+  /** Optional module visibility allow-list per industry. */
+  enabledModules?: string[];
+  /** Optional document prefix metadata (UI display only; never alters invoice numbering logic). */
+  documentPrefixes?: {
+    invoice: string;
+    challan: string;
+    batch: string;
+  };
+  /** Optional default dashboard widget order per industry. */
+  dashboardWidgets?: string[];
   overrides: { [key: string]: any };
 }
 
@@ -55,6 +67,18 @@ export const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
       toolLabel: 'Mould Code',
       rawMaterialLabel: 'HDPE / PP Granules'
     },
+    tabs: {
+      production: 'Production',
+      inventory: 'Inventory',
+      raw_materials: 'Raw Materials',
+      machines: 'Machines',
+      parties: 'Parties',
+      sales: 'Sales',
+      dispatch: 'Dispatch'
+    },
+    enabledModules: ['dashboard', 'production', 'inventory', 'raw_materials', 'machines', 'parties', 'sales', 'dispatch', 'payments', 'invoices', 'billing_hub', 'bank', 'expenses', 'salaries', 'employees', 'reports', 'analytics'],
+    documentPrefixes: { invoice: 'AGP/26-27/', challan: 'DC-AGP/', batch: 'PPD-AGR-' },
+    dashboardWidgets: ['production_kpi', 'sales_kpi', 'pending_kpi', 'inventory_kpi', 'charts'],
     overrides: {
       'brand.app_title': 'AgroPlas Manufacturing ERP',
       'brand.primary_color': '#059669',
@@ -77,6 +101,18 @@ export const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
       toolLabel: 'Die / Tooling Set',
       rawMaterialLabel: 'Polymer Resin / Masterbatch'
     },
+    tabs: {
+      production: 'Moulding Runs',
+      inventory: 'Moulded Stock',
+      raw_materials: 'Resin & Regrind',
+      machines: 'Moulding Presses',
+      parties: 'OEM Customers',
+      sales: 'Orders',
+      dispatch: 'Carton Dispatch'
+    },
+    enabledModules: ['dashboard', 'production', 'inventory', 'raw_materials', 'machines', 'parties', 'sales', 'dispatch', 'payments', 'invoices', 'billing_hub', 'bank', 'expenses', 'salaries', 'employees', 'reports', 'analytics'],
+    documentPrefixes: { invoice: 'PMI/26-27/', challan: 'DC-PMI/', batch: 'LOT-INJ-' },
+    dashboardWidgets: ['production_kpi', 'inventory_kpi', 'sales_kpi', 'pending_kpi', 'charts'],
     overrides: {
       'brand.app_title': 'PolyMould Industrial ERP',
       'brand.primary_color': '#2563eb',
@@ -99,6 +135,18 @@ export const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
       toolLabel: 'Loom / Pattern Spec',
       rawMaterialLabel: 'Yarn / Grey Fabric'
     },
+    tabs: {
+      production: 'Weave & Dye Runs',
+      inventory: 'Fabric Rolls',
+      raw_materials: 'Yarn & Grey Fabric',
+      machines: 'Weaving Looms',
+      parties: 'Buyers / Brands',
+      sales: 'Export Orders',
+      dispatch: 'Bale Dispatch'
+    },
+    enabledModules: ['dashboard', 'production', 'inventory', 'raw_materials', 'machines', 'parties', 'sales', 'dispatch', 'payments', 'invoices', 'billing_hub', 'bank', 'expenses', 'salaries', 'employees', 'reports', 'analytics'],
+    documentPrefixes: { invoice: 'TEX/26-27/', challan: 'DC-TEX/', batch: 'DYE-LOT-' },
+    dashboardWidgets: ['sales_kpi', 'production_kpi', 'inventory_kpi', 'pending_kpi', 'charts'],
     overrides: {
       'brand.app_title': 'TexCraft Global ERP',
       'brand.primary_color': '#7c3aed',
@@ -121,6 +169,18 @@ export const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
       toolLabel: 'CNC Jig / Fixture',
       rawMaterialLabel: 'Forged Billets / Sheet Metal'
     },
+    tabs: {
+      production: 'Job Orders',
+      inventory: 'Assemblies Stock',
+      raw_materials: 'Billets & Sheet Metal',
+      machines: 'CNC Centers',
+      parties: 'Tier-1 Clients',
+      sales: 'OEM Schedules',
+      dispatch: 'Pallet Dispatch'
+    },
+    enabledModules: ['dashboard', 'production', 'inventory', 'raw_materials', 'machines', 'parties', 'sales', 'dispatch', 'payments', 'invoices', 'billing_hub', 'bank', 'expenses', 'salaries', 'employees', 'reports', 'analytics'],
+    documentPrefixes: { invoice: 'APX/26-27/', challan: 'DC-APX/', batch: 'JO-CNC-' },
+    dashboardWidgets: ['production_kpi', 'pending_kpi', 'sales_kpi', 'inventory_kpi', 'charts'],
     overrides: {
       'brand.app_title': 'ApexPrecision Automotive ERP',
       'brand.primary_color': '#dc2626',
@@ -143,6 +203,18 @@ export const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
       toolLabel: 'Sterile Reactor / Press',
       rawMaterialLabel: 'API / Excipients'
     },
+    tabs: {
+      production: 'Cleanroom Batches',
+      inventory: 'Finished Lots',
+      raw_materials: 'API & Excipients',
+      machines: 'Reactors & Lines',
+      parties: 'Hospitals / Stockists',
+      sales: 'Orders',
+      dispatch: 'Cold-Chain Dispatch'
+    },
+    enabledModules: ['dashboard', 'production', 'inventory', 'raw_materials', 'machines', 'parties', 'sales', 'dispatch', 'payments', 'invoices', 'billing_hub', 'bank', 'expenses', 'salaries', 'employees', 'reports', 'analytics'],
+    documentPrefixes: { invoice: 'PHR/26-27/', challan: 'DC-PHR/', batch: 'PH-LOT-' },
+    dashboardWidgets: ['inventory_kpi', 'production_kpi', 'sales_kpi', 'pending_kpi', 'charts'],
     overrides: {
       'brand.app_title': 'PharmaTrust GMP ERP',
       'brand.primary_color': '#0891b2',
@@ -165,6 +237,18 @@ export const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
       toolLabel: 'Carton Sealer / Line',
       rawMaterialLabel: 'Finished Bulk Packs'
     },
+    tabs: {
+      production: 'Packing Runs',
+      inventory: 'Warehouse Cases',
+      raw_materials: 'Bulk Stock',
+      machines: 'Packing Lines',
+      parties: 'Distributors',
+      sales: 'Secondary Sales',
+      dispatch: 'Van Dispatch'
+    },
+    enabledModules: ['dashboard', 'inventory', 'raw_materials', 'parties', 'sales', 'dispatch', 'payments', 'invoices', 'billing_hub', 'bank', 'expenses', 'salaries', 'employees', 'reports', 'analytics'],
+    documentPrefixes: { invoice: 'NXF/26-27/', challan: 'DC-NXF/', batch: 'RUN-FMCG-' },
+    dashboardWidgets: ['sales_kpi', 'pending_kpi', 'inventory_kpi', 'charts'],
     overrides: {
       'brand.app_title': 'NexusFMCG Distribution ERP',
       'brand.primary_color': '#d97706',

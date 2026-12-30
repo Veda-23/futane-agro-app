@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '../../../translate.service';
 import { TerminologyService } from '../../../services/terminology.service';
 import { AppVersionService } from '../../../services/app-version.service';
+import { INDUSTRY_TEMPLATES, IndustryTemplate } from '../../../models/enterprise-customizations.data';
 
 /**
  * Modular Navigation Sidebar & Collapsible Icon Rail.
@@ -75,5 +76,43 @@ export class SidebarComponent implements OnInit {
 
   toggleSection(sectionKey: string) {
     this.collapsedSections[sectionKey] = !this.collapsedSections[sectionKey];
+  }
+
+  /** Active industry template derived from TerminologyService (defaults to agri_plastics). */
+  get activeTemplate(): IndustryTemplate | undefined {
+    const industryId = this.terminologyService.get('industryId') || 'agri_plastics';
+    return INDUSTRY_TEMPLATES.find(t => t.id === industryId);
+  }
+
+  /**
+   * Returns true only when BOTH RBAC (`accessibleTabs`) AND the active industry
+   * template's `enabledModules` allow this tab. Never weakens RBAC.
+   */
+  isModuleVisible(tabKey: string): boolean {
+    if (!this.accessibleTabs[tabKey]) {
+      return false;
+    }
+    const tpl = this.activeTemplate;
+    if (!tpl || !tpl.enabledModules || tpl.enabledModules.length === 0) {
+      return true;
+    }
+    // Map sidebar alias keys to template module keys
+    const normalizedKey = tabKey.replace(/-/g, '_');
+    const knownModuleKeys = ['dashboard', 'production', 'inventory', 'raw_materials', 'machines', 'parties', 'sales', 'dispatch'];
+    if (!knownModuleKeys.includes(normalizedKey)) {
+      return true;
+    }
+    return tpl.enabledModules.includes(normalizedKey);
+  }
+
+  /** Returns the industry template tab label override when set, otherwise the translated fallback. */
+  getTabLabel(tabKey: string, fallback: string): string {
+    const tpl = this.activeTemplate;
+    const normalizedKey = tabKey.replace(/-/g, '_');
+    // Keep default agri_plastics label untouched when unchanged
+    if (!tpl || tpl.id === 'agri_plastics') {
+      return fallback;
+    }
+    return tpl.tabs?.[normalizedKey] || fallback;
   }
 }
