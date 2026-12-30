@@ -259,7 +259,7 @@
 
         <div class="form-group">
           <label class="form-label" for="saleCrateType">
-            Crate Type / Model <span class="required-star">*</span>
+            {{ 'itemUnitSingular' | term }} Type / Model <span class="required-star">*</span>
           </label>
           <div class="input-with-icon">
             <i class="bi bi-box-seam input-prefix-icon"></i>
@@ -292,7 +292,7 @@
 
         <div class="form-group">
           <label class="form-label" for="saleQuantity">
-            Volume (Crates) <span class="required-star">*</span>
+            Volume ({{ 'itemUnitPlural' | term }}) <span class="required-star">*</span>
           </label>
           <div class="input-with-icon">
             <i class="bi bi-123 input-prefix-icon"></i>
@@ -312,7 +312,7 @@
 
         <div class="form-group">
           <label class="form-label" for="saleRate">
-            Unit Rate (₹/crate) <span class="required-star">*</span>
+            Unit Rate (₹/{{ 'itemUnitSingular' | term | lowercase }}) <span class="required-star">*</span>
           </label>
           <div class="input-with-icon">
             <i class="bi bi-currency-rupee input-prefix-icon"></i>
@@ -398,7 +398,7 @@
         <input inputmode="decimal" 
           type="text" 
           class="search-input" 
-          placeholder="Search order #, customer, crate, vehicle..." 
+          [placeholder]="'Search order #, customer, ' + ('itemUnitSingular' | term | lowercase) + ', vehicle...'" 
           [ngModel]="searchInputText" 
           (ngModelChange)="onSearchInput($event)"
           aria-label="Search sales orders" />

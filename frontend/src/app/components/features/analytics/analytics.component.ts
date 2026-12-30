@@ -7,6 +7,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { TranslatePipe } from '../../../translate.service';
 import { AutoSelectDirective } from '../../../directives/auto-select.directive';
 import { IndianDatePipe } from '../../../pipes/indian-date.pipe';
+import { TermPipe } from '../../../pipes/term.pipe';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { environment } from '../../../../environments/environment';
 import { forkJoin } from 'rxjs';
@@ -31,6 +32,7 @@ import { forkJoin } from 'rxjs';
     DecimalPipe,
     AutoSelectDirective,
     IndianDatePipe,
+    TermPipe,
     EmptyStateComponent
   ],
   templateUrl: './analytics.component.html',

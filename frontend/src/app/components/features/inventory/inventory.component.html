@@ -75,7 +75,7 @@
     <!-- Bottom Row: Subtitle on Left | Live Formula Hint on Right -->
     <div class="header-secondary-row">
       <p class="header-subtitle">
-        Operational crate SKU inventory ledger, stock formula reconciliation, warehouse bay allocation &amp; valuation
+        Operational {{ 'itemUnitSingular' | term | lowercase }} SKU inventory ledger, stock formula reconciliation, warehouse bay allocation &amp; valuation
       </p>
       <span class="header-formula-badge" title="Stock Calculation Formula: Opening + Produced - Sold = Available Stock">
         <i class="bi bi-calculator me-1"></i>
@@ -149,7 +149,7 @@
       <div class="inv-kpi-body">
         <div class="inv-kpi-label">Inventory Asset Value</div>
         <div class="inv-kpi-value">₹{{ totalInventoryValuation | number:'1.0-0' }}</div>
-        <div class="inv-kpi-sub">Formula Rate: ₹{{ CRATE_RATE }}/crate</div>
+        <div class="inv-kpi-sub">Formula Rate: ₹{{ CRATE_RATE }}/{{ 'itemUnitSingular' | term | lowercase }}</div>
       </div>
     </div>
 
@@ -161,7 +161,7 @@
       <div class="inv-kpi-body">
         <div class="inv-kpi-label">Stock Threshold Alerts</div>
         <div class="inv-kpi-value" [class.text-danger]="lowStockCount > 0">{{ lowStockCount }}</div>
-        <div class="inv-kpi-sub">{{ lowStockCount > 0 ? 'SKUs need production runs' : 'All crate stocks safe' }}</div>
+        <div class="inv-kpi-sub">{{ lowStockCount > 0 ? 'SKUs need production runs' : 'All ' + ('itemUnitSingular' | term | lowercase) + ' stocks safe' }}</div>
       </div>
     </div>
 
@@ -216,7 +216,7 @@
                  class="inv-search-input" 
                  [(ngModel)]="searchQuery"
                  (ngModelChange)="currentPage = 1"
-                 placeholder="Search crate SKU, material, category, ID or warehouse zone...">
+                 [placeholder]="'Search ' + ('itemUnitSingular' | term | lowercase) + ' SKU, material, category, ID or warehouse zone...'">
           <button type="button" class="inv-search-clear" *ngIf="searchQuery" (click)="searchQuery = ''; currentPage = 1;" title="Clear search">
             <i class="bi bi-x-circle-fill"></i>
           </button>
@@ -246,10 +246,10 @@
               <div class="filter-field-group">
                 <label>{{ 'itemUnitSingular' | term }} Stock State</label>
                 <select class="filter-select" [(ngModel)]="selectedSubtab" (ngModelChange)="currentPage = 1">
-                  <option value="all">All Crates ({{ getSubtabCount('all') }})</option>
+                  <option value="all">All {{ 'itemUnitPlural' | term }} ({{ getSubtabCount('all') }})</option>
                   <option value="in-stock">In Stock ({{ getSubtabCount('in-stock') }})</option>
                   <option value="low">Low / Critical (&lt;200) ({{ getSubtabCount('low') }})</option>
-                  <option value="vegetable">Vegetable Crates ({{ getSubtabCount('vegetable') }})</option>
+                  <option value="vegetable">Vegetable {{ 'itemUnitPlural' | term }} ({{ getSubtabCount('vegetable') }})</option>
                   <option value="dairy">Universal &amp; Storage ({{ getSubtabCount('dairy') }})</option>
                   <option value="stockout">Out of Stock ({{ getSubtabCount('stockout') }})</option>
                 </select>
